@@ -108,3 +108,8 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - Run #18: 84 passed / 2 failed.
 - Re-analysis found the failures were test-fixture indexing errors: history[0] is the schema-registration entry (value 1), while history[1] is the seeded proposal entry (value 2). The test had changed index 0 to 99 while expecting it to remain 2. The previous diagnosis blaming nested duplicate semantics was incorrect and is explicitly corrected in the experiment notes/devlog.
 - Commit `5bf8826` changes the mutation/assertion to history[1]. [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311) was queued at the latest check. No post-fix test result is claimed.
+
+
+## Run #19 verified result (2026-12-19)
+
+[GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
