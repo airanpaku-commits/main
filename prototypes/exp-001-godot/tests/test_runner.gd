@@ -24,6 +24,7 @@ func _run_tests() -> void:
 	_test_rejects_stale_proposals_and_replays()
 	_test_resolver_is_deterministic_for_same_snapshot()
 	_test_history_records_revision_and_changes()
+	_test_data_driven_property_registration()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -161,6 +162,17 @@ func _test_history_records_revision_and_changes() -> void:
 	_check(world.history[0]["schema_version"] == InteractionProposal.SCHEMA_VERSION, "history stores protocol version")
 	_check(world.history[0]["base_revision"] == 0, "history stores the proposal's source revision")
 	_check(world.history[0]["changes"].size() == 2, "history preserves the exact accepted changes")
+
+func _test_data_driven_property_registration() -> void:
+	var world = WorldState.new()
+	_check(world.register_property("wood", "conducts_heat", {"type": TYPE_BOOL}, false), "new property can be registered from a data specification")
+	var proposal := _proposal("heat transfer", [{"object_id": "wood", "property": "conducts_heat", "value": true}])
+	_check(world.apply_result(proposal), "registered property accepts a proposal without a new interaction rule")
+	_check(world.objects["wood"]["conducts_heat"] == true, "registered property persists in world state")
+	_check(world.snapshot()["wood"]["conducts_heat"] == true, "registered property appears in snapshots")
+	_check(not world.register_property("wood", "conducts_heat", {"type": TYPE_BOOL}, false), "duplicate property registration is rejected")
+	_check(not world.apply_result(_proposal("bad type", [{"object_id": "wood", "property": "conducts_heat", "value": "yes"}])), "registered property still enforces its declared type")
+	_check(not world.register_property("wood", "invalid_range", {"type": TYPE_INT, "min": 2, "max": 1}, 1), "invalid property specification is rejected")
 
 func _proposal(action: String, changes: Array) -> Dictionary:
 	return {
