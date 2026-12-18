@@ -224,3 +224,12 @@ register_property() はプロパティ仕様と初期値を直接追加する一
 
 ## 次段階：因果発見の検証プロトコル
 [Experiment 002](causal-discovery-protocol.md)を策定した。現行の手作り因果連鎖テストは状態の持続性を示すが、因果発見能力を示さない。次は同一初期状態からの介入・対照・負の対照を組み合わせ、固定例を除いたhold-outで候補作用の一般化を測る。プロトコルは未実装・未実行であり、結果はまだない。
+
+
+## 2026-12-19 — Clone isolation failure and correction
+
+The first deep-clone CI test found a nested-history alias: Run #16 ended with 84 passed / 1 failed. The exact failing assertion was that mutating `clone.history[0].changes[0].value` must not change the source. Project import and main-scene smoke test passed; the domain test job failed.
+
+The implementation was corrected to recursively copy nested Dictionaries and Arrays explicitly, and the test was strengthened to assert that both the source and sibling clone retain the original nested history value. The previous sibling equality assertion was logically weak and has been replaced.
+
+Code commits: `884165e`, `896afe3`. Runs #17 and #18 were queued; their outcomes remain unverified. This is a regression fix for experimental isolation, not evidence of causal discovery or a new player experience.
