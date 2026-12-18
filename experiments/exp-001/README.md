@@ -181,3 +181,11 @@ register_property() はプロパティ仕様と初期値を直接追加する一
 - Run #12/#13の実ログを確認し、失敗時はログに基づいて修正する。
 - スキーマ登録を含む連続操作でrevision/history/snapshotが一貫するか検証する。
 - その後、固定レシピがない因果シナリオを作り、固定方式と提案方式を比較する。
+
+
+### CI結果の確定追記（2026-12-19）
+- [Run #12](https://github.com/airanpaku-commits/main/actions/runs/50360397403)：WorldState変更コミット `bbd1de8` の実行は失敗。Project ImportとMain Scene Smoke Testは成功したがDomain Testsは `51 passed, 3 failed`。失敗は登録後の新プロパティへの提案適用・状態反映・snapshot反映の3件。
+- 原因：登録でrevisionが1進む設計に変更した一方、テストヘルパーが提案のbase_revisionを常に0に固定していた。実装のstale提案拒否が正しく働き、テスト側の提案が古いrevisionとして拒否された。
+- [Run #13](https://github.com/airanpaku-commits/main/actions/runs/50360402986)：テストヘルパーに任意revision指定を追加したコミット `ffe278a` の実行はsuccess。実ログでProject Import、Main Scene Smoke Test成功、Domain Tests `60 passed, 0 failed` を確認。
+- Run #13のログには新規テストとして、登録時のrevision進行、history記録、登録前提案のstale拒否、min型不整合拒否、allowed_valuesの型・コンテナ検証がPASSで記録されている。
+- Run #12の失敗を隠さず記録する。修正はテストヘルパーであり、stale拒否の実装を弱める変更はしていない。
