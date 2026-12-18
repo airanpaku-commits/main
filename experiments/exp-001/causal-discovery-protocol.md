@@ -82,3 +82,12 @@ Before implementing the paired-trial runner, freeze the evaluation contract to a
 The current WorldState constructor creates a fixed initial object set and initializes property specifications internally. A harness that simply calls WorldState.new() for each arm and then mutates fields could accidentally inherit constructor defaults or omit schema/history state. Before implementing a reusable runner, introduce an explicit, validated world-cloning/initialization contract and test that cloned worlds are deeply independent and byte-for-byte equivalent in their initial snapshot and schema. This is a prerequisite, not evidence of causal discovery.
 
 No paired-trial runner was implemented in this session. This refinement records a design risk found during source inspection.
+
+
+## 2026-12-19 — Explicit deep-clone contract implemented
+
+Added `WorldState.deep_clone()` to copy objects, dynamic property specifications, revision, and complete history using recursive duplication. The constructor still runs to initialize the class, but its default world data is replaced immediately; no assumption is made that constructor defaults equal a trial baseline.
+
+Added a regression test that creates a dynamic property and history, clones twice, checks snapshot/schema/history/revision equivalence, then mutates nested object data, nested schema data, nested history data, and the clone history array. Source and sibling must remain unchanged.
+
+This establishes a reproducible matched-trial starting point, not causal discovery. Resolver-input isolation and hidden hold-out answer separation remain separate future work.
