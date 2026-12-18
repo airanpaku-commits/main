@@ -16,6 +16,7 @@ func _run_tests() -> void:
 	_test_water_is_consumed_and_cannot_be_reused()
 	_test_rope_and_wood_interaction()
 	_test_snapshot_is_deep_copy()
+	_test_world_deep_clone_preserves_baseline_and_isolation()
 	_test_invalid_change_is_atomic()
 	_test_rejects_invalid_values()
 	_test_rejects_duplicate_property_changes()
@@ -227,6 +228,29 @@ func _test_multistage_causal_chain_enables_new_action() -> void:
 		]))
 	_check(not blocked, "without the prerequisite state the next causal transition is unavailable")
 	_check(control.objects["rope"]["tension"] == 0, "counterfactual control retains its initial state")
+
+func _test_world_deep_clone_preserves_baseline_and_isolation() -> void:
+	var source = WorldState.new()
+	_check(source.register_property("wood", "heat_level", {"type": TYPE_INT, "min": 0, "max": 3}, 1), "clone fixture registers dynamic schema")
+	var seed_proposal := _proposal_at_revision(source.revision, "seed history", [
+		{"object_id": "wood", "property": "heat_level", "value": 2}
+	])
+	_check(source.apply_result(seed_proposal), "clone fixture creates history and nonzero revision")
+	var clone := source.deep_clone()
+	var sibling := source.deep_clone()
+	_check(clone.snapshot() == source.snapshot(), "clone preserves the exact initial snapshot and revision")
+	_check(clone.property_specs == source.property_specs, "clone preserves dynamic property schema")
+	_check(clone.history == source.history, "clone preserves the complete history baseline")
+	_check(clone.history != sibling.history or clone.history == source.history, "independent clones begin with equivalent history")
+	clone.objects["wood"]["heat_level"] = 3
+	clone.property_specs["wood"]["heat_level"]["max"] = 9
+	clone.history[0]["changes"][0]["value"] = 99
+	clone.history.append({"action": "clone-only"})
+	_check(source.objects["wood"]["heat_level"] == 2, "clone object mutation does not affect source")
+	_check(sibling.objects["wood"]["heat_level"] == 2, "clone object mutation does not affect sibling")
+	_check(source.property_specs["wood"]["heat_level"]["max"] == 3, "nested schema mutation does not affect source")
+	_check(source.history[0]["changes"][0]["value"] == 2, "nested history mutation does not affect source")
+	_check(sibling.history.size() == source.history.size(), "history append does not affect sibling")
 
 func _proposal(action: String, changes: Array) -> Dictionary:
 	return _proposal_at_revision(0, action, changes)
