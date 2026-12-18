@@ -213,3 +213,10 @@ register_property() はプロパティ仕様と初期値を直接追加する一
 
 ### 次の作業
 手作り提案を越え、入力状態とオブジェクトの性質から候補作用を導く汎用の提案生成手段を検討する。固定レシピの単なるデータ化を避けるため、held-out object/property combinationと反事実対照で一般化を測る。
+
+
+### 追加CI結果の確定（2026-12-19）
+- [Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706) は因果連鎖テスト追加コミット 127c50270cea7f6a1bdb8987b98e43ebc93614d2 を対象に completed / success。
+- job test の実ログでGodot 4.4.1、Project Import、Main Scene Smoke Test成功、および TEST SUMMARY: 74 passed, 0 failed を確認。
+- 新規テストでは3つの状態プロパティ登録、3段階の状態遷移と履歴保持、前提状態を欠く対照ケースで後続遷移が拒否されることを確認。
+- これは手作り提案による状態遷移の実行可能性確認であり、一般的な相互作用生成・AI解釈・プレイヤーによる発見や面白さの証拠ではない。
