@@ -165,19 +165,29 @@ func _test_history_records_revision_and_changes() -> void:
 
 func _test_data_driven_property_registration() -> void:
 	var world = WorldState.new()
+	var stale_before_registration := _proposal("stale before schema change", [{"object_id": "wood", "property": "wet", "value": true}])
 	_check(world.register_property("wood", "conducts_heat", {"type": TYPE_BOOL}, false), "new property can be registered from a data specification")
-	var proposal := _proposal("heat transfer", [{"object_id": "wood", "property": "conducts_heat", "value": true}])
+	_check(world.revision == 1, "property registration advances world revision")
+	_check(world.history.size() == 1, "property registration is recorded in history")
+	_check(not world.apply_result(stale_before_registration), "proposal from before property registration is rejected as stale")
+	var proposal := _proposal_at_revision(world.revision, "heat transfer", [{"object_id": "wood", "property": "conducts_heat", "value": true}])
 	_check(world.apply_result(proposal), "registered property accepts a proposal without a new interaction rule")
 	_check(world.objects["wood"]["conducts_heat"] == true, "registered property persists in world state")
 	_check(world.snapshot()["wood"]["conducts_heat"] == true, "registered property appears in snapshots")
 	_check(not world.register_property("wood", "conducts_heat", {"type": TYPE_BOOL}, false), "duplicate property registration is rejected")
 	_check(not world.apply_result(_proposal("bad type", [{"object_id": "wood", "property": "conducts_heat", "value": "yes"}])), "registered property still enforces its declared type")
 	_check(not world.register_property("wood", "invalid_range", {"type": TYPE_INT, "min": 2, "max": 1}, 1), "invalid property specification is rejected")
+	_check(not world.register_property("wood", "bad_min_type", {"type": TYPE_INT, "min": "zero"}, 1), "property specification rejects a mismatched minimum type")
+	_check(not world.register_property("wood", "bad_allowed_values", {"type": TYPE_INT, "allowed_values": [1, "two"]}, 1), "property specification rejects mismatched allowed-value types")
+	_check(not world.register_property("wood", "bad_allowed_container", {"type": TYPE_INT, "allowed_values": "1"}, 1), "property specification rejects a non-array allowed-values field")
 
 func _proposal(action: String, changes: Array) -> Dictionary:
+	return _proposal_at_revision(0, action, changes)
+
+func _proposal_at_revision(base_revision: int, action: String, changes: Array) -> Dictionary:
 	return {
 		"schema_version": InteractionProposal.SCHEMA_VERSION,
-		"base_revision": 0,
+		"base_revision": base_revision,
 		"action": action,
 		"explanation": "test proposal",
 		"changes": changes
