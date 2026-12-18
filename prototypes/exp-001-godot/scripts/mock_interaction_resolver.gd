@@ -7,7 +7,12 @@ extends InteractionResolver
 func resolve(action: String, world: Dictionary) -> Dictionary:
 	var text := action.to_lower()
 	if ("水" in text or "water" in text) and ("金属" in text or "metal" in text):
-		return _result(action, "水が金属板にかかり、金属板が濡れた。", [
+		var water: Dictionary = world.get("water", {})
+		var amount := int(water.get("amount", 0))
+		if amount <= 0:
+			return _result(action, "水が残っていないため、金属板を濡らせなかった。", [])
+		return _result(action, "水が金属板にかかり、金属板が濡れた。水を1消費した。", [
+			{"object_id": "water", "property": "amount", "value": amount - 1},
 			{"object_id": "metal_plate", "property": "wet", "value": true}
 		])
 	if ("電池" in text or "battery" in text) and ("金属" in text or "metal" in text):
