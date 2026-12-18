@@ -87,3 +87,8 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - Added `WorldState.deep_clone()` to preserve objects, dynamic schema, revision, and history while ensuring nested data independence.
 - Added tests for baseline equivalence and source/sibling isolation.
 - This is infrastructure only. Treatment/control runner, resolver information boundary, hold-out freeze, and player-value evaluation remain incomplete.
+
+
+## CI更新（2026-12-19 07:24 JST）
+- [Run #16](https://github.com/airanpaku-commits/main/actions/runs/50401106721)：deep-clone実装とテストを含むcommit `9cf643e` に対して実行中。CheckoutとGodot installは成功、Project Importは実行中、Smoke TestとDomain Testsは未実行。したがって新規cloneテストの結果・件数は未確認。
+- 直近の完了runは#14（job success）。今回の取得ではRun #14のjob/step完了状態を確認したが、ログ本文は取得できず、74件の集計行を独立に再確認できていない。以前の記録にある74件は過去セッションの確認記録として保持し、今回の再検証結果とは区別する。
