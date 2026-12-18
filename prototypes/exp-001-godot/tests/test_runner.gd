@@ -10,6 +10,7 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 
 func _run_tests() -> void:
+	await _test_main_scene_starts()
 	_test_water_then_battery_interaction()
 	_test_rope_and_wood_interaction()
 	_test_snapshot_is_deep_copy()
@@ -19,6 +20,18 @@ func _run_tests() -> void:
 	_test_unknown_action_is_recorded_without_state_change()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+func _test_main_scene_starts() -> void:
+	var packed_scene = load("res://scenes/main.tscn") as PackedScene
+	_check(packed_scene != null, "main scene resource loads")
+	if packed_scene == null:
+		return
+	var instance = packed_scene.instantiate()
+	root.add_child(instance)
+	await process_frame
+	_check(instance.get_child_count() > 0, "main scene initializes its UI")
+	instance.queue_free()
+	await process_frame
 
 func _check(condition: bool, label: String) -> void:
 	if condition:
