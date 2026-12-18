@@ -19,24 +19,47 @@ func snapshot() -> Dictionary:
 func apply_result(result: Dictionary) -> bool:
 	if not result.has("changes") or not result["changes"] is Array:
 		return false
+
+	# Validate the entire proposal before mutating state.
+	var seen: Dictionary = {}
 	for change in result["changes"]:
 		if not change is Dictionary:
 			return false
 		var object_id := str(change.get("object_id", ""))
 		var property_name := str(change.get("property", ""))
-		if not objects.has(object_id) or property_name == "":
+		if not objects.has(object_id) or property_name == "" or not change.has("value"):
 			return false
 		if not objects[object_id].has(property_name):
 			return false
-	# Validate all changes before applying any of them.
+		var change_key := object_id + "." + property_name
+		if seen.has(change_key):
+			return false
+		seen[change_key] = true
+		if not _is_valid_value(object_id, property_name, change["value"]):
+			return false
+
 	for change in result["changes"]:
-		objects[str(change["object_id"])][str(change["property"])] = change.get("value")
+		objects[str(change["object_id"])][str(change["property"])] = change["value"]
+
 	history.append({
 		"action": str(result.get("action", "")),
 		"explanation": str(result.get("explanation", "")),
 		"changes": result["changes"].duplicate(true)
 	})
 	return true
+
+func _is_valid_value(object_id: String, property_name: String, value: Variant) -> bool:
+	match object_id + "." + property_name:
+		"metal_plate.wet", "metal_plate.connected", "wood.wet":
+			return typeof(value) == TYPE_BOOL
+		"water.amount":
+			return typeof(value) == TYPE_INT and value >= 0 and value <= 3
+		"battery.charge":
+			return typeof(value) == TYPE_INT and value >= 0 and value <= 2
+		"rope.tied_to":
+			return typeof(value) == TYPE_STRING and (value == "" or objects.has(value))
+		_:
+			return false
 
 func describe() -> String:
 	var lines: Array[String] = []
