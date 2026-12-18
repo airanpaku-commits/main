@@ -1,8 +1,11 @@
 class_name WorldState
 extends RefCounted
 
+const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
+
 var objects: Dictionary = {}
 var history: Array[Dictionary] = []
+var revision: int = 0
 
 func _init() -> void:
 	objects = {
@@ -14,30 +17,29 @@ func _init() -> void:
 	}
 
 func snapshot() -> Dictionary:
-	return objects.duplicate(true)
+	var result: Dictionary = objects.duplicate(true)
+	result["__revision"] = revision
+	return result
 
-func apply_result(result: Dictionary) -> bool:
-	if not result.has("changes") or not result["changes"] is Array:
+func apply_result(proposal: Dictionary) -> bool:
+	var errors := InteractionProposal.validate_structure(proposal, snapshot(), revision)
+	if not errors.is_empty():
 		return false
-	var seen: Dictionary = {}
-	for change in result["changes"]:
-		if not change is Dictionary:
+	# Validate every value before mutating anything: application is atomic.
+	for change in proposal["changes"]:
+		if not _is_valid_value(change["object_id"], change["property"], change["value"]):
 			return false
-		var object_id := str(change.get("object_id", ""))
-		var property_name := str(change.get("property", ""))
-		if not objects.has(object_id) or property_name == "" or not change.has("value"):
-			return false
-		if not objects[object_id].has(property_name):
-			return false
-		var change_key := object_id + "." + property_name
-		if seen.has(change_key):
-			return false
-		seen[change_key] = true
-		if not _is_valid_value(object_id, property_name, change["value"]):
-			return false
-	for change in result["changes"]:
-		objects[str(change["object_id"])][str(change["property"])] = change["value"]
-	history.append({"action": str(result.get("action", "")), "explanation": str(result.get("explanation", "")), "changes": result["changes"].duplicate(true)})
+	for change in proposal["changes"]:
+		objects[change["object_id"]][change["property"]] = change["value"]
+	if not proposal["changes"].is_empty():
+		revision += 1
+	history.append({
+		"schema_version": proposal["schema_version"],
+		"base_revision": proposal["base_revision"],
+		"action": proposal["action"],
+		"explanation": proposal["explanation"],
+		"changes": proposal["changes"].duplicate(true)
+	})
 	return true
 
 func _is_valid_value(object_id: String, property_name: String, value: Variant) -> bool:

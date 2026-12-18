@@ -1,6 +1,7 @@
 extends SceneTree
 
 const WorldState = preload("res://scripts/world_state.gd")
+const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
 const MockInteractionResolver = preload("res://scripts/mock_interaction_resolver.gd")
 
 var passed := 0
@@ -19,6 +20,10 @@ func _run_tests() -> void:
 	_test_rejects_invalid_values()
 	_test_rejects_duplicate_property_changes()
 	_test_unknown_action_is_recorded_without_state_change()
+	_test_rejects_malformed_proposal_envelopes()
+	_test_rejects_stale_proposals_and_replays()
+	_test_resolver_is_deterministic_for_same_snapshot()
+	_test_history_records_revision_and_changes()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -54,7 +59,7 @@ func _test_water_then_battery_interaction() -> void:
 	_check(world.objects["metal_plate"]["connected"] == true, "metal plate becomes connected")
 	_check(world.objects["battery"]["charge"] == 1, "battery charge decreases after wet connection")
 	_check(world.history.size() == 2, "both interactions persist in history")
-
+	_check(world.revision == 2, "each state-changing proposal advances the world revision")
 
 func _test_water_is_consumed_and_cannot_be_reused() -> void:
 	var world = WorldState.new()
@@ -80,35 +85,30 @@ func _test_snapshot_is_deep_copy() -> void:
 	var copy: Dictionary = world.snapshot()
 	copy["metal_plate"]["wet"] = true
 	_check(world.objects["metal_plate"]["wet"] == false, "snapshot mutation does not mutate world")
+	_check(copy["__revision"] == 0, "snapshot exposes its source revision")
 
 func _test_invalid_change_is_atomic() -> void:
 	var world = WorldState.new()
-	var proposal := {
-		"action": "malformed",
-		"explanation": "must not partially apply",
-		"changes": [
-			{"object_id": "metal_plate", "property": "wet", "value": true},
-			{"object_id": "missing_object", "property": "wet", "value": true}
-		]
-	}
+	var proposal := _proposal("malformed", [
+		{"object_id": "metal_plate", "property": "wet", "value": true},
+		{"object_id": "missing_object", "property": "wet", "value": true}
+	])
 	_check(not world.apply_result(proposal), "proposal with unknown object is rejected")
 	_check(world.objects["metal_plate"]["wet"] == false, "rejected proposal applies no partial changes")
 	_check(world.history.is_empty(), "rejected proposal is not recorded")
 
 func _test_rejects_invalid_values() -> void:
 	var world = WorldState.new()
-	_check(not world.apply_result({"changes": [{"object_id": "battery", "property": "charge", "value": -1}]}), "negative battery charge rejected")
-	_check(not world.apply_result({"changes": [{"object_id": "metal_plate", "property": "wet", "value": "yes"}]}), "wrong property type rejected")
-	_check(not world.apply_result({"changes": [{"object_id": "battery", "property": "name", "value": "infinite"}]}), "immutable metadata cannot be changed")
+	_check(not world.apply_result(_proposal("negative charge", [{"object_id": "battery", "property": "charge", "value": -1}])), "negative battery charge rejected")
+	_check(not world.apply_result(_proposal("wrong type", [{"object_id": "metal_plate", "property": "wet", "value": "yes"}])), "wrong property type rejected")
+	_check(not world.apply_result(_proposal("metadata edit", [{"object_id": "battery", "property": "name", "value": "infinite"}])), "immutable metadata cannot be changed")
 
 func _test_rejects_duplicate_property_changes() -> void:
 	var world = WorldState.new()
-	var proposal := {
-		"changes": [
-			{"object_id": "metal_plate", "property": "wet", "value": true},
-			{"object_id": "metal_plate", "property": "wet", "value": false}
-		]
-	}
+	var proposal := _proposal("contradictory changes", [
+		{"object_id": "metal_plate", "property": "wet", "value": true},
+		{"object_id": "metal_plate", "property": "wet", "value": false}
+	])
 	_check(not world.apply_result(proposal), "duplicate changes to one property rejected")
 	_check(world.objects["metal_plate"]["wet"] == false, "duplicate proposal leaves state unchanged")
 
@@ -118,4 +118,54 @@ func _test_unknown_action_is_recorded_without_state_change() -> void:
 	var before: Dictionary = world.snapshot()
 	var proposal: Dictionary = resolver.resolve("未知の装置を起動する", before)
 	_check(world.apply_result(proposal), "unrecognized action can be recorded as a no-op")
-	_check(world.objects == before, "unrecognized action does not alter world state")
+	_check(world.snapshot() == before, "unrecognized action does not alter world state")
+	_check(world.history.size() == 1, "no-op attempt remains visible in history")
+
+func _test_rejects_malformed_proposal_envelopes() -> void:
+	var world = WorldState.new()
+	_check(not world.apply_result({"changes": []}), "missing proposal envelope fields rejected")
+	var unsupported := _proposal("future format", [])
+	unsupported["schema_version"] = 99
+	_check(not world.apply_result(unsupported), "unsupported schema version rejected")
+	var extra_field := _proposal("extra field", [])
+	extra_field["freeform_state"] = {"battery": "infinite"}
+	_check(not world.apply_result(extra_field), "unrecognized top-level fields rejected")
+	var malformed_change := _proposal("malformed change", [{"object_id": "metal_plate", "property": "wet", "value": true, "reason": "bypass"}])
+	_check(not world.apply_result(malformed_change), "unrecognized change fields rejected")
+	_check(world.revision == 0 and world.history.is_empty(), "malformed envelopes leave state and history untouched")
+
+func _test_rejects_stale_proposals_and_replays() -> void:
+	var world = WorldState.new()
+	var resolver = MockInteractionResolver.new()
+	var stale: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
+	var current: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
+	_check(world.apply_result(current), "first proposal from current revision applies")
+	_check(not world.apply_result(stale), "proposal from an outdated revision is rejected")
+	_check(world.objects["water"]["amount"] == 2, "stale proposal cannot consume resources twice")
+	_check(world.history.size() == 1, "stale proposal is not added to history")
+
+func _test_resolver_is_deterministic_for_same_snapshot() -> void:
+	var world = WorldState.new()
+	var resolver = MockInteractionResolver.new()
+	var snapshot: Dictionary = world.snapshot()
+	var first: Dictionary = resolver.resolve("水を金属板にかける", snapshot)
+	var second: Dictionary = resolver.resolve("水を金属板にかける", snapshot)
+	_check(first == second, "deterministic test double returns identical proposals for identical inputs")
+
+func _test_history_records_revision_and_changes() -> void:
+	var world = WorldState.new()
+	var resolver = MockInteractionResolver.new()
+	var proposal: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
+	_check(world.apply_result(proposal), "proposal applies for history inspection")
+	_check(world.history[0]["schema_version"] == InteractionProposal.SCHEMA_VERSION, "history stores protocol version")
+	_check(world.history[0]["base_revision"] == 0, "history stores the proposal's source revision")
+	_check(world.history[0]["changes"].size() == 2, "history preserves the exact accepted changes")
+
+func _proposal(action: String, changes: Array) -> Dictionary:
+	return {
+		"schema_version": InteractionProposal.SCHEMA_VERSION,
+		"base_revision": 0,
+		"action": action,
+		"explanation": "test proposal",
+		"changes": changes
+	}

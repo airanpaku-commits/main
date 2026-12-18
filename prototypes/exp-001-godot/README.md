@@ -1,39 +1,47 @@
 # Experiment 001 — Godot Prototype
 
 ## 実行方法
-
 1. Godot 4.4.1以降でこのディレクトリをImportする。
 2. プロジェクトを実行する。
 
 ## 試せる操作
-
 - 水を金属板にかける
 - 電池を金属板につなぐ
 - ロープを木材に結ぶ
 
 ## 実装範囲と制約
-
 - オブジェクト状態の保持
 - 操作入力と結果表示
-- 状態変更案の一括検証・適用
+- バージョン付き状態変更提案プロトコル
+- 提案構造・対象参照・重複変更・古いrevisionの検証
 - 型・値域・変更可能プロパティの検証
-- 操作履歴
+- 一括検証後の原子的な状態適用
+- revisionと操作履歴
 - ローカルデモ解釈器
 
-**AI APIは未接続。** 相互作用の結果はMockInteractionResolverに記述したデモルールで決まる。現段階はAIによる未定義相互作用の検証前に、状態管理と差し替え可能な構造を確認するためのもの。
+**AI APIは未接続。** 相互作用の結果はMockInteractionResolverに記述したデモルールで決まる。現段階はAIによる未定義相互作用の検証前に、解釈器とゲーム状態管理の境界を検証するためのもの。
+
+## 提案プロトコル
+InteractionResolverは次の形式を返す。schema_versionは形式の互換性、base_revisionは提案が参照した世界状態のrevisionを表す。
+
+    {
+      "schema_version": 1,
+      "base_revision": 0,
+      "action": "水を金属板にかける",
+      "explanation": "水が金属板にかかり、金属板が濡れた。",
+      "changes": [
+        {"object_id": "water", "property": "amount", "value": 2},
+        {"object_id": "metal_plate", "property": "wet", "value": true}
+      ]
+    }
+
+- InteractionProposal：必須フィールド、未知フィールド、型、対象参照、重複変更、revisionの整合性を検証する。
+- WorldState：プロパティ固有の型・値域を検証し、全変更を検証してから一括適用する。
+- base_revisionが現在の世界と異なる提案は拒否する。古い提案の再適用による二重消費を防ぐ。
+- changesが空の提案は有効なno-opとして扱い、操作履歴には残すが世界revisionは進めない。
 
 ## 自動テスト
-
-GitHub ActionsでGodot 4.4.1のheadless実行を行う。tests/test_runner.gdでは次を確認する。
-
-- 水と金属板の相互作用後、電池との相互作用が変化する
-- ロープと木材の関係が状態として保持される
-- 状態スナップショットがディープコピーである
-- 不正な提案が一部だけ適用されない
-- 不正な型・値域・変更禁止プロパティが拒否される
-- 同一プロパティへの重複変更が拒否される
-- 未解釈操作が状態を変えずに記録される
+GitHub ActionsでGodot 4.4.1のheadless実行を行う。テストは提案形式、原子的適用、資源消費、履歴、古い提案の拒否、同一入力に対する決定論的テストダブルの再現性を確認する。
 
 ## AI接続について
-
-次工程でInteractionResolverの契約に従うHTTPベースのAI実装を追加する。APIキーはソースコードに含めない。
+AIは将来InteractionResolverの実装として接続する。AIは提案を返すだけで、ゲーム状態の正本を直接変更しない。APIキーはソースコードに含めない。
