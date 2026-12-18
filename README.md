@@ -30,6 +30,9 @@ Beyond Fixed Rules は、AIをゲームの根本的な仕組みに組み込み�
 
 ## このリポジトリ
 
+- [Experiment 001](experiments/exp-001/README.md)：未定義のオブジェクト相互作用の検証
+- [Godot Prototype](prototypes/exp-001-godot/README.md)：Experiment 001の実行可能な試作
+- [Technical Design](experiments/exp-001/technical-design.md)：提案プロトコルと状態管理の設計
 - [Vision](vision.md)：活動の目的と探求範囲
 - [Research](research/README.md)：関連研究・技術の調査
 - [Devlog](devlog/2026-12-18.md)：活動開始時点の記録
