@@ -67,3 +67,11 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - [GitHub Actions Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706)：Godot 4.4.1、74 passed / 0 failed。jobログでProject Import、Main Scene Smoke Test、Domain Testsの集計を確認。
 - 多段階因果連鎖のテストを追加。これは手作り提案による状態遷移・履歴・前提条件の対照テストであり、未知の相互作用生成や新しいユーザー体験の実証ではない。
 - AIによる一般化された未知相互作用生成と人間による面白さ評価は未実施。
+
+
+## 次の実験
+- [Experiment 002 — Causal Discovery Under Intervention](experiments/exp-001/causal-discovery-protocol.md)：固定レシピにない相互作用を、介入・対照・反事実・hold-outで検証する計画。プロトコル策定段階であり、実験結果ではない。
+
+## 最新CI（2026-12-19）
+- [Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706)：Godot 4.4.1、Project Import / Main Scene Smoke Test / Domain Tests 成功。実ログで 74 passed / 0 failed を確認。
+- 最新runは#14。今回のプロトコル文書追加後のCIは未実行。AIによる未知相互作用生成と人間の体験評価は未実施。
