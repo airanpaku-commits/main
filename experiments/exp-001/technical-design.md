@@ -154,3 +154,12 @@ Implementation is intentionally deferred until the clone contract and data-leaka
 - `revision` (scalar copy)
 
 The clone is validated by equality of initial snapshot, schema, and history, followed by nested mutation checks against both source and sibling clone. This is a matched-trial infrastructure primitive only; it does not prove that an intervention is causal or that a candidate resolver generalizes.
+
+
+## Deep-clone correction (2026-12-19)
+
+Run #16 falsified the assumption that `Array[Dictionary].duplicate(true)` provided the required nested history isolation in this implementation. The job log showed 84 passed / 1 failed; the failing assertion was nested history mutation affecting the source.
+
+`deep_clone()` now uses an explicit recursive copier for Dictionary and Array values, and rebuilds the typed history array entry by entry. The regression test verifies the cloned history equals the baseline, then independently mutates nested history and checks both source and sibling clones remain unchanged. A previously weak sibling-equivalence assertion was replaced with a direct equality assertion.
+
+Commits: `884165e`, `896afe3`. Runs #17/#18 were queued at documentation time; no success claim is made until their logs are checked.
