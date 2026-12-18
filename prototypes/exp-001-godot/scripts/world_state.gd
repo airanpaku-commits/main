@@ -6,6 +6,9 @@ const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
 var objects: Dictionary = {}
 var history: Array[Dictionary] = []
 var revision: int = 0
+# Validation rules are data, separate from proposal application logic.
+# Only explicitly registered mutable properties can be changed by proposals.
+var property_specs: Dictionary = {}
 
 func _init() -> void:
 	objects = {
@@ -15,6 +18,38 @@ func _init() -> void:
 		"wood": {"name": "木材", "properties": ["solid", "flammable"], "wet": false},
 		"rope": {"name": "ロープ", "properties": ["flexible", "tensile"], "tied_to": ""}
 	}
+	property_specs = {
+		"metal_plate": {
+			"wet": {"type": TYPE_BOOL},
+			"connected": {"type": TYPE_BOOL}
+		},
+		"wood": {"wet": {"type": TYPE_BOOL}},
+		"water": {"amount": {"type": TYPE_INT, "min": 0, "max": 3}},
+		"battery": {"charge": {"type": TYPE_INT, "min": 0, "max": 2}},
+		"rope": {"tied_to": {"type": TYPE_STRING, "allowed_values": ["", "water", "metal_plate", "battery", "wood", "rope"]}}
+	}
+
+func register_property(object_id: String, property_name: String, spec: Dictionary, initial_value: Variant) -> bool:
+	if not objects.has(object_id) or property_name.is_empty():
+		return false
+	if objects[object_id].has(property_name) or not _is_valid_spec(spec, initial_value):
+		return false
+	if not property_specs.has(object_id):
+		property_specs[object_id] = {}
+	property_specs[object_id][property_name] = spec.duplicate(true)
+	objects[object_id][property_name] = initial_value
+	return true
+
+func _is_valid_spec(spec: Dictionary, value: Variant) -> bool:
+	if not spec.has("type") or typeof(spec["type"]) != TYPE_INT or typeof(value) != spec["type"]:
+		return false
+	if spec.has("min") and (typeof(value) != TYPE_INT or value < spec["min"]):
+		return false
+	if spec.has("max") and (typeof(value) != TYPE_INT or value > spec["max"]):
+		return false
+	if spec.has("allowed_values") and not (value in spec["allowed_values"]):
+		return false
+	return true
 
 func snapshot() -> Dictionary:
 	var result: Dictionary = objects.duplicate(true)
@@ -44,17 +79,9 @@ func apply_result(proposal: Variant) -> bool:
 	return true
 
 func _is_valid_value(object_id: String, property_name: String, value: Variant) -> bool:
-	match object_id + "." + property_name:
-		"metal_plate.wet", "metal_plate.connected", "wood.wet":
-			return typeof(value) == TYPE_BOOL
-		"water.amount":
-			return typeof(value) == TYPE_INT and value >= 0 and value <= 3
-		"battery.charge":
-			return typeof(value) == TYPE_INT and value >= 0 and value <= 2
-		"rope.tied_to":
-			return typeof(value) == TYPE_STRING and (value == "" or objects.has(value))
-		_:
-			return false
+	if not property_specs.has(object_id) or not property_specs[object_id].has(property_name):
+		return false
+	return _is_valid_spec(property_specs[object_id][property_name], value)
 
 func describe() -> String:
 	var lines: Array[String] = []
