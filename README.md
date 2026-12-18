@@ -61,3 +61,9 @@ AIの導入や既存ゲームの単なる高度化は目的ではありません
 ## 参加・交流
 
 IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を歓迎します。まだ方向性が固まっていない部分も含め、活動の過程をオープンにしていきます。
+
+
+## 最新の検証状況（2026-12-19）
+- [GitHub Actions Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706)：Godot 4.4.1、74 passed / 0 failed。jobログでProject Import、Main Scene Smoke Test、Domain Testsの集計を確認。
+- 多段階因果連鎖のテストを追加。これは手作り提案による状態遷移・履歴・前提条件の対照テストであり、未知の相互作用生成や新しいユーザー体験の実証ではない。
+- AIによる一般化された未知相互作用生成と人間による面白さ評価は未実施。
