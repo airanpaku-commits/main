@@ -151,3 +151,15 @@ Beyond Fixed Rulesへの適用は限定的に行う。小規模な自作ベン�
 また、[From Gameplay Traces to Game Mechanics](https://arxiv.org/abs/2602.00190) は観測からの直接ルール生成と、SCMを先に推定する二段階方式を比較している。Beyond Fixed Rulesでは、まず候補因果モデルを構造化し、状態適用は独立した決定論的検証器に委ねる案を引き続き検討する。
 
 今回の確認は公式要旨・書誌情報に基づく。論文全文の再解析やベンチマーク再現はしていない。
+
+
+## 2026-12-19 — Causal discovery evaluation implications
+
+Rechecked the official CausalGame PMLR page and project site. CausalGame evaluates active experimental design, observation collection, and causal explanation across 14 scenarios with hidden confounders, selection bias, and noisy measurements. Its reported results caution against treating fluent causal explanations or surface-level outcome success as evidence of causal reasoning. This supports keeping intervention design, counterfactual specificity, and explanation quality as separate metrics in Experiment 002.
+
+Sources:
+- https://proceedings.mlr.press/v306/chen26l.html
+- https://causalgame.github.io/
+
+Also rechecked *From Gameplay Traces to Game Mechanics: Causal Induction with Large Language Models* (2026-01-30). Its abstract compares direct VGDL rule generation with a two-stage SCM-first approach; the latter reports closer agreement with ground-truth mechanics in its evaluated settings. This is a useful design precedent, not evidence that the current prototype can infer mechanics.
+- https://arxiv.org/abs/2602.00190
