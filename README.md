@@ -100,3 +100,11 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - [Run #17](https://github.com/airanpaku-commits/main/actions/runs/50409904573) と [Run #18](https://github.com/airanpaku-commits/main/actions/runs/50409906697) は確認時点でqueued。修正後のテスト結果・件数は未確認。
 - [Run #15](https://github.com/airanpaku-commits/main/actions/runs/50401102555) はsuccessだが、修正後のテストを含まない。Run #16の失敗を成功で置き換えない。
 - 今回の修正は実験環境の独立性に関するもの。因果発見・未知相互作用の一般化・プレイヤー価値は未実証。
+
+
+## CI update — 2026-12-19 08:23 JST (correction)
+- Run #16: 84 passed / 1 failed.
+- Run #17: 84 passed / 1 failed.
+- Run #18: 84 passed / 2 failed.
+- Re-analysis found the failures were test-fixture indexing errors: history[0] is the schema-registration entry (value 1), while history[1] is the seeded proposal entry (value 2). The test had changed index 0 to 99 while expecting it to remain 2. The previous diagnosis blaming nested duplicate semantics was incorrect and is explicitly corrected in the experiment notes/devlog.
+- Commit `5bf8826` changes the mutation/assertion to history[1]. [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311) was queued at the latest check. No post-fix test result is claimed.
