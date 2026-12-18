@@ -82,11 +82,29 @@ func _is_valid_spec(spec: Dictionary, value: Variant) -> bool:
 # data is then replaced from this instance, including dynamic schema and history.
 func deep_clone() -> WorldState:
 	var cloned := WorldState.new()
-	cloned.objects = objects.duplicate(true)
-	cloned.property_specs = property_specs.duplicate(true)
-	cloned.history = history.duplicate(true)
+	cloned.objects = _deep_copy_value(objects)
+	cloned.property_specs = _deep_copy_value(property_specs)
+	cloned.history.clear()
+	for entry in history:
+		var copied_entry: Dictionary = _deep_copy_value(entry)
+		cloned.history.append(copied_entry)
 	cloned.revision = revision
 	return cloned
+
+# Explicit recursion avoids relying on container-specific duplicate semantics
+# for nested values stored inside typed Array[Dictionary] history.
+func _deep_copy_value(value: Variant) -> Variant:
+	if value is Dictionary:
+		var copied: Dictionary = {}
+		for key in value:
+			copied[key] = _deep_copy_value(value[key])
+		return copied
+	if value is Array:
+		var copied: Array = []
+		for item in value:
+			copied.append(_deep_copy_value(item))
+		return copied
+	return value
 
 func snapshot() -> Dictionary:
 	var result: Dictionary = objects.duplicate(true)
