@@ -24,5 +24,7 @@ jobs:
           use-dotnet: false
       - name: Verify project import
         run: godot --headless --editor --path prototypes/exp-001-godot --quit
+      - name: Smoke test main scene
+        run: godot --headless --path prototypes/exp-001-godot --quit-after 3
       - name: Run domain tests
         run: godot --headless --path prototypes/exp-001-godot --script res://tests/test_runner.gd
