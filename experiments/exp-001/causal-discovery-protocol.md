@@ -116,3 +116,8 @@ The first diagnosis that recursive duplication itself was failing was premature.
 
 The test now mutates and checks `history[1]`. This is a test-index correction, not evidence that the recursive copier was defective. The recursive copier is retained pending the new CI result. [Run #17](https://github.com/airanpaku-commits/main/actions/runs/50409904573), [Run #18](https://github.com/airanpaku-commits/main/actions/runs/50409906697), [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311).
 
+
+
+## Run #19 verified result (2026-12-19)
+
+[GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
