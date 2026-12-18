@@ -77,6 +77,17 @@ func _is_valid_spec(spec: Dictionary, value: Variant) -> bool:
 			return false
 	return true
 
+# Creates an isolated trial world while preserving the complete causal baseline.
+# The constructor is intentionally reused only for class initialization; all world
+# data is then replaced from this instance, including dynamic schema and history.
+func deep_clone() -> WorldState:
+	var cloned := WorldState.new()
+	cloned.objects = objects.duplicate(true)
+	cloned.property_specs = property_specs.duplicate(true)
+	cloned.history = history.duplicate(true)
+	cloned.revision = revision
+	return cloned
+
 func snapshot() -> Dictionary:
 	var result: Dictionary = objects.duplicate(true)
 	result["__revision"] = revision
