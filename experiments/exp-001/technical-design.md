@@ -132,3 +132,14 @@ Run #12は51 passed / 3 failed。登録後にrevisionが1進んだにもかか�
 次段階では、単一の手作り連鎖を成功させるだけでなく、同一初期状態のmatched pairを用いた介入評価を行う。Treatment / Control / Negative Controlを比較し、相関だけの関係を候補から除外する。accepted transitionの後に新しいsnapshotを取得し、下流操作の可否が変化したかを確認する。既存例（水・金属、電池・金属、ロープ・木材）は既知セットに置き、別の組み合わせをhold-outとして凍結する。
 
 現行MockInteractionResolverは3つの個別分岐を持つため、これを汎用推論と見なさない。property-onlyの決定論的ベースラインを先に作り、一般操作プリミティブ自体にどの程度の事前知識が埋め込まれているかを明示する。AI接続はその後であり、有料API・外部コストは使わない。
+
+
+## Experiment 002: matched-trial execution contract (2026-12-19)
+
+A reusable causal evaluation runner must not silently reconstruct worlds from constructor defaults. WorldState._init() currently installs a fixed object catalog and property_specs; tests then register additional properties. A valid trial clone therefore needs to preserve, at minimum, objects, property_specs, revision, and a documented history baseline. Deep independence must be verified by mutating one clone and proving the source and sibling clones remain unchanged.
+
+The candidate resolver must receive only trial-visible state and declared public properties. The expected hold-out outcome and arm label belong to the evaluator, not the resolver. Generic operation primitives must be listed as prior knowledge before hold-out scoring; object-pair-specific primitives count as fixed recipes.
+
+Record independent scores for proposal validity, treatment/control separation, negative-control rejection, state persistence, downstream action availability, hold-out generalization, and player-value evidence. A single aggregate score could hide a system that is technically valid but not novel or not enjoyable.
+
+Implementation is intentionally deferred until the clone contract and data-leakage boundary can be tested. This is a design gate discovered during source inspection, not a completed implementation.
