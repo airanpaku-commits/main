@@ -64,3 +64,21 @@ For every case, store initial snapshot, intervention, control, resolver input, r
 ## Decision gate
 
 Implement the paired-intervention harness first. Only after deterministic controls are reliable should a resolver be evaluated. Do not introduce a paid API or claim novel interaction generation from hand-authored proposals.
+
+
+## 2026-12-19 — Harness design refinement
+
+Before implementing the paired-trial runner, freeze the evaluation contract to avoid accidental leakage:
+
+1. **World cloning:** a trial must start from an identical deep-copied initial snapshot, property schema, revision, and relevant history policy. Do not clone by re-running the current constructor and assuming it remains equivalent; constructor defaults are part of the current game prior.
+2. **Intervention isolation:** Treatment, Control, and Negative Control differ in exactly one declared intervention. Record the intervention itself and the resulting state delta separately.
+3. **Candidate isolation:** the candidate resolver receives only the public object/property descriptions and the current trial snapshot. It must not receive the hidden expected outcome, case label, or hold-out answer.
+4. **Primitive disclosure:** every generic operation primitive (for example transfer, attach, heat, conduct, constrain) is prior knowledge. Publish the primitive inventory before evaluating hold-outs. A primitive that encodes a specific object pair is a recipe and disqualifies that case from the property-only baseline.
+5. **Hold-out freeze:** publish stable case IDs and hashes of hidden expected outcomes before running candidate evaluation. Keep the answer key outside resolver input. Record any later changes as a new benchmark version, never silently replace cases.
+6. **Scoring separation:** report structural validity, intervention effect, counterfactual specificity, persistence, hold-out generalization, and player-value evidence as separate fields. Do not collapse them into one success percentage.
+
+### Implementation gate
+
+The current WorldState constructor creates a fixed initial object set and initializes property specifications internally. A harness that simply calls WorldState.new() for each arm and then mutates fields could accidentally inherit constructor defaults or omit schema/history state. Before implementing a reusable runner, introduce an explicit, validated world-cloning/initialization contract and test that cloned worlds are deeply independent and byte-for-byte equivalent in their initial snapshot and schema. This is a prerequisite, not evidence of causal discovery.
+
+No paired-trial runner was implemented in this session. This refinement records a design risk found during source inspection.
