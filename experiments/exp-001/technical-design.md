@@ -114,3 +114,7 @@ register_property() はゲーム状態の許可スキーマと初期値を変更
 仕様検証では、min/maxの型と大小関係、allowed_valuesのArray型および各要素の宣言型一致を確認する。宣言データ自体も信頼できない入力として扱う。
 
 この変更の検証はRun #12/#13で実施中。成功件数はCIログ確認後に追記する。
+
+
+### CI確定結果（2026-12-19）
+Run #12は51 passed / 3 failed。登録後にrevisionが1進んだにもかかわらず、テストヘルパーがbase_revision=0を固定していたため、新規プロパティへの提案がstaleとして拒否された。Run #13では任意base_revisionを指定するヘルパーに修正し、実ログで60 passed / 0 failedを確認。stale拒否の仕様は維持されている。
