@@ -1,0 +1,11 @@
+; Engine configuration file.
+; First prototype for Beyond Fixed Rules / Experiment 001.
+config_version=5
+
+[application]
+config/name="Beyond Fixed Rules - Experiment 001"
+run/main_scene="res://scenes/main.tscn"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
