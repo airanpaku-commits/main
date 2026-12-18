@@ -19,8 +19,6 @@ func snapshot() -> Dictionary:
 func apply_result(result: Dictionary) -> bool:
 	if not result.has("changes") or not result["changes"] is Array:
 		return false
-
-	# Validate the entire proposal before mutating state.
 	var seen: Dictionary = {}
 	for change in result["changes"]:
 		if not change is Dictionary:
@@ -37,15 +35,9 @@ func apply_result(result: Dictionary) -> bool:
 		seen[change_key] = true
 		if not _is_valid_value(object_id, property_name, change["value"]):
 			return false
-
 	for change in result["changes"]:
 		objects[str(change["object_id"])][str(change["property"])] = change["value"]
-
-	history.append({
-		"action": str(result.get("action", "")),
-		"explanation": str(result.get("explanation", "")),
-		"changes": result["changes"].duplicate(true)
-	})
+	history.append({"action": str(result.get("action", "")), "explanation": str(result.get("explanation", "")), "changes": result["changes"].duplicate(true)})
 	return true
 
 func _is_valid_value(object_id: String, property_name: String, value: Variant) -> bool:
