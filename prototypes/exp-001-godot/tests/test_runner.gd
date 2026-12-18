@@ -123,6 +123,7 @@ func _test_unknown_action_is_recorded_without_state_change() -> void:
 
 func _test_rejects_malformed_proposal_envelopes() -> void:
 	var world = WorldState.new()
+	_check(not world.apply_result(["not", "a proposal"]), "non-object proposal payload rejected")
 	_check(not world.apply_result({"changes": []}), "missing proposal envelope fields rejected")
 	var unsupported := _proposal("future format", [])
 	unsupported["schema_version"] = 99

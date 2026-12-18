@@ -21,24 +21,25 @@ func snapshot() -> Dictionary:
 	result["__revision"] = revision
 	return result
 
-func apply_result(proposal: Dictionary) -> bool:
+func apply_result(proposal: Variant) -> bool:
 	var errors := InteractionProposal.validate_structure(proposal, snapshot(), revision)
 	if not errors.is_empty():
 		return false
+	var accepted: Dictionary = proposal
 	# Validate every value before mutating anything: application is atomic.
-	for change in proposal["changes"]:
+	for change in accepted["changes"]:
 		if not _is_valid_value(change["object_id"], change["property"], change["value"]):
 			return false
-	for change in proposal["changes"]:
+	for change in accepted["changes"]:
 		objects[change["object_id"]][change["property"]] = change["value"]
-	if not proposal["changes"].is_empty():
+	if not accepted["changes"].is_empty():
 		revision += 1
 	history.append({
-		"schema_version": proposal["schema_version"],
-		"base_revision": proposal["base_revision"],
-		"action": proposal["action"],
-		"explanation": proposal["explanation"],
-		"changes": proposal["changes"].duplicate(true)
+		"schema_version": accepted["schema_version"],
+		"base_revision": accepted["base_revision"],
+		"action": accepted["action"],
+		"explanation": accepted["explanation"],
+		"changes": accepted["changes"].duplicate(true)
 	})
 	return true
 
