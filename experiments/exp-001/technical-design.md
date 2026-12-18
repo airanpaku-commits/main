@@ -168,3 +168,8 @@ Commits: `884165e`, `896afe3`. Runs #17/#18 were queued at documentation time; n
 ## Correction: history test fixture index (2026-12-19)
 
 The prior note attributing the failure to a defect in Godot's deep duplication was incorrect. Inspection of the fixture showed that index 0 is the property-registration history entry (initial value 1); the seeded proposal entry (value 2) is index 1. The assertion changed index 0 to 99 but expected index 0 to equal 2, so it failed even if clone isolation was correct. Run #17: 84 passed / 1 failed; Run #18: 84 passed / 2 failed after the sibling assertion was strengthened. The test now targets index 1. Recursive copying remains as an explicit implementation choice, but its necessity is not established by those failures. Run #19 is queued; await its logs.
+
+
+## Run #19 verified result (2026-12-19)
+
+[GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
