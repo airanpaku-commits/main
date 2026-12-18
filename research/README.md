@@ -140,3 +140,14 @@ Agentic PCG（2026-10-20改訂）とGame-Creation-Agents（2026-10-12）は、�
 2. Treatment / Control / Negative Controlを機械的に実行し、遷移差分と下流action availabilityを記録。
 3. 既知セットとhold-outを分離し、property-onlyベースラインで評価。
 4. その後にのみ、費用のかからない候補resolverを検討する。
+
+
+## 2026-12-19 — CausalGameの一次情報確認と評価設計への反映
+
+[PMLR公式掲載ページ: CausalGame](https://proceedings.mlr.press/v306/chen26l.html) を再確認。ICML 2026のProceedings of Machine Learning Research volume 306に掲載された論文で、14のゲーム設定に選択バイアス、測定ノイズ、隠れ交絡を組み込み、29のフロンティアLLMを評価したと要旨に記載されている。要旨は、対象モデルが必要な因果関係を安定して回復できなかったと報告する。
+
+Beyond Fixed Rulesへの適用は限定的に行う。小規模な自作ベンチマークがCausalGameと同等の因果推論評価を提供するとは主張しない。ただし、(a)説明文だけを採点しない、(b)介入と対照を明示する、(c)測定対象と期待結果をresolverから分離する、(d)ホールドアウトと隠れた答えを分離する、という設計原則を採用する。
+
+また、[From Gameplay Traces to Game Mechanics](https://arxiv.org/abs/2602.00190) は観測からの直接ルール生成と、SCMを先に推定する二段階方式を比較している。Beyond Fixed Rulesでは、まず候補因果モデルを構造化し、状態適用は独立した決定論的検証器に委ねる案を引き続き検討する。
+
+今回の確認は公式要旨・書誌情報に基づく。論文全文の再解析やベンチマーク再現はしていない。
