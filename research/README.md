@@ -102,3 +102,41 @@ GUI Agents for Continual Game Generation（EMNLP Findings 2026）を確認。Pla
 From Gameplay Traces to Game Mechanics: Causal Induction with Large Language Models（2026-01-30）は、ゲームプレイ観測から直接ルールを生成する方法と、構造的因果モデルを先に推定してからルール化する方法を比較。後者の方が整合的なルールに寄与したと報告する。Beyond Fixed Rulesでも、作用の文章説明だけでなく、前提状態・中間状態・結果状態を明示する評価が必要。
 
 Agentic PCG（2026-10-20改訂）とGame-Creation-Agents（2026-10-12）は、ツール利用や決定的テスト、GUI確認を組み合わせる実装参考として記録。ただし制作工程の自動化と、プレイ中に未知の因果関係を創出する研究課題は同一ではない。
+
+
+## 2026-12-19 — 因果推論ベンチマークと介入評価
+
+### 新規調査
+- [CausalGame: Benchmarking Causal Thinking of LLM Agents in Games](https://proceedings.mlr.press/v306/chen26l.html)（ICML 2026、PMLR 306）：14のゲーム設定で、エージェントに実験計画・観測収集・解答説明を行わせる。論文要旨は29のフロンティアLLMが必要な因果関係を安定して回復できなかったと報告。示唆：自由文のもっともらしさを因果推論の成功と扱わず、介入と対照を評価に含める。
+- [Multiverse Mechanica](https://proceedings.iclr.cc/paper_files/paper/2026/hash/f9bc7653cf176075e88203d1e83e8c65-Abstract-Conference.html)（ICLR 2026）：ゲームメカニクス学習を因果的な反事実推論として形式化し、因果DAGとプレイ可能なテストベッドを提供。示唆：因果的一貫性と反事実依存を独立に記録する。
+- [From Gameplay Traces to Game Mechanics](https://arxiv.org/abs/2602.00190)（2026-01-30）：観測から直接ルールを生成する方式と、SCMを経由する二段階方式を比較。示唆：候補を構造的な原因・結果へ分解してから実行可能提案にする。
+
+### 判断
+現行の多段階因果連鎖は、条件分岐と提案をテストコード内で手作成している。したがって、未知の因果関係を発見した証拠ではない。次にAIを接続するより、まずmatched intervention harnessを作る。Treatment、Control、Negative Controlを同じ初期状態から実行し、snapshot・履歴・revision・下流操作可否を比較する。
+
+### 比較する方式
+1. 現行MockResolver（既知の個別ルール）
+2. pair-specific recipeを持たないproperty-only決定論的ベースライン
+3. 将来の候補resolver（無料・ローカル実行経路が確認できた場合のみ）
+
+既知の3組み合わせをknown setに置き、別のオブジェクトペア・性質組み合わせをhold-outとして固定する。生成候補の説明だけでは成功とせず、介入と反事実の差、状態の持続、一般化を別々に採点する。
+
+### 実施した作業
+- Experiment 002のプロトコル文書を追加。
+- 受入基準、データ記録項目、漏洩防止、制約、次の判断ゲートを明文化。
+- 今回はコード変更・新規テスト実行・AI評価は行っていない。
+
+### 最新CI確認
+[Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706) のjob testはcompleted/success。jobログでGodot 4.4.1、Project Import、Main Scene Smoke Test、Domain Testsを確認し、最終集計 74 passed, 0 failed を確認。最新のActions一覧は計14 runで、#14が最新。今回のプロトコル文書追加コミットに対するCIは未実行。
+
+### 未解決事項
+- 汎用の作用プリミティブをどこまで許すと、暗黙の固定レシピになるか。
+- hold-outの選び方と評価者による期待結果の漏洩をどう防ぐか。
+- 因果的に正しい相互作用がプレイヤーにとって面白いとは限らない。
+- AIモデルは未接続であり、モデル能力の評価は未実施。
+
+### 次の作業
+1. 同一初期snapshotからworldを複製・再初期化できる実験ハーネスを実装。
+2. Treatment / Control / Negative Controlを機械的に実行し、遷移差分と下流action availabilityを記録。
+3. 既知セットとhold-outを分離し、property-onlyベースラインで評価。
+4. その後にのみ、費用のかからない候補resolverを検討する。
