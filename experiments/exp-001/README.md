@@ -233,3 +233,8 @@ The first deep-clone CI test found a nested-history alias: Run #16 ended with 84
 The implementation was corrected to recursively copy nested Dictionaries and Arrays explicitly, and the test was strengthened to assert that both the source and sibling clone retain the original nested history value. The previous sibling equality assertion was logically weak and has been replaced.
 
 Code commits: `884165e`, `896afe3`. Runs #17 and #18 were queued; their outcomes remain unverified. This is a regression fix for experimental isolation, not evidence of causal discovery or a new player experience.
+
+
+## Correction to clone test failure analysis (2026-12-19)
+
+The Run #16–#18 failures were caused by an incorrect history index in the test, not yet demonstrated clone aliasing. History index 0 records dynamic property registration (value 1); index 1 records the seed proposal (value 2). The test mutated index 0 to 99 but asserted it remained 2. Updated the test to mutate/check index 1. Run #17 recorded 84 passed / 1 failed; Run #18 recorded 84 passed / 2 failed. [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311) is queued for the corrected test. Do not treat clone isolation as verified until that run's logs pass.
