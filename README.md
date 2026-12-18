@@ -73,5 +73,11 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - [Experiment 002 — Causal Discovery Under Intervention](experiments/exp-001/causal-discovery-protocol.md)：固定レシピにない相互作用を、介入・対照・反事実・hold-outで検証する計画。プロトコル策定段階であり、実験結果ではない。
 
 ## 最新CI（2026-12-19）
-- [Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706)：Godot 4.4.1、Project Import / Main Scene Smoke Test / Domain Tests 成功。実ログで 74 passed / 0 failed を確認。
-- 最新runは#14。今回のプロトコル文書追加後のCIは未実行。AIによる未知相互作用生成と人間の体験評価は未実施。
+- [Run #14](https://github.com/airanpaku-commits/main/actions/runs/50371971706)：最新のActions run。job testはcompleted/success。実ログでGodot 4.4.1、Project Import、Main Scene Smoke Test、Domain Testsの **74 passed / 0 failed** を確認。
+- 今回の最新調査・文書設計コミットはRun #14より後のため、そのコミット自体に対するCIは未実行。コード変更は行っていない。
+- AIによる未知相互作用生成、hold-out一般化、人間による体験評価は未実施。
+
+## Experiment 002の実装ゲート
+- Treatment / Control / Negative Controlの評価方針を策定済み。
+- WorldStateの初期化・clone契約とresolverへのhold-out答え漏洩防止を、ハーネス実装前にテストする必要がある。
+- 汎用操作プリミティブは事前知識として公開し、特定ペアを符号化したものは固定レシピとして扱う。
