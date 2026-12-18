@@ -12,6 +12,7 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	await _test_main_scene_starts()
 	_test_water_then_battery_interaction()
+	_test_water_is_consumed_and_cannot_be_reused()
 	_test_rope_and_wood_interaction()
 	_test_snapshot_is_deep_copy()
 	_test_invalid_change_is_atomic()
@@ -47,11 +48,25 @@ func _test_water_then_battery_interaction() -> void:
 	var first: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
 	_check(world.apply_result(first), "water-metal proposal applies")
 	_check(world.objects["metal_plate"]["wet"] == true, "metal plate becomes wet")
+	_check(world.objects["water"]["amount"] == 2, "water amount decreases after pouring")
 	var second: Dictionary = resolver.resolve("電池を金属板につなぐ", world.snapshot())
 	_check(world.apply_result(second), "battery-metal proposal applies after wetting")
 	_check(world.objects["metal_plate"]["connected"] == true, "metal plate becomes connected")
 	_check(world.objects["battery"]["charge"] == 1, "battery charge decreases after wet connection")
 	_check(world.history.size() == 2, "both interactions persist in history")
+
+
+func _test_water_is_consumed_and_cannot_be_reused() -> void:
+	var world = WorldState.new()
+	var resolver = MockInteractionResolver.new()
+	for attempt in range(3):
+		var proposal: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
+		_check(world.apply_result(proposal), "water pour %d is recorded" % (attempt + 1))
+	_check(world.objects["water"]["amount"] == 0, "water is depleted after three pours")
+	var exhausted: Dictionary = resolver.resolve("水を金属板にかける", world.snapshot())
+	_check(world.apply_result(exhausted), "attempt with no water is recorded as a no-op")
+	_check(exhausted["changes"].is_empty(), "empty water container cannot change the world")
+	_check(world.objects["water"]["amount"] == 0, "water amount cannot become negative")
 
 func _test_rope_and_wood_interaction() -> void:
 	var world = WorldState.new()
