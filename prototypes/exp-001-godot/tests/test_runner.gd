@@ -25,6 +25,7 @@ func _run_tests() -> void:
 	_test_resolver_is_deterministic_for_same_snapshot()
 	_test_history_records_revision_and_changes()
 	_test_data_driven_property_registration()
+	_test_multistage_causal_chain_enables_new_action()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -180,6 +181,52 @@ func _test_data_driven_property_registration() -> void:
 	_check(not world.register_property("wood", "bad_min_type", {"type": TYPE_INT, "min": "zero"}, 1), "property specification rejects a mismatched minimum type")
 	_check(not world.register_property("wood", "bad_allowed_values", {"type": TYPE_INT, "allowed_values": [1, "two"]}, 1), "property specification rejects mismatched allowed-value types")
 	_check(not world.register_property("wood", "bad_allowed_container", {"type": TYPE_INT, "allowed_values": "1"}, 1), "property specification rejects a non-array allowed-values field")
+
+
+func _test_multistage_causal_chain_enables_new_action() -> void:
+	var world = WorldState.new()
+	_check(world.register_property("wood", "heat_level", {"type": TYPE_INT, "min": 0, "max": 2}, 0), "causal scenario registers heat state")
+	_check(world.register_property("rope", "tension", {"type": TYPE_INT, "min": 0, "max": 1}, 0), "causal scenario registers rope tension")
+	_check(world.register_property("metal_plate", "released", {"type": TYPE_BOOL}, false), "causal scenario registers a new outcome state")
+
+	# Stage 1: an environmental action changes the wood's state.
+	var heat := _proposal_at_revision(world.revision, "warm the wood", [
+		{"object_id": "wood", "property": "heat_level", "value": 1}
+	])
+	_check(world.apply_result(heat), "first causal transition applies")
+	_check(world.objects["wood"]["heat_level"] == 1, "first transition persists in world state")
+
+	# Stage 2: the next proposal is conditional on the persisted intermediate state.
+	var tension_applied := false
+	if world.objects["wood"]["heat_level"] >= 1:
+		var tension := _proposal_at_revision(world.revision, "use warmed wood to tighten rope", [
+			{"object_id": "rope", "property": "tension", "value": 1}
+		])
+		tension_applied = world.apply_result(tension)
+	_check(tension_applied, "second transition can depend on the persisted first result")
+	_check(world.objects["rope"]["tension"] == 1, "intermediate causal state persists")
+
+	# Stage 3: the accumulated state enables an outcome absent from the initial state.
+	var released := false
+	if world.objects["rope"]["tension"] == 1:
+		var outcome := _proposal_at_revision(world.revision, "release the plate through the tightened rope", [
+			{"object_id": "metal_plate", "property": "released", "value": true}
+		])
+		released = world.apply_result(outcome)
+	_check(released, "third transition applies after its prerequisite")
+	_check(world.objects["metal_plate"]["released"], "causal chain reaches a previously unavailable outcome")
+	_check(world.history.size() == 6, "schema and causal transitions are all preserved in history")
+
+	var control := WorldState.new()
+	_check(control.register_property("wood", "heat_level", {"type": TYPE_INT, "min": 0, "max": 2}, 0), "control scenario registers heat state")
+	_check(control.register_property("rope", "tension", {"type": TYPE_INT, "min": 0, "max": 1}, 0), "control scenario registers rope tension")
+	var blocked := false
+	if control.objects["wood"]["heat_level"] >= 1:
+		blocked = control.apply_result(_proposal_at_revision(control.revision, "invalid control transition", [
+			{"object_id": "rope", "property": "tension", "value": 1}
+		]))
+	_check(not blocked, "without the prerequisite state the next causal transition is unavailable")
+	_check(control.objects["rope"]["tension"] == 0, "counterfactual control retains its initial state")
 
 func _proposal(action: String, changes: Array) -> Dictionary:
 	return _proposal_at_revision(0, action, changes)
