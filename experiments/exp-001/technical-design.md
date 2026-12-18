@@ -143,3 +143,14 @@ The candidate resolver must receive only trial-visible state and declared public
 Record independent scores for proposal validity, treatment/control separation, negative-control rejection, state persistence, downstream action availability, hold-out generalization, and player-value evidence. A single aggregate score could hide a system that is technically valid but not novel or not enjoyable.
 
 Implementation is intentionally deferred until the clone contract and data-leakage boundary can be tested. This is a design gate discovered during source inspection, not a completed implementation.
+
+
+## 2026-12-19 — WorldState deep-clone contract
+
+`deep_clone()` creates an independent WorldState with deep copies of:
+- `objects`
+- `property_specs`
+- `history`
+- `revision` (scalar copy)
+
+The clone is validated by equality of initial snapshot, schema, and history, followed by nested mutation checks against both source and sibling clone. This is a matched-trial infrastructure primitive only; it does not prove that an intervention is causal or that a candidate resolver generalizes.
