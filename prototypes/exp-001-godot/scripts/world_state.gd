@@ -38,17 +38,43 @@ func register_property(object_id: String, property_name: String, spec: Dictionar
 		property_specs[object_id] = {}
 	property_specs[object_id][property_name] = spec.duplicate(true)
 	objects[object_id][property_name] = initial_value
+	# Schema changes invalidate proposals created against the previous world shape.
+	var previous_revision := revision
+	revision += 1
+	history.append({
+		"schema_version": InteractionProposal.SCHEMA_VERSION,
+		"base_revision": previous_revision,
+		"action": "register_property:%s.%s" % [object_id, property_name],
+		"explanation": "A mutable property specification was registered.",
+		"changes": [{
+			"object_id": object_id,
+			"property": property_name,
+			"value": initial_value
+		}]
+	})
 	return true
 
 func _is_valid_spec(spec: Dictionary, value: Variant) -> bool:
 	if not spec.has("type") or typeof(spec["type"]) != TYPE_INT or typeof(value) != spec["type"]:
 		return false
-	if spec.has("min") and (typeof(value) != TYPE_INT or value < spec["min"]):
+	if spec.has("min") and (typeof(spec["min"]) != TYPE_INT or typeof(value) != TYPE_INT):
 		return false
-	if spec.has("max") and (typeof(value) != TYPE_INT or value > spec["max"]):
+	if spec.has("max") and (typeof(spec["max"]) != TYPE_INT or typeof(value) != TYPE_INT):
 		return false
-	if spec.has("allowed_values") and not (value in spec["allowed_values"]):
+	if spec.has("min") and spec.has("max") and spec["min"] > spec["max"]:
 		return false
+	if spec.has("min") and value < spec["min"]:
+		return false
+	if spec.has("max") and value > spec["max"]:
+		return false
+	if spec.has("allowed_values"):
+		if typeof(spec["allowed_values"]) != TYPE_ARRAY:
+			return false
+		for allowed_value in spec["allowed_values"]:
+			if typeof(allowed_value) != spec["type"]:
+				return false
+		if not (value in spec["allowed_values"]):
+			return false
 	return true
 
 func snapshot() -> Dictionary:
