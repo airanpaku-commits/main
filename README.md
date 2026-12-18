@@ -92,3 +92,11 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 ## CI更新（2026-12-19 07:24 JST）
 - [Run #16](https://github.com/airanpaku-commits/main/actions/runs/50401106721)：deep-clone実装とテストを含むcommit `9cf643e` に対して実行中。CheckoutとGodot installは成功、Project Importは実行中、Smoke TestとDomain Testsは未実行。したがって新規cloneテストの結果・件数は未確認。
 - 直近の完了runは#14（job success）。今回の取得ではRun #14のjob/step完了状態を確認したが、ログ本文は取得できず、74件の集計行を独立に再確認できていない。以前の記録にある74件は過去セッションの確認記録として保持し、今回の再検証結果とは区別する。
+
+
+## 最新CI（2026-12-19 08:23 JST）
+- [Run #16](https://github.com/airanpaku-commits/main/actions/runs/50401106721)：deep-cloneテストは **84 passed / 1 failed**。Project ImportとMain Scene Smoke Testは成功。Domain Testsでnested history mutationがsourceへ漏れる問題を検出。
+- 修正コミット `884165e` でDictionary/Arrayの再帰的コピーを明示し、`896afe3` でsourceとsibling双方のnested history独立性テストを強化。
+- [Run #17](https://github.com/airanpaku-commits/main/actions/runs/50409904573) と [Run #18](https://github.com/airanpaku-commits/main/actions/runs/50409906697) は確認時点でqueued。修正後のテスト結果・件数は未確認。
+- [Run #15](https://github.com/airanpaku-commits/main/actions/runs/50401102555) はsuccessだが、修正後のテストを含まない。Run #16の失敗を成功で置き換えない。
+- 今回の修正は実験環境の独立性に関するもの。因果発見・未知相互作用の一般化・プレイヤー価値は未実証。
