@@ -91,3 +91,20 @@ Added `WorldState.deep_clone()` to copy objects, dynamic property specifications
 Added a regression test that creates a dynamic property and history, clones twice, checks snapshot/schema/history/revision equivalence, then mutates nested object data, nested schema data, nested history data, and the clone history array. Source and sibling must remain unchanged.
 
 This establishes a reproducible matched-trial starting point, not causal discovery. Resolver-input isolation and hidden hold-out answer separation remain separate future work.
+
+
+## 2026-12-19 — Deep-clone regression and correction
+
+The first CI run for the clone-isolation test exposed a real defect: nested history mutation leaked from a clone back into the source. Run #16 reported **84 passed, 1 failed**. The failing assertion was specifically `nested history mutation does not affect source`; import and main-scene smoke tests passed.
+
+The initial implementation used `history.duplicate(true)` on a typed `Array[Dictionary]`. That did not provide the isolation assumed by the test for nested values in this case. The test also had a weak sibling-equivalence assertion whose `or` branch made it pass whenever the clone equaled the source; that assertion was corrected.
+
+Correction: `WorldState.deep_clone()` now recursively copies Dictionary and Array values explicitly for objects, property specs, and each history entry. The test now requires exact initial history equality and separately mutates nested history in the clone, asserting that both source and sibling remain unchanged.
+
+Commits:
+- `884165e` — explicit recursive deep copy
+- `896afe3` — stronger source/sibling history isolation assertions
+
+Runs #17 and #18 were observed queued after these commits. Their final outcomes and test counts are not yet known. This correction is not considered verified until their job logs confirm it.
+
+Research implication: the failed test was useful evidence that a matched-trial clone must test nested mutation of every state-bearing structure, not only top-level equality. No causal discovery or player-value claim follows from this infrastructure fix.
