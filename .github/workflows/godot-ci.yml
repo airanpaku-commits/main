@@ -1,0 +1,28 @@
+name: Godot headless tests
+
+on:
+  push:
+    paths:
+      - "prototypes/exp-001-godot/**"
+      - ".github/workflows/godot-ci.yml"
+  pull_request:
+    paths:
+      - "prototypes/exp-001-godot/**"
+      - ".github/workflows/godot-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.4.1
+          use-dotnet: false
+      - name: Verify project import
+        run: godot --headless --editor --path prototypes/exp-001-godot --quit
+      - name: Run domain tests
+        run: godot --headless --path prototypes/exp-001-godot --script res://tests/test_runner.gd
