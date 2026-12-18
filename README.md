@@ -81,3 +81,9 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - Treatment / Control / Negative Controlの評価方針を策定済み。
 - WorldStateの初期化・clone契約とresolverへのhold-out答え漏洩防止を、ハーネス実装前にテストする必要がある。
 - 汎用操作プリミティブは事前知識として公開し、特定ペアを符号化したものは固定レシピとして扱う。
+
+
+## 2026-12-19 — Matched-trial infrastructure progress
+- Added `WorldState.deep_clone()` to preserve objects, dynamic schema, revision, and history while ensuring nested data independence.
+- Added tests for baseline equivalence and source/sibling isolation.
+- This is infrastructure only. Treatment/control runner, resolver information boundary, hold-out freeze, and player-value evaluation remain incomplete.
