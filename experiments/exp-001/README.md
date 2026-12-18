@@ -238,3 +238,8 @@ Code commits: `884165e`, `896afe3`. Runs #17 and #18 were queued; their outcomes
 ## Correction to clone test failure analysis (2026-12-19)
 
 The Run #16–#18 failures were caused by an incorrect history index in the test, not yet demonstrated clone aliasing. History index 0 records dynamic property registration (value 1); index 1 records the seed proposal (value 2). The test mutated index 0 to 99 but asserted it remained 2. Updated the test to mutate/check index 1. Run #17 recorded 84 passed / 1 failed; Run #18 recorded 84 passed / 2 failed. [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311) is queued for the corrected test. Do not treat clone isolation as verified until that run's logs pass.
+
+
+## Run #19 verified result (2026-12-19)
+
+[GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
