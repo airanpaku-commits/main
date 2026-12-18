@@ -108,3 +108,11 @@ Commits:
 Runs #17 and #18 were observed queued after these commits. Their final outcomes and test counts are not yet known. This correction is not considered verified until their job logs confirm it.
 
 Research implication: the failed test was useful evidence that a matched-trial clone must test nested mutation of every state-bearing structure, not only top-level equality. No causal discovery or player-value claim follows from this infrastructure fix.
+
+
+## Correction to clone regression diagnosis (2026-12-19)
+
+The first diagnosis that recursive duplication itself was failing was premature. Run #17 logged 84 passed / 1 failed; Run #18 logged 84 passed / 2 failed. Both failures concerned the nested-history assertions. Re-inspection of the fixture showed the test mutated `history[0]`, which is the property-registration record (value 1), while asserting that the proposal record (value 2) remained unchanged. The proposal record is at `history[1]`.
+
+The test now mutates and checks `history[1]`. This is a test-index correction, not evidence that the recursive copier was defective. The recursive copier is retained pending the new CI result. [Run #17](https://github.com/airanpaku-commits/main/actions/runs/50409904573), [Run #18](https://github.com/airanpaku-commits/main/actions/runs/50409906697), [Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311).
+
