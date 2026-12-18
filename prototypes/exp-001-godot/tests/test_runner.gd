@@ -244,13 +244,13 @@ func _test_world_deep_clone_preserves_baseline_and_isolation() -> void:
 	_check(clone.history == sibling.history, "independent clones begin with equivalent history")
 	clone.objects["wood"]["heat_level"] = 3
 	clone.property_specs["wood"]["heat_level"]["max"] = 9
-	clone.history[0]["changes"][0]["value"] = 99
+	clone.history[1]["changes"][0]["value"] = 99
 	clone.history.append({"action": "clone-only"})
 	_check(source.objects["wood"]["heat_level"] == 2, "clone object mutation does not affect source")
 	_check(sibling.objects["wood"]["heat_level"] == 2, "clone object mutation does not affect sibling")
 	_check(source.property_specs["wood"]["heat_level"]["max"] == 3, "nested schema mutation does not affect source")
-	_check(source.history[0]["changes"][0]["value"] == 2, "nested history mutation does not affect source")
-	_check(sibling.history[0]["changes"][0]["value"] == 2, "nested history mutation does not affect sibling")
+	_check(source.history[1]["changes"][0]["value"] == 2, "nested history mutation does not affect source")
+	_check(sibling.history[1]["changes"][0]["value"] == 2, "nested history mutation does not affect sibling")
 	_check(sibling.history.size() == source.history.size(), "history append does not affect sibling")
 
 func _proposal(action: String, changes: Array) -> Dictionary:
