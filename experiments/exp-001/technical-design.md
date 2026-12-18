@@ -163,3 +163,8 @@ Run #16 falsified the assumption that `Array[Dictionary].duplicate(true)` provid
 `deep_clone()` now uses an explicit recursive copier for Dictionary and Array values, and rebuilds the typed history array entry by entry. The regression test verifies the cloned history equals the baseline, then independently mutates nested history and checks both source and sibling clones remain unchanged. A previously weak sibling-equivalence assertion was replaced with a direct equality assertion.
 
 Commits: `884165e`, `896afe3`. Runs #17/#18 were queued at documentation time; no success claim is made until their logs are checked.
+
+
+## Correction: history test fixture index (2026-12-19)
+
+The prior note attributing the failure to a defect in Godot's deep duplication was incorrect. Inspection of the fixture showed that index 0 is the property-registration history entry (initial value 1); the seeded proposal entry (value 2) is index 1. The assertion changed index 0 to 99 but expected index 0 to equal 2, so it failed even if clone isolation was correct. Run #17: 84 passed / 1 failed; Run #18: 84 passed / 2 failed after the sibling assertion was strengthened. The test now targets index 1. Recursive copying remains as an explicit implementation choice, but its necessity is not established by those failures. Run #19 is queued; await its logs.
