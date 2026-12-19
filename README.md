@@ -163,3 +163,8 @@ Important limitation: GDScript Callables can capture external state. This API is
 - This is not implemented or playtested. No Godot scene or simulation was added in this session.
 - Latest verified CI remains [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111): Godot 4.4.1, all workflow steps successful, **108 passed / 0 failed** in the decoded job log. Run #25 predates the new scenario/devlog documents and does not test them.
 - Next: implement a minimal deterministic vibration model and replayable player action/observation log; test transfer and misleading-cue variants before human playtesting.
+
+
+## Player-authored affordance evaluation
+- [Player-authored affordance test v1](experiments/exp-001/player-authored-affordance-test-v1.md)：The Listening Spanを単なる物理パズルと区別するため、明示目標あり/なしの比較実験を定義。未実装・未プレイテスト。
+- [Session 14 devlog](devlog/2026-12-19-session-14.md)：今回の調査、判断、未検証事項、次の実装ゲート。
