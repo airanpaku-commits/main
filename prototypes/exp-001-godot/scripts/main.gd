@@ -22,7 +22,8 @@ const VIBRATION_NODES := {
 	"weight": {"mass": 1.0, "stiffness": 100.0, "damping": 0.3},
 	"isolated": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
 }
-const NODE_LABELS := {
+const WEIGHT_CABLE_COUPLING := 0.8
+const NODE_LABELS :=
 	"metal": "金属片（振動源）",
 	"cable": "ケーブル",
 	"weight": "吊り下げ重り",
@@ -252,8 +253,8 @@ func _initialize_vibration_topology() -> void:
 		"weight": {"port_type": "vibration"},
 		"isolated": {"port_type": "vibration"}
 	})
-	vibration_graph.connect_nodes("metal", "cable", 0.8)
-	var weight_result: Dictionary = vibration_graph.connect_nodes("cable", "weight", 0.8)
+	vibration_graph.connect_nodes("metal", "cable", WEIGHT_CABLE_COUPLING)
+	var weight_result: Dictionary = vibration_graph.connect_nodes("cable", "weight", WEIGHT_CABLE_COUPLING)
 	weight_edge_id = str(weight_result.get("edge", {}).get("edge_id", ""))
 	weight_connected = bool(weight_result.get("valid", false))
 	_rebuild_vibration_edges()
@@ -266,7 +267,7 @@ func _on_toggle_weight_connection() -> void:
 			return
 		weight_connected = false
 	else:
-		var connected: Dictionary = vibration_graph.connect_nodes("cable", "weight")
+		var connected: Dictionary = vibration_graph.connect_nodes("cable", "weight", WEIGHT_CABLE_COUPLING)
 		if not bool(connected.get("valid", false)):
 			vibration_output.text = "接続できませんでした：" + str(connected.get("errors", []))
 			return
@@ -277,7 +278,7 @@ func _on_toggle_weight_connection() -> void:
 
 func _on_reset_vibration_connection() -> void:
 	if not weight_connected:
-		var connected: Dictionary = vibration_graph.connect_nodes("cable", "weight")
+		var connected: Dictionary = vibration_graph.connect_nodes("cable", "weight", WEIGHT_CABLE_COUPLING)
 		if bool(connected.get("valid", false)):
 			weight_edge_id = str(connected.get("edge", {}).get("edge_id", ""))
 			weight_connected = true
