@@ -198,3 +198,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 - [Run #36](https://github.com/airanpaku-commits/main/actions/runs/50470475930): Godot 4.4.1; all workflow steps succeeded; decoded job log confirms **130 passed / 0 failed** for code commit `5d9bf40`.
 - Added research on player empowerment and agency measurement. A new combination is not sufficient; the candidate use must create a persistent capability that enables further player-selected actions or goals.
 - Human discovery, transfer, player-authored use and fun remain untested. See [Session 17](devlog/2026-12-19-session-17.md).
+
+
+## 2026-12-19 — Player-controlled vibration input
+
+- Connected the deterministic strike adapter to the main scene. Players can strike the metal source and vary the input frequency; qualitative responses are shown for connected and disconnected nodes.
+- Session traces are currently held in memory only. The graph, connections, strike amplitude and observation threshold are authored; no human playtest or player-authored use is established.
+- [Run #38](https://github.com/airanpaku-commits/main/actions/runs/50475944704): Project Import, Main Scene Smoke Test and Domain Tests succeeded; decoded log confirms **130 passed / 0 failed** for code commit `d009c0e`.
+- See [Session 18](devlog/2026-12-19-session-18.md) and [prototype README](prototypes/exp-001-godot/README.md).
