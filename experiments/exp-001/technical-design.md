@@ -173,3 +173,10 @@ The prior note attributing the failure to a defect in Godot's deep duplication w
 ## Run #19 verified result (2026-12-19)
 
 [GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
+
+
+## Matched-trial runner (2026-12-19)
+
+The runner clones the frozen baseline once per arm and captures each arm's initial snapshot, property schema, revision, and history before executing its callback. The callback receives only its isolated WorldState; arm identity and evaluator answer data are kept in the outer harness record. The current test checks equal initial snapshots/schema, intervention-specific deltas, independent object identity, and no mutation of the source baseline.
+
+The runner currently accepts experimenter-supplied Callables. It is not an autonomous resolver boundary and must not be described as causal discovery. Next design gate: replace unrestricted callbacks with explicit intervention records and a constrained executor, then freeze hold-out cases and test that a resolver receives only public trial inputs.
