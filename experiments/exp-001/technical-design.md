@@ -416,3 +416,8 @@ Code commits: `00e689a`, `8bc3be1`, `7a2d21a`. Run #56 (ID 50529514075) was in p
 
 ### Run #56 failure and fix
 Run #56 failed (137 passed / 7 failed). The root cause was a GDScript parse error: Dictionary.has() expressions needed explicit `bool` typing. Cascading “propagate not found” errors followed because VibrationModel failed to load. A separate test-fixture error expected an endpoint to reject its second connection even though capacity is 2. Commits `9fd703e` and `cb3dfd1` explicitly type the flags and test the boundary correctly. Run #59 is queued; its outcome is not yet known.
+
+
+### Reciprocity regression diagnosis (2026-12-20)
+
+Run #61's decoded log showed that the two reverse-source failures were caused by a malformed test fixture, not yet evidence of an algorithm defect: the graph contained both A-B and A-C, while the vibration node dictionary contained only A and B. VibrationModel correctly rejected the graph because one endpoint was unknown. The test now removes the A-C capacity-test edge before invoking propagation, and the temporary diagnostic print has been removed. Commits: `d6d9417`, `7edde9f`. Run #61 remains failed (166 passed / 2 failed); the focused correction is pending a new CI result. See [Session 28](../../devlog/2026-12-20-session-28.md).
