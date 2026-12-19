@@ -135,3 +135,31 @@ Limit: this is a harness for controlled interventions, not a causal-discovery al
 ## Matched-trial runner CI result (2026-12-19)
 
 [GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
+
+
+## 2026-12-19 — Resolver-facing blind trial API
+
+### Question and hypothesis
+Can the trial harness reduce accidental answer/label leakage by exposing a resolver API that accepts only a cloned trial snapshot and that arm's public context, while keeping arm labels in the evaluator's outer result?
+
+### Decision
+Added `MatchedTrialRunner.run_blind()`. Unlike the original experimenter-supplied world-mutating Callables, this API invokes a candidate resolver with exactly two arguments: a deep-copied public snapshot and a deep-copied public context. The runner validates the returned proposal through `WorldState.apply_result()` and returns per-arm acceptance, resulting snapshot, revision, and history. It does not accept an answer key parameter.
+
+### Tests
+Added a deterministic test resolver for treatment, no-op control, and unrelated-property negative control. It checks that the resolver context has no `arm`, `expected_outcome`, or `answer_key` fields; the proposal is still validated; and the frozen baseline is unchanged.
+
+### Limitation
+This is an API-level separation, not a security sandbox. A GDScript Callable can capture external state in its closure, and callers supply the public contexts. The test only verifies the arguments passed by this runner; it does not prove that arbitrary resolver code cannot access globals, files, or hidden data. Do not use this as an adversarial isolation boundary.
+
+### Research rationale
+CausalGame (ICML 2026, PMLR 306) evaluates active experiment design under hidden confounding, selection bias, and noisy measurement, and reports that tested frontier LLMs did not reliably recover required causal relations. CausaLab (2026-05-25) further separates predictive task accuracy from recovery of the underlying mechanism. These findings support evaluating evidence and mechanism separately from output success.
+
+Sources:
+- https://proceedings.mlr.press/v306/chen26l.html
+- https://arxiv.org/abs/2605.26029
+
+### CI
+The latest verified prior run remains [Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), whose job log reports 97 passed / 0 failed. New code commits `0f1c423` and `20147de` were pushed after Run #21. Their CI result is pending at the time of this record; no new test count is claimed.
+
+### Next step
+Inspect the new CI logs. If successful, freeze versioned hold-out scenario IDs and hash evaluator-only answer records. Then evaluate a documented property-only baseline. Do not claim secure resolver isolation or causal discovery from this interface alone.
