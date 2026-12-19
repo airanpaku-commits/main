@@ -104,3 +104,7 @@ The player-facing cable interaction is blocked on a topology correction: one phy
 The isolated topology now represents one ordinary physical attachment as one undirected edge with endpoints `a` and `b`. Reversing endpoint order is a duplicate, not a second connection. Capacity is counted per physical endpoint. The vibration model traverses physical edges from either endpoint. Legacy `from/to` directed input remains supported for older routing fixtures only.
 
 Reverse-source, duplicate endpoint-order, endpoint-capacity and disconnect-both-directions regression assertions have been added. Run #56 was in progress at the time of this update; no CI result is claimed yet. The graph remains disconnected from player input. No cable-end controller or human playtest is implemented.
+
+
+### CI correction status
+Run #56 failed (137 passed / 7 failed) due to the GDScript inferred-boolean parse error and an incorrect capacity-boundary assertion. Fixes are in `9fd703e` and `cb3dfd1`. Run #59 is queued; no successful result is claimed yet.
