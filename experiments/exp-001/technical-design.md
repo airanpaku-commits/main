@@ -359,3 +359,12 @@ The current prototype is not ready to run the protocol. It has no player goal ca
 ## Current capability audit — 2026-12-19
 
 The [current capability audit](current-capability-audit.md) tested the existing action vocabulary against candidate player-authored goals. The current single cable-to-weight edge toggle supports a goal and its inverse, but those are not materially different uses; selective routing to another target and reusable multi-purpose routing are not expressible. This is a negative feasibility result. Do not add free-text goal capture as if it creates capability. The next candidate is a generic connect/disconnect operation over compatible exposed nodes, but only after specifying edge identity, compatibility, capacity, and counterfactual tests. Do not add target-specific rules or direct player editing of hidden response parameters.
+
+
+## Generic topology operation design gate (2026-12-20)
+
+The [generic topology operation specification](generic-topology-operation-spec.md) defines the next candidate capability without implementing it. The proposed player vocabulary is limited to directed `connect(source_node_id, target_node_id)` and `disconnect(edge_id)`. Edges have stable graph-owned identities; generic port compatibility and uniform incoming/outgoing capacity constraints apply. The operations cannot edit hidden physical parameters or goal outcomes.
+
+The scripted fixture uses one source and three compatible receivers. Goal 1 requires S→A; Goal 2 requires S→A and S→C while B remains silent. Both must be achieved by the same generic operations and propagation law. Tests must include edge-removal counterfactuals, unrelated-target negative controls, stable identity, and invalid-operation atomicity.
+
+This remains a specification, not an implementation or evidence of novelty. Capacity 2 is provisional. A graph editor alone is not a new player experience.
