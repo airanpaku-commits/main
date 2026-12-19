@@ -403,3 +403,12 @@ A source review found a mismatch before player-facing integration: `TopologyGrap
 The [reciprocity audit](reciprocity-audit.md) supersedes the earlier directed physical-cable mapping. Before spatial interaction work, represent one physical attachment as one undirected edge with one stable identity and symmetric graph traversal. Keep non-reciprocal behavior as a later explicit component model, not as an accidental property of edge ordering.
 
 This is a design correction only. The existing directed graph and its CI tests remain intact until the replacement contract and regression tests are ready. The prior 160-test run does not validate reciprocity.
+
+
+## Undirected physical connection implementation (2026-12-20)
+
+The earlier directed-edge contract is superseded for the passive-cable experiment. TopologyGraph now stores one physical attachment as one undirected edge with endpoints `a` and `b`, one stable ID and one coupling value. Reversing endpoint order is a duplicate; endpoint capacity counts incident physical connections.
+
+VibrationModel traverses `a/b` physical edges symmetrically. Legacy `from/to` input remains supported for directed-routing fixtures only; the physical topology API does not create directed edges. Regression assertions cover reverse-source propagation, reversed duplicate attachment, stable single identity, endpoint capacity and disconnection in both directions. Existing two-goal fixtures use undirected edges.
+
+Code commits: `00e689a`, `8bc3be1`, `7a2d21a`. Run #56 (ID 50529514075) was in progress at the time of this record; no successful test count is claimed. See Session 28. This remains a graph-level approximation, not a full mechanical wave or transfer-function model.
