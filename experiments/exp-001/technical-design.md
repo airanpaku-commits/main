@@ -433,3 +433,7 @@ This closes a real integration gap, but does not yet implement spatial endpoints
 
 ### Coupling compatibility
 The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.connect_nodes()`. The graph validates coupling in [0,1]; its default remains 1.0 for callers that do not specify a value. This avoids accidentally changing the Listening Span's prior attenuation while migrating from directed literals to physical graph edges.
+
+
+### Runtime integration verification — 2026-12-20
+The main scene now uses the physical graph contract rather than directed literal edges. Run #69 for commit `5a3e3ad` completed successfully with Godot 4.4.1 and **174 passed / 0 failed**, confirmed in the decoded job log; all workflow steps succeeded. This includes scene instantiation, physical-edge shape, disconnect/reconnect, fresh edge identity and preservation of the prior 0.8 coupling. Later documentation-only commits are not covered by Run #69. The main scene still uses a pre-authored toggle; player-selected spatial endpoints are the next interaction design gate.
