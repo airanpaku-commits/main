@@ -1,7 +1,7 @@
 # Generic topology operation specification (design gate)
 
 ## Status
-Runtime prototype and deterministic unit tests added on 2026-12-20. GitHub Actions verification is pending; no successful test count is claimed yet. The operations are not connected to player input, and no human playtest has been run.
+Runtime prototype and deterministic unit tests added on 2026-12-20. [GitHub Actions Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) verifies the code/test commit: job success, Godot 4.4.1, 160 passed / 0 failed in the decoded log. Later documentation commits are not part of that run. The operations are not connected to player input, and no human playtest has been run.
 
 ## Question
 What is the smallest player-controlled structural operation that expands the Listening Span beyond its single authored edge toggle without becoming a general-purpose editor or encoding goal-specific recipes?
@@ -106,7 +106,7 @@ The domain test runner now includes:
 - unrelated-target negative control;
 - prerequisite-edge removal counterfactuals.
 
-The capability fixture uses the same generic operations and propagation law. It is transparent test code, not player evidence. CI lookup for the latest implementation commit returned no workflow run; test execution is pending.
+The capability fixture uses the same generic operations and propagation law. It is transparent test code, not player evidence. [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) completed successfully for code/test commit `251730e`; decoded job log confirms 160 passed / 0 failed. Subsequent documentation-only commits were not covered.
 
 ### Implementation limitations discovered
 - The graph is not integrated into the main scene or input controls.
