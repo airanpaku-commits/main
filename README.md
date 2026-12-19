@@ -120,3 +120,8 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 - Added domain tests for identical starting conditions, independent world instances, treatment-only candidate-property change, unrelated negative-control change, and frozen-baseline isolation.
 - This runner executes supplied Callables; it does not discover causes, decide which interventions are valid, or receive/withhold a hidden answer key on behalf of an AI resolver. No resolver is called from this API.
 - CI for the new commits is pending verification. Do not infer test success from earlier Run #19.
+
+
+## Matched-trial runner CI result (2026-12-19)
+
+[GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
