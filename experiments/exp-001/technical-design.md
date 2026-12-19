@@ -421,3 +421,11 @@ Run #56 failed (137 passed / 7 failed). The root cause was a GDScript parse erro
 ### Reciprocity regression diagnosis (2026-12-20)
 
 Run #61's decoded log showed that the two reverse-source failures were caused by a malformed test fixture, not yet evidence of an algorithm defect: the graph contained both A-B and A-C, while the vibration node dictionary contained only A and B. VibrationModel correctly rejected the graph because one endpoint was unknown. The test now removes the A-C capacity-test edge before invoking propagation, and the temporary diagnostic print has been removed. Commits: `d6d9417`, `7edde9f`. Run #61 remains failed (166 passed / 2 failed); the focused correction is pending a new CI result. See [Session 28](../../devlog/2026-12-20-session-28.md).
+
+## Runtime integration correction — 2026-12-20
+
+Source inspection after Run #63 exposed a gap between the domain tests and the actual player-facing scene: `TopologyGraph` had been converted to undirected physical edges, but `main.gd` still built `VIBRATION_EDGES` as legacy directed `from/to` dictionaries. The reciprocal tests therefore validated the graph/model contract but did not validate the scene's live data path.
+
+Decision: the main scene must obtain its vibration edges from a persistent `TopologyGraph` instance. The existing cable toggle now calls `disconnect_edge(edge_id)` / `connect_nodes(...)`, then passes `snapshot().edges` to `VibrationExperiment`. Scene integration tests inspect the instantiated main scene, verify only `{a,b}` physical edges are passed, toggle the attachment off/on, and check that a reconnected edge receives a new identity.
+
+This closes a real integration gap, but does not yet implement spatial endpoints, player drag/attach interaction, dynamic object placement, or player-created goals. The current button is still a developer-authored toggle. It is not evidence of a new player experience.
