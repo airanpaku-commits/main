@@ -48,13 +48,14 @@ func _run_tests() -> void:
 
 
 func _test_physical_connection_is_reciprocal_and_single_identity() -> void:
-	var graph = TopologyGraph.new({"A": {"port_type": "vibration"}, "B": {"port_type": "vibration"}, "C": {"port_type": "vibration"}})
+	var graph = TopologyGraph.new({"A": {"port_type": "vibration"}, "B": {"port_type": "vibration"}, "C": {"port_type": "vibration"}, "D": {"port_type": "vibration"}})
 	var created: Dictionary = graph.connect_nodes("A", "B")
 	var duplicate_reverse: Dictionary = graph.connect_nodes("B", "A")
 	_check(created.get("valid", false), "physical edge is created")
 	_check(not duplicate_reverse.get("valid", true), "reverse endpoint order is the same physical edge")
 	_check(graph.edges.size() == 1 and graph.edges[0].has("a") and graph.edges[0].has("b"), "physical connection has one identity and two endpoints")
-	_check(not graph.connect_nodes("A", "C").get("valid", true), "capacity counts physical connections at endpoints")
+	_check(graph.connect_nodes("A", "C").get("valid", false), "endpoint accepts its second physical connection")
+	_check(not graph.connect_nodes("A", "D").get("valid", true), "capacity counts physical connections at endpoints")
 	var nodes := {"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}, "B": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}}
 	var from_a: Dictionary = VibrationModel.propagate(nodes, graph.edges, "A", 1.0, 1.591549)
 	var from_b: Dictionary = VibrationModel.propagate(nodes, graph.edges, "B", 1.0, 1.591549)
