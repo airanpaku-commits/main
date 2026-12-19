@@ -224,3 +224,12 @@ Sources were reviewed at abstract/article level and were not reproduced. The obs
 
 - [Player-authored affordances, curiosity, and causal transfer](player-authored-affordances-and-causal-transfer.md)：empowerment、LLMによる物語上の創発、好奇心とフィードバック設計の研究を比較し、行動可能性拡張を独立評価軸として提案。
 - 今回は公開要旨・研究ページを確認した範囲。全文再解析・再現実験・人間プレイテストは未実施。
+
+
+## 2026-12-20 — Player-created goals and diegetic affordances
+
+- Added [Diegetic topology interaction design gate](../experiments/exp-001/diegetic-topology-interaction.md).
+- Reviewed Todd et al., [Novel Goal Creation and Evaluation in Open-Ended Games](https://escholarship.org/uc/item/02p8r395) (2025), which studies human-generated Minecraft goals and considers familiarity, concreteness, and complexity. This cautions against treating raw action-space size as a proxy for meaningful player-authored goals.
+- Also rechecked [Goals as reward-producing programs](https://www.nature.com/articles/s42256-025-00981-4) (2025-02-21) and [People use fast and flat simulation to reason about new games](https://www.nature.com/articles/s41586-026-10722-1) (2026-07-15). Together they motivate executable goal evaluation and legible mechanics that novices can mentally simulate.
+- Decision: test a tangible loose-cable-end attachment interaction rather than a graph editor, target-specific buttons, AI-generated rules, or free-text goal generation.
+- No interaction code or human data exists yet. This is a design hypothesis; the papers were not reproduced.
