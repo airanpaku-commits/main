@@ -20,6 +20,7 @@ func _run_tests() -> void:
 	_test_world_deep_clone_preserves_baseline_and_isolation()
 	_test_matched_trial_runner_isolates_intervention_arms()
 	_test_blind_resolver_receives_only_public_trial_inputs()
+	_test_blind_runner_rejects_evaluator_fields()
 	_test_invalid_change_is_atomic()
 	_test_rejects_invalid_values()
 	_test_rejects_duplicate_property_changes()
@@ -289,9 +290,9 @@ func _test_blind_resolver_receives_only_public_trial_inputs() -> void:
 	var baseline := WorldState.new()
 	_check(baseline.register_property("wood", "heat_level", {"type": TYPE_BOOL}, false), "blind trial baseline registers candidate state")
 	var contexts := {
-		"treatment": {"target": "wood", "property": "heat_level", "value": true},
-		"control": {"target": "wood", "property": "", "value": false},
-		"negative_control": {"target": "wood", "property": "wet", "value": true}
+		"treatment": {"observations": {"target": "wood", "property": "heat_level", "value": true}, "available_primitives": ["set_property"]},
+		"control": {"observations": {"target": "wood", "property": "", "value": false}, "available_primitives": ["set_property"]},
+		"negative_control": {"observations": {"target": "wood", "property": "wet", "value": true}, "available_primitives": ["set_property"]}
 	}
 	var result := MatchedTrialRunner.run_blind(baseline, Callable(self, "_blind_resolver"), contexts)
 	_check(result.get("valid", false), "blind runner executes three public-context arms")
@@ -306,11 +307,22 @@ func _test_blind_resolver_receives_only_public_trial_inputs() -> void:
 	_check(not _last_blind_context.has("arm") and not _last_blind_context.has("expected_outcome") and not _last_blind_context.has("answer_key"), "resolver context excludes evaluator labels and answer keys")
 	_check(not baseline.objects["wood"]["heat_level"], "blind trials leave frozen baseline unchanged")
 
+func _test_blind_runner_rejects_evaluator_fields() -> void:
+	var baseline := WorldState.new()
+	var contexts := {
+		"treatment": {"observations": {}, "available_primitives": [], "answer_key": {"outcome": true}},
+		"control": {"observations": {}, "available_primitives": []},
+		"negative_control": {"observations": {}, "available_primitives": []}
+	}
+	var result := MatchedTrialRunner.run_blind(baseline, Callable(self, "_blind_resolver"), contexts)
+	_check(not result.get("valid", false), "blind runner rejects evaluator-only fields in public context")
+
 func _blind_resolver(snapshot: Dictionary, public_context: Dictionary) -> Dictionary:
 	_last_blind_context = public_context.duplicate(true)
+	var observations: Dictionary = public_context["observations"]
 	var changes: Array = []
-	if not str(public_context.get("property", "")).is_empty():
-		changes.append({"object_id": public_context["target"], "property": public_context["property"], "value": public_context["value"]})
+	if not str(observations.get("property", "")).is_empty():
+		changes.append({"object_id": observations["target"], "property": observations["property"], "value": observations["value"]})
 	return _proposal_at_revision(snapshot["__revision"], "blind candidate", changes)
 
 func _apply_trial_property(world: WorldState, property_name: String, value: Variant) -> bool:
