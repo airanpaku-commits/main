@@ -221,3 +221,8 @@ Important limitation: GDScript Callables can capture external state. This API is
 
 - [Current capability audit](experiments/exp-001/current-capability-audit.md): the existing single cable-to-weight toggle supports only one authored route and its inverse. It cannot express materially different multi-target or reusable routing goals. Free-text goal capture alone would not close this gap.
 - The latest commit on main at this inspection is `9927d38aaba2a1b94ed7ec34582eba52bacc7540`. The latest Actions run available through the connected Actions lookup remains [Run #41](https://github.com/airanpaku-commits/main/actions/runs/50481688813), targeting code commit `b84072c`. Its job log confirms **134 passed / 0 failed**. No run was returned for the current documentation-only HEAD; do not treat Run #41 as verification of later commits.
+
+
+## Next design gate (2026-12-20)
+
+- [Generic topology operation specification](experiments/exp-001/generic-topology-operation-spec.md) defines the smallest proposed connect/disconnect vocabulary and a scripted two-goal capability fixture. It is design-only; current gameplay code and CI test counts are unchanged.
