@@ -207,3 +207,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Session traces are currently held in memory only. The graph, connections, strike amplitude and observation threshold are authored; no human playtest or player-authored use is established.
 - [Run #38](https://github.com/airanpaku-commits/main/actions/runs/50475944704): Project Import, Main Scene Smoke Test and Domain Tests succeeded; decoded log confirms **130 passed / 0 failed** for code commit `d009c0e`.
 - See [Session 18](devlog/2026-12-19-session-18.md) and [prototype README](prototypes/exp-001-godot/README.md).
+
+
+## 現在の検証状況（2026-12-19 22:23 JST）
+
+- 最新のActions runとして確認できたものは [Run #41](https://github.com/airanpaku-commits/main/actions/runs/50481688813)。コードコミット `b84072c661ef9eb76bbf6ddede446da06a7b67bb` を対象とし、job `test` と全stepがcompleted/success。実際のjobログでGodot 4.4.1、**134 passed / 0 failed** を確認。
+- Run #41より後の文書コミット（用語辞書、Session 21研究ノート、Session 22プレイヤー目標プロトコルを含む）は、確認時点で後続Actions runがなく、CI未確認。コード変更は行っていない。
+- [Player-authored goal protocol](experiments/exp-001/player-authored-goal-protocol.md) は設計案のみ。現在のプロトタイプはプレイヤー目標入力、自由なトポロジー構築、参加者トレース永続化、評価者専用結果保管を備えておらず、同プロトコルを実行できない。
+- 人間によるプレイテスト、因果理解、未知配置への転移、プレイヤー価値は未確認。
