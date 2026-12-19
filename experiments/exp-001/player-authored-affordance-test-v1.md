@@ -89,3 +89,12 @@ The first prototype should be small enough that every state transition can be in
 ## Current result
 
 No implementation, scripted trace, or human playtest was performed for this proposal. This document changes the experiment's evaluation gate only. No claim of novelty, discoverability, or fun is made.
+
+
+## Addendum — capability expansion and player empowerment (2026-12-19)
+
+A candidate player-authored use must be evaluated by what it enables next, not just by whether it creates a new state or succeeds once. Add separate measures for capability delta (new actions/goals available after the use), future option value (whether it enables further player-selected experiments), semantic legibility (whether the player can explain the capability), persistence/reproducibility, and player-authored intent. Do not collapse these into one score.
+
+This distinction is motivated by research on 29,493 Little Alchemy 2 players, which reports exploration driven partly by objects that empower further creation ([study](https://pubmed.ncbi.nlm.nih.gov/37488401/)). This is also a warning: merely adding another combination or recipe is not sufficient differentiation. See [player empowerment and agency measurement](../../research/player-empowerment-and-agency-measurement.md).
+
+The open-ended condition must also be monitored for aimlessness and overload. Removing a prescribed goal is not itself evidence of increased agency or enjoyment.
