@@ -19,6 +19,7 @@ func _run_tests() -> void:
 	_test_snapshot_is_deep_copy()
 	_test_world_deep_clone_preserves_baseline_and_isolation()
 	_test_matched_trial_runner_isolates_intervention_arms()
+	_test_blind_resolver_receives_only_public_trial_inputs()
 	_test_invalid_change_is_atomic()
 	_test_rejects_invalid_values()
 	_test_rejects_duplicate_property_changes()
@@ -281,6 +282,36 @@ func _test_matched_trial_runner_isolates_intervention_arms() -> void:
 	_check(negative.objects["wood"]["wet"], "negative control changes only the unrelated property")
 	_check(baseline.objects["wood"]["heat_level"] == 0 and not baseline.objects["wood"]["wet"], "trial interventions do not mutate the frozen baseline")
 	_check(treatment != control and control != negative, "trial arms retain independent world instances")
+
+var _last_blind_context: Dictionary = {}
+
+func _test_blind_resolver_receives_only_public_trial_inputs() -> void:
+	var baseline := WorldState.new()
+	_check(baseline.register_property("wood", "heat_level", {"type": TYPE_BOOL}, false), "blind trial baseline registers candidate state")
+	var contexts := {
+		"treatment": {"target": "wood", "property": "heat_level", "value": true},
+		"control": {"target": "wood", "property": "", "value": false},
+		"negative_control": {"target": "wood", "property": "wet", "value": true}
+	}
+	var result := MatchedTrialRunner.run_blind(baseline, Callable(self, "_blind_resolver"), contexts)
+	_check(result.get("valid", false), "blind runner executes three public-context arms")
+	if not result.get("valid", false):
+		return
+	_check(result["arms"]["treatment"]["accepted"], "blind treatment proposal is validated and applied")
+	_check(result["arms"]["control"]["accepted"], "blind control no-op proposal is accepted")
+	_check(result["arms"]["negative_control"]["accepted"], "blind negative-control proposal is validated and applied")
+	_check(result["arms"]["treatment"]["result_snapshot"]["wood"]["heat_level"], "blind treatment changes the candidate state")
+	_check(not result["arms"]["control"]["result_snapshot"]["wood"]["heat_level"], "blind control retains candidate state")
+	_check(result["arms"]["negative_control"]["result_snapshot"]["wood"]["wet"], "blind negative control changes unrelated state")
+	_check(not _last_blind_context.has("arm") and not _last_blind_context.has("expected_outcome") and not _last_blind_context.has("answer_key"), "resolver context excludes evaluator labels and answer keys")
+	_check(not baseline.objects["wood"]["heat_level"], "blind trials leave frozen baseline unchanged")
+
+func _blind_resolver(snapshot: Dictionary, public_context: Dictionary) -> Dictionary:
+	_last_blind_context = public_context.duplicate(true)
+	var changes: Array = []
+	if not str(public_context.get("property", "")).is_empty():
+		changes.append({"object_id": public_context["target"], "property": public_context["property"], "value": public_context["value"]})
+	return _proposal_at_revision(snapshot["__revision"], "blind candidate", changes)
 
 func _apply_trial_property(world: WorldState, property_name: String, value: Variant) -> bool:
 	return world.apply_result(_proposal_at_revision(world.revision, "trial intervention", [
