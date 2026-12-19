@@ -125,3 +125,10 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 ## Matched-trial runner CI result (2026-12-19)
 
 [GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
+
+
+## 2026-12-19 — Resolver-facing blind trial API
+
+Added `MatchedTrialRunner.run_blind()` and a deterministic test resolver. The resolver receives a trial snapshot and public context, not the arm label or an answer-key parameter. The returned proposal is passed through the normal WorldState validator. This is intended to make accidental leakage less likely and the call contract auditable.
+
+Important limitation: GDScript Callables can capture external state. This API is not a sandbox and does not guarantee isolation from malicious or careless resolver code. New commits `0f1c423` and `20147de` have been pushed; CI has not yet been verified. Previous verified Run #21 remains 97 passed / 0 failed, but predates these changes.
