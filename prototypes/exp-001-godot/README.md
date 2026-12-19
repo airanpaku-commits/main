@@ -114,3 +114,7 @@ Run #56 failed (137 passed / 7 failed) due to the GDScript inferred-boolean pars
 The Listening Span runtime now constructs its cable network through `TopologyGraph` rather than hard-coded directed `from/to` edge dictionaries. The metal–cable and cable–weight attachments are represented as undirected physical edges with graph-owned identities. The existing connect/disconnect UI action removes and recreates the cable–weight edge through the graph API, and `VibrationModel` receives the graph snapshot. This removes the previous mismatch where the game scene taught one-way transmission despite the physical cable design.
 
 The scene-start test now exercises the actual main scene instance: it checks the two physical edges, verifies that the runtime edge data is undirected, toggles the cable off/on, and verifies that reconnection receives a fresh edge identity. This remains a button-driven prototype, not diegetic cable-end manipulation or a human-tested experience. The physical model is still a deterministic signal approximation, not a full mechanical solver.
+
+
+### Coupling compatibility
+The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.connect_nodes()`. The graph validates coupling in [0,1]; its default remains 1.0 for callers that do not specify a value. This avoids accidentally changing the Listening Span's prior attenuation while migrating from directed literals to physical graph edges.
