@@ -395,3 +395,4 @@ func _test_vibration_model_rejects_invalid_inputs() -> void:
 	_check(not invalid_node["valid"], "non-positive mass is rejected")
 	_check(not unknown_source["valid"], "unknown source is rejected")
 	_check(not invalid_edge["valid"], "edge references to missing nodes are rejected")
+	_check(is_equal_approx(VibrationModel.natural_frequency({"mass": 1.0, "stiffness": 39.4784}), 1.0), "natural frequency is derived from mass and stiffness")
