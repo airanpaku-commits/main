@@ -363,3 +363,9 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 ## Generic topology operation specification (2026-12-20)
 
 [Generic topology operation specification](generic-topology-operation-spec.md) defines a constrained connect/disconnect vocabulary and a scripted two-goal capability fixture. It is design-only: no runtime operation, automated test, or human playtest has been added. The fixture is intended to reject target-specific recipes and require prerequisite-removal counterfactuals.
+
+## Generic topology graph implementation (2026-12-20)
+
+Implemented an isolated `TopologyGraph` data structure and deterministic tests for generic directed connect/disconnect operations. The tests cover stable edge IDs, port compatibility, uniform in/out capacity, invalid-operation atomicity, two distinct scripted goal structures, an unrelated-target negative control, and prerequisite-edge removal counterfactuals.
+
+This is a code-level capability fixture only. The graph is not wired into the player scene, and the scripted tests do not establish player-authored goals, discovery, transfer, novelty, or enjoyment. CI for the implementation commits is pending; no test count is claimed.
