@@ -71,3 +71,8 @@ This measures forecast agreement only. It does not establish causal understandin
 ## Capability audit (2026-12-19)
 
 The current action vocabulary was audited against multiple candidate goals. The one cable-to-weight toggle supports only the same binary path and its inverse; arbitrary target selection and reusable multi-path construction are unavailable. No source code changed in this audit. See [current capability audit](../../experiments/exp-001/current-capability-audit.md). The prototype remains a constrained signal puzzle substrate, not evidence of player-authored affordance expansion.
+
+
+## Proposed generic topology operation (2026-12-20)
+
+The next candidate is specified in [generic topology operation specification](../../experiments/exp-001/generic-topology-operation-spec.md). The current prototype still has only its authored edge toggle. Generic connect/disconnect, stable edge IDs, capacity validation, and the two-goal capability tests are not implemented.
