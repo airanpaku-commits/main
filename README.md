@@ -288,3 +288,9 @@ Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a 
 ## Latest verified CI — 2026-12-20
 - [Run #77](https://github.com/airanpaku-commits/main/actions/runs/50548244899), commit `dfd62a4`: success; Godot 4.4.1; **176 passed / 0 failed** from decoded job log; all workflow steps succeeded.
 - Current HEAD `a532dce` adds only devlog, technical-design and root README records after #77. No runtime code or prototype files changed after the verified run.
+
+
+## Spatial interaction design audit — 2026-12-20
+- Session 31 found that the generic graph connects whole nodes, while the planned diegetic interaction selects individual cable ends and contact ports. A controller-side occupancy map would duplicate graph rules and conceal this mismatch.
+- Decision: specify explicit port identities and component-internal cable transmission before implementing drag/drop. No runtime code or tests changed in this audit.
+- Run #77 is verified at Godot 4.4.1, 176 passed / 0 failed, from its decoded job log; it targets dfd62a4, not current HEAD. Commit-scoped lookup for current HEAD returned no run; repository-wide latest-run enumeration is unavailable through the connected GitHub interface.
