@@ -266,3 +266,7 @@ Important limitation: GDScript Callables can capture external state. This API is
 ## Runtime coupling regression — 2026-12-20
 
 A source audit found that the initial scene connections explicitly used coupling 0.8, but reconnect and reset called `connect_nodes()` without the optional coupling argument, silently falling back to 1.0. The prior 174-test suite asserted initial values but not transition values. The runtime now uses one named `WEIGHT_CABLE_COUPLING = 0.8` constant for initial construction, reconnect, and reset. Scene tests assert 0.8 after reconnect and baseline reset. Commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were in progress at the latest check; no result is claimed. See [Session 30](devlog/2026-12-20-session-30.md).
+
+
+## CI correction note — 2026-12-20
+Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a GDScript parse error caused by a missing opening brace in the `NODE_LABELS` dictionary after the coupling-constant edit; two main-scene assertions failed as a consequence. Corrected in `d86e400`. Run #75 had passed import and smoke test, with Domain Tests still running at the latest check. No final count is claimed.

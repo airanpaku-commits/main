@@ -130,3 +130,7 @@ The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.con
 ## Runtime coupling regression (2026-12-20)
 
 The initial physical edges used coupling 0.8, but reconnect and reset accidentally used the graph default 1.0. The scene now uses one named 0.8 constant for all creation paths. The main-scene test checks coupling after reconnect and after reset-to-baseline. Commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were in progress when this was recorded; no result is claimed yet. See [Session 30](../../devlog/2026-12-20-session-30.md).
+
+
+### CI correction record — 2026-12-20
+Runs #72 and #73 failed (**167 passed / 2 failed**) because the previous edit accidentally removed the opening brace from the `NODE_LABELS` dictionary in `main.gd`. This caused a script parse error and two downstream scene-test failures. Corrected in commit `d86e400`. Run #75 was still executing Domain Tests at the latest check; no success is claimed yet. Run #74 targets the preceding malformed revision.
