@@ -189,3 +189,32 @@ The repository is public, so answer keys committed here cannot be secret. A hash
 
 ### Limitations
 This review used public abstracts/project pages and did not reproduce either benchmark. These studies do not show that the current Godot prototype discovers mechanics or produces enjoyable player experiences.
+
+
+## 2026-12-19 — Player-facing discovery and playtestability
+
+### GUI Agents for Continual Game Generation
+- https://aclanthology.org/2026.findings-emnlp.1100/
+- PlaytestArena is described as 200 browser-based game-generation tasks across eight genres, paired with expected in-play behavior rubrics and an independent GUI judge. Play2Code uses a rubric-blind GUI playtester to produce gameplay traces and feedback.
+- Relevance: a runnable artifact is not necessarily playable or successful. The prototype needs a player/action/observation loop and evaluation based on actual play.
+
+### Providing Rapid Design Feedback for 3D Obstacle Course Games Using Constrained Solvability Queries
+- https://automaton-media.com/articles/newsjp/20261209-483610/ (reported 2026-12-09; secondary coverage of SIGGRAPH Asia research)
+- The report describes constrained search over routes in 3D obstacle courses, including discovery of unintended shortcuts and design feedback from those paths.
+- Relevance: evaluate the action possibilities a world affords, including unintended routes, rather than only checking intended state transitions.
+
+### Player Discretion is Advised: Designing for Rule-Changing Play
+- https://hcirxiv.org/2026.chi.1426/ (CHI 2026)
+- The paper identifies design themes around opening up rules/parameters, surfacing internal rules, and leaving room for internal goals so players can author their own play practices.
+- Relevance: player agency and authorship may be a more direct route to the project goal than AI-generated rules alone.
+
+### People use fast and flat simulation to reason about new games
+- https://www.nature.com/articles/s41586-026-10722-1
+- The paper reports studies with over 1,000 participants and 121 two-player strategic board games, studying how novices reason about unfamiliar games.
+- Relevance: human first-play behavior is required evidence; machine solvability cannot substitute for player discoverability.
+
+### Resulting design decision
+A small deterministic room, "The Listening Span", will test whether qualitative vibration cues support a player-generated hypothesis, prediction on a different arrangement, and downstream route creation. This is a design hypothesis only; no scene or human study exists yet. See [Micro-scenario 001](../experiments/exp-001/micro-scenario-001-listening-span.md) and [session devlog](../devlog/2026-12-19-session-13.md).
+
+### Limitations
+Sources were reviewed at abstract/article level and were not reproduced. The obstacle-course item is secondary coverage. No claim is made that this prototype's proposed experience is unprecedented or validated.
