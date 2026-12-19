@@ -302,3 +302,8 @@ Tests cover multi-hop connected transmission, disconnected nodes, attenuation, d
 Several earlier commits exposed parse errors and misleading 108/0 summaries because script-load errors did not reliably fail the old test step. Those attempts are documented in Session 16 and the technical design; they are not treated as passing vibration tests.
 
 No player-facing scene, action-observation replay, human playtest, novel use, or transfer result exists yet. Next: connect one minimal player action to this model and record deterministic action/observation/result traces, then test matched interventions and a hold-out arrangement.
+
+
+## Replayable vibration action trace (2026-12-19)
+
+A minimal `VibrationExperiment` adapter now converts a strike into an ordered action/observation trace. Automated assertions cover ordering, multi-hop reachability, disconnected-node exclusion, deterministic replay, and invalid-input rejection. The adapter is not yet connected to player input or a scene, and it does not demonstrate discovery, transfer, or player-authored uses. See the prototype README and Session 17 devlog for the verified CI result and limitations.
