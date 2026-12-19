@@ -113,3 +113,10 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 ## Run #19 verified result (2026-12-19)
 
 [GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
+
+
+## 2026-12-19 — Matched-trial runner added
+- Added `MatchedTrialRunner` to clone one frozen baseline into treatment, control, and negative-control worlds and capture each arm's initial snapshot, schema, revision, history, and intervention outcome.
+- Added domain tests for identical starting conditions, independent world instances, treatment-only candidate-property change, unrelated negative-control change, and frozen-baseline isolation.
+- This runner executes supplied Callables; it does not discover causes, decide which interventions are valid, or receive/withhold a hidden answer key on behalf of an AI resolver. No resolver is called from this API.
+- CI for the new commits is pending verification. Do not infer test success from earlier Run #19.
