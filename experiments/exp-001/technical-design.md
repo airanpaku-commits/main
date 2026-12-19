@@ -347,3 +347,10 @@ Research context: a 2026 systematic review of 79 game-agency papers reports inco
 現在のThe Listening Spanではグラフと一つの接続トグルが事前定義されており、プレイヤーによる構造創出はできない。次は、固定目標の達成だけでなく、発見した伝播関係を使ってプレイヤーが自分で設定した異なる目標を成立させられるかを観察する。これは設計案であり、実装・プレイテスト済みではない。
 
 研究上の背景と限界は[Player-authored affordances and causal transfer](../../research/player-authored-affordances-and-causal-transfer.md)を参照。
+
+
+## Player-authored goal experiment gate (2026-12-19)
+
+The proposed [player-authored goal protocol](player-authored-goal-protocol.md) separates six evidence categories: goal authorship, mechanical reachability, player execution, causal explanation, hold-out transfer, and subjective player value. These must not be collapsed into a single success score.
+
+The current prototype is not ready to run the protocol. It has no player goal capture, only one authored topology toggle, no participant-trial persistence, and no evaluator-only expected-outcome store. The next implementation should be limited to free-text goal capture and snapshot-bound trace persistence only after confirming that at least two distinct goals can be evaluated using the existing generic action vocabulary. If that cannot be shown, record the limitation rather than adding goal-specific recipes or AI-generated mechanics.
