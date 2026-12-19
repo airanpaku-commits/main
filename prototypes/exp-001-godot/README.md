@@ -118,3 +118,10 @@ The scene-start test now exercises the actual main scene instance: it checks the
 
 ### Coupling compatibility
 The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.connect_nodes()`. The graph validates coupling in [0,1]; its default remains 1.0 for callers that do not specify a value. This avoids accidentally changing the Listening Span's prior attenuation while migrating from directed literals to physical graph edges.
+
+
+
+### Runtime integration CI result — 2026-12-20
+- Run #65, commit `d4a6a3b`, verified the scene integration with **173 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
+- Run #69, commit `5a3e3ad`, verified explicit coupling compatibility and the scene assertion with **174 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
+- Run #70 targets a later documentation commit and was still running at the latest check. Do not infer its outcome from #69.
