@@ -76,3 +76,9 @@ The current action vocabulary was audited against multiple candidate goals. The 
 ## Proposed generic topology operation (2026-12-20)
 
 The next candidate is specified in [generic topology operation specification](../../experiments/exp-001/generic-topology-operation-spec.md). The current prototype still has only its authored edge toggle. Generic connect/disconnect, stable edge IDs, capacity validation, and the two-goal capability tests are not implemented.
+
+## Generic topology graph (2026-12-20)
+
+`scripts/topology_graph.gd` now provides a generic directed graph API for compatible nodes. It supports `connect_nodes(source, target)` and `disconnect_edge(edge_id)`, with stable graph-owned edge IDs, uniform incoming/outgoing capacity 2, exact port-type compatibility, and atomic rejection of invalid operations. The coupling used by the vibration model remains internal and fixed; topology operations cannot tune physical response parameters.
+
+Automated tests now exercise two distinct graph structures against the same vibration propagation model, plus invalid operations, negative controls and prerequisite-removal counterfactuals. The graph is not yet connected to player input or the main scene. GitHub Actions verification is pending; do not treat the code as tested until the job log confirms it.
