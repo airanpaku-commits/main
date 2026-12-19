@@ -393,3 +393,13 @@ The isolated `TopologyGraph` must not be exposed as a node/edge editor in the pl
 The adapter must not contain object-name or goal-name branches, change vibration parameters, or author per-target outcomes. Rejected attempts leave topology unchanged and produce generic world-consistent feedback. A spatial presentation is required because the current main scene is a Control-based panel.
 
 Before human testing, interaction-level tests must cover pickup-without-mutation, valid attachment, incompatible attachment, exact-edge detachment, duplicate attempts, stable unrelated edges, hidden-parameter immutability, and deterministic replay. A formative cue-only vs explicit-instruction pilot should measure explanation and held-out transfer separately from task success. This is a design proposal only; no scene/controller or human test is implemented.
+
+
+
+## Physical topology reciprocity correction (2026-12-20)
+
+A source review found a mismatch before player-facing integration: `TopologyGraph` stores directed edges and `VibrationModel` propagates only from `from` to `to`, but the proposed in-world object is an ordinary passive cable with no directional mechanism. This is not a valid physical assumption to hide in the interaction controller.
+
+The [reciprocity audit](reciprocity-audit.md) supersedes the earlier directed physical-cable mapping. Before spatial interaction work, represent one physical attachment as one undirected edge with one stable identity and symmetric graph traversal. Keep non-reciprocal behavior as a later explicit component model, not as an accidental property of edge ordering.
+
+This is a design correction only. The existing directed graph and its CI tests remain intact until the replacement contract and regression tests are ready. The prior 160-test run does not validate reciprocity.
