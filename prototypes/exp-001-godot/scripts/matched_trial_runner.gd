@@ -27,3 +27,30 @@ static func run(baseline: WorldState, interventions: Dictionary) -> Dictionary:
 			"outcome": outcome
 		}
 	return {"valid": true, "arms": arms}
+
+
+# Candidate-facing API: the resolver receives only a trial snapshot and that
+# arm's public context. Arm labels and evaluator answer keys are not arguments.
+# This is an interface boundary, not a security sandbox: a Callable closure can
+# still capture external state, so adapters must be audited separately.
+static func run_blind(baseline: WorldState, resolver: Callable, public_contexts: Dictionary) -> Dictionary:
+	var required := ["treatment", "control", "negative_control"]
+	for arm in required:
+		if not public_contexts.has(arm) or not (public_contexts[arm] is Dictionary):
+			return {"valid": false, "error": "missing_public_context:%s" % arm}
+	var results: Dictionary = {}
+	for arm in required:
+		var world: WorldState = baseline.deep_clone()
+		var initial_snapshot: Dictionary = world.snapshot()
+		var context: Dictionary = public_contexts[arm].duplicate(true)
+		var proposal: Variant = resolver.call(initial_snapshot.duplicate(true), context)
+		var accepted := world.apply_result(proposal)
+		results[arm] = {
+			"initial_snapshot": initial_snapshot,
+			"proposal": proposal,
+			"accepted": accepted,
+			"result_snapshot": world.snapshot(),
+			"revision": world.revision,
+			"history": world.history.duplicate(true)
+		}
+	return {"valid": true, "arms": results}
