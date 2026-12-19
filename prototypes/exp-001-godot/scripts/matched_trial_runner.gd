@@ -43,6 +43,8 @@ static func run_blind(baseline: WorldState, resolver: Callable, public_contexts:
 		var world: WorldState = baseline.deep_clone()
 		var initial_snapshot: Dictionary = world.snapshot()
 		var context: Dictionary = public_contexts[arm].duplicate(true)
+		if not _is_public_context(context):
+			return {"valid": false, "error": "invalid_public_context:%s" % arm}
 		var proposal: Variant = resolver.call(initial_snapshot.duplicate(true), context)
 		var accepted := world.apply_result(proposal)
 		results[arm] = {
@@ -54,3 +56,20 @@ static func run_blind(baseline: WorldState, resolver: Callable, public_contexts:
 			"history": world.history.duplicate(true)
 		}
 	return {"valid": true, "arms": results}
+
+
+# Public context is deliberately allowlisted. This prevents common evaluator
+# fields from being forwarded accidentally; it is not a sandbox or proof that
+# semantic information cannot be encoded inside observations.
+static func _is_public_context(context: Dictionary) -> bool:
+	var allowed := ["observations", "available_primitives", "budget"]
+	for key in context.keys():
+		if not allowed.has(key):
+			return false
+	if not context.has("observations") or not (context["observations"] is Dictionary):
+		return false
+	if not context.has("available_primitives") or not (context["available_primitives"] is Array):
+		return false
+	if context.has("budget") and not (context["budget"] is int):
+		return false
+	return true
