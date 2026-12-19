@@ -148,3 +148,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Updated the resolver fixture to use `observations` and `available_primitives`, and added a negative test that supplies `answer_key` and expects rejection.
 - [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111), commit `1d03132`, completed successfully. All workflow steps succeeded and the decoded job log confirms **108 passed / 0 failed**.
 - The allowlist enforces top-level shape only. It does not prove semantic blindness or sandbox arbitrary Callable code.
+
+
+## CI・研究状況の更新（2026-12-19 12:24 JST）
+- [GitHub Actions Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111)：commit `1d0313283069ead9771eb8fe3a2025f59ed65215`、Godot 4.4.1。job `test` と Checkout / Install Godot / Project Import / Main Scene Smoke Test / Domain Tests がすべてsuccess。jobログ末尾で **108 passed, 0 failed** を確認。
+- Run #24 は98 passed / 1 failed。allowlist形式へのテストfixture移行漏れが原因で、Run #25は修正後のテストを含む。
+- [Discovery Benchmark v1](experiments/exp-001/discovery-benchmark-v1.md)を追加。公開リポジトリ内のanswer keyは秘匿できず、ハッシュは完全性の証明であって秘密保持ではないことを明記。公開ケースはtransparent regressionとし、private generalizationは別の評価境界ができるまで主張しない。
+- DiG-bench（70 discovery games、21 public / remainder private）とLab-Games（6 CPU-only environments、task successとmechanism understandingの分離）を調査記録に追加。
+- 今回は仕様・研究記録のみ更新。新しいGodotコード、benchmark case、property-only baselineは未実装・未実行。AI API・外部費用なし。
