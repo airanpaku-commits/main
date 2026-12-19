@@ -307,3 +307,9 @@ No player-facing scene, action-observation replay, human playtest, novel use, or
 ## Replayable vibration action trace (2026-12-19)
 
 A minimal `VibrationExperiment` adapter now converts a strike into an ordered action/observation trace. Automated assertions cover ordering, multi-hop reachability, disconnected-node exclusion, deterministic replay, and invalid-input rejection. The adapter is not yet connected to player input or a scene, and it does not demonstrate discovery, transfer, or player-authored uses. See the prototype README and Session 17 devlog for the verified CI result and limitations.
+
+
+## Session 17 — replayable strike trace and empowerment criterion
+- Added a deterministic strike adapter with action and qualitative observation events; automated CI confirms the adapter's tests are included in the 130/0 suite (Run #36).
+- Updated the player-authored affordance criterion to require capability expansion and future option value, informed by creative-combination-game research.
+- No scene integration, human playtest, or new affordance is yet demonstrated. See [Session 17](../../devlog/2026-12-19-session-17.md) and [player empowerment research](../../research/player-empowerment-and-agency-measurement.md).
