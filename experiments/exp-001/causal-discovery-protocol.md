@@ -121,3 +121,12 @@ The test now mutates and checks `history[1]`. This is a test-index correction, n
 ## Run #19 verified result (2026-12-19)
 
 [GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
+
+
+## 2026-12-19 — Matched-trial runner implementation
+
+Added `prototypes/exp-001-godot/scripts/matched_trial_runner.gd`. The runner requires exactly the three named arm callbacks, deep-clones the same baseline separately for each arm, captures the initial snapshot/schema/revision/history before intervention, then invokes each callback with only that arm's WorldState. Arm labels and expected outcomes are not passed into callbacks.
+
+The new test uses a registered `wood.heat_level` candidate property. Treatment sets it to 1, Control leaves it unchanged, and Negative Control changes the unrelated existing `wood.wet` property. It asserts matched initial snapshots/schema, expected arm-specific deltas, and that the baseline remains unchanged.
+
+Limit: this is a harness for controlled interventions, not a causal-discovery algorithm. Callback code is still authored by the experimenter; no hidden hold-out answer store, hash freeze, resolver DTO, randomization, or automatic causal score exists yet. A callback can still contain arbitrary logic, so property-only generalization remains untested.
