@@ -246,3 +246,10 @@ Important limitation: GDScript Callables can capture external state. This API is
 ## CI correction status — 2026-12-20
 - Run #56 failed: 137 passed / 7 failed. Job logs identified explicit bool typing required for Dictionary.has() expressions; other missing-method failures were cascading parse/load errors. A new capacity test also incorrectly rejected a valid second incident connection.
 - Fixed in `9fd703e` and `cb3dfd1`. Run #59 for the test-fix commit was queued at the latest check. Do not claim the correction passes until logs confirm it.
+
+
+## 物理トポロジーの相反性テスト修正（2026-12-20）
+- Run #61（commit `cdf92d4`）は **166 passed / 2 failed**。実ログの診断では、伝播グラフにA-BとA-Cの2辺が残っていた一方、物理ノード定義はA/Bのみで、両方向の伝播結果が `edge references an unknown node` により無効化されていた。逆方向探索の欠陥とは確認されていない。
+- テスト fixture から容量確認用A-C辺を除去し、診断出力を削除した（`d6d9417`, `7edde9f`）。Run #61の失敗は履歴として保持する。
+- 修正後CIは未確認。次は新しいActions runのjobログを確認し、成功するまで空間操作の実装へ進まない。
+- 詳細：[Session 28](devlog/2026-12-20-session-28.md)。
