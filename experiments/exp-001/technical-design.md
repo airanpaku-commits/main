@@ -232,3 +232,50 @@ A true private evaluation requires (1) public candidate interface and public obs
 For public v1, record each episode as an ordered action/observation/result trace that can be replayed deterministically. Keep task success, mechanism prediction on untried interventions, novelty, persistence, action-budget efficiency, and player-value evidence as separate metrics. No aggregate score should disguise a system that wins by luck without learning the mechanism.
 
 See [Discovery Benchmark v1](discovery-benchmark-v1.md). This is a design correction; no private evaluator, scenario runner, or property-only baseline was implemented in this session.
+
+
+
+## 2026-12-19 — Deterministic vibration signal substrate (prototype v0)
+
+### Question
+Can the Listening Span's first causal mechanism be represented as a small, deterministic, inspectable model before introducing AI or a full physics engine?
+
+### Decision
+Add a graph-based vibration signal model as an experimental substrate, not as a physically faithful simulation. The purpose is to test whether an intervention's effect can travel through explicit connections and vary with target properties. It is intentionally small and falsifiable.
+
+### Model semantics
+For each node:
+- mass (m > 0)
+- stiffness (k > 0)
+- damping (d geq 0)
+
+Natural frequency:
+(f_0 = \sqrt{k/m}/(2\pi))
+
+Target-node response:
+(R = 1 / (1 + d + 4((f-f_0)/f_0)^2))
+
+For each directed connection:
+- coupling (c \in [0,1])
+- transmitted amplitude = incoming amplitude × c × target response
+
+The graph traversal retains the strongest received amplitude and its path per node, with a configurable hop limit. Invalid node/edge parameters and unknown references are rejected.
+
+### Exact changes
+- Added `prototypes/exp-001-godot/scripts/vibration_model.gd`.
+- Added tests for connected multi-hop transmission, disconnected nodes, attenuation, damping, frequency mismatch, natural-frequency calculation, and invalid input rejection.
+- Updated the Godot CI test step to fail if the Godot test process emits `SCRIPT ERROR:` or `ERROR: Failed to load script`. This closes a false-green gap where the test command could report exit success despite script-load errors.
+
+### CI and correction history
+- Run #26 (model-only commit) succeeded with the pre-existing 108 tests; it did not include the later test-runner update.
+- Runs #27–#30 exposed GDScript parse errors in the new model (method/local-variable name collision, then inferred-type failure). Some earlier runs still printed the old 108-test summary because the dependent test script failed to load and the old runner did not reliably make script-load diagnostics fail the workflow. Those summaries are not evidence that the vibration tests ran.
+- Run #32 failed after an invalid attempt to call non-static `can_instantiate()` on the script class. This guard was removed.
+- [Run #31](https://github.com/airanpaku-commits/main/actions/runs/50465289598) and [Run #33](https://github.com/airanpaku-commits/main/actions/runs/50465364058) both show **120 passed / 0 failed** in decoded job logs and include the vibration tests.
+- [Run #34](https://github.com/airanpaku-commits/main/actions/runs/50465370299), commit `eb3cefc`, completed successfully. Project Import, Main Scene Smoke Test, and Domain Tests succeeded. Decoded log confirms **120 passed / 0 failed**, includes the vibration assertions, and contains no script-load/runtime error markers. The workflow now explicitly fails on those markers.
+- Earlier false-green and failed attempts remain part of the history; they are not overwritten.
+
+### Limitations
+This is not a physical wave solver. It has no phase, interference, superposition, reflection, continuous time, geometry, or conservation law. Edges are directed and propagation uses a strongest-path approximation. It is currently a standalone model: not connected to the playable scene, not driven by player input, and has no replayable action/observation trace or qualitative audio/visual feedback. It does not establish discoverability, transfer, player-authored affordances, novelty, or fun.
+
+### Next step
+Connect a minimal player action to the model and record a deterministic action → observation → result trace. Add matched intervention cases that differ in one factor (connection, damping, frequency) and a hold-out arrangement. Do not add more object types or an AI resolver until the same discovered relationship can be predicted and transferred in an unfamiliar arrangement.
