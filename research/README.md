@@ -233,3 +233,8 @@ Sources were reviewed at abstract/article level and were not reproduced. The obs
 - Also rechecked [Goals as reward-producing programs](https://www.nature.com/articles/s42256-025-00981-4) (2025-02-21) and [People use fast and flat simulation to reason about new games](https://www.nature.com/articles/s41586-026-10722-1) (2026-07-15). Together they motivate executable goal evaluation and legible mechanics that novices can mentally simulate.
 - Decision: test a tangible loose-cable-end attachment interaction rather than a graph editor, target-specific buttons, AI-generated rules, or free-text goal generation.
 - No interaction code or human data exists yet. This is a design hypothesis; the papers were not reproduced.
+
+
+## Physical cable reciprocity audit (2026-12-20)
+
+Before mapping diegetic cable attachment to the generic graph, an inconsistency was found: the current graph and signal model are directed, while the proposed cable has no modeled one-way mechanism. See [reciprocity audit](../experiments/exp-001/reciprocity-audit.md). The passive-cable prototype should use one undirected physical edge with symmetric traversal unless an explicit non-reciprocal component is introduced. This is a design correction, not a completed implementation or playtest.
