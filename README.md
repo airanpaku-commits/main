@@ -233,3 +233,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Added scripted two-goal capability tests using the existing vibration model, including negative-control and prerequisite-removal cases.
 - The component is not yet integrated into the player-facing scene. Scripted expressivity is not evidence of player-authored discovery, transfer, or fun.
 - [GitHub Actions Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814)：topology graph and capability tests、Godot 4.4.1、**160 passed / 0 failed**（jobログで確認）。後続の文書のみのコミットは対象外。
+
+
+## Diegetic topology interaction — design gate (2026-12-20)
+- [Diegetic topology interaction](experiments/exp-001/diegetic-topology-interaction.md)：プレイヤーがケーブル端を物体の接触面へ取り付ける操作を、汎用TopologyGraphへ接続する設計案。グラフエディタや対象別ボタンは採用しない。
+- 研究上の根拠として、Minecraftでの人間による目標生成（familiarity / concreteness / complexity）と、初見ゲームに対する人間の推論研究を追加確認。
+- 今回は文書・設計のみ更新。空間シーン、接続操作UI、interaction controller、プレイテストは未実装。
+- [Session 26](devlog/2026-12-20-session-26.md) に検討、代替案、CI確認、制約、次の作業を記録。
+- [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) はコード/test commit `251730e` に対してsuccess、実ログでGodot 4.4.1、160 passed / 0 failedを確認。現在の文書HEADに対するCIは未確認。
