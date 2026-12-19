@@ -6,6 +6,27 @@ var action_input: LineEdit
 var output: RichTextLabel
 var state_view: RichTextLabel
 var history_view: RichTextLabel
+var strike_frequency: SpinBox
+var vibration_output: RichTextLabel
+var vibration_trace_view: RichTextLabel
+var vibration_trace: Array[Dictionary] = []
+
+const VIBRATION_NODES := {
+	"metal": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+	"cable": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+	"weight": {"mass": 1.0, "stiffness": 100.0, "damping": 0.3},
+	"isolated": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
+}
+const VIBRATION_EDGES := [
+	{"from": "metal", "to": "cable", "coupling": 0.8},
+	{"from": "cable", "to": "weight", "coupling": 0.8}
+]
+const NODE_LABELS := {
+	"metal": "金属片（振動源）",
+	"cable": "ケーブル",
+	"weight": "吊り下げ重り",
+	"isolated": "孤立した木製パネル"
+}
 
 func _ready() -> void:
 	world = WorldState.new()
@@ -58,10 +79,12 @@ func _build_ui() -> void:
 	buttons.add_child(reset_button)
 
 	output = RichTextLabel.new()
-	output.custom_minimum_size.y = 72
+	output.custom_minimum_size.y = 48
 	output.fit_content = true
 	output.bbcode_enabled = true
 	layout.add_child(output)
+
+	_build_vibration_panel(layout)
 
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -90,6 +113,115 @@ func _build_ui() -> void:
 	history_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	history_view.fit_content = false
 	history_panel.add_child(history_view)
+
+func _build_vibration_panel(parent: VBoxContainer) -> void:
+	var panel := PanelContainer.new()
+	parent.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 6)
+	panel.add_child(content)
+
+	var title := Label.new()
+	title.text = "The Listening Span — 振動の実験"
+	title.add_theme_font_size_override("font_size", 18)
+	content.add_child(title)
+
+	var description := Label.new()
+	description.text = "金属片を叩き、接続された物体の反応を観察します。周波数を変えて結果を比較してください。"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(description)
+
+	var controls := HBoxContainer.new()
+	content.add_child(controls)
+	var frequency_label := Label.new()
+	frequency_label.text = "入力周波数"
+	controls.add_child(frequency_label)
+	strike_frequency = SpinBox.new()
+	strike_frequency.min_value = 0.5
+	strike_frequency.max_value = 4.0
+	strike_frequency.step = 0.1
+	strike_frequency.value = 1.6
+	strike_frequency.suffix = " Hz"
+	strike_frequency.custom_minimum_size.x = 110
+	controls.add_child(strike_frequency)
+
+	var strike_button := Button.new()
+	strike_button.text = "金属片を叩く"
+	strike_button.pressed.connect(_on_strike)
+	controls.add_child(strike_button)
+	var clear_button := Button.new()
+	clear_button.text = "実験ログを消去"
+	clear_button.pressed.connect(_on_clear_vibration_trace)
+	controls.add_child(clear_button)
+
+	vibration_output = RichTextLabel.new()
+	vibration_output.custom_minimum_size.y = 54
+	vibration_output.fit_content = true
+	vibration_output.bbcode_enabled = true
+	content.add_child(vibration_output)
+
+	vibration_trace_view = RichTextLabel.new()
+	vibration_trace_view.custom_minimum_size.y = 72
+	vibration_trace_view.fit_content = true
+	content.add_child(vibration_trace_view)
+	_refresh_vibration_trace()
+
+func _on_strike() -> void:
+	var result: Dictionary = VibrationExperiment.perform_strike(
+		VIBRATION_NODES,
+		VIBRATION_EDGES,
+		"metal",
+		1.0,
+		strike_frequency.value,
+		0.02
+	)
+	if not bool(result.get("valid", false)):
+		vibration_output.text = "[color=tomato]実験を実行できませんでした。[/color]"
+		return
+
+	var observations: Array = result["observations"]
+	var lines: Array[String] = []
+	for observation in observations:
+		var node_id := str(observation["node_id"])
+		var intensity := str(observation["intensity"])
+		var label := str(NODE_LABELS.get(node_id, node_id))
+		var visible_result := "反応なし"
+		if intensity == "low":
+			visible_result = "弱い反応"
+		elif intensity == "medium":
+			visible_result = "中程度の反応"
+		elif intensity == "strong":
+			visible_result = "強い反応"
+		lines.append("%s：%s" % [label, visible_result])
+
+	vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s" % [
+		strike_frequency.value,
+		"\n".join(lines)
+	]
+	vibration_trace.append({
+		"experiment": vibration_trace.size() + 1,
+		"frequency": strike_frequency.value,
+		"trace": result["trace"].duplicate(true)
+	})
+	_refresh_vibration_trace()
+
+func _on_clear_vibration_trace() -> void:
+	vibration_trace.clear()
+	vibration_output.text = "実験ログを消去しました。"
+	_refresh_vibration_trace()
+
+func _refresh_vibration_trace() -> void:
+	if vibration_trace_view == null:
+		return
+	var entries: Array[String] = []
+	for item in vibration_trace:
+		var event_count: int = item["trace"].size()
+		entries.append("実験 %d：%.1f Hz / %d events" % [
+			int(item["experiment"]), float(item["frequency"]), event_count
+		])
+	vibration_trace_view.text = "実験履歴\n" + (
+		"\n".join(entries) if not entries.is_empty() else "まだ実験はありません。"
+	)
 
 func _on_submit(_unused: String = "") -> void:
 	var action := action_input.text.strip_edges()
