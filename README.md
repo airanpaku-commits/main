@@ -185,3 +185,9 @@ Important limitation: GDScript Callables can capture external state. This API is
 - [Run #34](https://github.com/airanpaku-commits/main/actions/runs/50465370299) is the latest verified CI for the current prototype code: Godot 4.4.1, Project Import / Main Scene Smoke Test / Domain Tests succeeded, and the decoded log confirms **120 passed / 0 failed**.
 - The CI test step now explicitly fails on Godot script-load/runtime error markers after earlier parse errors produced misleading old test summaries. See [Session 16](devlog/2026-12-19-session-16.md) and [technical design](experiments/exp-001/technical-design.md) for the full failure/correction history.
 - The vibration model is not yet connected to the playable scene or player input. No player discovery, transfer, novel affordance, or fun claim is made.
+
+
+## Replayable vibration action adapter (2026-12-19)
+- Added `VibrationExperiment.perform_strike()` to map one strike input to the deterministic vibration model and return an ordered action/observation trace.
+- The observation layer reports qualitative detection/intensity categories separately from the model's numerical result. It is an experiment adapter, not yet connected to the player-facing scene.
+- Added regression assertions for trace ordering, second-hop observation, disconnected-node exclusion, deterministic replay, and invalid-input rejection. CI result is pending/recorded in Session 17 after log inspection.
