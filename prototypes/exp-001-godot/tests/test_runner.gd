@@ -5,6 +5,7 @@ const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
 const MockInteractionResolver = preload("res://scripts/mock_interaction_resolver.gd")
 const MatchedTrialRunner = preload("res://scripts/matched_trial_runner.gd")
 const VibrationModel = preload("res://scripts/vibration_model.gd")
+const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 
 var passed := 0
 var failed := 0
@@ -35,6 +36,7 @@ func _run_tests() -> void:
 	_test_vibration_model_transfers_signal_through_connected_nodes()
 	_test_vibration_model_respects_damping_and_frequency()
 	_test_vibration_model_rejects_invalid_inputs()
+	_test_vibration_strike_produces_replayable_observation_trace()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -396,3 +398,29 @@ func _test_vibration_model_rejects_invalid_inputs() -> void:
 	_check(not unknown_source["valid"], "unknown source is rejected")
 	_check(not invalid_edge["valid"], "edge references to missing nodes are rejected")
 	_check(is_equal_approx(VibrationModel.natural_frequency({"mass": 1.0, "stiffness": 39.4784}), 1.0), "natural frequency is derived from mass and stiffness")
+
+func _test_vibration_strike_produces_replayable_observation_trace() -> void:
+	var nodes := {
+		"metal": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"cable": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"weight": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"isolated": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
+	}
+	var edges := [
+		{"from": "metal", "to": "cable", "coupling": 0.9},
+		{"from": "cable", "to": "weight", "coupling": 0.9}
+	]
+	var first: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.591549)
+	var second: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.591549)
+	_check(first.get("valid", false), "strike action is accepted by the vibration experiment adapter")
+	_check(first.get("trace", []).size() == 2, "strike produces an action and observation trace")
+	_check(first.get("trace", [])[0].get("kind") == "action", "trace records the player action first")
+	_check(first.get("trace", [])[1].get("kind") == "observation", "trace records observations after the action")
+	_check(first.get("observations", []).size() == 3, "observations include reached nodes but exclude disconnected nodes")
+	_check(first.get("model_result", {}).get("amplitudes", {}).has("weight"), "strike observation includes the second-hop target")
+	_check(not first.get("model_result", {}).get("amplitudes", {}).has("isolated"), "strike does not invent an observation for a disconnected node")
+	_check(first == second, "identical strike inputs produce an identical replayable trace")
+	var invalid: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "missing", 1.0, 1.0)
+	_check(not invalid.get("valid", true) and invalid.get("trace", []).is_empty(), "invalid strike produces no misleading trace")
+	var bad_threshold: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.0, -1.0)
+	_check(not bad_threshold.get("valid", true), "negative observation threshold is rejected")
