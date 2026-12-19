@@ -354,3 +354,8 @@ Research context: a 2026 systematic review of 79 game-agency papers reports inco
 The proposed [player-authored goal protocol](player-authored-goal-protocol.md) separates six evidence categories: goal authorship, mechanical reachability, player execution, causal explanation, hold-out transfer, and subjective player value. These must not be collapsed into a single success score.
 
 The current prototype is not ready to run the protocol. It has no player goal capture, only one authored topology toggle, no participant-trial persistence, and no evaluator-only expected-outcome store. The next implementation should be limited to free-text goal capture and snapshot-bound trace persistence only after confirming that at least two distinct goals can be evaluated using the existing generic action vocabulary. If that cannot be shown, record the limitation rather than adding goal-specific recipes or AI-generated mechanics.
+
+
+## Current capability audit — 2026-12-19
+
+The [current capability audit](current-capability-audit.md) tested the existing action vocabulary against candidate player-authored goals. The current single cable-to-weight edge toggle supports a goal and its inverse, but those are not materially different uses; selective routing to another target and reusable multi-purpose routing are not expressible. This is a negative feasibility result. Do not add free-text goal capture as if it creates capability. The next candidate is a generic connect/disconnect operation over compatible exposed nodes, but only after specifying edge identity, compatibility, capacity, and counterfactual tests. Do not add target-specific rules or direct player editing of hidden response parameters.
