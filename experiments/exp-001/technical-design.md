@@ -412,3 +412,7 @@ The earlier directed-edge contract is superseded for the passive-cable experimen
 VibrationModel traverses `a/b` physical edges symmetrically. Legacy `from/to` input remains supported for directed-routing fixtures only; the physical topology API does not create directed edges. Regression assertions cover reverse-source propagation, reversed duplicate attachment, stable single identity, endpoint capacity and disconnection in both directions. Existing two-goal fixtures use undirected edges.
 
 Code commits: `00e689a`, `8bc3be1`, `7a2d21a`. Run #56 (ID 50529514075) was in progress at the time of this record; no successful test count is claimed. See Session 28. This remains a graph-level approximation, not a full mechanical wave or transfer-function model.
+
+
+### Run #56 failure and fix
+Run #56 failed (137 passed / 7 failed). The root cause was a GDScript parse error: Dictionary.has() expressions needed explicit `bool` typing. Cascading “propagate not found” errors followed because VibrationModel failed to load. A separate test-fixture error expected an endpoint to reject its second connection even though capacity is 2. Commits `9fd703e` and `cb3dfd1` explicitly type the flags and test the boundary correctly. Run #59 is queued; its outcome is not yet known.
