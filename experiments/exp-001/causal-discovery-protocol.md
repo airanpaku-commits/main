@@ -181,3 +181,14 @@ Run #23 (commit `20147de`) verified 107 passed / 0 failed, but it predates the a
 [Run #24](https://github.com/airanpaku-commits/main/actions/runs/50431365288), commit `1d79b6d`, failed in Domain Tests: **98 passed / 1 failed**. Project Import and Main Scene Smoke Test succeeded. The failure was expected from an incomplete migration: the runner required `observations` and `available_primitives`, while the pre-existing resolver fixture still supplied `target/property/value` at the top level. The test fixture was updated to the new envelope and a negative `answer_key` rejection case was added.
 
 [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111), commit `1d03132`, completed successfully. All job steps succeeded and the decoded job log reports **108 passed / 0 failed**. The failure of #24 remains part of the history. The successful result only verifies schema enforcement and tests; semantic blindness and process isolation remain unproven.
+
+
+## 2026-12-19 — Public benchmark boundary correction
+
+Repository inspection confirms the repository is public. A committed answer key remains readable even if stored in a separate file; publishing its hash only commits to integrity and does not provide secrecy. Therefore the earlier proposal to freeze hashes of evaluator-only answers in this repository is not a genuine blind-evaluation design. The public-context allowlist is only a top-level schema check, and Callable closures remain ambient-code capable.
+
+Decision: label in-repository scenarios as transparent public regression/development cases. A true private evaluation requires evaluator ground truth outside the public repository and a separately controlled runner. Do not claim a blind hold-out until that boundary exists. See [Discovery Benchmark v1](discovery-benchmark-v1.md).
+
+Research update: DiG-bench (2026-08-12) is directly relevant because it presents 70 games with unknown transformation rules and unknown win conditions, with 21 public and the remainder private. Lab-Games (2026-12-06) separates task performance from mechanism understanding and uses replayable logs. These suggest that Beyond Fixed Rules should evaluate player discovery and mechanic exploitation, not just resolver output correctness.
+
+No code or benchmark cases were executed in this session. Next: implement a transparent public scenario/replay format, then a pair-independent property-only baseline. Keep player discovery as a separate eventual human study.
