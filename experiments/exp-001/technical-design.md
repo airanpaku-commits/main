@@ -458,3 +458,10 @@ Run #76 for commit `1324fd4` completed successfully with Godot 4.4.1 and **176 p
 
 ### Final verification — 2026-12-20
 Run #77 (ID 50548244899), commit `dfd62a4`, completed successfully. The job and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **176 passed / 0 failed**. It includes the coupling regression correction and prototype README/design updates. Current HEAD `a532dce` adds only devlog, technical-design and root README records after this run; no runtime code or prototype files changed after the verified run.
+
+
+## Port identity gate for spatial interaction (2026-12-20)
+
+Source review found that the spatial design selects individual cable ends/contact surfaces, but TopologyGraph currently connects whole node IDs and enforces a node-wide degree limit. This cannot state which cable end is occupied. Tracking occupancy in the UI/controller would duplicate compatibility and capacity rules and make the supposed generic operation split across layers.
+
+Before spatial UI implementation, specify stable component-owned port IDs and make external physical connections join port IDs. Model cable-internal transmission separately from external attachment. Define port compatibility/capacity, connection identity, snapshots, and migration of existing node-level tests. The controller should translate pointer/touch events into port IDs only. This is a design gate; no code or tests changed. See [Session 31](../../devlog/2026-12-20-session-31.md).
