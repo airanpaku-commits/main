@@ -313,3 +313,13 @@ A minimal `VibrationExperiment` adapter now converts a strike into an ordered ac
 - Added a deterministic strike adapter with action and qualitative observation events; automated CI confirms the adapter's tests are included in the 130/0 suite (Run #36).
 - Updated the player-authored affordance criterion to require capability expansion and future option value, informed by creative-combination-game research.
 - No scene integration, human playtest, or new affordance is yet demonstrated. See [Session 17](../../devlog/2026-12-19-session-17.md) and [player empowerment research](../../research/player-empowerment-and-agency-measurement.md).
+
+
+## Session 18 — player-controlled vibration input (2026-12-19)
+
+- Connected the strike adapter to the main scene through a frequency control and a **金属片を叩く** action.
+- Added qualitative response labels for the source, two connected nodes, and one disconnected node.
+- Added a session-local in-memory list of action/observation traces.
+- [Run #38](https://github.com/airanpaku-commits/main/actions/runs/50475944704): all workflow steps succeeded; decoded log confirms **130 passed / 0 failed** for code commit `d009c0e`.
+- This establishes a player-triggerable experiment input, not discovery or transfer. The graph and threshold are authored; only frequency is adjustable. The log is not persisted or replayable, and no human playtest was conducted.
+- Next: add pre-action predictions and one controlled connection change, then test prediction accuracy and transfer before expanding the world.
