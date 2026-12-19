@@ -191,3 +191,10 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Added `VibrationExperiment.perform_strike()` to map one strike input to the deterministic vibration model and return an ordered action/observation trace.
 - The observation layer reports qualitative detection/intensity categories separately from the model's numerical result. It is an experiment adapter, not yet connected to the player-facing scene.
 - Added regression assertions for trace ordering, second-hop observation, disconnected-node exclusion, deterministic replay, and invalid-input rejection. CI result is pending/recorded in Session 17 after log inspection.
+
+
+## 2026-12-19 — Replayable vibration trace and player empowerment criteria
+- Added `VibrationExperiment.perform_strike()` to create deterministic action→observation traces. It is not yet connected to the playable scene.
+- [Run #36](https://github.com/airanpaku-commits/main/actions/runs/50470475930): Godot 4.4.1; all workflow steps succeeded; decoded job log confirms **130 passed / 0 failed** for code commit `5d9bf40`.
+- Added research on player empowerment and agency measurement. A new combination is not sufficient; the candidate use must create a persistent capability that enables further player-selected actions or goals.
+- Human discovery, transfer, player-authored use and fun remain untested. See [Session 17](devlog/2026-12-19-session-17.md).
