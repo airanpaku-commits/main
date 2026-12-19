@@ -429,3 +429,7 @@ Source inspection after Run #63 exposed a gap between the domain tests and the a
 Decision: the main scene must obtain its vibration edges from a persistent `TopologyGraph` instance. The existing cable toggle now calls `disconnect_edge(edge_id)` / `connect_nodes(...)`, then passes `snapshot().edges` to `VibrationExperiment`. Scene integration tests inspect the instantiated main scene, verify only `{a,b}` physical edges are passed, toggle the attachment off/on, and check that a reconnected edge receives a new identity.
 
 This closes a real integration gap, but does not yet implement spatial endpoints, player drag/attach interaction, dynamic object placement, or player-created goals. The current button is still a developer-authored toggle. It is not evidence of a new player experience.
+
+
+### Coupling compatibility
+The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.connect_nodes()`. The graph validates coupling in [0,1]; its default remains 1.0 for callers that do not specify a value. This avoids accidentally changing the Listening Span's prior attenuation while migrating from directed literals to physical graph edges.
