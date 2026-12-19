@@ -130,3 +130,8 @@ Added `prototypes/exp-001-godot/scripts/matched_trial_runner.gd`. The runner req
 The new test uses a registered `wood.heat_level` candidate property. Treatment sets it to 1, Control leaves it unchanged, and Negative Control changes the unrelated existing `wood.wet` property. It asserts matched initial snapshots/schema, expected arm-specific deltas, and that the baseline remains unchanged.
 
 Limit: this is a harness for controlled interventions, not a causal-discovery algorithm. Callback code is still authored by the experimenter; no hidden hold-out answer store, hash freeze, resolver DTO, randomization, or automatic causal score exists yet. A callback can still contain arbitrary logic, so property-only generalization remains untested.
+
+
+## Matched-trial runner CI result (2026-12-19)
+
+[GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
