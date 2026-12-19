@@ -232,4 +232,4 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Added an isolated directed `TopologyGraph` runtime component with generic connect/disconnect validation and stable edge identities.
 - Added scripted two-goal capability tests using the existing vibration model, including negative-control and prerequisite-removal cases.
 - The component is not yet integrated into the player-facing scene. Scripted expressivity is not evidence of player-authored discovery, transfer, or fun.
-- CI for the latest implementation commit is pending verification; no new test count is claimed.
+- [GitHub Actions Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814)：topology graph and capability tests、Godot 4.4.1、**160 passed / 0 failed**（jobログで確認）。後続の文書のみのコミットは対象外。
