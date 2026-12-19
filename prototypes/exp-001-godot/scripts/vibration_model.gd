@@ -37,8 +37,8 @@ static func propagate(
 		if typeof(edge) != TYPE_DICTIONARY:
 			errors.append("edge must be a dictionary")
 			continue
-		var physical := edge.has("a") and edge.has("b")
-		var directed := edge.has("from") and edge.has("to")
+		var physical: bool = edge.has("a") and edge.has("b")
+		var directed: bool = edge.has("from") and edge.has("to")
 		if (not physical and not directed) or not edge.has("coupling"):
 			errors.append("edge is missing endpoints or coupling")
 			continue
