@@ -50,3 +50,12 @@ AIは将来InteractionResolverの実装として接続する。AIは提案を返
 ## Replayable vibration experiment adapter
 
 `VibrationExperiment.perform_strike()` accepts a strike source, amplitude, frequency and observation threshold; it calls the deterministic `VibrationModel`, then emits an ordered two-event trace (action followed by qualitative observations). The trace includes the underlying model result for experiment inspection. This adapter is not connected to `main.tscn`, has no audio/visual feedback, and does not persist traces to disk. Qualitative intensity thresholds are authored instrumentation, not discovered physical laws.
+
+
+## Playable vibration experiment controls (2026-12-19)
+
+The main scene now contains a small player-facing vibration panel. Press **金属片を叩く** to perform a strike through `VibrationExperiment.perform_strike()`. Change the input frequency (0.5–4.0 in the model's frequency units) and compare the qualitative responses of the metal source, connected cable, hanging weight, and disconnected wooden panel.
+
+The UI intentionally displays qualitative categories rather than received amplitudes. Each strike appends its action/observation trace to an in-memory session list. **The list is not persisted to disk and there is no replay control yet.** The underlying model result remains available to the adapter for evaluator-side inspection.
+
+This is a first playable input path, not a human-tested discovery experience. The current graph, object properties, coupling, source, strike amplitude and observation threshold are authored constants. The frequency control varies one input, but the player cannot yet alter connections or object properties. The Godot smoke test verifies scene startup only; it does not verify visual layout, interaction quality, audio, or player understanding.
