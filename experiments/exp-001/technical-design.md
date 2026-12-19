@@ -454,3 +454,7 @@ The reconnect/reset coupling regression was fixed by passing the same named 0.8 
 
 ### Follow-up CI status — 2026-12-20
 Run #76 for commit `1324fd4` completed successfully with Godot 4.4.1 and **176 passed / 0 failed** in the decoded job log; all workflow steps succeeded. It includes the coupling fix and earlier design/documentation updates, but not this later documentation revision. Repository-wide latest is Run #77 for `dfd62a4`, queued at the latest check. No result is claimed for #77.
+
+
+### Final verification — 2026-12-20
+Run #77 (ID 50548244899), commit `dfd62a4`, completed successfully. The job and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **176 passed / 0 failed**. It includes the coupling regression correction and prototype README/design updates. Current HEAD `a532dce` adds only devlog, technical-design and root README records after this run; no runtime code or prototype files changed after the verified run.

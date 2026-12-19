@@ -283,3 +283,8 @@ Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a 
 - [Run #76](https://github.com/airanpaku-commits/main/actions/runs/50548167864), commit `1324fd4`: completed success; Godot 4.4.1, **176 passed / 0 failed**, verified from decoded job logs and all workflow steps.
 - [Run #77](https://github.com/airanpaku-commits/main/actions/runs/50548244899), commit `dfd62a4`: latest repository-wide run at this check; queued. Do not infer its result.
 - The code correction itself is covered by [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795), commit `d86e400`, also **176 passed / 0 failed**.
+
+
+## Latest verified CI — 2026-12-20
+- [Run #77](https://github.com/airanpaku-commits/main/actions/runs/50548244899), commit `dfd62a4`: success; Godot 4.4.1; **176 passed / 0 failed** from decoded job log; all workflow steps succeeded.
+- Current HEAD `a532dce` adds only devlog, technical-design and root README records after #77. No runtime code or prototype files changed after the verified run.
