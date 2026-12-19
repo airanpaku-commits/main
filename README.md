@@ -141,3 +141,10 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Added an explicit public-context allowlist (`observations`, `available_primitives`, optional integer `budget`) and a regression test that rejects an `answer_key` field. This is accidental-leakage prevention, not a security sandbox; semantic leakage inside observations and Callable closures remain possible.
 - [Run #24](https://github.com/airanpaku-commits/main/actions/runs/50431365288) covers the allowlist code and test commit. At the time of this record it was in progress; no result or test count is claimed yet.
 - No causal discovery, hold-out generalization, or player-experience benefit has been demonstrated.
+
+
+## Blind-context allowlist CI outcome — 2026-12-19
+- [Run #24](https://github.com/airanpaku-commits/main/actions/runs/50431365288), commit `1d79b6d`, failed in Domain Tests: **98 passed / 1 failed**. Project Import and Main Scene Smoke Test succeeded. The code had begun requiring the new public-context envelope, while the test fixture still used the old direct target/property/value shape.
+- Updated the resolver fixture to use `observations` and `available_primitives`, and added a negative test that supplies `answer_key` and expects rejection.
+- [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111), commit `1d03132`, completed successfully. All workflow steps succeeded and the decoded job log confirms **108 passed / 0 failed**.
+- The allowlist enforces top-level shape only. It does not prove semantic blindness or sandbox arbitrary Callable code.
