@@ -215,3 +215,9 @@ Important limitation: GDScript Callables can capture external state. This API is
 - Run #41より後の文書コミット（用語辞書、Session 21研究ノート、Session 22プレイヤー目標プロトコルを含む）は、確認時点で後続Actions runがなく、CI未確認。コード変更は行っていない。
 - [Player-authored goal protocol](experiments/exp-001/player-authored-goal-protocol.md) は設計案のみ。現在のプロトタイプはプレイヤー目標入力、自由なトポロジー構築、参加者トレース永続化、評価者専用結果保管を備えておらず、同プロトコルを実行できない。
 - 人間によるプレイテスト、因果理解、未知配置への転移、プレイヤー価値は未確認。
+
+
+## Capability audit update (2026-12-19)
+
+- [Current capability audit](experiments/exp-001/current-capability-audit.md): the existing single cable-to-weight toggle supports only one authored route and its inverse. It cannot express materially different multi-target or reusable routing goals. Free-text goal capture alone would not close this gap.
+- The latest commit on main at this inspection is `9927d38aaba2a1b94ed7ec34582eba52bacc7540`. The latest Actions run available through the connected Actions lookup remains [Run #41](https://github.com/airanpaku-commits/main/actions/runs/50481688813), targeting code commit `b84072c`. Its job log confirms **134 passed / 0 failed**. No run was returned for the current documentation-only HEAD; do not treat Run #41 as verification of later commits.
