@@ -45,3 +45,8 @@ GitHub ActionsでGodot 4.4.1のheadless実行を行う。テストは提案形�
 
 ## AI接続について
 AIは将来InteractionResolverの実装として接続する。AIは提案を返すだけで、ゲーム状態の正本を直接変更しない。APIキーはソースコードに含めない。
+
+
+## Replayable vibration experiment adapter
+
+`VibrationExperiment.perform_strike()` accepts a strike source, amplitude, frequency and observation threshold; it calls the deterministic `VibrationModel`, then emits an ordered two-event trace (action followed by qualitative observations). The trace includes the underlying model result for experiment inspection. This adapter is not connected to `main.tscn`, has no audio/visual feedback, and does not persist traces to disk. Qualitative intensity thresholds are authored instrumentation, not discovered physical laws.
