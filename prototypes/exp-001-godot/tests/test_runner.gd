@@ -4,6 +4,7 @@ const WorldState = preload("res://scripts/world_state.gd")
 const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
 const MockInteractionResolver = preload("res://scripts/mock_interaction_resolver.gd")
 const MatchedTrialRunner = preload("res://scripts/matched_trial_runner.gd")
+const VibrationModel = preload("res://scripts/vibration_model.gd")
 
 var passed := 0
 var failed := 0
@@ -31,6 +32,9 @@ func _run_tests() -> void:
 	_test_history_records_revision_and_changes()
 	_test_data_driven_property_registration()
 	_test_multistage_causal_chain_enables_new_action()
+	_test_vibration_model_transfers_signal_through_connected_nodes()
+	_test_vibration_model_respects_damping_and_frequency()
+	_test_vibration_model_rejects_invalid_inputs()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -344,3 +348,50 @@ func _proposal_at_revision(base_revision: int, action: String, changes: Array) -
 		"explanation": "test proposal",
 		"changes": changes
 	}
+
+func _test_vibration_model_transfers_signal_through_connected_nodes() -> void:
+	var nodes := {
+		"source": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"middle": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"target": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"isolated": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1}
+	}
+	var edges := [
+		{"from": "source", "to": "middle", "coupling": 0.8},
+		{"from": "middle", "to": "target", "coupling": 0.8}
+	]
+	var result := VibrationModel.propagate(nodes, edges, "source", 1.0, 1.0, 4)
+	_check(result["valid"], "vibration model accepts a valid network")
+	_check(result["amplitudes"].has("middle"), "vibration reaches a directly connected node")
+	_check(result["amplitudes"].has("target"), "vibration reaches a second connected node")
+	_check(not result["amplitudes"].has("isolated"), "vibration does not reach a disconnected node")
+	_check(result["amplitudes"]["target"] < result["amplitudes"]["middle"], "signal attenuates along successive connections")
+	_check(result["paths"]["target"] == ["source", "middle", "target"], "propagation records the causal path")
+
+func _test_vibration_model_respects_damping_and_frequency() -> void:
+	var nodes := {
+		"source": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"low_damping": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"high_damping": {"mass": 1.0, "stiffness": 39.4784, "damping": 1.5}
+	}
+	var edges := [
+		{"from": "source", "to": "low_damping", "coupling": 1.0},
+		{"from": "source", "to": "high_damping", "coupling": 1.0}
+	]
+	var matched := VibrationModel.propagate(nodes, edges, "source", 1.0, 1.0, 1)
+	var mismatched := VibrationModel.propagate(nodes, edges, "source", 1.0, 4.0, 1)
+	_check(matched["amplitudes"]["low_damping"] > matched["amplitudes"]["high_damping"], "higher damping reduces received amplitude")
+	_check(matched["amplitudes"]["low_damping"] > mismatched["amplitudes"]["low_damping"], "frequency mismatch reduces received amplitude")
+
+func _test_vibration_model_rejects_invalid_inputs() -> void:
+	var nodes := {"source": {"mass": 0.0, "stiffness": 39.4784, "damping": 0.1}}
+	var invalid_node := VibrationModel.propagate(nodes, [], "source", 1.0, 1.0)
+	var unknown_source := VibrationModel.propagate({}, [], "missing", 1.0, 1.0)
+	var invalid_edge := VibrationModel.propagate(
+		{"a": {"mass": 1.0, "stiffness": 1.0, "damping": 0.0}},
+		[{"from": "a", "to": "missing", "coupling": 1.0}],
+		"a", 1.0, 1.0
+	)
+	_check(not invalid_node["valid"], "non-positive mass is rejected")
+	_check(not unknown_source["valid"], "unknown source is rejected")
+	_check(not invalid_edge["valid"], "edge references to missing nodes are rejected")
