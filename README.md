@@ -241,3 +241,8 @@ Important limitation: GDScript Callables can capture external state. This API is
 - 今回は文書・設計のみ更新。空間シーン、接続操作UI、interaction controller、プレイテストは未実装。
 - [Session 26](devlog/2026-12-20-session-26.md) に検討、代替案、CI確認、制約、次の作業を記録。
 - [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) はコード/test commit `251730e` に対してsuccess、実ログでGodot 4.4.1、160 passed / 0 failedを確認。現在の文書HEADに対するCIは未確認。
+
+
+## CI correction status — 2026-12-20
+- Run #56 failed: 137 passed / 7 failed. Job logs identified explicit bool typing required for Dictionary.has() expressions; other missing-method failures were cascading parse/load errors. A new capacity test also incorrectly rejected a valid second incident connection.
+- Fixed in `9fd703e` and `cb3dfd1`. Run #59 for the test-fix commit was queued at the latest check. Do not claim the correction passes until logs confirm it.
