@@ -1,7 +1,7 @@
 # Generic topology operation specification (design gate)
 
 ## Status
-Design specification only. No runtime code or test was changed in this session. The operation is not implemented and no player study has been run.
+Runtime prototype and deterministic unit tests added on 2026-12-20. GitHub Actions verification is pending; no successful test count is claimed yet. The operations are not connected to player input, and no human playtest has been run.
 
 ## Question
 What is the smallest player-controlled structural operation that expands the Listening Span beyond its single authored edge toggle without becoming a general-purpose editor or encoding goal-specific recipes?
@@ -91,3 +91,26 @@ For each goal, tests must:
 - GitHub Actions REST workflow-run documentation: https://docs.github.com/en/rest/actions/workflow-runs
 
 This specification is a design proposal. No implementation or CI result is implied.
+
+
+## Implementation update — 2026-12-20
+
+Added `TopologyGraph` as an isolated runtime data structure. It implements directed `connect_nodes(source, target)` and `disconnect_edge(edge_id)`, allocates monotonically increasing edge IDs, enforces exact port-type compatibility, rejects missing/unknown nodes, self-edges, duplicates and capacity overflow, and increments revision only for successful mutations. Incoming/outgoing capacities are uniform constants of 2. Coupling remains a fixed internal default and is not an argument to player operations.
+
+The domain test runner now includes:
+- invalid-operation atomicity and revision stability;
+- stable/non-reused edge IDs;
+- deep snapshot isolation;
+- outgoing and incoming capacity checks;
+- two distinct scripted topology goals evaluated by the existing vibration model;
+- unrelated-target negative control;
+- prerequisite-edge removal counterfactuals.
+
+The capability fixture uses the same generic operations and propagation law. It is transparent test code, not player evidence. CI lookup for the latest implementation commit returned no workflow run; test execution is pending.
+
+### Implementation limitations discovered
+- The graph is not integrated into the main scene or input controls.
+- The test fixture still chooses the topology programmatically; it does not show that a player can discover compatible ports or construct a useful network.
+- The physical model still uses a strongest-path approximation and fixed coupling.
+- The port type is a coarse abstraction, not yet communicated through in-world affordances.
+- Capacity 2 is a uniform convenience constraint, not a physical law.
