@@ -385,3 +385,8 @@ The main scene previously preserved coupling 0.8 only at initial construction. R
 
 ## Coupling transition regression — verified (2026-12-20)
 The live scene now preserves coupling 0.8 on initial construction, reconnect and reset. The first patch accidentally removed the opening brace from `NODE_LABELS`, causing Runs #72–#74 to fail with **167 passed / 2 failed**. The parse error was corrected in `d86e400`. [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795) confirms Godot 4.4.1, all workflow steps successful, **176 passed / 0 failed**. Run #76 for later documentation is separate and was queued at the latest check.
+
+
+## Port-level topology design gate (2026-12-20)
+
+A source audit found a mismatch between whole-node graph edges and the proposed interaction with individual cable ends. The next step is to define stable port identities, per-port capacity/compatibility, connection IDs, and cable-internal transmission separately from external attachments. This prevents the controller from becoming a second hidden rules engine. The audit is design-only; see [Session 31](../../devlog/2026-12-20-session-31.md).
