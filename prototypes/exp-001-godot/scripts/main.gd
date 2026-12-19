@@ -23,7 +23,7 @@ const VIBRATION_NODES := {
 	"isolated": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
 }
 const WEIGHT_CABLE_COUPLING := 0.8
-const NODE_LABELS :=
+const NODE_LABELS := {
 	"metal": "金属片（振動源）",
 	"cable": "ケーブル",
 	"weight": "吊り下げ重り",
