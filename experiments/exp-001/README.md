@@ -276,3 +276,8 @@ At the start of this session, Actions API listed 19 runs; Run #19 was latest and
 
 ### Next step
 Inspect the Actions run triggered by the test commit and fix any failure. If it passes, replace unrestricted Callables with a constrained declarative intervention format and separate public resolver input from evaluator-only expected outcomes. Then freeze diverse hold-outs before implementing a property-only candidate generator.
+
+
+## Matched-trial runner CI result (2026-12-19)
+
+[GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
