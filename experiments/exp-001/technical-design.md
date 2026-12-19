@@ -194,3 +194,23 @@ Added `MatchedTrialRunner.run_blind(baseline, resolver, public_contexts)`. The r
 This reduces accidental data leakage through the normal call signature, but it is not a sandbox: a Callable can capture variables or access ambient process capabilities. Public contexts remain caller-authored. A future untrusted resolver requires a process boundary or a constrained declarative protocol with no shared-memory access.
 
 The API intentionally does not infer the correct causal relation. It only makes the evaluation interface more inspectable. CI for commits `0f1c423` and `20147de` is pending; Run #21 (97/0) predates these changes.
+
+
+## 2026-12-19 — Public-context contract correction
+
+### Finding
+Review of `run_blind()` showed that the previous test only checked that its particular fixture omitted `arm`, `expected_outcome`, and `answer_key`. The implementation forwarded arbitrary caller-supplied context fields unchanged. Therefore the earlier wording that the runner excluded evaluator fields was too strong: it had no enforcement.
+
+### Change
+The resolver-facing context is now allowlisted to exactly:
+- `observations`: Dictionary
+- `available_primitives`: Array
+- `budget`: optional integer
+
+Unknown top-level fields are rejected before invoking the resolver. This is intended to prevent common accidental leakage through the ordinary API contract.
+
+### Limitations
+This does not prevent evaluator information from being encoded semantically inside `observations`, does not constrain values inside `available_primitives`, and does not prevent a GDScript Callable closure from capturing external state. It is not a process sandbox or adversarial security boundary. A future genuinely untrusted resolver needs process isolation and a versioned, serialized DTO.
+
+### Verification
+Run #23 (commit `20147de`) is verified at 107 passed / 0 failed, but predates this correction. Run #24 (commit `1d79b6d`) was started by the code/test changes and remained in progress when this note was written. No result is claimed until its job log is inspected.
