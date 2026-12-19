@@ -89,3 +89,11 @@ Automated tests now exercise two distinct graph structures against the same vibr
 The next player-facing direction is a spatial cable-end attachment interaction, not a node/edge graph editor. A player would pick up a loose cable end and attach it to an in-world contact surface; the controller would translate that physical action into the existing generic `TopologyGraph` connect/disconnect API.
 
 No such interaction is implemented. The current scene remains a Control-based panel with the authored cable/weight toggle; the generic graph is isolated and only used by scripted tests. The interaction proposal and its anti-recipe checks are documented in [diegetic topology interaction](../../experiments/exp-001/diegetic-topology-interaction.md).
+
+
+
+## Physical cable reciprocity audit (2026-12-20)
+
+Before connecting the diegetic cable-end interaction, a modeling mismatch was identified: the current topology graph and vibration propagation are directed, but the proposed cable has no modeled one-way mechanism. The current graph therefore represents directed signal routing, not an ordinary passive cable. See [reciprocity audit](../../experiments/exp-001/reciprocity-audit.md).
+
+The player-facing cable interaction is blocked on a topology correction: one physical attachment should have one stable edge identity and allow propagation from either endpoint under the first passive-cable model. No runtime code or reverse-source test has been added yet.
