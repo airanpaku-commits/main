@@ -243,3 +243,36 @@ The Run #16–#18 failures were caused by an incorrect history index in the test
 ## Run #19 verified result (2026-12-19)
 
 [GitHub Actions Run #19](https://github.com/airanpaku-commits/main/actions/runs/50410012311), commit `5bf8826`, completed successfully. The job step summaries show Project Import, Main Scene Smoke Test, and Domain Tests succeeded. The decoded job log confirms **TEST SUMMARY: 86 passed, 0 failed**. The corrected nested-history isolation assertions passed, including source and sibling isolation. Runs #16–#18 remain recorded as failed; the history is not overwritten. This validates the corrected clone regression test on this commit, not the causal discovery runner or player-value claims.
+
+
+## 2026-12-19 — Matched-trial runner
+
+### Question and hypothesis
+Can three intervention arms be created from the same frozen world without sharing mutable state, and can the harness record the baseline each arm actually received? Hypothesis: cloning separately and capturing the pre-intervention snapshot/schema/revision/history makes basic matched-world comparisons reproducible.
+
+### Sources and verified facts
+- Current WorldState exposes `deep_clone()`, snapshot, property_specs, revision, and history.
+- Current MockInteractionResolver remains three pair-specific branches (water/metal, battery/metal, rope/wood); it is not a property-only generalizer.
+- CausalGame (ICML 2026 / PMLR 306) evaluates active experiment design in 14 game settings with hidden confounders, selection bias, and noisy measurements; its abstract reports 29 frontier LLMs did not reliably recover the required causal relations: https://proceedings.mlr.press/v306/chen26l.html
+- CausalArena (2026-09-10) warns that rankings can shift across synthetic, semantic operational, and formula-grounded SCM families, so one small hold-out family cannot establish broad transfer: https://arxiv.org/abs/2609.11897
+
+### Alternatives and decision
+Considered adding an AI resolver, creating a property-to-effect lookup table, or first implementing a matched-trial harness. Chose the harness: AI or a lookup table would add a candidate mechanism before the evaluation conditions are reliable. No paid API or external service was used.
+
+### Exact changes
+- Added `scripts/matched_trial_runner.gd`: validates three required Callable arms; creates an independent deep clone per arm; records pre-intervention snapshot, schema, revision, history; invokes each callback with only its WorldState.
+- Added `_test_matched_trial_runner_isolates_intervention_arms()` to the Godot test runner. Treatment sets wood.heat_level, Control is a no-op, and Negative Control changes wood.wet. Tests compare initial snapshots/schema, arm-specific changes, object independence, and frozen baseline isolation.
+- New commits: `83b9d99` (runner) and `f98739e` (tests).
+
+### Verification
+At the start of this session, Actions API listed 19 runs; Run #19 was latest and completed successfully. Its job log was fetched and independently confirms Godot 4.4.1 and `TEST SUMMARY: 86 passed, 0 failed`. That result predates the new runner and tests. The new commits' CI result is not yet verified; no pass count is claimed for them.
+
+### Failures, limitations, unresolved questions
+- No local Godot execution was available in this run; syntax/runtime validation is delegated to GitHub Actions and remains pending.
+- Callable arms are still arbitrary experimenter-authored procedures. This harness does not infer an interaction, validate semantic plausibility, prevent callbacks from embedding recipes, or demonstrate novelty.
+- No answer-key isolation or frozen hold-out registry exists yet.
+- A single manually designed negative control is not sufficient to establish general causal identification.
+- Player value and actual playability remain unmeasured.
+
+### Next step
+Inspect the Actions run triggered by the test commit and fix any failure. If it passes, replace unrestricted Callables with a constrained declarative intervention format and separate public resolver input from evaluator-only expected outcomes. Then freeze diverse hold-outs before implementing a property-only candidate generator.
