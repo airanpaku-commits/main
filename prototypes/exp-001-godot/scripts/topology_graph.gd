@@ -9,14 +9,14 @@ var edges: Array[Dictionary] = []
 var next_edge_number: int = 1
 var revision: int = 0
 const DEFAULT_COUPLING: float = 1.0
+const MAX_INCOMING_CONNECTIONS: int = 2
+const MAX_OUTGOING_CONNECTIONS: int = 2
 
 func _init(node_definitions: Dictionary = {}) -> void:
 	for node_id in node_definitions:
 		var definition: Dictionary = node_definitions[node_id].duplicate(true)
 		nodes[str(node_id)] = {
 			"port_type": str(definition.get("port_type", "")),
-			"max_incoming": int(definition.get("max_incoming", 2)),
-			"max_outgoing": int(definition.get("max_outgoing", 2))
 		}
 
 func connect_nodes(source_node_id: String, target_node_id: String) -> Dictionary:
@@ -24,14 +24,16 @@ func connect_nodes(source_node_id: String, target_node_id: String) -> Dictionary
 		return _reject("unknown node")
 	if source_node_id == target_node_id:
 		return _reject("self connection is not allowed")
+	if str(nodes[source_node_id]["port_type"]).is_empty() or str(nodes[target_node_id]["port_type"]).is_empty():
+		return _reject("node port type is missing")
 	if str(nodes[source_node_id]["port_type"]) != str(nodes[target_node_id]["port_type"]):
 		return _reject("incompatible ports")
 	for edge in edges:
 		if str(edge["from"]) == source_node_id and str(edge["to"]) == target_node_id:
 			return _reject("duplicate directed edge")
-	if _count_edges(source_node_id, "from") >= int(nodes[source_node_id]["max_outgoing"]):
+	if _count_edges(source_node_id, "from") >= MAX_OUTGOING_CONNECTIONS:
 		return _reject("source outgoing capacity exceeded")
-	if _count_edges(target_node_id, "to") >= int(nodes[target_node_id]["max_incoming"]):
+	if _count_edges(target_node_id, "to") >= MAX_INCOMING_CONNECTIONS:
 		return _reject("target incoming capacity exceeded")
 
 	var edge_id := "edge-%06d" % next_edge_number
