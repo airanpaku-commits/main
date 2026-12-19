@@ -66,3 +66,8 @@ This is a first playable input path, not a human-tested discovery experience. Th
 The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
 
 This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.
+
+
+## Capability audit (2026-12-19)
+
+The current action vocabulary was audited against multiple candidate goals. The one cable-to-weight toggle supports only the same binary path and its inverse; arbitrary target selection and reusable multi-path construction are unavailable. No source code changed in this audit. See [current capability audit](../../experiments/exp-001/current-capability-audit.md). The prototype remains a constrained signal puzzle substrate, not evidence of player-authored affordance expansion.
