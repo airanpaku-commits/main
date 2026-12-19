@@ -114,3 +114,13 @@ The capability fixture uses the same generic operations and propagation law. It 
 - The physical model still uses a strongest-path approximation and fixed coupling.
 - The port type is a coarse abstraction, not yet communicated through in-world affordances.
 - Capacity 2 is a uniform convenience constraint, not a physical law.
+
+
+
+## Design correction — physical cable reciprocity audit (2026-12-20)
+
+The initial directed-edge contract is not yet justified for an ordinary passive cable. The current vibration model traverses only `from` to `to`, while the proposed diegetic interaction presents one physical cable attachment without a one-way mechanism. A passive, linear, time-invariant mechanical connection is ordinarily reciprocal under the applicable assumptions; non-reciprocal behavior requires an explicit mechanism/material model.
+
+See [reciprocity audit](reciprocity-audit.md). Before connecting cable-end interaction to this graph, revise the physical topology to one undirected edge with one stable ID and symmetric traversal. Do not create two unrelated directed edges to fake bidirectionality. Explicit directional components may be added later as a separate, physically grounded model.
+
+This correction changes the earlier directed-edge decision; the earlier implementation and its 160-test result remain historically valid for the directed prototype, but they do not validate the revised physical-cable model. Required follow-up: reverse-source propagation, disconnect-in-both-directions, endpoint capacity accounting, and regression of both capability goals. No implementation or CI result is claimed for this correction.
