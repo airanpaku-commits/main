@@ -369,3 +369,10 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 Implemented an isolated `TopologyGraph` data structure and deterministic tests for generic directed connect/disconnect operations. The tests cover stable edge IDs, port compatibility, uniform in/out capacity, invalid-operation atomicity, two distinct scripted goal structures, an unrelated-target negative control, and prerequisite-edge removal counterfactuals.
 
 This is a code-level capability fixture only. The graph is not wired into the player scene, and the scripted tests do not establish player-authored goals, discovery, transfer, novelty, or enjoyment. [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) verifies the code/test commit: 160 passed / 0 failed in the decoded job log. Subsequent documentation-only commits were not covered.
+
+
+## Diegetic topology interaction design gate (2026-12-20)
+
+[Diegetic topology interaction](diegetic-topology-interaction.md) proposes picking up a loose cable end and attaching it to an in-world contact surface. It deliberately hides node IDs, edge IDs, port types, and graph-editor controls from the player while routing accepted/rejected actions through the generic topology validator.
+
+This is design-only. The current main scene remains a Control-based panel; no spatial room, cable manipulation, interaction controller, or human playtest has been added. The next gate is a minimal spatial presentation and deterministic interaction-controller tests. The proposed formative pilot distinguishes cue-only from explicit generic instruction and measures explanation/transfer separately from task success.
