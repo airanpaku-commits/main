@@ -62,7 +62,6 @@ func _test_physical_connection_is_reciprocal_and_single_identity() -> void:
 	var nodes := {"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}, "B": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}}
 	var from_a: Dictionary = VibrationModel.propagate(nodes, graph.edges, "A", 1.0, 1.591549)
 	var from_b: Dictionary = VibrationModel.propagate(nodes, graph.edges, "B", 1.0, 1.591549)
-	print("RECIPROCITY DEBUG edges=%s from_a=%s from_b=%s" % [graph.edges, from_a, from_b])
 	_check(from_a.get("amplitudes", {}).has("B"), "passive edge transmits A to B")
 	_check(from_b.get("amplitudes", {}).has("A"), "same passive edge transmits B to A")
 	graph.disconnect_edge(str(created.get("edge", {}).get("edge_id", "")))
