@@ -330,3 +330,7 @@ A minimal `VibrationExperiment` adapter now converts a strike into an ordered ac
 The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
 
 This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.
+
+
+## 用語
+Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.md) に統一する。実装上の相互作用、因果関係の検証、プレイヤーの行動可能性の拡張を混同しない。
