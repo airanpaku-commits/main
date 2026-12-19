@@ -288,3 +288,17 @@ Inspect the Actions run triggered by the test commit and fix any failure. If it 
 Added a candidate-facing trial path that calls the resolver with a cloned snapshot and per-arm public context only. The runner does not pass arm labels or expected outcomes as arguments, validates the returned proposal, and records each arm's result snapshot/revision/history. Tests cover treatment, no-op control, unrelated negative control, absence of evaluator-only keys in the supplied context, and baseline isolation.
 
 This is an interface contract, not a security boundary or evidence of causal discovery. The resolver Callable can capture external state; expected outcomes are not yet stored in a separately permissioned evaluator process. New CI is pending.
+
+
+
+## 2026-12-19 — Deterministic vibration model v0
+
+Added `prototypes/exp-001-godot/scripts/vibration_model.gd`, a directed graph signal-propagation model. Each node's response depends on mass, stiffness and damping; each directed edge applies a coupling factor. The model returns received amplitudes and strongest paths.
+
+This is a deliberately simplified deterministic test substrate, not a full physics simulation. It does not model phase, interference, continuous-time dynamics, geometry or conservation laws. It is not yet connected to the Listening Span scene or player input.
+
+Tests cover multi-hop connected transmission, disconnected nodes, attenuation, damping, frequency mismatch, natural-frequency calculation, and invalid input. [Run #34](https://github.com/airanpaku-commits/main/actions/runs/50465370299) completed successfully on commit `eb3cefc`; job logs confirm **120 passed / 0 failed**, including vibration tests. CI now fails if Godot emits script-load/runtime error markers.
+
+Several earlier commits exposed parse errors and misleading 108/0 summaries because script-load errors did not reliably fail the old test step. Those attempts are documented in Session 16 and the technical design; they are not treated as passing vibration tests.
+
+No player-facing scene, action-observation replay, human playtest, novel use, or transfer result exists yet. Next: connect one minimal player action to this model and record deterministic action/observation/result traces, then test matched interventions and a hold-out arrangement.
