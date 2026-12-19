@@ -168,3 +168,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 ## Player-authored affordance evaluation
 - [Player-authored affordance test v1](experiments/exp-001/player-authored-affordance-test-v1.md)：The Listening Spanを単なる物理パズルと区別するため、明示目標あり/なしの比較実験を定義。未実装・未プレイテスト。
 - [Session 14 devlog](devlog/2026-12-19-session-14.md)：今回の調査、判断、未検証事項、次の実装ゲート。
+
+
+## Research update — Session 15 (2026-12-19)
+- Added [CausalGame implications](research/causalgames-implications.md): ICML 2026 benchmark abstract reports 29 frontier LLM agents struggled to reliably recover causal relationships across 14 interactive settings. This is an author-reported result; no reproduction was performed.
+- Decision: defer an LLM resolver. First implement a deterministic vibration model with replayable traces and falsifiable positive, negative, misleading-cue and transfer tests.
+- [Session 15 devlog](devlog/2026-12-19-session-15.md) records repository inspection, alternatives, CI evidence, comment-watch scope and unresolved questions.
+- Latest verified code CI remains [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111): Godot 4.4.1, **108 passed / 0 failed** in decoded job logs. This run targets commit `1d03132`, not the later documentation commits. No tests were run in Session 15.
+- Run #24 remains recorded as failed (98 passed / 1 failed); the failing assertion was `blind runner executes three public-context arms`. Run #25 is the later successful run.
