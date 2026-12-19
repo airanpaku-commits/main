@@ -124,3 +124,14 @@ The initial directed-edge contract is not yet justified for an ordinary passive 
 See [reciprocity audit](reciprocity-audit.md). Before connecting cable-end interaction to this graph, revise the physical topology to one undirected edge with one stable ID and symmetric traversal. Do not create two unrelated directed edges to fake bidirectionality. Explicit directional components may be added later as a separate, physically grounded model.
 
 This correction changes the earlier directed-edge decision; the earlier implementation and its 160-test result remain historically valid for the directed prototype, but they do not validate the revised physical-cable model. Required follow-up: reverse-source propagation, disconnect-in-both-directions, endpoint capacity accounting, and regression of both capability goals. No implementation or CI result is claimed for this correction.
+
+
+## Implementation correction — undirected physical edges (2026-12-20)
+
+The passive-cable design correction is implemented. TopologyGraph stores one physical edge as `{edge_id, a, b, coupling}`. Reversing endpoint order is a duplicate. Capacity is counted once at each endpoint. VibrationModel traverses these physical edges in either direction. Legacy `from/to` directed input remains supported for older signal-routing fixtures only; the physical TopologyGraph API no longer emits it.
+
+Added regression checks for reverse-source propagation, reverse-order duplicate rejection, one-edge identity, endpoint capacity, and disconnecting propagation in both directions. Existing two-goal fixtures now use undirected physical edges.
+
+Code commits: `00e689a`, `8bc3be1`, `7a2d21a`. GitHub Actions Run #56 (ID 50529514075) was triggered for the test commit and was still in progress when this note was written. No test count or success is claimed until its job log confirms the result.
+
+Limitations: symmetric reachability is a topology-level approximation, not quantitative proof of mechanical transfer-function reciprocity. The strongest-path model remains simplified. No player-facing interaction or human playtest exists.
