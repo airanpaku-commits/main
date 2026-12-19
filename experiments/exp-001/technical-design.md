@@ -384,3 +384,12 @@ Contract:
 The test runner adds deterministic validation tests and a two-goal fixture. Goal 1 routes S→A only; Goal 2 routes S→A and S→C. Both use the same operation implementation and vibration propagation law. Tests also include an unrelated B-only negative control and edge-removal counterfactuals.
 
 Status: source and tests are covered by [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814). The job and all test steps succeeded; decoded log confirms 160 passed / 0 failed. Later Markdown-only commits are not covered by this run. The graph is not connected to the playable scene; scripted reachability is not evidence of player authorship, discovery, transfer, or enjoyment.
+
+
+## Diegetic topology interaction design gate (2026-12-20)
+
+The isolated `TopologyGraph` must not be exposed as a node/edge editor in the player-facing experience. The current candidate is a thin interaction adapter: pick up a loose cable end, release it on an in-world contact surface, and physically pull it away to disconnect. The adapter resolves the contacted object to stable internal node/edge IDs and delegates all compatibility, capacity, duplicate, and identity checks to `TopologyGraph`.
+
+The adapter must not contain object-name or goal-name branches, change vibration parameters, or author per-target outcomes. Rejected attempts leave topology unchanged and produce generic world-consistent feedback. A spatial presentation is required because the current main scene is a Control-based panel.
+
+Before human testing, interaction-level tests must cover pickup-without-mutation, valid attachment, incompatible attachment, exact-edge detachment, duplicate attempts, stable unrelated edges, hidden-parameter immutability, and deterministic replay. A formative cue-only vs explicit-instruction pilot should measure explanation and held-out transfer separately from task success. This is a design proposal only; no scene/controller or human test is implemented.
