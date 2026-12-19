@@ -27,4 +27,11 @@ jobs:
       - name: Smoke test main scene
         run: godot --headless --path prototypes/exp-001-godot --quit-after 3
       - name: Run domain tests
-        run: godot --headless --path prototypes/exp-001-godot --script res://tests/test_runner.gd
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path prototypes/exp-001-godot --script res://tests/test_runner.gd 2>&1 | tee /tmp/godot-tests.log
+          if grep -Eq 'SCRIPT ERROR:|ERROR: Failed to load script' /tmp/godot-tests.log; then
+            echo "Godot reported script errors; failing the test job."
+            exit 1
+          fi
