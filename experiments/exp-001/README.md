@@ -353,3 +353,8 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 ## Player-authored goal protocol (2026-12-19)
 
 [Player-authored goal protocol](player-authored-goal-protocol.md) defines a proposed learn → self-authored goal → hold-out transfer pilot. It separates goal authorship, mechanical reachability, player execution, causal explanation, transfer, and subjective player value. This is a design gate only: the current prototype cannot yet run it because goals are not captured, topology construction is restricted to one authored toggle, and there is no evaluator-only result store or human playtest evidence.
+
+
+## Current capability audit (2026-12-19)
+
+[Current capability audit](current-capability-audit.md) found that the existing one-edge toggle can express a response goal and its inverse, but not two materially different player-authored uses. A free-text goal field would not solve this capability gap. Arbitrary topology construction is a candidate, not an implemented feature; it needs generic constraints and a recipe audit before implementation.
