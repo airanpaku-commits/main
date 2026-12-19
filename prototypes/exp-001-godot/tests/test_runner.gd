@@ -3,6 +3,7 @@ extends SceneTree
 const WorldState = preload("res://scripts/world_state.gd")
 const InteractionProposal = preload("res://scripts/interaction_proposal.gd")
 const MockInteractionResolver = preload("res://scripts/mock_interaction_resolver.gd")
+const MatchedTrialRunner = preload("res://scripts/matched_trial_runner.gd")
 
 var passed := 0
 var failed := 0
@@ -17,6 +18,7 @@ func _run_tests() -> void:
 	_test_rope_and_wood_interaction()
 	_test_snapshot_is_deep_copy()
 	_test_world_deep_clone_preserves_baseline_and_isolation()
+	_test_matched_trial_runner_isolates_intervention_arms()
 	_test_invalid_change_is_atomic()
 	_test_rejects_invalid_values()
 	_test_rejects_duplicate_property_changes()
@@ -252,6 +254,41 @@ func _test_world_deep_clone_preserves_baseline_and_isolation() -> void:
 	_check(source.history[1]["changes"][0]["value"] == 2, "nested history mutation does not affect source")
 	_check(sibling.history[1]["changes"][0]["value"] == 2, "nested history mutation does not affect sibling")
 	_check(sibling.history.size() == source.history.size(), "history append does not affect sibling")
+
+
+func _test_matched_trial_runner_isolates_intervention_arms() -> void:
+	var baseline := WorldState.new()
+	_check(baseline.register_property("wood", "heat_level", {"type": TYPE_INT, "min": 0, "max": 1}, 0), "matched trial baseline registers candidate property")
+	var interventions := {
+		"treatment": Callable(self, "_apply_trial_property").bind("heat_level", 1),
+		"control": Callable(self, "_apply_trial_noop"),
+		"negative_control": Callable(self, "_apply_trial_property").bind("wet", true)
+	}
+	var result: Dictionary = MatchedTrialRunner.run(baseline, interventions)
+	_check(result.get("valid", false), "matched trial runner accepts three callable arms")
+	if not result.get("valid", false):
+		return
+	var arms: Dictionary = result["arms"]
+	var treatment: WorldState = arms["treatment"]["world"]
+	var control: WorldState = arms["control"]["world"]
+	var negative: WorldState = arms["negative_control"]["world"]
+	_check(arms["treatment"]["initial_snapshot"] == arms["control"]["initial_snapshot"], "treatment and control share identical initial snapshots")
+	_check(arms["control"]["initial_snapshot"] == arms["negative_control"]["initial_snapshot"], "control and negative control share identical initial snapshots")
+	_check(arms["treatment"]["initial_schema"] == arms["negative_control"]["initial_schema"], "all trial arms share the same initial schema")
+	_check(treatment.objects["wood"]["heat_level"] == 1, "treatment applies the candidate intervention")
+	_check(control.objects["wood"]["heat_level"] == 0, "control leaves the candidate property unchanged")
+	_check(negative.objects["wood"]["heat_level"] == 0, "negative control leaves the candidate property unchanged")
+	_check(negative.objects["wood"]["wet"], "negative control changes only the unrelated property")
+	_check(baseline.objects["wood"]["heat_level"] == 0 and not baseline.objects["wood"]["wet"], "trial interventions do not mutate the frozen baseline")
+	_check(treatment != control and control != negative, "trial arms retain independent world instances")
+
+func _apply_trial_property(world: WorldState, property_name: String, value: Variant) -> bool:
+	return world.apply_result(_proposal_at_revision(world.revision, "trial intervention", [
+		{"object_id": "wood", "property": property_name, "value": value}
+	]))
+
+func _apply_trial_noop(world: WorldState) -> bool:
+	return true
 
 func _proposal(action: String, changes: Array) -> Dictionary:
 	return _proposal_at_revision(0, action, changes)
