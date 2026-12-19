@@ -156,3 +156,10 @@ Important limitation: GDScript Callables can capture external state. This API is
 - [Discovery Benchmark v1](experiments/exp-001/discovery-benchmark-v1.md)を追加。公開リポジトリ内のanswer keyは秘匿できず、ハッシュは完全性の証明であって秘密保持ではないことを明記。公開ケースはtransparent regressionとし、private generalizationは別の評価境界ができるまで主張しない。
 - DiG-bench（70 discovery games、21 public / remainder private）とLab-Games（6 CPU-only environments、task successとmechanism understandingの分離）を調査記録に追加。
 - 今回は仕様・研究記録のみ更新。新しいGodotコード、benchmark case、property-only baselineは未実装・未実行。AI API・外部費用なし。
+
+
+## Player-discovery micro-scenario (2026-12-19)
+- Added [Micro-scenario 001 — The Listening Span](experiments/exp-001/micro-scenario-001-listening-span.md), a design-only hypothesis for discovering vibration transmission through qualitative feedback and transferring that discovery to open a route.
+- This is not implemented or playtested. No Godot scene or simulation was added in this session.
+- Latest verified CI remains [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111): Godot 4.4.1, all workflow steps successful, **108 passed / 0 failed** in the decoded job log. Run #25 predates the new scenario/devlog documents and does not test them.
+- Next: implement a minimal deterministic vibration model and replayable player action/observation log; test transfer and misleading-cue variants before human playtesting.
