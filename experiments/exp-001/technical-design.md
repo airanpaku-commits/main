@@ -185,3 +185,12 @@ The runner currently accepts experimenter-supplied Callables. It is not an auton
 ## Matched-trial runner CI result (2026-12-19)
 
 [GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
+
+
+## Resolver-facing trial boundary (2026-12-19)
+
+Added `MatchedTrialRunner.run_blind(baseline, resolver, public_contexts)`. The resolver receives only (1) a cloned world's snapshot and (2) one public context. It does not receive the arm label or evaluator answer key as function arguments. The runner applies the returned proposal using the existing structural/revision/value validation and records a result snapshot per arm.
+
+This reduces accidental data leakage through the normal call signature, but it is not a sandbox: a Callable can capture variables or access ambient process capabilities. Public contexts remain caller-authored. A future untrusted resolver requires a process boundary or a constrained declarative protocol with no shared-memory access.
+
+The API intentionally does not infer the correct causal relation. It only makes the evaluation interface more inspectable. CI for commits `0f1c423` and `20147de` is pending; Run #21 (97/0) predates these changes.
