@@ -42,9 +42,28 @@ func _run_tests() -> void:
 	_test_prediction_trial_compares_forecasts()
 	_test_topology_graph_validates_generic_operations()
 	_test_topology_graph_supports_two_distinct_goals()
+	_test_physical_connection_is_reciprocal_and_single_identity()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+func _test_physical_connection_is_reciprocal_and_single_identity() -> void:
+	var graph = TopologyGraph.new({"A": {"port_type": "vibration"}, "B": {"port_type": "vibration"}, "C": {"port_type": "vibration"}})
+	var created: Dictionary = graph.connect_nodes("A", "B")
+	var duplicate_reverse: Dictionary = graph.connect_nodes("B", "A")
+	_check(created.get("valid", false), "physical edge is created")
+	_check(not duplicate_reverse.get("valid", true), "reverse endpoint order is the same physical edge")
+	_check(graph.edges.size() == 1 and graph.edges[0].has("a") and graph.edges[0].has("b"), "physical connection has one identity and two endpoints")
+	_check(not graph.connect_nodes("A", "C").get("valid", true), "capacity counts physical connections at endpoints")
+	var nodes := {"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}, "B": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}}
+	var from_a: Dictionary = VibrationModel.propagate(nodes, graph.edges, "A", 1.0, 1.591549)
+	var from_b: Dictionary = VibrationModel.propagate(nodes, graph.edges, "B", 1.0, 1.591549)
+	_check(from_a.get("amplitudes", {}).has("B"), "passive edge transmits A to B")
+	_check(from_b.get("amplitudes", {}).has("A"), "same passive edge transmits B to A")
+	graph.disconnect_edge(str(created.get("edge", {}).get("edge_id", "")))
+	var after_a: Dictionary = VibrationModel.propagate(nodes, graph.edges, "A", 1.0, 1.591549)
+	var after_b: Dictionary = VibrationModel.propagate(nodes, graph.edges, "B", 1.0, 1.591549)
+	_check(not after_a.get("amplitudes", {}).has("B") and not after_b.get("amplitudes", {}).has("A"), "disconnect stops propagation in both directions")
 
 func _test_topology_graph_validates_generic_operations() -> void:
 	var graph = TopologyGraph.new({
@@ -55,19 +74,19 @@ func _test_topology_graph_validates_generic_operations() -> void:
 		"X": {"port_type": "fluid"}
 	})
 	var first: Dictionary = graph.connect_nodes("S", "A")
-	_check(first.get("valid", false), "topology graph accepts compatible directed connection")
+	_check(first.get("valid", false), "topology graph accepts compatible physical connection")
 	var first_id: String = first.get("edge", {}).get("edge_id", "")
 	_check(first_id == "edge-000001", "topology graph allocates stable graph-owned edge identity")
 	var revision_before: int = graph.revision
 	_check(not graph.connect_nodes("S", "S").get("valid", true), "topology graph rejects self connection")
-	_check(not graph.connect_nodes("S", "A").get("valid", true), "topology graph rejects duplicate directed connection")
+	_check(not graph.connect_nodes("S", "A").get("valid", true), "topology graph rejects duplicate physical connection")
 	_check(not graph.connect_nodes("S", "X").get("valid", true), "topology graph rejects incompatible ports")
 	_check(not graph.disconnect_edge("missing-edge").get("valid", true), "topology graph rejects unknown edge identity")
 	_check(graph.revision == revision_before and graph.edges.size() == 1, "rejected topology operations leave graph and revision unchanged")
 	var second: Dictionary = graph.connect_nodes("S", "B")
 	_check(second.get("valid", false), "topology graph accepts a second compatible target")
 	var third: Dictionary = graph.connect_nodes("S", "D")
-	_check(not third.get("valid", true), "topology graph enforces outgoing capacity")
+	_check(not third.get("valid", true), "topology graph enforces endpoint capacity")
 	var removed: Dictionary = graph.disconnect_edge(first_id)
 	_check(removed.get("valid", false), "topology graph disconnects by edge identity")
 	var replacement: Dictionary = graph.connect_nodes("S", "A")
@@ -75,8 +94,8 @@ func _test_topology_graph_validates_generic_operations() -> void:
 	_check(graph.edges.size() == 2, "disconnect and reconnect preserve expected graph size")
 	_check(not graph.connect_nodes("missing", "A").get("valid", true), "topology graph rejects unknown node references")
 	var incoming_graph = TopologyGraph.new({"S": {"port_type": "vibration"}, "T": {"port_type": "vibration"}, "U": {"port_type": "vibration"}, "A": {"port_type": "vibration"}})
-	_check(incoming_graph.connect_nodes("S", "A").get("valid", false) and incoming_graph.connect_nodes("T", "A").get("valid", false), "topology graph accepts up to two incoming connections")
-	_check(not incoming_graph.connect_nodes("U", "A").get("valid", true), "topology graph enforces incoming capacity")
+	_check(incoming_graph.connect_nodes("S", "A").get("valid", false) and incoming_graph.connect_nodes("T", "A").get("valid", false), "topology graph accepts up to two physical endpoint connections")
+	_check(not incoming_graph.connect_nodes("U", "A").get("valid", true), "topology graph enforces physical endpoint capacity")
 	var snapshot: Dictionary = graph.snapshot()
 	snapshot["edges"].clear()
 	_check(graph.edges.size() == 2, "topology graph snapshot is deeply isolated")
@@ -491,7 +510,7 @@ func _test_vibration_model_rejects_invalid_inputs() -> void:
 	var unknown_source := VibrationModel.propagate({}, [], "missing", 1.0, 1.0)
 	var invalid_edge := VibrationModel.propagate(
 		{"a": {"mass": 1.0, "stiffness": 1.0, "damping": 0.0}},
-		[{"from": "a", "to": "missing", "coupling": 1.0}],
+		[{"a": "a", "b": "missing", "coupling": 1.0}],
 		"a", 1.0, 1.0
 	)
 	_check(not invalid_node["valid"], "non-positive mass is rejected")
@@ -507,8 +526,8 @@ func _test_vibration_strike_produces_replayable_observation_trace() -> void:
 		"isolated": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
 	}
 	var edges := [
-		{"from": "metal", "to": "cable", "coupling": 0.9},
-		{"from": "cable", "to": "weight", "coupling": 0.9}
+		{"a": "metal", "b": "cable", "coupling": 0.9},
+		{"a": "cable", "b": "weight", "coupling": 0.9}
 	]
 	var first: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.591549)
 	var second: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.591549)
