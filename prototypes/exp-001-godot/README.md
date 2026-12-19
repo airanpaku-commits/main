@@ -125,3 +125,8 @@ The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.con
 - Run #65, commit `d4a6a3b`, verified the scene integration with **173 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
 - Run #69, commit `5a3e3ad`, verified explicit coupling compatibility and the scene assertion with **174 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
 - Run #70 targets a later documentation commit and was still running at the latest check. Do not infer its outcome from #69.
+
+
+## Runtime coupling regression (2026-12-20)
+
+The initial physical edges used coupling 0.8, but reconnect and reset accidentally used the graph default 1.0. The scene now uses one named 0.8 constant for all creation paths. The main-scene test checks coupling after reconnect and after reset-to-baseline. Commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were in progress when this was recorded; no result is claimed yet. See [Session 30](../../devlog/2026-12-20-session-30.md).

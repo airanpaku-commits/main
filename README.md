@@ -261,3 +261,8 @@ Important limitation: GDScript Callables can capture external state. This API is
 - [Run #69](https://github.com/airanpaku-commits/main/actions/runs/50541597557), commit `5a3e3ad`: Godot 4.4.1, **174 passed / 0 failed**, confirmed in decoded job logs. [Run #70](https://github.com/airanpaku-commits/main/actions/runs/50541620411) targets later documentation and was still in progress at the latest check; no result is claimed for it.
 - This is integration correctness, not evidence of novel player experience. Spatial endpoint selection, player-created connections and human evaluation remain unimplemented.
 - Details: [Session 29](devlog/2026-12-20-session-29.md).
+
+
+## Runtime coupling regression — 2026-12-20
+
+A source audit found that the initial scene connections explicitly used coupling 0.8, but reconnect and reset called `connect_nodes()` without the optional coupling argument, silently falling back to 1.0. The prior 174-test suite asserted initial values but not transition values. The runtime now uses one named `WEIGHT_CABLE_COUPLING = 0.8` constant for initial construction, reconnect, and reset. Scene tests assert 0.8 after reconnect and baseline reset. Commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were in progress at the latest check; no result is claimed. See [Session 30](devlog/2026-12-20-session-30.md).

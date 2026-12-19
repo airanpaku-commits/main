@@ -437,3 +437,8 @@ The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.con
 
 ### Runtime integration verification — 2026-12-20
 The main scene now uses the physical graph contract rather than directed literal edges. Run #69 for commit `5a3e3ad` completed successfully with Godot 4.4.1 and **174 passed / 0 failed**, confirmed in the decoded job log; all workflow steps succeeded. This includes scene instantiation, physical-edge shape, disconnect/reconnect, fresh edge identity and preservation of the prior 0.8 coupling. Later documentation-only commits are not covered by Run #69. The main scene still uses a pre-authored toggle; player-selected spatial endpoints are the next interaction design gate.
+
+
+## Runtime coupling preservation — 2026-12-20
+
+A focused audit found that reconnect and reset omitted the explicit 0.8 coupling argument and silently used `TopologyGraph.DEFAULT_COUPLING = 1.0`. The main scene now uses one named coupling constant for initial connections, reconnect and reset. Scene tests check both reconnect and reset. Commits `12c4bdf` and `5a74a52`. CI Runs #72/#73 were in progress when recorded; do not claim these changes passed until their job logs confirm it. See [Session 30](../../devlog/2026-12-20-session-30.md).

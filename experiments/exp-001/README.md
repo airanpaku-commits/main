@@ -376,3 +376,8 @@ This is a code-level capability fixture only. The graph is not wired into the pl
 [Diegetic topology interaction](diegetic-topology-interaction.md) proposes picking up a loose cable end and attaching it to an in-world contact surface. It deliberately hides node IDs, edge IDs, port types, and graph-editor controls from the player while routing accepted/rejected actions through the generic topology validator.
 
 This is design-only. The current main scene remains a Control-based panel; no spatial room, cable manipulation, interaction controller, or human playtest has been added. The next gate is a minimal spatial presentation and deterministic interaction-controller tests. The proposed formative pilot distinguishes cue-only from explicit generic instruction and measures explanation/transfer separately from task success.
+
+
+## Runtime coupling regression (2026-12-20)
+
+The main scene previously preserved coupling 0.8 only at initial construction. Reconnect and reset fell back to 1.0. A named constant is now used consistently, and scene-level regression checks cover reconnect and reset. Code/test commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were pending at the time of this update. See [Session 30](../../devlog/2026-12-20-session-30.md).
