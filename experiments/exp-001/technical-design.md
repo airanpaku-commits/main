@@ -214,3 +214,10 @@ This does not prevent evaluator information from being encoded semantically insi
 
 ### Verification
 Run #23 (commit `20147de`) is verified at 107 passed / 0 failed, but predates this correction. Run #24 (commit `1d79b6d`) was started by the code/test changes and remained in progress when this note was written. No result is claimed until its job log is inspected.
+
+
+## Allowlist implementation CI correction (2026-12-19)
+
+Run #24 (commit `1d79b6d`) failed in Domain Tests with **98 passed / 1 failed**. Project Import and Main Scene Smoke Test succeeded. The implementation had switched to the allowlisted context envelope, but the existing deterministic test fixture still used the old direct `target/property/value` top-level fields; the runner correctly rejected that fixture. Updated the fixture to place data under `observations` and declare `available_primitives`, and added a negative test for an injected `answer_key`.
+
+[Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111), commit `1d0313283069ead9771eb8fe3a2025f59ed65215`, completed successfully. The `test` job and all steps succeeded; decoded log confirms **108 passed, 0 failed**. This verifies the schema contract and rejection test, not semantic non-leakage, causal discovery, or player experience.
