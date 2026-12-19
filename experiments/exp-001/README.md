@@ -358,3 +358,8 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 ## Current capability audit (2026-12-19)
 
 [Current capability audit](current-capability-audit.md) found that the existing one-edge toggle can express a response goal and its inverse, but not two materially different player-authored uses. A free-text goal field would not solve this capability gap. Arbitrary topology construction is a candidate, not an implemented feature; it needs generic constraints and a recipe audit before implementation.
+
+
+## Generic topology operation specification (2026-12-20)
+
+[Generic topology operation specification](generic-topology-operation-spec.md) defines a constrained connect/disconnect vocabulary and a scripted two-goal capability fixture. It is design-only: no runtime operation, automated test, or human playtest has been added. The fixture is intended to reject target-specific recipes and require prerequisite-removal counterfactuals.
