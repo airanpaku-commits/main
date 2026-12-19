@@ -286,3 +286,30 @@ Connect a minimal player action to the model and record a deterministic action â
 Added `VibrationExperiment.perform_strike()` as a narrow adapter between one abstract strike action and `VibrationModel.propagate()`. It returns a two-event trace: the action, then a sorted list of qualitative node observations. Numerical model outputs remain available separately for evaluator inspection. This separation allows later tests to hide exact amplitudes from players while retaining exact values for analysis.
 
 This is not yet a playable input path or persistent event store. The threshold and intensity categories are authored observation policy; they must be varied in future tests to ensure the apparent discovery is not an artifact of the display thresholds. The adapter currently represents a single instantaneous strike, not temporal vibration or sound propagation.
+
+
+## Playable vibration input path (2026-12-19)
+
+### Question
+Can the deterministic strike adapter be connected to an actual player-controlled input without introducing AI or changing the causal model?
+
+### Implementation
+The main scene now builds a vibration experiment panel at runtime. The player can trigger a strike and vary its input frequency from 0.5 to 4.0 model units. The panel calls `VibrationExperiment.perform_strike()` with the authored four-node directed graph, fixed strike amplitude, and fixed detection threshold. It renders qualitative labels for each node and appends the ordered trace to a session-local in-memory list.
+
+### Rationale
+This is a smaller and more discriminating step than adding more objects, a full wave solver, or an AI resolver. It exposes one controllable intervention and its observable consequences so later experiments can test prediction and counterexamples. Frequency variation should make the relation inspectable without exposing exact internal amplitudes as player feedback.
+
+### Verification
+[GitHub Actions Run #38](https://github.com/airanpaku-commits/main/actions/runs/50475944704), code commit `d009c0ed8c3ee4464909553310912315048c051d`, completed successfully. Job `test`, Project Import, Main Scene Smoke Test, and Domain Tests all completed successfully. The decoded log confirms **130 passed, 0 failed**. The workflow's smoke test launches the main scene headlessly for three seconds; it is not a GUI interaction or visual-layout test.
+
+### Limitations and negative evidence
+- No human has playtested this panel in this session.
+- The node graph, edge connectivity, coupling, strike amplitude, and detection threshold remain authored constants.
+- Only input frequency is player-adjustable; this does not yet let the player create or modify an affordance.
+- The trace list is in memory only; it is not saved to disk and cannot yet be replayed.
+- The model remains a directed strongest-path signal approximation without phase, interference, reflection, continuous-time motion, or sound synthesis.
+- Qualitative labels can conceal threshold artifacts; the threshold and mapping need sensitivity tests.
+- Scene startup in CI does not establish that the interface is legible, accessible, or enjoyable.
+
+### Next step
+Add a controlled prediction step before each strike and a comparison view showing the player's prediction versus observed qualitative outcomes. Then add one player-controlled connection intervention, with a resettable baseline and trace capture, to test whether the player can infer the effect of connectivity rather than merely tune frequency.
