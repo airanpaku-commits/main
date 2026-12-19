@@ -7,6 +7,7 @@ const MatchedTrialRunner = preload("res://scripts/matched_trial_runner.gd")
 const VibrationModel = preload("res://scripts/vibration_model.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const PredictionTrial = preload("res://scripts/prediction_trial.gd")
+const TopologyGraph = preload("res://scripts/topology_graph.gd")
 
 var passed := 0
 var failed := 0
@@ -39,8 +40,87 @@ func _run_tests() -> void:
 	_test_vibration_model_rejects_invalid_inputs()
 	_test_vibration_strike_produces_replayable_observation_trace()
 	_test_prediction_trial_compares_forecasts()
+	_test_topology_graph_validates_generic_operations()
+	_test_topology_graph_supports_two_distinct_goals()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _test_topology_graph_validates_generic_operations() -> void:
+	var graph = TopologyGraph.new({
+		"S": {"port_type": "vibration"},
+		"A": {"port_type": "vibration"},
+		"B": {"port_type": "vibration"},
+		"X": {"port_type": "fluid"}
+	})
+	var first: Dictionary = graph.connect_nodes("S", "A")
+	_check(first.get("valid", false), "topology graph accepts compatible directed connection")
+	var first_id: String = first.get("edge", {}).get("edge_id", "")
+	_check(first_id == "edge-000001", "topology graph allocates stable graph-owned edge identity")
+	var revision_before: int = graph.revision
+	_check(not graph.connect_nodes("S", "S").get("valid", true), "topology graph rejects self connection")
+	_check(not graph.connect_nodes("S", "A").get("valid", true), "topology graph rejects duplicate directed connection")
+	_check(not graph.connect_nodes("S", "X").get("valid", true), "topology graph rejects incompatible ports")
+	_check(not graph.disconnect_edge("missing-edge").get("valid", true), "topology graph rejects unknown edge identity")
+	_check(graph.revision == revision_before and graph.edges.size() == 1, "rejected topology operations leave graph and revision unchanged")
+	var second: Dictionary = graph.connect_nodes("S", "B")
+	_check(second.get("valid", false), "topology graph accepts a second compatible target")
+	var third: Dictionary = graph.connect_nodes("S", "X")
+	_check(not third.get("valid", true), "topology graph enforces outgoing capacity")
+	var removed: Dictionary = graph.disconnect_edge(first_id)
+	_check(removed.get("valid", false), "topology graph disconnects by edge identity")
+	var replacement: Dictionary = graph.connect_nodes("S", "A")
+	_check(replacement.get("edge", {}).get("edge_id", "") == "edge-000003", "edge identities are not reused after removal")
+	_check(graph.edges.size() == 2, "disconnect and reconnect preserve expected graph size")
+	var snapshot: Dictionary = graph.snapshot()
+	snapshot["edges"].clear()
+	_check(graph.edges.size() == 2, "topology graph snapshot is deeply isolated")
+
+
+func _test_topology_graph_supports_two_distinct_goals() -> void:
+	var node_definitions := {
+		"S": {"port_type": "vibration"},
+		"A": {"port_type": "vibration"},
+		"B": {"port_type": "vibration"},
+		"C": {"port_type": "vibration"}
+	}
+	var physical_nodes := {
+		"S": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"B": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+		"C": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
+	}
+	var goal_one = TopologyGraph.new(node_definitions)
+	var one_edge: Dictionary = goal_one.connect_nodes("S", "A")
+	var one_result: Dictionary = VibrationExperiment.perform_strike(physical_nodes, goal_one.edges, "S", 1.0, 1.591549)
+	_check(one_edge.get("valid", false) and one_result.get("valid", false), "goal one builds and evaluates through generic operations")
+	_check(one_result.get("model_result", {}).get("amplitudes", {}).has("A"), "goal one delivers signal to receiver A")
+	_check(not one_result.get("model_result", {}).get("amplitudes", {}).has("B") and not one_result.get("model_result", {}).get("amplitudes", {}).has("C"), "goal one leaves receivers B and C undetected")
+	var goal_one_counterfactual = TopologyGraph.new(node_definitions)
+	goal_one_counterfactual.connect_nodes("S", "A")
+	var required_one_id: String = goal_one_counterfactual.edges[0]["edge_id"]
+	goal_one_counterfactual.disconnect_edge(required_one_id)
+	var removed_one: Dictionary = VibrationExperiment.perform_strike(physical_nodes, goal_one_counterfactual.edges, "S", 1.0, 1.591549)
+	_check(not removed_one.get("model_result", {}).get("amplitudes", {}).has("A"), "goal one fails when its required edge is removed")
+	var unrelated = TopologyGraph.new(node_definitions)
+	unrelated.connect_nodes("S", "B")
+	var unrelated_result: Dictionary = VibrationExperiment.perform_strike(physical_nodes, unrelated.edges, "S", 1.0, 1.591549)
+	_check(not unrelated_result.get("model_result", {}).get("amplitudes", {}).has("A"), "unrelated receiver connection does not satisfy goal one")
+
+	var goal_two = TopologyGraph.new(node_definitions)
+	var to_a: Dictionary = goal_two.connect_nodes("S", "A")
+	var to_c: Dictionary = goal_two.connect_nodes("S", "C")
+	var two_result: Dictionary = VibrationExperiment.perform_strike(physical_nodes, goal_two.edges, "S", 1.0, 1.591549)
+	_check(to_a.get("valid", false) and to_c.get("valid", false), "goal two uses the same generic connection operation twice")
+	_check(two_result.get("model_result", {}).get("amplitudes", {}).has("A") and two_result.get("model_result", {}).get("amplitudes", {}).has("C"), "goal two delivers signal to A and C")
+	_check(not two_result.get("model_result", {}).get("amplitudes", {}).has("B"), "goal two leaves receiver B undetected")
+	var goal_two_counterfactual = TopologyGraph.new(node_definitions)
+	goal_two_counterfactual.connect_nodes("S", "A")
+	var required_c: Dictionary = goal_two_counterfactual.connect_nodes("S", "C")
+	goal_two_counterfactual.disconnect_edge(str(required_c.get("edge", {}).get("edge_id", "")))
+	var removed_two: Dictionary = VibrationExperiment.perform_strike(physical_nodes, goal_two_counterfactual.edges, "S", 1.0, 1.591549)
+	_check(removed_two.get("model_result", {}).get("amplitudes", {}).has("A") and not removed_two.get("model_result", {}).get("amplitudes", {}).has("C"), "goal two loses its C requirement when the prerequisite edge is removed")
+	_check(goal_one.edges.size() == 1 and goal_two.edges.size() == 2, "two distinct goal structures use no goal-specific operation")
 
 
 func _test_prediction_trial_compares_forecasts() -> void:
