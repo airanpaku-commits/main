@@ -97,3 +97,10 @@ No such interaction is implemented. The current scene remains a Control-based pa
 Before connecting the diegetic cable-end interaction, a modeling mismatch was identified: the current topology graph and vibration propagation are directed, but the proposed cable has no modeled one-way mechanism. The current graph therefore represents directed signal routing, not an ordinary passive cable. See [reciprocity audit](../../experiments/exp-001/reciprocity-audit.md).
 
 The player-facing cable interaction is blocked on a topology correction: one physical attachment should have one stable edge identity and allow propagation from either endpoint under the first passive-cable model. No runtime code or reverse-source test has been added yet.
+
+
+## Passive physical topology correction (2026-12-20)
+
+The isolated topology now represents one ordinary physical attachment as one undirected edge with endpoints `a` and `b`. Reversing endpoint order is a duplicate, not a second connection. Capacity is counted per physical endpoint. The vibration model traverses physical edges from either endpoint. Legacy `from/to` directed input remains supported for older routing fixtures only.
+
+Reverse-source, duplicate endpoint-order, endpoint-capacity and disconnect-both-directions regression assertions have been added. Run #56 was in progress at the time of this update; no CI result is claimed yet. The graph remains disconnected from player input. No cable-end controller or human playtest is implemented.
