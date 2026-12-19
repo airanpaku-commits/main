@@ -368,4 +368,4 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 
 Implemented an isolated `TopologyGraph` data structure and deterministic tests for generic directed connect/disconnect operations. The tests cover stable edge IDs, port compatibility, uniform in/out capacity, invalid-operation atomicity, two distinct scripted goal structures, an unrelated-target negative control, and prerequisite-edge removal counterfactuals.
 
-This is a code-level capability fixture only. The graph is not wired into the player scene, and the scripted tests do not establish player-authored goals, discovery, transfer, novelty, or enjoyment. CI for the implementation commits is pending; no test count is claimed.
+This is a code-level capability fixture only. The graph is not wired into the player scene, and the scripted tests do not establish player-authored goals, discovery, transfer, novelty, or enjoyment. [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) verifies the code/test commit: 160 passed / 0 failed in the decoded job log. Subsequent documentation-only commits were not covered.
