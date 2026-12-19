@@ -138,3 +138,8 @@ Runs #72 and #73 failed (**167 passed / 2 failed**) because the previous edit ac
 
 ### Coupling transition regression — verified (2026-12-20)
 The initial edge coupling is 0.8 and is now preserved after reconnect and reset. The first edit had a missing opening brace in `NODE_LABELS`, so Runs #72–#74 failed with **167 passed / 2 failed** due to a GDScript parse error and two downstream scene assertions. Corrected in `d86e400`. Run #75 completed successfully with Godot 4.4.1 and **176 passed / 0 failed**; Checkout, Install Godot, Project Import, Main Scene Smoke Test and Domain Tests all succeeded. Run #76 is a later documentation run, queued at the latest check.
+
+
+## Port identity audit (2026-12-20)
+
+The current graph connects whole nodes, not individual ports. The planned spatial interaction selects a particular cable end, so a controller-side occupancy map would duplicate graph constraints. Port-level topology and cable-internal transmission must be specified before drag/drop implementation. See [Session 31](../../devlog/2026-12-20-session-31.md). No spatial interaction code or tests have been added.
