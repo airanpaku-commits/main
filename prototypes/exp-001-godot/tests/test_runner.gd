@@ -176,6 +176,7 @@ func _test_main_scene_starts() -> void:
 	_check(graph != null and graph.edges.size() == 2, "main scene builds its physical topology through TopologyGraph")
 	var initial_edges: Array = instance.get("vibration_edges")
 	_check(initial_edges.size() == 2 and initial_edges.all(func(edge): return edge.has("a") and edge.has("b") and not edge.has("from") and not edge.has("to")), "main scene passes undirected physical edges to vibration model")
+	_check(initial_edges.all(func(edge): return is_equal_approx(float(edge.get("coupling", -1.0)), 0.8)), "main scene preserves the previous cable coupling values")
 	instance.call("_on_toggle_weight_connection")
 	var disconnected_edges: Array = instance.get("vibration_edges")
 	_check(graph.edges.size() == 1 and disconnected_edges.size() == 1, "main scene disconnect removes the physical edge from both traversal directions")
