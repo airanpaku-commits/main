@@ -6,6 +6,7 @@ const MockInteractionResolver = preload("res://scripts/mock_interaction_resolver
 const MatchedTrialRunner = preload("res://scripts/matched_trial_runner.gd")
 const VibrationModel = preload("res://scripts/vibration_model.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
+const PredictionTrial = preload("res://scripts/prediction_trial.gd")
 
 var passed := 0
 var failed := 0
@@ -37,8 +38,22 @@ func _run_tests() -> void:
 	_test_vibration_model_respects_damping_and_frequency()
 	_test_vibration_model_rejects_invalid_inputs()
 	_test_vibration_strike_produces_replayable_observation_trace()
+	_test_prediction_trial_compares_forecasts()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _test_prediction_trial_compares_forecasts() -> void:
+	var forecasts := {"cable": "弱い反応", "weight": "反応なし", "isolated": "反応なし"}
+	var observations := [{"node_id": "cable", "intensity": "low"}, {"node_id": "weight", "intensity": "none"}]
+	var result: Dictionary = PredictionTrial.compare(forecasts, observations)
+	_check(result["total"] == 3 and result["correct"] == 3, "forecast comparison counts matching and absent-node observations")
+	forecasts["weight"] = "強い反応"
+	result = PredictionTrial.compare(forecasts, observations)
+	_check(result["correct"] == 2, "forecast comparison detects a mismatch")
+	_check(result["items"][1]["actual"] == "反応なし", "forecast comparison records observed category")
+	result = PredictionTrial.compare({}, observations)
+	_check(result["total"] == 0 and result["correct"] == 0, "empty forecasts do not receive artificial accuracy")
 
 func _test_main_scene_starts() -> void:
 	var packed_scene = load("res://scenes/main.tscn") as PackedScene

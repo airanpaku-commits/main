@@ -59,3 +59,10 @@ The main scene now contains a small player-facing vibration panel. Press **é‡‘å±
 The UI intentionally displays qualitative categories rather than received amplitudes. Each strike appends its action/observation trace to an in-memory session list. **The list is not persisted to disk and there is no replay control yet.** The underlying model result remains available to the adapter for evaluator-side inspection.
 
 This is a first playable input path, not a human-tested discovery experience. The current graph, object properties, coupling, source, strike amplitude and observation threshold are authored constants. The frequency control varies one input, but the player cannot yet alter connections or object properties. The Godot smoke test verifies scene startup only; it does not verify visual layout, interaction quality, audio, or player understanding.
+
+
+## Prediction and topology intervention (2026-12-19)
+
+The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
+
+This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.

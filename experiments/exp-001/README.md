@@ -323,3 +323,10 @@ A minimal `VibrationExperiment` adapter now converts a strike into an ordered ac
 - [Run #38](https://github.com/airanpaku-commits/main/actions/runs/50475944704): all workflow steps succeeded; decoded log confirms **130 passed / 0 failed** for code commit `d009c0e`.
 - This establishes a player-triggerable experiment input, not discovery or transfer. The graph and threshold are authored; only frequency is adjustable. The log is not persisted or replayable, and no human playtest was conducted.
 - Next: add pre-action predictions and one controlled connection change, then test prediction accuracy and transfer before expanding the world.
+
+
+## Prediction and topology intervention (2026-12-19)
+
+The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
+
+This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.

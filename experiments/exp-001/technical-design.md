@@ -313,3 +313,12 @@ This is a smaller and more discriminating step than adding more objects, a full 
 
 ### Next step
 Add a controlled prediction step before each strike and a comparison view showing the player's prediction versus observed qualitative outcomes. Then add one player-controlled connection intervention, with a resettable baseline and trace capture, to test whether the player can infer the effect of connectivity rather than merely tune frequency.
+
+
+## Prediction and topology intervention (2026-12-19)
+
+The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
+
+This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.
+
+Research context: a 2026 systematic review of 79 game-agency papers reports inconsistent definitions and limited validated game-specific scales, supporting separate reporting of behavioral traces and subjective player experience: https://hcirxiv.org/2026.pacm-chiplay.34/.

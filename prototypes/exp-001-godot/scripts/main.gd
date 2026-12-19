@@ -10,6 +10,9 @@ var strike_frequency: SpinBox
 var vibration_output: RichTextLabel
 var vibration_trace_view: RichTextLabel
 var vibration_trace: Array[Dictionary] = []
+var prediction_selectors: Dictionary = {}
+var vibration_edges: Array = []
+var weight_connected := true
 
 const VIBRATION_NODES := {
 	"metal": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
@@ -31,6 +34,7 @@ const NODE_LABELS := {
 func _ready() -> void:
 	world = WorldState.new()
 	resolver = MockInteractionResolver.new()
+	vibration_edges = VIBRATION_EDGES.duplicate(true)
 	_build_ui()
 	_refresh()
 
@@ -145,6 +149,35 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	strike_frequency.custom_minimum_size.x = 110
 	controls.add_child(strike_frequency)
 
+
+	var prediction_title := Label.new()
+	prediction_title.text = "叩く前に予測してください"
+	content.add_child(prediction_title)
+	var prediction_row := HBoxContainer.new()
+	content.add_child(prediction_row)
+	for node_id in ["cable", "weight", "isolated"]:
+		var column := VBoxContainer.new()
+		prediction_row.add_child(column)
+		var label := Label.new()
+		label.text = str(NODE_LABELS[node_id])
+		column.add_child(label)
+		var selector := OptionButton.new()
+		selector.add_item("反応なし")
+		selector.add_item("弱い反応")
+		selector.add_item("中程度の反応")
+		selector.add_item("強い反応")
+		column.add_child(selector)
+		prediction_selectors[node_id] = selector
+
+	var toggle_button := Button.new()
+	toggle_button.text = "ケーブルと重りの接続を切り替える"
+	toggle_button.pressed.connect(_on_toggle_weight_connection)
+	content.add_child(toggle_button)
+	var reset_connection_button := Button.new()
+	reset_connection_button.text = "接続を初期状態に戻す"
+	reset_connection_button.pressed.connect(_on_reset_vibration_connection)
+	content.add_child(reset_connection_button)
+
 	var strike_button := Button.new()
 	strike_button.text = "金属片を叩く"
 	strike_button.pressed.connect(_on_strike)
@@ -169,7 +202,7 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 func _on_strike() -> void:
 	var result: Dictionary = VibrationExperiment.perform_strike(
 		VIBRATION_NODES,
-		VIBRATION_EDGES,
+		vibration_edges,
 		"metal",
 		1.0,
 		strike_frequency.value,
@@ -180,6 +213,11 @@ func _on_strike() -> void:
 		return
 
 	var observations: Array = result["observations"]
+	var predictions: Dictionary = {}
+	for node_id in prediction_selectors:
+		var selector: OptionButton = prediction_selectors[node_id]
+		predictions[node_id] = selector.get_item_text(selector.get_selected())
+	var comparison: Dictionary = PredictionTrial.compare(predictions, observations)
 	var lines: Array[String] = []
 	for observation in observations:
 		var node_id := str(observation["node_id"])
@@ -194,16 +232,35 @@ func _on_strike() -> void:
 			visible_result = "強い反応"
 		lines.append("%s：%s" % [label, visible_result])
 
-	vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s" % [
-		strike_frequency.value,
-		"\n".join(lines)
-	]
+	var comparison_lines: Array[String] = []
+	for item in comparison["items"]:
+		comparison_lines.append("%s：予測 %s / 実際 %s / %s" % [str(NODE_LABELS.get(item["node_id"], item["node_id"])), item["predicted"], item["actual"], "一致" if item["correct"] else "不一致"])
+	vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s\n[b]予測一致：%d / %d[/b]\n%s" % [strike_frequency.value, "\n".join(lines), int(comparison["correct"]), int(comparison["total"]), "\n".join(comparison_lines)]
 	vibration_trace.append({
 		"experiment": vibration_trace.size() + 1,
 		"frequency": strike_frequency.value,
+		"predictions": predictions.duplicate(true),
+		"comparison": comparison.duplicate(true),
+		"connected": weight_connected,
 		"trace": result["trace"].duplicate(true)
 	})
 	_refresh_vibration_trace()
+
+
+func _on_toggle_weight_connection() -> void:
+	weight_connected = not weight_connected
+	_rebuild_vibration_edges()
+	vibration_output.text = "ケーブルと重りの接続：" + ("接続" if weight_connected else "切断") + "。同じ条件で再実験してください。"
+
+func _on_reset_vibration_connection() -> void:
+	weight_connected = true
+	_rebuild_vibration_edges()
+	vibration_output.text = "接続を初期状態に戻しました。"
+
+func _rebuild_vibration_edges() -> void:
+	vibration_edges = [{"from": "metal", "to": "cable", "coupling": 0.8}]
+	if weight_connected:
+		vibration_edges.append({"from": "cable", "to": "weight", "coupling": 0.8})
 
 func _on_clear_vibration_trace() -> void:
 	vibration_trace.clear()
