@@ -36,6 +36,7 @@ AIの導入や既存ゲームの単なる高度化は目的ではありません
 - [Godot Prototype](prototypes/exp-001-godot/README.md)：Experiment 001の実行可能な試作
 - [Technical Design](experiments/exp-001/technical-design.md)：提案プロトコルと状態管理の設計
 - [Vision](vision.md)：活動の目的と探求範囲
+- [用語辞書（Glossary）](docs/glossary.md)：研究・設計・実装・評価で使う標準用語
 - [Research](research/README.md)：関連研究・技術の調査
 - [Devlog](devlog/2026-12-18.md)：活動開始時点の記録
 - [Experiment template](templates/experiment.md)：実験記録用テンプレート
