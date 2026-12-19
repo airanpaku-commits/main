@@ -253,3 +253,11 @@ Important limitation: GDScript Callables can capture external state. This API is
 - テスト fixture から容量確認用A-C辺を除去し、診断出力を削除した（`d6d9417`, `7edde9f`）。Run #61の失敗は履歴として保持する。
 - 修正後CIは未確認。次は新しいActions runのjobログを確認し、成功するまで空間操作の実装へ進まない。
 - 詳細：[Session 28](devlog/2026-12-20-session-28.md)。
+
+
+
+## Runtime reciprocal-topology integration — 2026-12-20
+- The Listening Span main scene now creates and toggles its passive cable edges through `TopologyGraph`; the runtime vibration model receives undirected physical edges. Scene integration tests exercise the instantiated scene, disconnect/reconnect behavior, edge identity and preserved 0.8 coupling.
+- [Run #69](https://github.com/airanpaku-commits/main/actions/runs/50541597557), commit `5a3e3ad`: Godot 4.4.1, **174 passed / 0 failed**, confirmed in decoded job logs. [Run #70](https://github.com/airanpaku-commits/main/actions/runs/50541620411) targets later documentation and was still in progress at the latest check; no result is claimed for it.
+- This is integration correctness, not evidence of novel player experience. Spatial endpoint selection, player-created connections and human evaluation remain unimplemented.
+- Details: [Session 29](devlog/2026-12-20-session-29.md).
