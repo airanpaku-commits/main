@@ -56,6 +56,9 @@ func _test_physical_connection_is_reciprocal_and_single_identity() -> void:
 	_check(graph.edges.size() == 1 and graph.edges[0].has("a") and graph.edges[0].has("b"), "physical connection has one identity and two endpoints")
 	_check(graph.connect_nodes("A", "C").get("valid", false), "endpoint accepts its second physical connection")
 	_check(not graph.connect_nodes("A", "D").get("valid", true), "capacity counts physical connections at endpoints")
+	# Keep the reciprocity fixture to exactly one A-B edge; the A-C edge above
+	# exists only to verify endpoint capacity and references no vibration node.
+	graph.disconnect_edge(str(graph.edges[1]["edge_id"]))
 	var nodes := {"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}, "B": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}}
 	var from_a: Dictionary = VibrationModel.propagate(nodes, graph.edges, "A", 1.0, 1.591549)
 	var from_b: Dictionary = VibrationModel.propagate(nodes, graph.edges, "B", 1.0, 1.591549)
