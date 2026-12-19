@@ -252,8 +252,8 @@ func _initialize_vibration_topology() -> void:
 		"weight": {"port_type": "vibration"},
 		"isolated": {"port_type": "vibration"}
 	})
-	vibration_graph.connect_nodes("metal", "cable")
-	var weight_result: Dictionary = vibration_graph.connect_nodes("cable", "weight")
+	vibration_graph.connect_nodes("metal", "cable", 0.8)
+	var weight_result: Dictionary = vibration_graph.connect_nodes("cable", "weight", 0.8)
 	weight_edge_id = str(weight_result.get("edge", {}).get("edge_id", ""))
 	weight_connected = bool(weight_result.get("valid", false))
 	_rebuild_vibration_edges()
