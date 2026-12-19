@@ -279,3 +279,10 @@ This is not a physical wave solver. It has no phase, interference, superposition
 
 ### Next step
 Connect a minimal player action to the model and record a deterministic action → observation → result trace. Add matched intervention cases that differ in one factor (connection, damping, frequency) and a hold-out arrangement. Do not add more object types or an AI resolver until the same discovered relationship can be predicted and transferred in an unfamiliar arrangement.
+
+
+## Replayable player-action trace adapter (2026-12-19)
+
+Added `VibrationExperiment.perform_strike()` as a narrow adapter between one abstract strike action and `VibrationModel.propagate()`. It returns a two-event trace: the action, then a sorted list of qualitative node observations. Numerical model outputs remain available separately for evaluator inspection. This separation allows later tests to hide exact amplitudes from players while retaining exact values for analysis.
+
+This is not yet a playable input path or persistent event store. The threshold and intensity categories are authored observation policy; they must be varied in future tests to ensure the apparent discovery is not an artifact of the display thresholds. The adapter currently represents a single instantaneous strike, not temporal vibration or sound propagation.
