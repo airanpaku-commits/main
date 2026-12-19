@@ -132,3 +132,12 @@ IssueやDiscussionsを通じた意見・アイデア・関連事例の共有を�
 Added `MatchedTrialRunner.run_blind()` and a deterministic test resolver. The resolver receives a trial snapshot and public context, not the arm label or an answer-key parameter. The returned proposal is passed through the normal WorldState validator. This is intended to make accidental leakage less likely and the call contract auditable.
 
 Important limitation: GDScript Callables can capture external state. This API is not a sandbox and does not guarantee isolation from malicious or careless resolver code. New commits `0f1c423` and `20147de` have been pushed; CI has not yet been verified. Previous verified Run #21 remains 97 passed / 0 failed, but predates these changes.
+
+
+## Latest verified CI and resolver-context correction — 2026-12-19
+
+- [Run #23](https://github.com/airanpaku-commits/main/actions/runs/50425031770), commit `20147de`, completed successfully. The `test` job, Project Import, Main Scene Smoke Test, and Domain Tests all completed successfully. Decoded job log confirms Godot 4.4.1 and **107 passed, 0 failed**. This includes the prior blind-trial interface tests, but not the later allowlist patch below.
+- Code review found a gap in the prior claim that evaluator fields were excluded: `run_blind()` forwarded caller-provided contexts unchanged, and the test only supplied contexts without evaluator fields. That test demonstrated absence in its fixture, not enforcement by the runner.
+- Added an explicit public-context allowlist (`observations`, `available_primitives`, optional integer `budget`) and a regression test that rejects an `answer_key` field. This is accidental-leakage prevention, not a security sandbox; semantic leakage inside observations and Callable closures remain possible.
+- [Run #24](https://github.com/airanpaku-commits/main/actions/runs/50431365288) covers the allowlist code and test commit. At the time of this record it was in progress; no result or test count is claimed yet.
+- No causal discovery, hold-out generalization, or player-experience benefit has been demonstrated.
