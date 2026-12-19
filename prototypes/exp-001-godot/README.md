@@ -82,3 +82,10 @@ The next candidate is specified in [generic topology operation specification](..
 `scripts/topology_graph.gd` now provides a generic directed graph API for compatible nodes. It supports `connect_nodes(source, target)` and `disconnect_edge(edge_id)`, with stable graph-owned edge IDs, uniform incoming/outgoing capacity 2, exact port-type compatibility, and atomic rejection of invalid operations. The coupling used by the vibration model remains internal and fixed; topology operations cannot tune physical response parameters.
 
 Automated tests now exercise two distinct graph structures against the same vibration propagation model, plus invalid operations, negative controls and prerequisite-removal counterfactuals. The graph is not yet connected to player input or the main scene. [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) confirms the code/test commit completed successfully with 160 passed / 0 failed in the decoded log. Subsequent documentation-only commits were not covered.
+
+
+## Diegetic topology interaction — design only (2026-12-20)
+
+The next player-facing direction is a spatial cable-end attachment interaction, not a node/edge graph editor. A player would pick up a loose cable end and attach it to an in-world contact surface; the controller would translate that physical action into the existing generic `TopologyGraph` connect/disconnect API.
+
+No such interaction is implemented. The current scene remains a Control-based panel with the authored cable/weight toggle; the generic graph is isolated and only used by scripted tests. The interaction proposal and its anti-recipe checks are documented in [diegetic topology interaction](../../experiments/exp-001/diegetic-topology-interaction.md).
