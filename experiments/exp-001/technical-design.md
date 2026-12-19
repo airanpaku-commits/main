@@ -383,4 +383,4 @@ Contract:
 
 The test runner adds deterministic validation tests and a two-goal fixture. Goal 1 routes S→A only; Goal 2 routes S→A and S→C. Both use the same operation implementation and vibration propagation law. Tests also include an unrelated B-only negative control and edge-removal counterfactuals.
 
-Status: source and tests committed, but CI result has not yet been retrieved for the implementation commits. No test pass count is claimed. The graph is not connected to the playable scene; scripted reachability is not evidence of player authorship, discovery, transfer, or enjoyment.
+Status: source and tests are covered by [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814). The job and all test steps succeeded; decoded log confirms 160 passed / 0 failed. Later Markdown-only commits are not covered by this run. The graph is not connected to the playable scene; scripted reachability is not evidence of player authorship, discovery, transfer, or enjoyment.
