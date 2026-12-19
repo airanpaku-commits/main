@@ -81,3 +81,13 @@ Before claiming generic behavior:
 
 ## Decision and next step
 Do not add more graph operations, AI, or goal-generation UI. First create a small spatial presentation of the existing four objects and one cable, then implement the cable-end interaction controller as a thin adapter over `TopologyGraph`. Keep the current two-goal tests as engine-level capability tests and add interaction-level tests before running a human pilot.
+
+
+
+## Reciprocity design correction (2026-12-20)
+
+The proposed loose-cable attachment must not map to a one-way signal edge unless the cable contains an explicit directional mechanism. Current `TopologyGraph` and `VibrationModel` are directed, so a strike at the nominal target cannot propagate back through the same edge. That behavior is not explained by the ordinary passive cable fiction.
+
+Before implementing the interaction controller, adopt one undirected physical connection with a stable edge ID and symmetric traversal. A future directional coupler must be a distinct, discoverable component with an explicit model property. See [reciprocity audit](reciprocity-audit.md).
+
+This supersedes the earlier assumption that the player action can directly map to `connect(source, target)`. The interaction should map to attaching two physical endpoints; the model, not the player's arbitrary choice of source/target order, determines propagation.
