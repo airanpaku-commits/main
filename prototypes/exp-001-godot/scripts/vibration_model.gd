@@ -37,10 +37,14 @@ static func propagate(
 		if typeof(edge) != TYPE_DICTIONARY:
 			errors.append("edge must be a dictionary")
 			continue
-		if not edge.has("from") or not edge.has("to") or not edge.has("coupling"):
-			errors.append("edge is missing from, to or coupling")
+		var physical := edge.has("a") and edge.has("b")
+		var directed := edge.has("from") and edge.has("to")
+		if (not physical and not directed) or not edge.has("coupling"):
+			errors.append("edge is missing endpoints or coupling")
 			continue
-		if not nodes.has(str(edge["from"])) or not nodes.has(str(edge["to"])):
+		var endpoint_a := str(edge["a"] if physical else edge["from"])
+		var endpoint_b := str(edge["b"] if physical else edge["to"])
+		if not nodes.has(endpoint_a) or not nodes.has(endpoint_b):
 			errors.append("edge references an unknown node")
 		if float(edge["coupling"]) < 0.0 or float(edge["coupling"]) > 1.0:
 			errors.append("edge coupling must be between zero and one")
@@ -52,7 +56,11 @@ static func propagate(
 	for node_id in nodes:
 		adjacency[node_id] = []
 	for edge in edges:
-		adjacency[str(edge["from"])].append(edge)
+		if edge.has("a") and edge.has("b"):
+			adjacency[str(edge["a"])].append({"target": str(edge["b"]), "coupling": edge["coupling"]})
+			adjacency[str(edge["b"])].append({"target": str(edge["a"]), "coupling": edge["coupling"]})
+		else:
+			adjacency[str(edge["from"])].append({"target": str(edge["to"]), "coupling": edge["coupling"]})
 
 	var amplitudes: Dictionary = {source_id: input_amplitude}
 	var paths: Dictionary = {source_id: [source_id]}
@@ -70,7 +78,7 @@ static func propagate(
 			continue
 		var current_id: String = current["node_id"]
 		for edge in adjacency[current_id]:
-			var target_id: String = str(edge["to"])
+			var target_id: String = str(edge["target"])
 			var gain := float(edge["coupling"]) * _frequency_response(nodes[target_id], input_frequency)
 			var candidate := float(current["amplitude"]) * gain
 			if candidate <= EPSILON:
