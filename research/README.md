@@ -171,3 +171,21 @@ Also rechecked *From Gameplay Traces to Game Mechanics: Causal Induction with La
 - [CausalGame](https://proceedings.mlr.press/v306/chen26l.html), ICML 2026 / PMLR 306. Fourteen game settings incorporate selection bias, noisy measurements, and hidden confounders; the paper reports that 29 frontier LLMs did not reliably recover the required causal relationships.
 - [From Gameplay Traces to Game Mechanics](https://arxiv.org/abs/2602.00190), 2026-01-30. Compares direct rule generation from traces with an SCM-first approach; the latter produced more consistent recovered rule descriptions in the reported evaluation.
 undefined
+
+## 2026-12-19 — Discovery-in-games and mechanism understanding
+
+### DiG-bench: Discovery in Games
+- https://arxiv.org/abs/2608.12593 (posted 2026-08-12)
+- The abstract describes 70 independent games with unknown transformation rules and unknown win conditions. 21 are public and the rest are held private for secure evaluation. All 70 were solved by at least one human on first attempt; difficulty tiers challenge increasingly capable agents.
+- Relevance: this is closer to the intended player experience than asking a model to explain a known rule. The player must discover a rule through interaction and use it to solve an unknown objective. It also demonstrates a practical public/private evaluation split.
+
+### Lab-Games: Experimental Discovery with Exact Mechanism Ground Truth
+- https://arxiv.org/abs/2612.09581 (posted 2026-12-06)
+- The abstract describes six CPU-only environments with partial rulebooks, bounded exploration, replayable logs, and exact evaluator-side mechanism ground truth. It separates task score from an understanding score based on predicting engine outcomes.
+- Relevance: a successful final action is not proof that the agent discovered the mechanism. Replay traces and held-out prediction help distinguish understanding from luck or prior knowledge.
+
+### Design correction for this repository
+The repository is public, so answer keys committed here cannot be secret. A hash is an integrity commitment, not confidentiality. Public cases can support transparent regression only; private generalization claims require a separately controlled evaluator and ground-truth store. This distinction is recorded in [Discovery Benchmark v1](../experiments/exp-001/discovery-benchmark-v1.md).
+
+### Limitations
+This review used public abstracts/project pages and did not reproduce either benchmark. These studies do not show that the current Godot prototype discovers mechanics or produces enjoyable player experiences.
