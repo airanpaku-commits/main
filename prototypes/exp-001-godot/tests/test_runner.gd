@@ -51,6 +51,7 @@ func _test_topology_graph_validates_generic_operations() -> void:
 		"S": {"port_type": "vibration"},
 		"A": {"port_type": "vibration"},
 		"B": {"port_type": "vibration"},
+		"D": {"port_type": "vibration"},
 		"X": {"port_type": "fluid"}
 	})
 	var first: Dictionary = graph.connect_nodes("S", "A")
@@ -65,7 +66,7 @@ func _test_topology_graph_validates_generic_operations() -> void:
 	_check(graph.revision == revision_before and graph.edges.size() == 1, "rejected topology operations leave graph and revision unchanged")
 	var second: Dictionary = graph.connect_nodes("S", "B")
 	_check(second.get("valid", false), "topology graph accepts a second compatible target")
-	var third: Dictionary = graph.connect_nodes("S", "X")
+	var third: Dictionary = graph.connect_nodes("S", "D")
 	_check(not third.get("valid", true), "topology graph enforces outgoing capacity")
 	var removed: Dictionary = graph.disconnect_edge(first_id)
 	_check(removed.get("valid", false), "topology graph disconnects by edge identity")
