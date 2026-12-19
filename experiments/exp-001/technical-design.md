@@ -446,3 +446,7 @@ A focused audit found that reconnect and reset omitted the explicit 0.8 coupling
 
 ### CI failures and syntax correction — 2026-12-20
 Runs #72 and #73 both failed with **167 passed / 2 failed**. Decoded logs identify a GDScript parse error in `main.gd`: the scripted insertion of the named coupling constant accidentally removed the opening brace from the `NODE_LABELS` dictionary. The two scene assertions then failed because the main scene script did not load. Corrected in `d86e400`. Run #75 for that correction had passed Project Import and Main Scene Smoke Test; Domain Tests were still running at the latest check. No final result is claimed. Run #74 targets the preceding malformed commit and was still running.
+
+
+### Coupling transition fix — verified (2026-12-20)
+The reconnect/reset coupling regression was fixed by passing the same named 0.8 scene constant through all edge creation paths. The first patch had a missing brace in `NODE_LABELS`, causing Runs #72–#74 to fail with **167 passed / 2 failed**; the decoded logs identified the parse error. Commit `d86e400` corrected it. Run #75 for that code/test commit completed successfully: Godot 4.4.1, all workflow steps succeeded, **176 passed / 0 failed**. Run #76 targets a later documentation-only commit and was queued at the latest check. See [Session 30](../../devlog/2026-12-20-session-30.md).

@@ -270,3 +270,10 @@ A source audit found that the initial scene connections explicitly used coupling
 
 ## CI correction note — 2026-12-20
 Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a GDScript parse error caused by a missing opening brace in the `NODE_LABELS` dictionary after the coupling-constant edit; two main-scene assertions failed as a consequence. Corrected in `d86e400`. Run #75 had passed import and smoke test, with Domain Tests still running at the latest check. No final count is claimed.
+
+
+## Coupling transition fix — verified (2026-12-20)
+- The live scene now uses one named 0.8 coupling constant for initial construction, reconnect and reset. Scene integration assertions verify coupling after reconnect and baseline restoration.
+- Runs #72, #73 and #74 failed with 167 passed / 2 failed because the edit accidentally removed the opening brace from the `NODE_LABELS` dictionary. The decoded logs showed a GDScript parse error and two downstream scene assertions failing.
+- Corrected in `d86e400`. [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795) completed successfully; all workflow steps succeeded and the decoded log confirms **176 passed / 0 failed** on Godot 4.4.1.
+- The later documentation commit has Run #76 queued; it is not needed to validate the code fix, and no result is claimed for it yet. Details: [Session 30](devlog/2026-12-20-session-30.md).

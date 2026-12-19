@@ -91,3 +91,26 @@ The proposed loose-cable attachment must not map to a one-way signal edge unless
 Before implementing the interaction controller, adopt one undirected physical connection with a stable edge ID and symmetric traversal. A future directional coupler must be a distinct, discoverable component with an explicit model property. See [reciprocity audit](reciprocity-audit.md).
 
 This supersedes the earlier assumption that the player action can directly map to `connect(source, target)`. The interaction should map to attaching two physical endpoints; the model, not the player's arbitrary choice of source/target order, determines propagation.
+
+
+## Minimal spatial slice — revised next implementation gate (2026-12-20)
+
+The next prototype should be a small **2D** spatial scene, not a full physics sandbox. The existing experiment asks whether players can infer and deliberately change causal connectivity; adding realistic cable simulation, 3D navigation, sound synthesis or more object types would confound that question.
+
+### Scene and interaction boundary
+- Replace only the vibration panel's authored connect/disconnect button with a 2D room view; retain prediction, strike and trace instrumentation outside or beside the room during the formative prototype.
+- Render the four existing components as simple readable objects and render the existing physical connections as lines. Do not add new object behaviors.
+- Represent each connectable component with a reusable contact-area scene/script carrying an internal node ID and generic port category. Object display names must not determine compatibility.
+- Represent the cable as a component with two physical ends. One end remains attached to the metal source; the free end follows a pointer/finger while held. Releasing over a contact area requests `TopologyGraph.connect_nodes(cable_node_id, target_node_id, WEIGHT_CABLE_COUPLING)`.
+- Detaching the free end resolves the exact stored edge ID and calls `disconnect_edge(edge_id)`. Never infer the edge to remove from object names or current visual proximity.
+- Keep input mapping thin: pointer-down near the free end begins a hold without graph mutation; pointer-up over a contact area attempts attachment; pointer-up elsewhere cancels with no graph mutation. Use the same controller contract for mouse and touch.
+
+### Deterministic controller API to test before visuals
+A small adapter should expose semantic operations such as `begin_hold(end_id)`, `release_on(port_id)`, and `detach(edge_id)`. It maps scene objects to generic graph IDs but does not implement compatibility, capacity, vibration response or goal logic.
+
+Required tests: pickup does not mutate graph/revision; valid release creates one edge with the authored coupling; invalid release is atomic; duplicate release does not create another edge; capacity rejection leaves the graph unchanged; detachment removes only the selected edge; unrelated edges and coupling remain unchanged; cancel/release-away recovers to idle; repeated identical event sequences produce identical graph snapshots. A generic second target must work without a new controller branch.
+
+### Why this scope
+A drag interaction alone is not novel. It is a necessary bridge from a developer-only toggle to player-authored topology. The experience-level question remains whether players can discover a reusable causal relation and then create a meaningful new goal with it. The first human pilot must therefore include an unannounced second arrangement, player explanation and voluntary goal creation—not only successful cable attachment.
+
+This is a revised design gate, not an implementation or playtest result. Keep the full physics simulation and AI deferred until evidence shows the current approximation prevents the intended inference.

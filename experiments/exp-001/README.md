@@ -381,3 +381,7 @@ This is design-only. The current main scene remains a Control-based panel; no sp
 ## Runtime coupling regression (2026-12-20)
 
 The main scene previously preserved coupling 0.8 only at initial construction. Reconnect and reset fell back to 1.0. A named constant is now used consistently, and scene-level regression checks cover reconnect and reset. Code/test commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were pending at the time of this update. See [Session 30](../../devlog/2026-12-20-session-30.md).
+
+
+## Coupling transition regression — verified (2026-12-20)
+The live scene now preserves coupling 0.8 on initial construction, reconnect and reset. The first patch accidentally removed the opening brace from `NODE_LABELS`, causing Runs #72–#74 to fail with **167 passed / 2 failed**. The parse error was corrected in `d86e400`. [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795) confirms Godot 4.4.1, all workflow steps successful, **176 passed / 0 failed**. Run #76 for later documentation is separate and was queued at the latest check.
