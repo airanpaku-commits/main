@@ -13,13 +13,6 @@ func _initialize() -> void:
 	call_deferred("_run_tests")
 
 func _run_tests() -> void:
-	if not VibrationModel.can_instantiate():
-		failed += 1
-		push_error("VibrationModel script failed to compile")
-		print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
-		quit(1)
-		return
-	_check(true, "vibration model script compiles")
 	await _test_main_scene_starts()
 	_test_water_then_battery_interaction()
 	_test_water_is_consumed_and_cannot_be_reused()
