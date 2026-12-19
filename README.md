@@ -226,3 +226,10 @@ Important limitation: GDScript Callables can capture external state. This API is
 ## Next design gate (2026-12-20)
 
 - [Generic topology operation specification](experiments/exp-001/generic-topology-operation-spec.md) defines the smallest proposed connect/disconnect vocabulary and a scripted two-goal capability fixture. It is design-only; current gameplay code and CI test counts are unchanged.
+
+## Generic topology prototype status (2026-12-20)
+
+- Added an isolated directed `TopologyGraph` runtime component with generic connect/disconnect validation and stable edge identities.
+- Added scripted two-goal capability tests using the existing vibration model, including negative-control and prerequisite-removal cases.
+- The component is not yet integrated into the player-facing scene. Scripted expressivity is not evidence of player-authored discovery, transfer, or fun.
+- CI for the latest implementation commit is pending verification; no new test count is claimed.
