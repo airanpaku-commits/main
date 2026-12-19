@@ -163,3 +163,14 @@ The latest verified prior run remains [Run #21](https://github.com/airanpaku-com
 
 ### Next step
 Inspect the new CI logs. If successful, freeze versioned hold-out scenario IDs and hash evaluator-only answer records. Then evaluate a documented property-only baseline. Do not claim secure resolver isolation or causal discovery from this interface alone.
+
+
+## 2026-12-19 — Resolver context enforcement correction
+
+The earlier blind-resolver test asserted that evaluator fields were absent from a test fixture; it did not prove that the runner stripped or rejected them. Source inspection found that `run_blind()` passed arbitrary public-context dictionaries unchanged. This invalidates the stronger interpretation of that earlier test, while leaving its narrow observation (the resolver received the supplied fixture) intact.
+
+The runner now defines a strict top-level context allowlist: `observations` (Dictionary), `available_primitives` (Array), and optional integer `budget`. Any unknown field, including `answer_key`, is rejected before resolver invocation. The resolver test fixture now follows this shape, and a negative test supplies an answer key and expects rejection.
+
+This still does not guarantee semantic blindness: evaluator facts can be encoded in allowed observations, primitive names/definitions may encode specific recipes, and Callable closures can access captured state. Thus the term “blind” means only schema-limited explicit inputs, not a secure or adversarially isolated experiment. A process boundary and frozen evaluator-side hold-out store remain future work.
+
+Run #23 (commit `20147de`) verified 107 passed / 0 failed, but it predates the allowlist change. Run #24 (commit `1d79b6d`) is the first CI run covering this correction and must be checked before claiming success.
