@@ -218,3 +218,9 @@ A small deterministic room, "The Listening Span", will test whether qualitative 
 
 ### Limitations
 Sources were reviewed at abstract/article level and were not reproduced. The obstacle-course item is secondary coverage. No claim is made that this prototype's proposed experience is unprecedented or validated.
+
+
+## 2026-12-19 — Player-authored affordances and causal transfer
+
+- [Player-authored affordances, curiosity, and causal transfer](player-authored-affordances-and-causal-transfer.md)：empowerment、LLMによる物語上の創発、好奇心とフィードバック設計の研究を比較し、行動可能性拡張を独立評価軸として提案。
+- 今回は公開要旨・研究ページを確認した範囲。全文再解析・再現実験・人間プレイテストは未実施。
