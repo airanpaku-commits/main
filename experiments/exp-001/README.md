@@ -348,3 +348,8 @@ Experiment 001の用語は [プロジェクト用語辞書](../../docs/glossary.
 - 好奇心・主体感・楽しさの人間評価
 
 候補行動数の増加だけを成功としない。意味のない枝分かれや開発者が列挙した攻略法を数える危険があるため、説明・再現・転移と分けて評価する。現在のThe Listening Spanは固定グラフと一つの接続トグルを持つだけで、プレイヤーが新しい行動可能性を作ったことは未確認。詳細は[研究ノート](../../research/player-authored-affordances-and-causal-transfer.md)を参照。
+
+
+## Player-authored goal protocol (2026-12-19)
+
+[Player-authored goal protocol](player-authored-goal-protocol.md) defines a proposed learn → self-authored goal → hold-out transfer pilot. It separates goal authorship, mechanical reachability, player execution, causal explanation, transfer, and subjective player value. This is a design gate only: the current prototype cannot yet run it because goals are not captured, topology construction is restricted to one authored toggle, and there is no evaluator-only result store or human playtest evidence.
