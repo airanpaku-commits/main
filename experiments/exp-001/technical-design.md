@@ -322,3 +322,6 @@ The panel now collects qualitative forecasts for the cable, hanging weight and i
 This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.
 
 Research context: a 2026 systematic review of 79 game-agency papers reports inconsistent definitions and limited validated game-specific scales, supporting separate reporting of behavioral traces and subjective player experience: https://hcirxiv.org/2026.pacm-chiplay.34/.
+
+## 用語の基準
+研究・設計・実装・評価で使う日本語・英語の標準用語と概念の区別は [用語辞書](../../docs/glossary.md) に従う。特に「事前予測」「観測」「モデル結果」「因果発見」「転移」「行動可能性」は区別して使用する。
