@@ -221,3 +221,14 @@ Run #23 (commit `20147de`) is verified at 107 passed / 0 failed, but predates th
 Run #24 (commit `1d79b6d`) failed in Domain Tests with **98 passed / 1 failed**. Project Import and Main Scene Smoke Test succeeded. The implementation had switched to the allowlisted context envelope, but the existing deterministic test fixture still used the old direct `target/property/value` top-level fields; the runner correctly rejected that fixture. Updated the fixture to place data under `observations` and declare `available_primitives`, and added a negative test for an injected `answer_key`.
 
 [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111), commit `1d0313283069ead9771eb8fe3a2025f59ed65215`, completed successfully. The `test` job and all steps succeeded; decoded log confirms **108 passed, 0 failed**. This verifies the schema contract and rejection test, not semantic non-leakage, causal discovery, or player experience.
+
+
+## 2026-12-19 — Benchmark trust boundary and replay design
+
+The repository is public. Splitting evaluator answers into a different committed file or publishing a digest does not hide them from a candidate that can read the repository. Digests provide integrity/version pinning only. Accordingly, in-repository evaluation cases must be labelled public regression cases, not blind hold-outs.
+
+A true private evaluation requires (1) public candidate interface and public observations, (2) private evaluator ground truth stored outside this repository, (3) a separately controlled evaluator that scores proposals and replay traces, and (4) no candidate access to evaluator process/files. Current GDScript Callable closures do not satisfy process isolation. The allowlist is a schema guard, not a sandbox.
+
+For public v1, record each episode as an ordered action/observation/result trace that can be replayed deterministically. Keep task success, mechanism prediction on untried interventions, novelty, persistence, action-budget efficiency, and player-value evidence as separate metrics. No aggregate score should disguise a system that wins by luck without learning the mechanism.
+
+See [Discovery Benchmark v1](discovery-benchmark-v1.md). This is a design correction; no private evaluator, scenario runner, or property-only baseline was implemented in this session.
