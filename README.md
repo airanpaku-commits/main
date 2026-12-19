@@ -176,3 +176,12 @@ Important limitation: GDScript Callables can capture external state. This API is
 - [Session 15 devlog](devlog/2026-12-19-session-15.md) records repository inspection, alternatives, CI evidence, comment-watch scope and unresolved questions.
 - Latest verified code CI remains [Run #25](https://github.com/airanpaku-commits/main/actions/runs/50431380111): Godot 4.4.1, **108 passed / 0 failed** in decoded job logs. This run targets commit `1d03132`, not the later documentation commits. No tests were run in Session 15.
 - Run #24 remains recorded as failed (98 passed / 1 failed); the failing assertion was `blind runner executes three public-context arms`. Run #25 is the later successful run.
+
+
+
+## Prototype update — deterministic vibration substrate (2026-12-19)
+- Added a small graph-based vibration propagation model with mass, stiffness, damping, directed connections and a frequency-response approximation. It is an inspectable toy model, not a physically complete wave solver.
+- Added tests for multi-hop transmission, disconnected nodes, attenuation, damping, frequency mismatch, natural frequency and invalid inputs.
+- [Run #34](https://github.com/airanpaku-commits/main/actions/runs/50465370299) is the latest verified CI for the current prototype code: Godot 4.4.1, Project Import / Main Scene Smoke Test / Domain Tests succeeded, and the decoded log confirms **120 passed / 0 failed**.
+- The CI test step now explicitly fails on Godot script-load/runtime error markers after earlier parse errors produced misleading old test summaries. See [Session 16](devlog/2026-12-19-session-16.md) and [technical design](experiments/exp-001/technical-design.md) for the full failure/correction history.
+- The vibration model is not yet connected to the playable scene or player input. No player discovery, transfer, novel affordance, or fun claim is made.
