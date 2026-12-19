@@ -277,3 +277,9 @@ Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a 
 - Runs #72, #73 and #74 failed with 167 passed / 2 failed because the edit accidentally removed the opening brace from the `NODE_LABELS` dictionary. The decoded logs showed a GDScript parse error and two downstream scene assertions failing.
 - Corrected in `d86e400`. [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795) completed successfully; all workflow steps succeeded and the decoded log confirms **176 passed / 0 failed** on Godot 4.4.1.
 - The later documentation commit has Run #76 queued; it is not needed to validate the code fix, and no result is claimed for it yet. Details: [Session 30](devlog/2026-12-20-session-30.md).
+
+
+## Latest CI (2026-12-20)
+- [Run #76](https://github.com/airanpaku-commits/main/actions/runs/50548167864), commit `1324fd4`: completed success; Godot 4.4.1, **176 passed / 0 failed**, verified from decoded job logs and all workflow steps.
+- [Run #77](https://github.com/airanpaku-commits/main/actions/runs/50548244899), commit `dfd62a4`: latest repository-wide run at this check; queued. Do not infer its result.
+- The code correction itself is covered by [Run #75](https://github.com/airanpaku-commits/main/actions/runs/50548093795), commit `d86e400`, also **176 passed / 0 failed**.

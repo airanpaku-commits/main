@@ -450,3 +450,7 @@ Runs #72 and #73 both failed with **167 passed / 2 failed**. Decoded logs identi
 
 ### Coupling transition fix — verified (2026-12-20)
 The reconnect/reset coupling regression was fixed by passing the same named 0.8 scene constant through all edge creation paths. The first patch had a missing brace in `NODE_LABELS`, causing Runs #72–#74 to fail with **167 passed / 2 failed**; the decoded logs identified the parse error. Commit `d86e400` corrected it. Run #75 for that code/test commit completed successfully: Godot 4.4.1, all workflow steps succeeded, **176 passed / 0 failed**. Run #76 targets a later documentation-only commit and was queued at the latest check. See [Session 30](../../devlog/2026-12-20-session-30.md).
+
+
+### Follow-up CI status — 2026-12-20
+Run #76 for commit `1324fd4` completed successfully with Godot 4.4.1 and **176 passed / 0 failed** in the decoded job log; all workflow steps succeeded. It includes the coupling fix and earlier design/documentation updates, but not this later documentation revision. Repository-wide latest is Run #77 for `dfd62a4`, queued at the latest check. No result is claimed for #77.
