@@ -108,3 +108,9 @@ Reverse-source, duplicate endpoint-order, endpoint-capacity and disconnect-both-
 
 ### CI correction status
 Run #56 failed (137 passed / 7 failed) due to the GDScript inferred-boolean parse error and an incorrect capacity-boundary assertion. Fixes are in `9fd703e` and `cb3dfd1`. Run #59 is queued; no successful result is claimed yet.
+
+## Runtime topology integration — 2026-12-20
+
+The Listening Span runtime now constructs its cable network through `TopologyGraph` rather than hard-coded directed `from/to` edge dictionaries. The metal–cable and cable–weight attachments are represented as undirected physical edges with graph-owned identities. The existing connect/disconnect UI action removes and recreates the cable–weight edge through the graph API, and `VibrationModel` receives the graph snapshot. This removes the previous mismatch where the game scene taught one-way transmission despite the physical cable design.
+
+The scene-start test now exercises the actual main scene instance: it checks the two physical edges, verifies that the runtime edge data is undirected, toggles the cable off/on, and verifies that reconnection receives a fresh edge identity. This remains a button-driven prototype, not diegetic cable-end manipulation or a human-tested experience. The physical model is still a deterministic signal approximation, not a full mechanical solver.
