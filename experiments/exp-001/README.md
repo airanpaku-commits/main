@@ -281,3 +281,10 @@ Inspect the Actions run triggered by the test commit and fix any failure. If it 
 ## Matched-trial runner CI result (2026-12-19)
 
 [GitHub Actions Run #21](https://github.com/airanpaku-commits/main/actions/runs/50418001426), commit `f98739e27356f23b09c5897550c70221ceca10b9`, completed successfully. Job `test` and its Project Import, Main Scene Smoke Test, and Domain Tests steps all completed successfully. The decoded job log confirms Godot 4.4.1 and **TEST SUMMARY: 97 passed, 0 failed**. New matched-trial assertions for the three callable arms, equal initial schema, frozen-baseline isolation, and independent world instances appear as PASS lines. Run #20 for the runner-only commit was still in progress at the latest query; Run #21 covers the runner plus test changes. This is a code/test result only; later documentation commits were not independently tested. No failures occurred in Run #21, so no fix/retry was needed.
+
+
+## 2026-12-19 — Blind resolver interface
+
+Added a candidate-facing trial path that calls the resolver with a cloned snapshot and per-arm public context only. The runner does not pass arm labels or expected outcomes as arguments, validates the returned proposal, and records each arm's result snapshot/revision/history. Tests cover treatment, no-op control, unrelated negative control, absence of evaluator-only keys in the supplied context, and baseline isolation.
+
+This is an interface contract, not a security boundary or evidence of causal discovery. The resolver Callable can capture external state; expected outcomes are not yet stored in a separately permissioned evaluator process. New CI is pending.
