@@ -184,6 +184,11 @@ func _test_main_scene_starts() -> void:
 	var reconnected_edges: Array = instance.get("vibration_edges")
 	_check(graph.edges.size() == 2 and reconnected_edges.size() == 2, "main scene reconnect restores the physical edge")
 	_check(str(reconnected_edges[1].get("edge_id", "")) != str(initial_edges[1].get("edge_id", "")), "main scene reconnect receives a fresh edge identity")
+	_check(reconnected_edges.all(func(edge): return is_equal_approx(float(edge.get("coupling", -1.0)), 0.8)), "main scene reconnect preserves the original coupling")
+	instance.call("_on_toggle_weight_connection")
+	instance.call("_on_reset_vibration_connection")
+	var reset_edges: Array = instance.get("vibration_edges")
+	_check(reset_edges.size() == 2 and reset_edges.all(func(edge): return is_equal_approx(float(edge.get("coupling", -1.0)), 0.8)), "main scene reset restores both physical edges with original coupling")
 	instance.queue_free()
 	await process_frame
 
