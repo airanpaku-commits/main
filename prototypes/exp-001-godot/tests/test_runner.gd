@@ -172,6 +172,17 @@ func _test_main_scene_starts() -> void:
 	root.add_child(instance)
 	await process_frame
 	_check(instance.get_child_count() > 0, "main scene initializes its UI")
+	var graph: TopologyGraph = instance.get("vibration_graph")
+	_check(graph != null and graph.edges.size() == 2, "main scene builds its physical topology through TopologyGraph")
+	var initial_edges: Array = instance.get("vibration_edges")
+	_check(initial_edges.size() == 2 and initial_edges.all(func(edge): return edge.has("a") and edge.has("b") and not edge.has("from") and not edge.has("to")), "main scene passes undirected physical edges to vibration model")
+	instance.call("_on_toggle_weight_connection")
+	var disconnected_edges: Array = instance.get("vibration_edges")
+	_check(graph.edges.size() == 1 and disconnected_edges.size() == 1, "main scene disconnect removes the physical edge from both traversal directions")
+	instance.call("_on_toggle_weight_connection")
+	var reconnected_edges: Array = instance.get("vibration_edges")
+	_check(graph.edges.size() == 2 and reconnected_edges.size() == 2, "main scene reconnect restores the physical edge")
+	_check(str(reconnected_edges[1].get("edge_id", "")) != str(initial_edges[1].get("edge_id", "")), "main scene reconnect receives a fresh edge identity")
 	instance.queue_free()
 	await process_frame
 
