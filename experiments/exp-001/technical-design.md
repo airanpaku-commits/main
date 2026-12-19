@@ -368,3 +368,19 @@ The [generic topology operation specification](generic-topology-operation-spec.m
 The scripted fixture uses one source and three compatible receivers. Goal 1 requires S→A; Goal 2 requires S→A and S→C while B remains silent. Both must be achieved by the same generic operations and propagation law. Tests must include edge-removal counterfactuals, unrelated-target negative controls, stable identity, and invalid-operation atomicity.
 
 This remains a specification, not an implementation or evidence of novelty. Capacity 2 is provisional. A graph editor alone is not a new player experience.
+
+## Generic topology graph implementation (2026-12-20)
+
+Added `TopologyGraph` in `prototypes/exp-001-godot/scripts/topology_graph.gd`. It is deliberately separate from `VibrationModel`: the graph manages only node/edge identity and generic constraints, while the existing propagation model consumes its directed edges. Player operations cannot set coupling or any response parameter.
+
+Contract:
+- Node definitions expose a port type; compatibility is exact type equality.
+- Successful connections receive monotonically increasing graph-owned IDs (`edge-000001`, ...).
+- Uniform incoming and outgoing capacities are both 2.
+- Self-connections, duplicate directed edges, missing nodes/port types, incompatible types, capacity overflow, and unknown edge IDs are rejected.
+- Rejected operations do not change graph edges or revision.
+- Successful connect/disconnect increments revision; snapshots deep-copy graph data.
+
+The test runner adds deterministic validation tests and a two-goal fixture. Goal 1 routes S→A only; Goal 2 routes S→A and S→C. Both use the same operation implementation and vibration propagation law. Tests also include an unrelated B-only negative control and edge-removal counterfactuals.
+
+Status: source and tests committed, but CI result has not yet been retrieved for the implementation commits. No test pass count is claimed. The graph is not connected to the playable scene; scripted reachability is not evidence of player authorship, discovery, transfer, or enjoyment.
