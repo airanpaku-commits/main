@@ -135,3 +135,7 @@ Added regression checks for reverse-source propagation, reverse-order duplicate 
 Code commits: `00e689a`, `8bc3be1`, `7a2d21a`. GitHub Actions Run #56 (ID 50529514075) was triggered for the test commit and was still in progress when this note was written. No test count or success is claimed until its job log confirms the result.
 
 Limitations: symmetric reachability is a topology-level approximation, not quantitative proof of mechanical transfer-function reciprocity. The strongest-path model remains simplified. No player-facing interaction or human playtest exists.
+
+
+### CI correction follow-up
+Run #56 failed with 137 passed / 7 failed because VibrationModel's two inferred booleans did not compile; the capacity assertion also incorrectly rejected a valid second incident edge. Both issues were corrected in commits `9fd703e` and `cb3dfd1`. Run #59 (ID 50529616194), targeting `cb3dfd1`, was queued at the time of this update. No result is claimed yet.
