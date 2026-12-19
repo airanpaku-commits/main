@@ -98,7 +98,7 @@ static func natural_frequency(node: Dictionary) -> float:
 	return sqrt(float(node["stiffness"]) / float(node["mass"])) / (2.0 * PI)
 
 static func _frequency_response(node: Dictionary, frequency: float) -> float:
-	var natural_frequency := natural_frequency(node)
-	var relative_detuning := abs(frequency - natural_frequency) / max(natural_frequency, EPSILON)
+	var node_frequency := natural_frequency(node)
+	var relative_detuning := abs(frequency - node_frequency) / max(node_frequency, EPSILON)
 	var damping := float(node["damping"])
 	return 1.0 / (1.0 + damping + 4.0 * relative_detuning * relative_detuning)
