@@ -32,6 +32,9 @@ static func build(projection: Dictionary, physical_nodes: Dictionary) -> Diction
 				errors.append("physical node record requires numeric %s" % field)
 		if not record.has("mass") or not record.has("stiffness") or not record.has("damping"):
 			continue
+		if not is_finite(float(record["mass"])) or not is_finite(float(record["stiffness"])) or not is_finite(float(record["damping"])):
+			errors.append("physical node parameters must be finite")
+			continue
 		if float(record["mass"]) <= 0.0 or float(record["stiffness"]) <= 0.0 or float(record["damping"]) < 0.0:
 			errors.append("physical node parameters are outside their valid ranges")
 		nodes[key] = {
@@ -58,6 +61,8 @@ static func build(projection: Dictionary, physical_nodes: Dictionary) -> Diction
 			errors.append("projected edge IDs must be non-empty and unique")
 		if typeof(coupling) != TYPE_FLOAT and typeof(coupling) != TYPE_INT:
 			errors.append("projected edge coupling must be numeric")
+		elif not is_finite(float(coupling)):
+			errors.append("projected edge coupling must be finite")
 		elif float(coupling) < 0.0 or float(coupling) > 1.0:
 			errors.append("projected edge coupling must be between zero and one")
 		seen_ids[edge_id] = true
