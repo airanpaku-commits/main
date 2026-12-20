@@ -537,3 +537,16 @@ Before adding AI or replacing the heuristic model, implement a replayable trial 
 - separates simulation prediction metrics from human agency, exploration and enjoyment measures.
 
 CausalGame (ICML 2026) motivates active experiment design under confounding/noise (https://proceedings.mlr.press/v306/chen26l.html). The interactive calibration study (2024) motivates measuring confidence calibration rather than accuracy alone (https://ideas.repec.org/a/wly/fufsci/v6y2024i2ne177.html). These are design inputs, not evidence about this prototype. No harness or human study has yet been implemented.
+
+
+## Session 38 — passive player-session trace boundary (2026-12-20)
+
+The player experiment now has a separate [session event trace contract](session-event-trace-contract.md). Implement a small passive recorder, not full event sourcing. The game remains authoritative for state; the recorder observes events and must not mutate world/topology/physics state, prompt the player, or expose evaluator-only data.
+
+Required ordering: raw action attempt → accepted/rejected resolution → exposed observation. Participant-authored hypotheses/goals are optional and should be captured only when volunteered or at a phase boundary. Forecasts are immutable and must be committed before their linked outcome is revealed. Sequence numbers, not wall-clock timestamps, define event order. Payloads must be deep-copied on append and retrieval.
+
+The evaluator's ground truth, hidden topology and treatment/scoring metadata must be kept separate from player-visible session records. No external telemetry or identity data is required. A local export/deletion path and consent materials are prerequisites to human testing.
+
+Do not convert the whole WorldState into an event-sourced aggregate: Microsoft’s architecture guidance explicitly warns that the pattern adds complexity and is not justified for most systems. The narrow recorder gives the experiment the required trace integrity without turning architecture into the research outcome: https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing.
+
+Next code gate: pure `SessionEventRecorder` with tests for monotonic sequence, invalid append atomicity, deep-copy isolation, attempt/resolution separation, forecast/outcome ordering, evaluator separation, serialization round-trip and deterministic replay. This remains design-only; no human study or novel experience evidence exists.
