@@ -59,20 +59,73 @@ func save_trace(recorder: RefCounted, consent_granted: bool) -> Dictionary:
 		return {"ok": true, "warning": "new trace saved; previous backup remains at recovery path"}
 	return {"ok": true, "path": final_path}
 
-func load_trace(session_id: String, phase: String = "unprompted_exploration") -> Dictionary:
+func load_trace(session_id: String, phase: String = "") -> Dictionary:
 	if not _valid_session_id(session_id):
 		return {"ok": false, "error": "session id contains unsupported characters"}
 	var path := _final_path(session_id)
 	var read_result: Dictionary = _fs.call("read_text", path)
 	if not read_result.get("ok", false):
 		return {"ok": false, "error": "saved trace could not be read"}
-	if str(read_result.get("text", "")).to_utf8_buffer().size() > MAX_TRACE_BYTES:
+	var serialized := str(read_result.get("text", ""))
+	if serialized.to_utf8_buffer().size() > MAX_TRACE_BYTES:
 		return {"ok": false, "error": "saved trace exceeds size limit"}
-	var recorder = SessionEventRecorder.new(session_id, phase)
-	var validation: Dictionary = recorder.load_json(str(read_result.get("text", "")))
+	var envelope = JSON.parse_string(serialized)
+	if not envelope is Dictionary:
+		return {"ok": false, "error": "saved trace failed validation", "details": ["invalid serialized session envelope"]}
+	var resolved_phase := phase
+	if resolved_phase.is_empty():
+		resolved_phase = str(envelope.get("phase", ""))
+	if not SessionEventRecorder.PHASES.has(resolved_phase):
+		return {"ok": false, "error": "saved trace has an unknown phase"}
+	var recorder = SessionEventRecorder.new(session_id, resolved_phase)
+	var validation: Dictionary = recorder.load_json(serialized)
 	if not validation.get("valid", false):
 		return {"ok": false, "error": "saved trace failed validation", "details": validation.get("errors", [])}
 	return {"ok": true, "recorder": recorder}
+
+func list_traces() -> Dictionary:
+	if not _fs.call("ensure_directory", STORAGE_DIR):
+		return {"ok": false, "error": "storage directory could not be prepared"}
+	var listing: Dictionary = _fs.call("list_files", STORAGE_DIR)
+	if not listing.get("ok", false) or not listing.get("entries") is Array:
+		return {"ok": false, "error": "trace directory could not be listed"}
+	var filenames: Array = listing["entries"].duplicate()
+	filenames.sort()
+	var traces: Array[Dictionary] = []
+	var invalid: Array[Dictionary] = []
+	for raw_name in filenames:
+		if not raw_name is String:
+			continue
+		var filename: String = raw_name
+		if not filename.ends_with(".json"):
+			continue
+		var session_id := filename.substr(0, filename.length() - 5)
+		if not _valid_session_id(session_id):
+			continue
+		var path := _final_path(session_id)
+		var size: int = _fs.call("file_size", path)
+		if size < 0:
+			invalid.append({"filename": filename, "reason": "file size could not be read"})
+			continue
+		if size > MAX_TRACE_BYTES:
+			invalid.append({"filename": filename, "reason": "trace exceeds size limit"})
+			continue
+		var loaded: Dictionary = load_trace(session_id)
+		if not loaded.get("ok", false):
+			invalid.append({"filename": filename, "reason": str(loaded.get("error", "trace validation failed"))})
+			continue
+		var recorder: SessionEventRecorder = loaded["recorder"]
+		var events: Array[Dictionary] = recorder.get_events()
+		var duration_ms := 0
+		if not events.is_empty():
+			duration_ms = int(events[-1].get("elapsed_ms", 0))
+		traces.append({
+			"session_id": session_id,
+			"phase": recorder.phase,
+			"event_count": events.size(),
+			"duration_ms": duration_ms
+		})
+	return {"ok": true, "traces": traces, "invalid": invalid}
 
 func export_trace(recorder: RefCounted, consent_granted: bool) -> Dictionary:
 	if not consent_granted:
