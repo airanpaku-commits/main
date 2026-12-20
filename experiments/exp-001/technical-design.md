@@ -517,3 +517,8 @@ Decision: do not silently replace the current equation in this run. The existing
 ## CI verification — Session 35 (2026-12-20)
 
 [GitHub Actions Run #94](https://github.com/airanpaku-commits/main/actions/runs/50575566815), test commit a5a48dd, completed successfully. Job test and Checkout, Install Godot, Verify project import, Smoke test main scene and Run domain tests all completed successfully. Decoded job log confirms Godot 4.4.1 and **216 passed / 0 failed**. The log includes the new NaN/infinity regression assertions. This verifies the code/test commit, not later documentation commits. Run #91 (https://github.com/airanpaku-commits/main/actions/runs/50570190976), commit 6d56006, also completed success with 210 passed / 0 failed; it predates Session 35.
+
+## Parameter identifiability gate — 2026-12-20
+
+The current vibration heuristic is structurally non-identifiable: mass and stiffness enter only through k/m; at resonance coupling and damping can compensate; and the struck source node's parameters are not applied on the first hop. See [Vibration parameter identifiability audit](vibration-parameter-identifiability-audit.md). Do not present the current qualitative output as unique identification of hidden material parameters. The player-facing target should be prediction of observable consequences under interventions. The regression test for these equivalences was added in commit `ed9a2c8`; CI is pending direct verification. This does not justify replacing the heuristic with an SDOF solver until units, input/output quantities, phase and boundary conditions are defined.
+
