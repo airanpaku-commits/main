@@ -93,3 +93,7 @@ The discovery implementation and tests are verified by [Run #125](https://github
 ## Session 49 aggregate scan budget
 
 Trace discovery now has a 16 MiB aggregate candidate-byte ceiling in addition to the 500-entry ceiling and 1 MiB per-file ceiling. Candidate sizes are counted before JSON validation; if the next candidate would exceed the aggregate budget, list_traces() returns an explicit error and no partial trace list. This conservative all-or-nothing behavior avoids presenting an incomplete overview as complete. The limit does not prevent a size-check/read race and is not a security boundary. Implementation: commits 5a29348 and 1ad885f; CI verification is pending in Runs #127 and #128. See [Session 49 devlog](../../devlog/2026-12-21-session-49.md).
+
+
+### Run #127 code verification
+[Run #127](https://github.com/airanpaku-commits/main/actions/runs/50675560023) completed successfully for aggregate-budget code commit 5a293481: Godot 4.4.1, 274 passed / 0 failed in the decoded log. The regression test added in 1ad885f is not covered by Run #127; [Run #128](https://github.com/airanpaku-commits/main/actions/runs/50675568567) is still running and has no verified count yet.
