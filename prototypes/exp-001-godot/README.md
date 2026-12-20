@@ -301,3 +301,7 @@ The UI remains deferred because the current trace store can load only by a calle
 SessionTraceStore.list_traces() now enumerates direct-child JSON candidates through the injected filesystem adapter. It validates filenames, caps the directory at 500 file entries, limits each record to 1 MiB, and validates the complete recorder schema. Results are deterministic participant-safe summaries containing only session_id, phase, event_count, and duration_ms. Malformed, oversized and unreadable valid-name candidates are returned as diagnostics. Temporary/backup, nested and invalid-name entries are excluded.
 
 The aggregate read budget is not yet capped (the theoretical per-call ceiling is about 500 MiB), and size-check/read races remain possible. This is not a security boundary. Trace Vault UI and platform destination adapters remain unimplemented. CI for Session 48 code is pending verification.
+
+
+### Trace discovery CI verification (Session 48)
+[Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) verifies commit c96b7a5: Godot 4.4.1, all workflow steps successful, 274 passed / 0 failed in decoded job log. Runs #121–#124 failed due to a test-script type-inference parse error; the test variable was explicitly typed and Run #125 passed. The UI, platform destination adapter and participant comprehension test remain unimplemented.

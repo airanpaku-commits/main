@@ -556,3 +556,7 @@ Write a concise Trace Vault interaction contract covering independent consent, n
 Added SessionTraceStore.list_traces() and injected filesystem operations for direct-child listing and file-size inspection. Discovery accepts only valid session-ID .json names, validates each candidate through the recorder schema, and returns sorted metadata-only summaries. Malformed, unreadable and oversized candidates are diagnosed; temporary/backup, nested and invalid-name entries are excluded. A 500-entry ceiling prevents silently partial overviews, and each trace is capped at 1 MiB.
 
 This is research-data infrastructure, not evidence of a novel player experience. Aggregate scan bytes can still approach 500 MiB in the current worst case; UI work should consider a smaller aggregate budget. CI for the implementation is pending verification. See [Session 48](../../devlog/2026-12-21-session-48.md).
+
+
+### Session 48 CI result
+[Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) verifies the discovery implementation and tests at commit c96b7a5: Godot 4.4.1, 274 passed / 0 failed in the decoded job log, with import, main-scene smoke test and domain tests successful. Runs #121–#124 failed on a GDScript type-inference parse error in the new test; the local was explicitly typed as Dictionary and the corrected run passed. The failures are retained in Session 48 devlog.

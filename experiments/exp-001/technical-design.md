@@ -666,3 +666,10 @@ Manual ID entry and filename-only trust were rejected because they do not provid
 
 ### Next step
 Verify CI and inspect the decoded log. Then consider an aggregate byte budget before implementing the standalone panel. Keep the panel outside gameplay and return research priority to vibration-parameter sensitivity and player prediction/transfer.
+
+
+### Session 48 CI correction and verified result
+- Runs #121–#124 failed during Domain Tests because GDScript could not infer the type of safe_summary from a conditional expression returning Variant. Project import and main-scene smoke test succeeded; the domain test script failed to load. Decoded logs for #121–#124 show the same parse error, not four independent defects.
+- Focused fix: declare safe_summary with explicit type Dictionary in test_runner.gd (commit c96b7a5).
+- [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) completed success for c96b7a5. Checkout, Install Godot, Verify project import, Smoke test main scene and Run domain tests all succeeded. Decoded log confirms Godot 4.4.1 and TEST SUMMARY: 274 passed, 0 failed. New assertions for empty discovery, multi-phase records, deterministic order, invalid candidate diagnostics, metadata-only summaries, listing failure and 500-entry overflow appear as PASS lines.
+- This verifies the implementation code/test commit c96b7a5. Later documentation-only commit in this update is not covered by Run #125.

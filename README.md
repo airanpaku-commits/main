@@ -448,3 +448,10 @@ Added a platform-neutral contract for a separate Trace Vault surface. It keeps r
 ## Session 48 — Trace discovery implementation (2026-12-21)
 
 Implemented validated local trace discovery for Trace Vault. The filesystem adapter performs bounded direct-child enumeration (500 entries maximum) and file-size inspection; the store validates candidate JSON through the recorder schema and returns deterministic metadata-only summaries. Invalid, oversized and unreadable candidates are diagnosed instead of presented as valid traces. The per-file limit is 1 MiB, but the aggregate scan budget and UI remain open. CI for this implementation is pending verification; the previous Run #117 (263 passed / 0 failed) predates these changes. This is research infrastructure, not proof of a novel player experience. See [Session 48 devlog](devlog/2026-12-21-session-48.md).
+
+
+### Session 48 CI correction and result (2026-12-21)
+- Runs #121–#124 failed because a new GDScript test local could not infer its type from a Variant conditional expression. The failure was in test script parsing; Project Import and Main Scene Smoke Test succeeded, but Domain Tests did not run.
+- Corrected by explicitly typing the summary variable as Dictionary.
+- [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638), commit c96b7a5, completed successfully. Decoded job log confirms Godot 4.4.1 and 274 passed / 0 failed; all workflow steps succeeded.
+- This validates the trace discovery code/test commit, not a Trace Vault UI or novel player experience.
