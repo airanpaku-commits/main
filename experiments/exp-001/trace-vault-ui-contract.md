@@ -77,3 +77,10 @@ Before building the panel, add a bounded trace-discovery operation:
 - Test empty directories, mixed files, invalid IDs, malformed JSON, oversized files, deterministic ordering and filesystem listing failure.
 
 This prerequisite was chosen over writing UI against guessed session IDs: such a UI could not reliably list or delete a participant's saved records and would create a misleading appearance of control. The listing operation must not introduce automatic retention or deletion.
+
+
+## Session 48 implementation status
+
+The discovery prerequisite is now implemented in the local store. The injected filesystem adapter exposes direct-child listing and file-size inspection. Enumeration is capped at 500 file entries; the local adapter stops after observing the 501st file and reports truncation, and the store refuses an overflowed listing rather than presenting a silently partial overview. Each accepted JSON candidate is limited to 1 MiB and validated through the recorder schema. Valid results expose only session ID, phase, event count and duration. Malformed, unreadable and oversized valid-name candidates are reported separately. This cap bounds directory enumeration and per-file bytes, but does not cap total bytes read across 500 valid files (up to roughly 500 MiB); a smaller aggregate budget may be needed before UI use.
+
+CI for the implementation is pending inspection. No Trace Vault UI, platform destination bridge, retention policy or human comprehension evidence is claimed.
