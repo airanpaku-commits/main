@@ -303,3 +303,10 @@ Experiment 001 now has a [port-level topology contract](experiments/exp-001/port
 ## Port topology implementation spike (2026-12-20)
 
 Session 33 adds an isolated component/port topology model and regression assertions for port identity, per-port capacity, exact detach and persistence of component-internal transfer. It is not yet wired into the Listening Span scene, and its topology projection is not yet a physics-ready vibration-model input. The new tests await a CI run that includes the test-runner commit; no new pass count is claimed. See [Session 33](devlog/2026-12-20-session-33.md).
+
+
+### CI failure diagnosis and correction — Session 33 (2026-12-20)
+- Run #82 (ID 50565449515) failed: **193 passed / 2 failed**. Decoded log showed the projection-key assertion still expected delimiter-based IDs after the implementation changed to JSON-encoded component/port pairs; the detach test also expected 2 projected edges although the fixture correctly retained one internal link plus two external attachments after removing only the source attachment (3 edges total).
+- Run #83 (ID 50565455303) included the collision-safe vertex-key expectation and failed **194 passed / 1 failed**. Its only remaining failure was the incorrect edge-count expectation.
+- Corrected the assertion to 3 in commit `14d06a7`. Run #85 (ID 50565522797) was queued and then observed in progress at Verify project import; no result or count is claimed yet.
+- The failures were test-expectation errors, not evidence that the graph operation itself failed. The corrected run must confirm this; inspect its job and decoded log before treating the spike as validated.
