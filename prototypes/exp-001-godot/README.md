@@ -195,3 +195,8 @@ The deterministic model is a heuristic signal score, not a parameter-identifying
 The current vibration model does not support unique inference of all authored physical parameters. The regression suite for these equivalences is verified by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603): Godot 4.4.1, **220 passed / 0 failed**, all workflow steps successful. Run #97 covers test commit `ed9a2c8`, not later documentation commits.
 
 The next candidate is a replayable player-forecast trial: capture receiver-level qualitative probabilities and confidence before a strike, compare matched intervention outcomes, include a negative control and hold-out topology, and score forecasts separately from player-experience outcomes. This harness is not implemented; the existing model remains a deterministic heuristic, not a calibrated mechanical solver.
+
+
+## Passive session event recorder (2026-12-20)
+
+`scripts/session_event_recorder.gd` provides a scene-independent, append-only trace envelope with sequence validation, payload isolation, distinct action-attempt/action-resolution events, phase-gated forecasts, forecast-before-outcome validation, and JSON round-trip support. It is not yet connected to gameplay or disk persistence. Tests are in `tests/test_runner.gd`; the current implementation awaits CI verification. This instrumentation does not itself create a novel player experience.
