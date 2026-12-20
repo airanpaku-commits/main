@@ -226,7 +226,7 @@ func _test_port_topology_owns_endpoint_identity_and_internal_transfer() -> void:
 	var auxiliary: Dictionary = graph.attach_ports("cable", "aux", "lamp", "contact")
 	_check(auxiliary.get("valid", false), "a separate free port remains usable when another cable end is occupied")
 	var projection: Dictionary = graph.topology_projection()
-	_check(projection.get("nodes", {}).has("cable::end_a") and projection.get("nodes", {}).has("cable::end_b"), "projection creates stable component-port vertices")
+	_check(projection.get("nodes", {}).has(JSON.stringify(["cable", "end_a"])) and projection.get("nodes", {}).has(JSON.stringify(["cable", "end_b"])), "projection creates stable component-port vertices")
 	var internal_edges: Array = projection.get("edges", []).filter(func(edge): return edge.get("kind") == "internal")
 	_check(internal_edges.size() == 1 and is_equal_approx(float(internal_edges[0].get("coupling", -1.0)), 0.8), "projection preserves the cable-owned internal transfer link")
 	var detached: Dictionary = graph.detach_attachment(str(source_attachment.get("attachment", {}).get("connection_id", "")))
