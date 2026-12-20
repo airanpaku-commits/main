@@ -355,3 +355,8 @@ The in-memory session recorder is verified, but persistence is not implemented. 
 ## Session 41 — consent-first trace persistence
 
 The in-memory session recorder now has a separate opt-in local save/load adapter with staged validation and replacement recovery. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485) verifies the implementation and failure-injection tests: Godot 4.4.1, **246 passed / 0 failed**. Export/delete, scene integration, cross-platform crash behavior and human experience evaluation remain unresolved. See Session 41 Devlog (devlog/2026-12-20-session-41.md) and storage contract (experiments/exp-001/session-trace-storage-contract.md).
+
+
+## Session 42 — trace lifecycle gate (2026-12-20)
+
+Session 41 adds consent-gated local save/load; it does **not** yet gate in-memory recording on recording consent. Run #111 confirms the current storage baseline at Godot 4.4.1, **246 passed / 0 failed** (decoded job log): https://github.com/airanpaku-commits/main/actions/runs/50619015595. Export, verified deletion, end-to-end recording consent, platform export UI and human validation remain open. Next: implement lifecycle gating and explicit export/delete with failure-injection tests. Details: [Session 42](devlog/2026-12-20-session-42.md).
