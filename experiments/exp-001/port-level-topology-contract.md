@@ -102,3 +102,12 @@ The current vibration model consumes node-level edges. Do not silently overload 
 ## Limitations and next step
 
 This design does not establish a complete physical model. Exact compatibility classes, capacities and coupling are authored abstractions. The next step is a small implementation spike for port identity plus tests, not drag UI. After engine-level tests pass, implement the thin spatial controller. Human testing must still establish whether players infer the relation, transfer it to a held-out arrangement, and create a meaningful self-authored goal.
+
+
+## Port-to-vibration adapter implementation — 2026-12-20
+
+The isolated topology projection is now consumed by an explicit PortVibrationAdapter. The adapter accepts (1) a topology-only projection and (2) a separate map of physical node records keyed by the collision-safe component/port vertex ID. It emits the node/edge dictionaries required by VibrationModel without inventing mass, stiffness, or damping. It validates exact node coverage, positive mass/stiffness, non-negative damping, endpoint existence, unique edge IDs and coupling bounds.
+
+The deterministic integration fixture uses metal/contact → cable/end_a → cable internal link → cable/end_b → weight/contact. It checks all four node records, three reciprocal links, preserved 0.8 coupling, forward and reverse propagation, and independent source-attachment and receiver-attachment removal counterfactuals. A missing physical record must be rejected rather than defaulted.
+
+This is an adapter spike, not scene migration. Physical node parameters are still fixture-supplied; no material-derived parameter model exists. The test commit is 464cd6b; its Actions result must be checked before calling this validated.
