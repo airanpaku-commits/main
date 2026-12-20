@@ -420,3 +420,10 @@ A source audit found a mismatch between whole-node graph edges and the proposed 
 Added an explicit adapter from the port graph's topology projection to the existing deterministic vibration model. Topology identity and physical parameters remain separate: callers must provide a complete, validated mass/stiffness/damping record for every projected port. The adapter does not infer material physics or supply hidden defaults.
 
 The new integration fixture tests the complete source-contact → cable-end A → cable internal link → cable-end B → receiver-contact path, reverse propagation, coupling preservation, and separate detach counterfactuals for both external attachments. CI status is pending verification for test commit 464cd6b; do not infer success from the earlier 195/0 run. This remains a deterministic graph-level approximation, not a full mechanical solver or evidence of player discovery/transfer.
+
+## CI verification — 2026-12-20
+
+- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
+- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
+- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
+- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
