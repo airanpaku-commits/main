@@ -174,3 +174,10 @@ Regression assertions were added for port identity, independent ends, capacity, 
 Added scripts/port_vibration_adapter.gd to convert PortTopologyGraph.topology_projection() into the explicit node/edge input expected by VibrationModel. Physical parameters are supplied separately and must cover every projected port; the adapter rejects missing or invalid records instead of assuming material values.
 
 The new tests exercise source-to-receiver propagation through both ends of a cable and its internal link, reverse propagation, preserved 0.8 coupling, and independent detach counterfactuals. Commit 464cd6b contains the test addition; CI is pending verification. No player-facing scene or spatial interaction has been migrated.
+
+## CI verification — 2026-12-20
+
+- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
+- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
+- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
+- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
