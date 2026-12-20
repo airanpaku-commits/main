@@ -394,3 +394,10 @@ A source audit found a mismatch between whole-node graph edges and the proposed 
 ## Port-level topology contract (2026-12-20)
 
 [Port-level topology contract](port-level-topology-contract.md) specifies stable component/port/connection identity, per-port capacity, symmetric compatibility, component-owned internal transfer, exact-connection detachment and an explicit projection to the existing node-level vibration model. It is a design gate only; runtime code and tests are unchanged. Run #77 remains the latest independently inspected run (176 passed / 0 failed on Godot 4.4.1), targeting dfd62a4 rather than current HEAD. See [Session 32](../../devlog/2026-12-20-session-32.md).
+
+
+## Port topology implementation spike — Session 33 (2026-12-20)
+- Added an isolated `PortTopologyGraph` with component-owned port declarations and internal links, per-port capacity, symmetric exact-class compatibility, external attachment IDs, exact detach, deep snapshots and a topology-only projection.
+- Added regression assertions for separate cable ends, independent free ports, incompatible and occupied ports, reverse-order duplicate rejection, atomic failure, detach preserving internal continuity and snapshot isolation.
+- This is not yet integrated into Listening Span. The projection does not yet provide physical node parameters for the vibration model; a separate adapter is required.
+- CI for the test-runner commit was not returned at the latest check. Run #82 was still in progress for an earlier source commit and does not include the new assertions. No new test count is claimed. See [Session 33](../../devlog/2026-12-20-session-33.md).
