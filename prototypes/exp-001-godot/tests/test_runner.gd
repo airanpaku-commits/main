@@ -21,6 +21,8 @@ class MemoryTraceFileSystem extends RefCounted:
 	var files: Dictionary = {}
 	var fail_write := false
 	var fail_read := false
+	var fail_read_path := ""
+	var fail_list := false
 	var fail_rename_source_suffix := ""
 	var fail_remove_path := ""
 	func ensure_directory(_path: String) -> bool:
@@ -31,7 +33,7 @@ class MemoryTraceFileSystem extends RefCounted:
 		files[path] = content
 		return true
 	func read_text(path: String) -> Dictionary:
-		if fail_read or not files.has(path):
+		if fail_read or path == fail_read_path or not files.has(path):
 			return {"ok": false, "text": ""}
 		return {"ok": true, "text": files[path]}
 	func rename_file(source: String, destination: String) -> bool:
@@ -51,6 +53,22 @@ class MemoryTraceFileSystem extends RefCounted:
 		return true
 	func exists(path: String) -> bool:
 		return files.has(path)
+	func list_files(directory: String) -> Dictionary:
+		if fail_list:
+			return {"ok": false, "entries": []}
+		var prefix := directory + "/"
+		var entries: Array[String] = []
+		for path in files.keys():
+			var candidate := str(path)
+			if candidate.begins_with(prefix):
+				var name := candidate.substr(prefix.length())
+				if not name.contains("/"):
+					entries.append(name)
+		return {"ok": true, "entries": entries}
+	func file_size(path: String) -> int:
+		if not files.has(path):
+			return -1
+		return str(files[path]).to_utf8_buffer().size()
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -89,6 +107,7 @@ func _run_tests() -> void:
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
+	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_recording_consent_gate()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -858,6 +877,42 @@ func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
 	fs.fail_remove_path = ""
 	var cleaned: Dictionary = store.delete_trace("trace-test", true)
 	_check(cleaned.get("ok", false) and not fs.exists(final_path), "trace can be deleted after the injected failure is removed")
+
+
+func _test_session_trace_store_discovery_validation_and_ordering() -> void:
+	var fs := MemoryTraceFileSystem.new()
+	var store := SessionTraceStore.new(fs)
+	var empty: Dictionary = store.list_traces()
+	_check(empty.get("ok", false) and empty.get("traces", []).is_empty(), "trace discovery handles an empty directory")
+	for session_id in ["zeta", "alpha", "forecast"]:
+		var phase := "forecast_trial" if session_id == "forecast" else "unprompted_exploration"
+		var recorder = SessionEventRecorder.new(session_id, phase)
+		recorder.append_event("session_started", 0, {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"})
+		recorder.append_event("action_attempted", 125, {"intent": "inspect", "object_ids": []})
+		_check(store.save_trace(recorder, true).get("ok", false), "trace discovery fixture is saved: " + session_id)
+	fs.files["user://session_traces/corrupt.json"] = "{not-json"
+	fs.files["user://session_traces/large.json"] = "x".repeat(SessionTraceStore.MAX_TRACE_BYTES + 1)
+	fs.files["user://session_traces/bad name.json"] = "{}"
+	fs.files["user://session_traces/alpha.json.tmp"] = "temporary"
+	fs.files["user://session_traces/zeta.json.bak"] = "backup"
+	fs.files["user://session_traces/nested/hidden.json"] = fs.files["user://session_traces/alpha.json"]
+	var unreadable = SessionEventRecorder.new("unreadable")
+	unreadable.append_event("session_started", 0, {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"})
+	store.save_trace(unreadable, true)
+	fs.fail_read_path = "user://session_traces/unreadable.json"
+	var listed: Dictionary = store.list_traces()
+	_check(listed.get("ok", false), "trace discovery succeeds with mixed directory contents")
+	var ids: Array[String] = []
+	for summary in listed.get("traces", []):
+		ids.append(str(summary.get("session_id", "")))
+	_check(ids == ["alpha", "forecast", "zeta"], "trace discovery returns only valid direct-child records in deterministic order")
+	_check(listed.get("invalid", []).size() == 3, "trace discovery reports malformed, oversized and unreadable candidate records")
+	var safe_summary := listed.get("traces", [])[0] if not listed.get("traces", []).is_empty() else {}
+	_check(safe_summary.keys().size() == 4 and safe_summary.has("event_count") and not safe_summary.has("events"), "trace discovery exposes only participant-safe summary fields")
+	_check(safe_summary.get("duration_ms", -1) == 125, "trace discovery reports duration from validated event timestamps")
+	fs.fail_list = true
+	var failed_listing: Dictionary = store.list_traces()
+	_check(not failed_listing.get("ok", true), "trace discovery surfaces filesystem listing failure")
 
 
 func _test_session_recording_consent_gate() -> void:
