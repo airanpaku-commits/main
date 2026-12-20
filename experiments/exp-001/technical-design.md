@@ -584,3 +584,10 @@ The `SessionEventRecorder` remains memory-only and scene-independent. Persistenc
 Use `user://` for persistent app data. Stage a same-directory temporary file, validate it by reopening and restoring into a fresh recorder, then replace the prior file with a checked rename. This is a staged-replacement design, not a universal crash-atomicity guarantee. Preserve the prior valid file on failure. Inject filesystem operations to test open/write/flush/read/parse/rename/delete failures. Do not add FileAccess to the recorder itself.
 
 See [Session Trace Storage Contract](session-trace-storage-contract.md) for lifecycle, invariants, alternatives, platform caveats and test plan. This is design-only; no storage code or tests have been added. Run #106 verifies the previous docs commit (236/0); this new design commit requires its own CI check.
+
+
+## Session 41 — consent-first trace store
+
+Implemented SessionTraceStore and LocalTraceFileSystem as a separate persistence boundary around SessionEventRecorder. The store requires explicit consent for save, stages and round-trip-validates JSON through a fresh recorder, limits trace size, rejects unsafe session IDs, and protects the previous save through a backup-assisted rename/restore sequence. It does not write during event capture.
+
+Run #110 (test commit 1cab0d3) completed successfully; the decoded Godot 4.4.1 job log confirms **246 passed / 0 failed**, including nine new storage assertions. This validates the injected in-memory filesystem tests, not cross-platform crash atomicity. Export, delete, real-device validation and consent UI remain open.
