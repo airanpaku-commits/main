@@ -455,3 +455,8 @@ Implemented validated local trace discovery for Trace Vault. The filesystem adap
 - Corrected by explicitly typing the summary variable as Dictionary.
 - [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638), commit c96b7a5, completed successfully. Decoded job log confirms Godot 4.4.1 and 274 passed / 0 failed; all workflow steps succeeded.
 - This validates the trace discovery code/test commit, not a Trace Vault UI or novel player experience.
+
+
+## Session 49 — Aggregate trace discovery budget (2026-12-21)
+
+Added a 16 MiB aggregate candidate-byte ceiling to validated trace discovery, with an all-or-nothing overflow error and regression coverage. This narrows research-data resource usage; it does not advance the novel player-experience claim by itself. CI is pending verification in Runs #127/#128. See [Session 49 devlog](devlog/2026-12-21-session-49.md).
