@@ -61,3 +61,19 @@ Revoking future recording consent stops new capture immediately; it does not sil
 2. Test every state transition, declined consent, cancellation, failure, and retry with injected store/platform adapters.
 3. Keep the destination adapter unavailable until browser download/desktop picker behavior is implemented for a target platform.
 4. Conduct a comprehension study only with explicit approval; record results and negative findings.
+
+
+## Newly verified implementation prerequisite — trace discovery
+
+A source audit on 2026-12-21 found that the current store supports loading by a caller-supplied session ID, but exposes no API to enumerate saved traces. The injected filesystem contract also has no directory-list operation. Therefore the Overview, selection, export and deletion states above cannot yet identify which saved traces exist; the current contract is not implementable end-to-end using the existing API alone.
+
+Before building the panel, add a bounded trace-discovery operation:
+
+- Extend the filesystem adapter with a directory-entry listing operation; keep it injectable for deterministic tests.
+- Accept only direct-child filenames matching the session-ID grammar plus the exact `.json` suffix. Ignore `.tmp`, `.bak`, nested paths, malformed names and unrelated files.
+- Treat filenames as candidates, not trusted records: load and validate each candidate through the existing recorder schema before exposing it.
+- Return only participant-safe identifiers and approved summary metadata; never expose raw payloads or evaluator-only fields in the overview list.
+- Sort results deterministically and define behavior for unreadable, malformed and oversized files (report/skips must be observable; do not silently label invalid files as valid traces).
+- Test empty directories, mixed files, invalid IDs, malformed JSON, oversized files, deterministic ordering and filesystem listing failure.
+
+This prerequisite was chosen over writing UI against guessed session IDs: such a UI could not reliably list or delete a participant's saved records and would create a misleading appearance of control. The listing operation must not introduce automatic retention or deletion.
