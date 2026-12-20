@@ -200,3 +200,11 @@ The next candidate is a replayable player-forecast trial: capture receiver-level
 ## Passive session event recorder (2026-12-20)
 
 `scripts/session_event_recorder.gd` provides a scene-independent, append-only trace envelope with sequence validation, payload isolation, distinct action-attempt/action-resolution events, phase-gated forecasts, forecast-before-outcome validation, and JSON round-trip support. It is not yet connected to gameplay or disk persistence. Tests are in `tests/test_runner.gd`; the current implementation awaits CI verification. This instrumentation does not itself create a novel player experience.
+
+
+## Session event recorder — CI verified (2026-12-20)
+
+- [GitHub Actions Run #105](https://github.com/airanpaku-commits/main/actions/runs/50601762580), code/test commit `954a064f9673c7c650e419aeda7ba5eaaecc1f4f`, completed successfully.
+- Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all succeeded.
+- Decoded job log confirms Godot 4.4.1 and **236 passed / 0 failed**, including session trace JSON round-trip and passive-recording non-mutation.
+- This verifies the isolated recorder and test suite only. It is not connected to the scene and has no persistent storage, export/deletion or consent workflow.
