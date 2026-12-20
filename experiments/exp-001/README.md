@@ -565,3 +565,9 @@ This is research-data infrastructure, not evidence of a novel player experience.
 ## Session 49 — Aggregate trace scan budget
 
 Added a 16 MiB aggregate candidate-byte limit to trace discovery, retaining the 500-entry and 1 MiB per-file ceilings. Overflow returns an explicit error rather than a partial list. Added a regression test using 17 one-MiB candidates. This is bounded research-data infrastructure only; no player-facing UI or novel-experience evidence. CI is pending verification in Runs #127/#128. See [Session 49](../../devlog/2026-12-21-session-49.md).
+
+
+### Session 50 — Aggregate-budget test still running
+[Run #128](https://github.com/airanpaku-commits/main/actions/runs/50675568567) covers the 17-candidate aggregate-overflow regression test. At the Session 50 inspection, Project Import and Main Scene Smoke Test had succeeded, but Domain Tests were still in progress and the live log had no test summary. No result or count is claimed. Run #127 (274 passed / 0 failed) covers only the preceding code commit, not this regression test. See [Session 50](../../devlog/2026-12-21-session-50.md).
+
+Next: verify Run #128's terminal job and decoded log, then stop expanding trace-discovery infrastructure and return to player-observable prediction and hold-out transfer.
