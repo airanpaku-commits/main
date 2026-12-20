@@ -591,3 +591,12 @@ See [Session Trace Storage Contract](session-trace-storage-contract.md) for life
 Implemented SessionTraceStore and LocalTraceFileSystem as a separate persistence boundary around SessionEventRecorder. The store requires explicit consent for save, stages and round-trip-validates JSON through a fresh recorder, limits trace size, rejects unsafe session IDs, and protects the previous save through a backup-assisted rename/restore sequence. It does not write during event capture.
 
 Run #110 (test commit 1cab0d3) completed successfully; the decoded Godot 4.4.1 job log confirms **246 passed / 0 failed**, including ten new storage assertions. This validates the injected in-memory filesystem tests, not cross-platform crash atomicity. Export, delete, real-device validation and consent UI remain open.
+
+
+## Session 42 — trace lifecycle completion gate (2026-12-20)
+
+Session 41 implemented consent-gated persistence, not end-to-end recording consent. A caller can still create a SessionEventRecorder and append events before persistence consent is ever requested. Do not conflate these permissions.
+
+The next boundary is a lifecycle coordinator that gates recorder creation/event capture on recording consent, plus explicit export and delete operations in SessionTraceStore. Export should return validated participant-only JSON; desktop file-dialog and browser-download behavior belong in platform-specific adapters. Delete must attempt removal of final, temporary and backup paths and verify absence before returning success. It must not claim secure erasure. Evaluator-only records remain outside the player store.
+
+Run #111 (https://github.com/airanpaku-commits/main/actions/runs/50619015595) verifies commit 1252ca44a4fe159b40ae567ab8af759f8c11a594: Godot 4.4.1, 246 passed / 0 failed, confirmed in decoded job log. This is the existing storage baseline only; export/delete and lifecycle gating have no tests yet. See [Session 42 devlog](../../devlog/2026-12-20-session-42.md) and [storage contract](session-trace-storage-contract.md).
