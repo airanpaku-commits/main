@@ -560,3 +560,8 @@ This is research-data infrastructure, not evidence of a novel player experience.
 
 ### Session 48 CI result
 [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) verifies the discovery implementation and tests at commit c96b7a5: Godot 4.4.1, 274 passed / 0 failed in the decoded job log, with import, main-scene smoke test and domain tests successful. Runs #121–#124 failed on a GDScript type-inference parse error in the new test; the local was explicitly typed as Dictionary and the corrected run passed. The failures are retained in Session 48 devlog.
+
+
+## Session 49 — Aggregate trace scan budget
+
+Added a 16 MiB aggregate candidate-byte limit to trace discovery, retaining the 500-entry and 1 MiB per-file ceilings. Overflow returns an explicit error rather than a partial list. Added a regression test using 17 one-MiB candidates. This is bounded research-data infrastructure only; no player-facing UI or novel-experience evidence. CI is pending verification in Runs #127/#128. See [Session 49](../../devlog/2026-12-21-session-49.md).
