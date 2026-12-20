@@ -562,3 +562,6 @@ Rejected alternatives remain full WorldState event sourcing and debug-string log
 ### Recorder CI failure correction — Session 39 (2026-12-20)
 
 Runs #100 (`50601573303`) and #101 (`50601591629`) failed at 221 passed / 1 failed. Their decoded logs identify a GDScript return-type mismatch: `get_events() -> Array[Dictionary]` returned the generic Array from the recursive copier. The failed assertion and subsequent out-of-bounds access were consequences of this script error. Corrected by constructing a typed result array and deep-copying each event into it (commit `636a7c7`). The fix commit's workflow lookup had not returned a run at documentation time; do not claim it passes until a new job log confirms it.
+
+
+Run #103 (`50601657606`) verified that the typed-array return error was removed, but Domain Tests still failed: **235 passed / 1 failed**. The sole failure is the recorder JSON round-trip assertion. A conditional diagnostic print was added in `04a6aae` to expose load errors and expected/actual structures on the next run. This is not a correction; serialization compatibility remains unresolved.
