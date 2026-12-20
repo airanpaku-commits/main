@@ -332,3 +332,5 @@ Added an explicit port-to-vibration adapter spike. It joins the already-tested c
 ## Non-finite physics input guard — Session 35
 
 A source audit found that NaN/infinity could bypass ordinary range checks in the port adapter and vibration model. Added finite-value validation for physical node values, coupling and strike inputs, with regression tests. CI is pending; previous verified baseline remains Run #89 at 210 passed / 0 failed on commit 464cd6b, not this change. See devlog/2026-12-20-session-35.md.
+
+Session 35 finite-input correction verified by [Run #94](https://github.com/airanpaku-commits/main/actions/runs/50575566815): Godot 4.4.1, **216 passed / 0 failed**, including NaN/infinity regressions. This covers code/test commit a5a48dd, not subsequent documentation commits. The current vibration equation remains a heuristic, not a calibrated SDOF response.
