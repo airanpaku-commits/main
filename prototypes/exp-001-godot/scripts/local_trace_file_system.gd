@@ -33,3 +33,21 @@ func exists(path: String) -> bool:
 
 func ensure_directory(path: String) -> bool:
 	return DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path)) == OK
+
+func list_files(path: String) -> Dictionary:
+	var absolute_path := ProjectSettings.globalize_path(path)
+	if not DirAccess.dir_exists_absolute(absolute_path):
+		return {"ok": false, "entries": []}
+	var entries: Array[String] = []
+	for entry in DirAccess.get_files_at(absolute_path):
+		entries.append(entry)
+	entries.sort()
+	return {"ok": true, "entries": entries}
+
+func file_size(path: String) -> int:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return -1
+	var size := file.get_length()
+	file.close()
+	return size
