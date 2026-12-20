@@ -568,3 +568,10 @@ Run #103 (`50601657606`) verified that the typed-array return error was removed,
 
 
 Run #104's diagnostic output showed that JSON restoration failed because `initial_world_revision` was parsed as a floating-point Variant and strict integer type validation rejected it. Corrected by validating finite integral numeric values and normalizing integer-valued event fields to int before replaying events (commit `954a064`). CI remains pending; the failure is retained as a regression finding.
+
+
+### Session 39 — Recorder verification (2026-12-20)
+
+Run #105 (ID `50601762580`) for commit `954a064f9673c7c650e419aeda7ba5eaaecc1f4f` completed successfully. Job `test` and all workflow steps succeeded. The decoded job log confirms Godot 4.4.1 and **236 passed / 0 failed**, including the JSON round-trip regression. Earlier #100/#101/#103/#104 failures remain preserved in the Session 39 devlog. This verifies a pure recorder, not scene integration or any player-experience claim.
+
+Next gate: local-only consent/storage boundary with explicit save, export and deletion, plus strict separation of evaluator-only records. Test atomicity and data leakage before connecting the recorder to the scene. Human testing remains blocked until consent and deletion are usable.
