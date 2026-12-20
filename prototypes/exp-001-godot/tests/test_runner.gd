@@ -12,6 +12,7 @@ const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
+const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 
 var passed := 0
 var failed := 0
@@ -85,6 +86,7 @@ func _run_tests() -> void:
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
+	_test_session_recording_consent_gate()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -831,3 +833,26 @@ func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
 	_check(not failed_write.get("ok", true), "trace store reports write failure")
 	_check(fs.files.get(final_path, "") == original_bytes, "write failure leaves the previous valid trace unchanged")
 	_check(not store.load_trace("../trace-test").get("ok", true), "trace store rejects path traversal in session identifiers")
+
+
+func _test_session_recording_consent_gate() -> void:
+	var session := SessionRecordingSession.new()
+	var denied: Dictionary = session.start(false, "consent-denied", "unprompted_exploration", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"
+	})
+	_check(not denied.get("ok", true), "recording session refuses to start without recording consent")
+	_check(not session.is_recording(), "declined recording consent creates no active recorder")
+	var denied_event: Dictionary = session.record_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
+	_check(not denied_event.get("valid", true), "event capture is rejected when recording consent is absent")
+
+	var started: Dictionary = session.start(true, "consent-granted", "unprompted_exploration", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"
+	})
+	_check(started.get("ok", false) and session.is_recording(), "explicit recording consent starts a session")
+	var recorded: Dictionary = session.record_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
+	_check(recorded.get("valid", false), "consented session accepts an event through the lifecycle gate")
+	var completed: Dictionary = session.finish()
+	_check(completed.get("ok", false) and not session.is_recording(), "finish closes the recording gate")
+	_check(completed.get("recorder").get_events().size() == 2, "completed session retains its participant trace for explicit persistence")
+	var after_finish: Dictionary = session.record_event("action_attempted", 2, {"intent": "inspect", "object_ids": []})
+	_check(not after_finish.get("valid", true), "event capture is rejected after session completion")
