@@ -522,3 +522,18 @@ Decision: do not silently replace the current equation in this run. The existing
 
 The current vibration heuristic is structurally non-identifiable: mass and stiffness enter only through k/m; at resonance coupling and damping can compensate; and the struck source node's parameters are not applied on the first hop. See [Vibration parameter identifiability audit](vibration-parameter-identifiability-audit.md). Do not present the current qualitative output as unique identification of hidden material parameters. The player-facing target should be prediction of observable consequences under interventions. The regression test for these equivalences was added in commit `ed9a2c8`; CI is pending direct verification. This does not justify replacing the heuristic with an SDOF solver until units, input/output quantities, phase and boundary conditions are defined.
 
+
+
+## 2026-12-20 — Player prediction evaluation gate
+
+The vibration model has documented structural parameter non-identifiability (see [audit](vibration-parameter-identifiability-audit.md)). Therefore the player-facing learning target must not be unique identification of hidden physical parameters. The candidate target is forecasting observable receiver responses under interventions.
+
+Before adding AI or replacing the heuristic model, implement a replayable trial harness that:
+- freezes and clones an identical baseline for matched variants;
+- changes exactly one intervention variable per treatment/control pair;
+- captures receiver-level qualitative probability forecasts and confidence before outcome disclosure;
+- records actual observations and computes a proper forecast score (e.g. Brier score);
+- includes a negative-control intervention and a hold-out topology for transfer;
+- separates simulation prediction metrics from human agency, exploration and enjoyment measures.
+
+CausalGame (ICML 2026) motivates active experiment design under confounding/noise (https://proceedings.mlr.press/v306/chen26l.html). The interactive calibration study (2024) motivates measuring confidence calibration rather than accuracy alone (https://ideas.repec.org/a/wly/fufsci/v6y2024i2ne177.html). These are design inputs, not evidence about this prototype. No harness or human study has yet been implemented.
