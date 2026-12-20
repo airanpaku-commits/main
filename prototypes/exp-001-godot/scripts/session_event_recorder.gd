@@ -152,7 +152,10 @@ func _commit_event_index(event: Dictionary) -> void:
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
 
 func get_events() -> Array[Dictionary]:
-	return _deep_copy(events)
+	var result: Array[Dictionary] = []
+	for event in events:
+		result.append(_deep_copy(event))
+	return result
 
 func to_json() -> String:
 	return JSON.stringify({
