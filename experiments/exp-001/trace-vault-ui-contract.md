@@ -88,3 +88,8 @@ CI for the implementation is pending inspection. No Trace Vault UI, platform des
 
 ### CI verification — Session 48
 The discovery implementation and tests are verified by [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638), commit c96b7a5: Godot 4.4.1, all workflow steps succeeded, decoded job log reports 274 passed / 0 failed. Runs #121–#124 failed because the new test used an inferred local type for a conditional expression whose type was Variant. The focused correction declared safe_summary as Dictionary; Run #125 includes that correction. The failed runs remain part of the history. No UI or human comprehension result is implied.
+
+
+## Session 49 aggregate scan budget
+
+Trace discovery now has a 16 MiB aggregate candidate-byte ceiling in addition to the 500-entry ceiling and 1 MiB per-file ceiling. Candidate sizes are counted before JSON validation; if the next candidate would exceed the aggregate budget, list_traces() returns an explicit error and no partial trace list. This conservative all-or-nothing behavior avoids presenting an incomplete overview as complete. The limit does not prevent a size-check/read race and is not a security boundary. Implementation: commits 5a29348 and 1ad885f; CI verification is pending in Runs #127 and #128. See [Session 49 devlog](../../devlog/2026-12-21-session-49.md).
