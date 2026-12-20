@@ -71,7 +71,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 					errors.append("missing payload field: " + key)
 			if payload.has("build") and not payload["build"] is String:
 				errors.append("build must be a string")
-			if payload.has("initial_world_revision") and not payload["initial_world_revision"] is int:
+			if payload.has("initial_world_revision") and not _is_integral_number(payload["initial_world_revision"]):
 				errors.append("initial_world_revision must be an integer")
 			if payload.has("topology_fingerprint") and not payload["topology_fingerprint"] is String:
 				errors.append("topology_fingerprint must be a string")
@@ -95,7 +95,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("attempt already resolved")
 			if payload.has("accepted") and not payload["accepted"] is bool:
 				errors.append("accepted must be boolean")
-			if payload.has("resulting_world_revision") and not payload["resulting_world_revision"] is int:
+			if payload.has("resulting_world_revision") and not _is_integral_number(payload["resulting_world_revision"]):
 				errors.append("resulting_world_revision must be an integer")
 			if not bool(payload.get("accepted", false)) and str(payload.get("rejection_category", "")).is_empty():
 				errors.append("rejected action requires rejection_category")
@@ -181,7 +181,19 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
 		if not raw_event.get("payload") is Dictionary:
 			return {"valid": false, "errors": ["serialized event payload is invalid"]}
-		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), raw_event["payload"])
+		var normalized_payload: Dictionary = _deep_copy(raw_event["payload"])
+		match str(raw_event.get("event_type", "")):
+			"session_started":
+				if normalized_payload.has("initial_world_revision"):
+					normalized_payload["initial_world_revision"] = int(normalized_payload["initial_world_revision"])
+			"action_resolved":
+				for key in ["attempt_sequence", "resulting_world_revision"]:
+					if normalized_payload.has(key):
+						normalized_payload[key] = int(normalized_payload[key])
+			"outcome_revealed":
+				if normalized_payload.has("forecast_sequence"):
+					normalized_payload["forecast_sequence"] = int(normalized_payload["forecast_sequence"])
+		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), normalized_payload)
 		if not result.get("valid", false):
 			return {"valid": false, "errors": result.get("errors", [])}
 	events = candidate.events
@@ -203,3 +215,11 @@ static func _deep_copy(value):
 			result.append(_deep_copy(item))
 		return result
 	return value
+
+
+static func _is_integral_number(value) -> bool:
+	if value is int:
+		return true
+	if value is float:
+		return is_finite(value) and is_equal_approx(value, floor(value))
+	return false
