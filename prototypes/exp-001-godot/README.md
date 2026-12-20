@@ -143,3 +143,7 @@ The initial edge coupling is 0.8 and is now preserved after reconnect and reset.
 ## Port identity audit (2026-12-20)
 
 The current graph connects whole nodes, not individual ports. The planned spatial interaction selects a particular cable end, so a controller-side occupancy map would duplicate graph constraints. Port-level topology and cable-internal transmission must be specified before drag/drop implementation. See [Session 31](../../devlog/2026-12-20-session-31.md). No spatial interaction code or tests have been added.
+
+## Port-level topology design gate (2026-12-20)
+
+[Port-level topology contract](../../experiments/exp-001/port-level-topology-contract.md) separates component-owned ports, external attachments and internal component transfer. This resolves the identity mismatch between a physical cable end and the current whole-node graph API at the design level only. No port-level runtime API, projection adapter, spatial scene or controller has been implemented. The existing 176-test CI result is Run #77 for commit dfd62a4, not current HEAD. See [Session 32](../../devlog/2026-12-20-session-32.md).
