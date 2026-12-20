@@ -758,6 +758,8 @@ func _test_session_event_recorder_integrity() -> void:
 	var json_text: String = trial.to_json()
 	var restored = SessionEventRecorder.new("forecast-session", "forecast_trial")
 	var loaded: Dictionary = restored.load_json(json_text)
+	if not loaded.get("valid", false) or restored.get_events() != trial.get_events():
+		print("RECORDER ROUND-TRIP DIAGNOSTIC: loaded=%s expected=%s actual=%s" % [str(loaded), str(trial.get_events()), str(restored.get_events())])
 	_check(loaded.get("valid", false) and restored.get_events() == trial.get_events(), "session trace survives JSON round-trip")
 	var world = WorldState.new()
 	var before: Dictionary = world.snapshot()
