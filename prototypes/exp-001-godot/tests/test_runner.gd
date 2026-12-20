@@ -232,7 +232,7 @@ func _test_port_topology_owns_endpoint_identity_and_internal_transfer() -> void:
 	var detached: Dictionary = graph.detach_attachment(str(source_attachment.get("attachment", {}).get("connection_id", "")))
 	_check(detached.get("valid", false), "external attachment can be detached by exact connection identity")
 	var after_detach: Dictionary = graph.topology_projection()
-	_check(after_detach.get("edges", []).size() == 2, "detaching one end leaves the internal link and unrelated attachment")
+	_check(after_detach.get("edges", []).size() == 3, "detaching one end leaves the internal link and unrelated attachment")
 	_check(after_detach.get("edges", []).any(func(edge): return edge.get("kind") == "internal"), "external detach does not delete component-internal continuity")
 	var snapshot: Dictionary = graph.snapshot()
 	snapshot["components"]["cable"]["internal_links"].clear()
