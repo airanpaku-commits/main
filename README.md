@@ -467,3 +467,7 @@ Added a 16 MiB aggregate candidate-byte ceiling to validated trace discovery, wi
 - [Run #127](https://github.com/airanpaku-commits/main/actions/runs/50675560023) verifies the aggregate-budget code before its regression test: Godot 4.4.1, 274 passed / 0 failed. It does not cover the new aggregate-overflow test.
 - Session 50 added only a dated verification record; no runtime code changed. Trace Vault remains research infrastructure. Next priority after CI verification is a player-observable prediction and hold-out transfer trial, not more instrumentation.
 - Details: [Session 50 devlog](devlog/2026-12-21-session-50.md).
+
+
+## Session 51 — CI remains blocked; prediction/transfer trial specified
+Run #128 for the aggregate trace-budget regression test remains in progress. Its job log endpoint returned unreadable repeated characters and no test summary; no pass/fail count is claimed. Run #127's 274/0 result predates that regression test. No runtime code changed. Trace Vault expansion is paused; the next research step is a no-AI, pre-outcome player prediction task followed by a structurally different hold-out topology. See [Session 51 devlog](devlog/2026-12-21-session-51.md).
