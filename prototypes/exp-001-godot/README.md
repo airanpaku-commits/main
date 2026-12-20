@@ -215,3 +215,8 @@ The next candidate is a replayable player-forecast trial: capture receiver-level
 The recorder is verified as an in-memory component, not a persistence system. Before scene integration, implement a separate opt-in local store with staged save/validation, explicit export and deletion, injected failure tests, and strict evaluator-data exclusion. The design is in [Session Trace Storage Contract](../../experiments/exp-001/session-trace-storage-contract.md). No storage implementation, consent UI, export/delete flow or human study exists yet.
 
 Run #106 verifies the previous documentation commit at 236 passed / 0 failed; it does not verify this new documentation commit or any storage behavior.
+
+
+## Session 41 — local trace storage
+
+Added scripts/session_trace_store.gd and scripts/local_trace_file_system.gd. Persistence is explicit and separate from event recording; staged JSON is restored into a fresh recorder before replacement. Failure-injection tests cover consent, round-trip, replacement recovery, write failure and path traversal. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485): Godot 4.4.1, **246 passed / 0 failed**. No gameplay scene integration, export/delete UI or cross-platform crash-safety claim.
