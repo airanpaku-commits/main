@@ -36,13 +36,23 @@ func ensure_directory(path: String) -> bool:
 
 func list_files(path: String) -> Dictionary:
 	var absolute_path := ProjectSettings.globalize_path(path)
-	if not DirAccess.dir_exists_absolute(absolute_path):
-		return {"ok": false, "entries": []}
+	var directory := DirAccess.open(absolute_path)
+	if directory == null:
+		return {"ok": false, "entries": [], "truncated": false}
 	var entries: Array[String] = []
-	for entry in DirAccess.get_files_at(absolute_path):
+	directory.list_dir_begin()
+	while true:
+		var entry := directory.get_next()
+		if entry.is_empty():
+			break
+		if directory.current_is_dir():
+			continue
 		entries.append(entry)
+		if entries.size() > 500:
+			break
+	directory.list_dir_end()
 	entries.sort()
-	return {"ok": true, "entries": entries}
+	return {"ok": true, "entries": entries, "truncated": entries.size() > 500}
 
 func file_size(path: String) -> int:
 	var file := FileAccess.open(path, FileAccess.READ)
