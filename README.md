@@ -443,3 +443,8 @@ Write a concise Trace Vault interaction contract covering independent consent, n
 ## Session 46 — Trace Vault consent contract (2026-12-21)
 
 Added a platform-neutral contract for a separate Trace Vault surface. It keeps recording, local persistence, export and deletion as independent choices; forbids implied upload/secure-erasure claims; and requires honest failure states. No runtime UI or participant validation is claimed. See [contract](experiments/exp-001/trace-vault-ui-contract.md) and [Session 46 devlog](devlog/2026-12-21-session-46.md).
+
+
+## Session 48 — Trace discovery implementation (2026-12-21)
+
+Implemented validated local trace discovery for Trace Vault. The filesystem adapter performs bounded direct-child enumeration (500 entries maximum) and file-size inspection; the store validates candidate JSON through the recorder schema and returns deterministic metadata-only summaries. Invalid, oversized and unreadable candidates are diagnosed instead of presented as valid traces. The per-file limit is 1 MiB, but the aggregate scan budget and UI remain open. CI for this implementation is pending verification; the previous Run #117 (263 passed / 0 failed) predates these changes. This is research infrastructure, not proof of a novel player experience. See [Session 48 devlog](devlog/2026-12-21-session-48.md).
