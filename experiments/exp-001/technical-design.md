@@ -476,3 +476,10 @@ See [port-level topology contract](port-level-topology-contract.md). Components 
 An isolated `PortTopologyGraph` now implements component registration, component-owned port declarations/internal links, external port attachments, per-port capacity, exact-class symmetric compatibility, unordered duplicate rejection, stable attachment IDs, exact detach, deep snapshots and a topology-only projection. The projection uses collision-safe JSON-encoded [component_id, port_id] identities. It deliberately does not pretend to be ready for `VibrationModel`: a follow-on adapter must add explicit mass/stiffness/damping node records and map both internal and external links without silently changing the legacy node-level schema.
 
 Tests were added but remain CI-unverified until a workflow run checks out the test-runner commit. Run #82 was observed in progress for an earlier commit and is not coverage of those tests. No player-facing scene migration or spatial interaction has occurred. See [Session 33](../../devlog/2026-12-20-session-33.md).
+
+
+### CI failure diagnosis and correction — Session 33 (2026-12-20)
+- Run #82 (ID 50565449515) failed: **193 passed / 2 failed**. Decoded log showed the projection-key assertion still expected delimiter-based IDs after the implementation changed to JSON-encoded component/port pairs; the detach test also expected 2 projected edges although the fixture correctly retained one internal link plus two external attachments after removing only the source attachment (3 edges total).
+- Run #83 (ID 50565455303) included the collision-safe vertex-key expectation and failed **194 passed / 1 failed**. Its only remaining failure was the incorrect edge-count expectation.
+- Corrected the assertion to 3 in commit `14d06a7`. Run #85 (ID 50565522797) was queued and then observed in progress at Verify project import; no result or count is claimed yet.
+- The failures were test-expectation errors, not evidence that the graph operation itself failed. The corrected run must confirm this; inspect its job and decoded log before treating the spike as validated.
