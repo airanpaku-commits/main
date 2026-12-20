@@ -571,3 +571,7 @@ Added a 16 MiB aggregate candidate-byte limit to trace discovery, retaining the 
 [Run #128](https://github.com/airanpaku-commits/main/actions/runs/50675568567) covers the 17-candidate aggregate-overflow regression test. At the Session 50 inspection, Project Import and Main Scene Smoke Test had succeeded, but Domain Tests were still in progress and the live log had no test summary. No result or count is claimed. Run #127 (274 passed / 0 failed) covers only the preceding code commit, not this regression test. See [Session 50](../../devlog/2026-12-21-session-50.md).
 
 Next: verify Run #128's terminal job and decoded log, then stop expanding trace-discovery infrastructure and return to player-observable prediction and hold-out transfer.
+
+
+## Session 51 — Player prediction and transfer protocol
+Trace Vault feature work is paused. A proposed no-AI experiment asks participants to state a self-generated goal and predict receiver responses before a deterministic vibration outcome, make one topology intervention, predict again, and repeat on a structurally different hold-out topology. Record prediction accuracy, confidence, causal explanation, intervention choice, and transfer accuracy. This is only a protocol proposal: actual VibrationModel semantics and fixture parameters must be inspected and frozen before implementation or human testing. Run #128 for the aggregate trace-budget regression test remains in progress with no readable final log; no result is claimed. See [Session 51 devlog](../../devlog/2026-12-21-session-51.md).
