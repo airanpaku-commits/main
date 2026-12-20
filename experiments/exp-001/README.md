@@ -468,3 +468,10 @@ The next implementation gate is a passive append-only session trace. It records 
 This is deliberately **not** a full event-sourced rewrite. The current prototype is a single-player deterministic experiment; only the trace needs strict sequence, immutable payload copies, schema versioning and forecast-before-outcome ordering. Microsoft warns that full event sourcing adds complexity and should be adopted only when its benefits justify the trade-offs: https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing. Repeated measurement can itself affect behavior; a mixed-method ESM study reports habituation/reactivity concerns, so first-contact exploration remains unprompted: https://pubmed.ncbi.nlm.nih.gov/36174163/.
 
 See [Session Event Trace Contract](session-event-trace-contract.md). This is a design specification only: no recorder code, tests, human study, consent flow, or replay implementation has been added. The previous verified test baseline is Run #98 (220/0); it predates Session 38 and does not verify this document.
+
+
+## Passive session event recorder — Session 39 (2026-12-20)
+
+Added a pure GDScript `SessionEventRecorder` separate from WorldState and scene code. It assigns contiguous sequence numbers, validates typed event payloads, deep-copies on append and retrieval, keeps action attempts separate from resolutions, blocks forecasts during unprompted exploration, and requires outcome events to reference one earlier forecast with the same target set. JSON export/import rebuilds and revalidates the event stream.
+
+The recorder is an experiment instrument only. It is not connected to the scene, does not persist files, does not provide consent/export/deletion UI, and does not establish player discovery or agency. Regression tests were added; CI result is pending direct job-log inspection. See [Session 39](../../devlog/2026-12-20-session-39.md).
