@@ -590,4 +590,4 @@ See [Session Trace Storage Contract](session-trace-storage-contract.md) for life
 
 Implemented SessionTraceStore and LocalTraceFileSystem as a separate persistence boundary around SessionEventRecorder. The store requires explicit consent for save, stages and round-trip-validates JSON through a fresh recorder, limits trace size, rejects unsafe session IDs, and protects the previous save through a backup-assisted rename/restore sequence. It does not write during event capture.
 
-Run #110 (test commit 1cab0d3) completed successfully; the decoded Godot 4.4.1 job log confirms **246 passed / 0 failed**, including nine new storage assertions. This validates the injected in-memory filesystem tests, not cross-platform crash atomicity. Export, delete, real-device validation and consent UI remain open.
+Run #110 (test commit 1cab0d3) completed successfully; the decoded Godot 4.4.1 job log confirms **246 passed / 0 failed**, including ten new storage assertions. This validates the injected in-memory filesystem tests, not cross-platform crash atomicity. Export, delete, real-device validation and consent UI remain open.
