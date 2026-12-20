@@ -339,3 +339,9 @@ Session 35 finite-input correction verified by [Run #94](https://github.com/aira
 
 The current vibration model has structural parameter ambiguities: mass/stiffness ratios and coupling/damping combinations can be observationally equivalent, while the struck source node's parameters do not affect first-hop response. The player-facing objective should be predicting observable intervention outcomes, not identifying hidden parameter values. See [Vibration parameter identifiability audit](experiments/exp-001/vibration-parameter-identifiability-audit.md) and [Session 36 devlog](devlog/2026-12-20-session-36.md). Regression tests were added in `ed9a2c8`; CI is pending verification.
 
+
+
+## Parameter identifiability — CI verified (2026-12-20)
+- [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603), test commit `ed9a2c8`: Godot 4.4.1, all workflow steps successful, decoded job log confirms **220 passed / 0 failed**. Includes the mass/stiffness equivalence, coupling/damping equivalence and source-parameter invariance assertions.
+- Current repository HEAD is later documentation commit `26cb852`; Run #97 verifies the test commit, not the current documentation HEAD.
+- Next gate: implement a player-observable prediction trial (matched interventions, pre-outcome forecasts/confidence, scoring, negative control and hold-out topology) before adding AI or model complexity. No human experience claim is made.
