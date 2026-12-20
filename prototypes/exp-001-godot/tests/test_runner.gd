@@ -108,6 +108,7 @@ func _run_tests() -> void:
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
+	_test_session_trace_store_aggregate_scan_budget()
 	_test_session_recording_consent_gate()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -918,6 +919,20 @@ func _test_session_trace_store_discovery_validation_and_ordering() -> void:
 		fs.files["user://session_traces/bulk-%03d.tmp" % index] = "temporary"
 	var overflow: Dictionary = store.list_traces()
 	_check(not overflow.get("ok", true) and overflow.get("limit", 0) == SessionTraceStore.MAX_TRACE_ENTRIES, "trace discovery rejects directories exceeding the entry limit")
+
+
+
+func _test_session_trace_store_aggregate_scan_budget() -> void:
+	var fs := MemoryTraceFileSystem.new()
+	var store := SessionTraceStore.new(fs)
+	for index in range(17):
+		var session_id := "budget-%02d" % index
+		fs.files["user://session_traces/" + session_id + ".json"] = "x".repeat(SessionTraceStore.MAX_TRACE_BYTES)
+	var result: Dictionary = store.list_traces()
+	_check(not result.get("ok", true), "trace discovery rejects aggregate candidate bytes above its budget")
+	_check(result.get("limit_bytes", 0) == SessionTraceStore.MAX_TRACE_TOTAL_BYTES, "aggregate trace scan reports its byte ceiling")
+	_check(result.get("observed_bytes", 0) > SessionTraceStore.MAX_TRACE_TOTAL_BYTES, "aggregate trace scan reports the first over-budget total")
+	_check(not result.has("traces"), "aggregate overflow does not return a misleading partial overview")
 
 
 func _test_session_recording_consent_gate() -> void:
