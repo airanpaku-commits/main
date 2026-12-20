@@ -1,0 +1,198 @@
+class_name SessionEventRecorder
+extends RefCounted
+
+const SCHEMA_VERSION := 1
+const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
+const EVENT_PAYLOAD_KEYS := {
+	"session_started": ["build", "initial_world_revision", "topology_fingerprint"],
+	"action_attempted": ["intent", "object_ids"],
+	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision"],
+	"observation_exposed": ["observation_id", "content"],
+	"hypothesis_authored": ["text"],
+	"goal_authored": ["text", "object_ids"],
+	"forecast_committed": ["forecasts"],
+	"outcome_revealed": ["forecast_sequence", "outcomes"]
+}
+
+var session_id: String
+var phase: String
+var events: Array[Dictionary] = []
+var _last_elapsed_ms := -1
+var _resolved_attempts: Dictionary = {}
+var _forecasts: Dictionary = {}
+var _revealed_forecasts: Dictionary = {}
+
+func _init(p_session_id: String, p_phase: String = "unprompted_exploration") -> void:
+	session_id = p_session_id
+	phase = p_phase
+
+func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> Dictionary:
+	var errors: Array[String] = []
+	if session_id.strip_edges().is_empty():
+		errors.append("session_id is required")
+	if not PHASES.has(phase):
+		errors.append("unknown phase")
+	if not EVENT_PAYLOAD_KEYS.has(event_type):
+		errors.append("unknown event type")
+	if elapsed_ms < 0 or elapsed_ms < _last_elapsed_ms:
+		errors.append("elapsed_ms must be non-negative and monotonic")
+	if errors.is_empty():
+		errors.append_array(_validate_payload(event_type, payload))
+	if not errors.is_empty():
+		return {"valid": false, "errors": errors, "event": {}}
+
+	var sequence := events.size()
+	var event := {
+		"schema_version": SCHEMA_VERSION,
+		"session_id": session_id,
+		"sequence": sequence,
+		"elapsed_ms": elapsed_ms,
+		"phase": phase,
+		"event_type": event_type,
+		"payload": _deep_copy(payload)
+	}
+	events.append(event)
+	_last_elapsed_ms = elapsed_ms
+	_commit_event_index(event)
+	return {"valid": true, "errors": [], "event": _deep_copy(event)}
+
+func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]:
+	var errors: Array[String] = []
+	var allowed: Array = EVENT_PAYLOAD_KEYS[event_type]
+	for key in payload.keys():
+		if not allowed.has(str(key)):
+			errors.append("unknown payload field: " + str(key))
+	match event_type:
+		"session_started":
+			for key in ["build", "initial_world_revision", "topology_fingerprint"]:
+				if not payload.has(key):
+					errors.append("missing payload field: " + key)
+			if payload.has("build") and not payload["build"] is String:
+				errors.append("build must be a string")
+			if payload.has("initial_world_revision") and not payload["initial_world_revision"] is int:
+				errors.append("initial_world_revision must be an integer")
+			if payload.has("topology_fingerprint") and not payload["topology_fingerprint"] is String:
+				errors.append("topology_fingerprint must be a string")
+			if not events.is_empty():
+				errors.append("session_started must be the first event")
+		"action_attempted":
+			if not payload.has("intent") or not payload["intent"] is String or str(payload.get("intent", "")).strip_edges().is_empty():
+				errors.append("intent must be a non-empty string")
+			if payload.has("object_ids") and not payload["object_ids"] is Array:
+				errors.append("object_ids must be an array")
+		"action_resolved":
+			for key in ["attempt_sequence", "accepted", "resulting_world_revision"]:
+				if not payload.has(key):
+					errors.append("missing payload field: " + key)
+			var attempt_sequence := int(payload.get("attempt_sequence", -1))
+			if attempt_sequence < 0 or attempt_sequence >= events.size():
+				errors.append("attempt_sequence must reference an earlier event")
+			elif events[attempt_sequence].get("event_type") != "action_attempted":
+				errors.append("attempt_sequence must reference action_attempted")
+			elif _resolved_attempts.has(attempt_sequence):
+				errors.append("attempt already resolved")
+			if payload.has("accepted") and not payload["accepted"] is bool:
+				errors.append("accepted must be boolean")
+			if payload.has("resulting_world_revision") and not payload["resulting_world_revision"] is int:
+				errors.append("resulting_world_revision must be an integer")
+			if not bool(payload.get("accepted", false)) and str(payload.get("rejection_category", "")).is_empty():
+				errors.append("rejected action requires rejection_category")
+		"observation_exposed":
+			if not payload.has("observation_id") or not payload["observation_id"] is String:
+				errors.append("observation_id must be a string")
+			if not payload.has("content"):
+				errors.append("content is required")
+		"hypothesis_authored", "goal_authored":
+			if not payload.has("text") or not payload["text"] is String or str(payload.get("text", "")).strip_edges().is_empty():
+				errors.append("text must be a non-empty string")
+			if payload.has("object_ids") and not payload["object_ids"] is Array:
+				errors.append("object_ids must be an array")
+		"forecast_committed":
+			if phase == "unprompted_exploration":
+				errors.append("forecasts are not allowed during unprompted exploration")
+			if not payload.has("forecasts") or not payload["forecasts"] is Dictionary or payload.get("forecasts", {}).is_empty():
+				errors.append("forecasts must be a non-empty dictionary")
+			else:
+				for target in payload["forecasts"]:
+					var forecast = payload["forecasts"][target]
+					if not forecast is Dictionary or not forecast.has("probability"):
+						errors.append("each forecast requires probability")
+					elif not forecast["probability"] is float and not forecast["probability"] is int:
+						errors.append("forecast probability must be numeric")
+					elif not is_finite(float(forecast["probability"])) or float(forecast["probability"]) < 0.0 or float(forecast["probability"]) > 1.0:
+						errors.append("forecast probability must be finite and between 0 and 1")
+		"outcome_revealed":
+			var forecast_sequence := int(payload.get("forecast_sequence", -1))
+			if not payload.has("forecast_sequence") or not _forecasts.has(forecast_sequence):
+				errors.append("outcome must reference an earlier forecast")
+			elif _revealed_forecasts.has(forecast_sequence):
+				errors.append("forecast outcome already revealed")
+			if not payload.has("outcomes") or not payload["outcomes"] is Dictionary:
+				errors.append("outcomes must be a dictionary")
+			elif _forecasts.has(forecast_sequence):
+				var forecast_targets: Array = _forecasts[forecast_sequence].keys()
+				var outcome_targets: Array = payload["outcomes"].keys()
+				forecast_targets.sort()
+				outcome_targets.sort()
+				if forecast_targets != outcome_targets:
+					errors.append("outcome targets must match forecast targets")
+	return errors
+
+func _commit_event_index(event: Dictionary) -> void:
+	var sequence := int(event["sequence"])
+	var payload: Dictionary = event["payload"]
+	match event["event_type"]:
+		"action_resolved":
+			_resolved_attempts[int(payload["attempt_sequence"])] = true
+		"forecast_committed":
+			_forecasts[sequence] = _deep_copy(payload["forecasts"])
+		"outcome_revealed":
+			_revealed_forecasts[int(payload["forecast_sequence"])] = true
+
+func get_events() -> Array[Dictionary]:
+	return _deep_copy(events)
+
+func to_json() -> String:
+	return JSON.stringify({
+		"schema_version": SCHEMA_VERSION,
+		"session_id": session_id,
+		"phase": phase,
+		"events": events
+	})
+
+func load_json(json_text: String) -> Dictionary:
+	if not events.is_empty():
+		return {"valid": false, "errors": ["load_json requires an empty recorder"]}
+	var parsed = JSON.parse_string(json_text)
+	if not parsed is Dictionary or parsed.get("schema_version") != SCHEMA_VERSION:
+		return {"valid": false, "errors": ["invalid serialized session envelope"]}
+	if parsed.get("session_id") != session_id or parsed.get("phase") != phase or not parsed.get("events") is Array:
+		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
+	var candidate := SessionEventRecorder.new(session_id, phase)
+	for raw_event in parsed["events"]:
+		if not raw_event is Dictionary or raw_event.get("sequence") != candidate.events.size():
+			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
+		if raw_event.get("schema_version") != SCHEMA_VERSION or raw_event.get("session_id") != session_id or raw_event.get("phase") != phase:
+			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
+		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), raw_event.get("payload", {}))
+		if not result.get("valid", false):
+			return {"valid": false, "errors": result.get("errors", [])}
+	events = candidate.events
+	_last_elapsed_ms = candidate._last_elapsed_ms
+	_resolved_attempts = candidate._resolved_attempts
+	_forecasts = candidate._forecasts
+	_revealed_forecasts = candidate._revealed_forecasts
+	return {"valid": true, "errors": []}
+
+static func _deep_copy(value):
+	if value is Dictionary:
+		var result := {}
+		for key in value:
+			result[key] = _deep_copy(value[key])
+		return result
+	if value is Array:
+		var result: Array = []
+		for item in value:
+			result.append(_deep_copy(item))
+		return result
+	return value
