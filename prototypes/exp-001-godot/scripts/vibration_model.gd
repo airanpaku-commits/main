@@ -18,9 +18,13 @@ static func propagate(
 	var errors: Array[String] = []
 	if not nodes.has(source_id):
 		errors.append("unknown source node")
-	if input_amplitude < 0.0:
+	if not is_finite(input_amplitude):
+		errors.append("input amplitude must be finite")
+	elif input_amplitude < 0.0:
 		errors.append("input amplitude must be non-negative")
-	if input_frequency <= 0.0:
+	if not is_finite(input_frequency):
+		errors.append("input frequency must be finite")
+	elif input_frequency <= 0.0:
 		errors.append("input frequency must be positive")
 	if max_hops < 0:
 		errors.append("max_hops must be non-negative")
@@ -30,7 +34,9 @@ static func propagate(
 		if not node.has("mass") or not node.has("stiffness") or not node.has("damping"):
 			errors.append("node %s is missing mass, stiffness or damping" % str(node_id))
 			continue
-		if float(node["mass"]) <= 0.0 or float(node["stiffness"]) <= 0.0 or float(node["damping"]) < 0.0:
+		if not is_finite(float(node["mass"])) or not is_finite(float(node["stiffness"])) or not is_finite(float(node["damping"])):
+			errors.append("node %s has non-finite physical parameters" % str(node_id))
+		elif float(node["mass"]) <= 0.0 or float(node["stiffness"]) <= 0.0 or float(node["damping"]) < 0.0:
 			errors.append("node %s has invalid physical parameters" % str(node_id))
 
 	for edge in edges:
@@ -46,7 +52,9 @@ static func propagate(
 		var endpoint_b := str(edge["b"] if physical else edge["to"])
 		if not nodes.has(endpoint_a) or not nodes.has(endpoint_b):
 			errors.append("edge references an unknown node")
-		if float(edge["coupling"]) < 0.0 or float(edge["coupling"]) > 1.0:
+		if not is_finite(float(edge["coupling"])):
+			errors.append("edge coupling must be finite")
+		elif float(edge["coupling"]) < 0.0 or float(edge["coupling"]) > 1.0:
 			errors.append("edge coupling must be between zero and one")
 
 	if not errors.is_empty():
