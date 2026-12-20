@@ -459,3 +459,12 @@ The staged protocol is:
 Measure prediction/calibration separately from spontaneous discovery, transfer, perceived agency and enjoyment. No human study has been run. See [Session 37 research note](fast-simulation-and-player-discovery.md) and [devlog](../../devlog/2026-12-20-session-37.md).
 
 Sources: Collins et al. (2026-07-15), https://www.nature.com/articles/s41586-026-10722-1 ; Lee et al. (2024-02-27), https://pubmed.ncbi.nlm.nih.gov/38295800/ ; Chen et al. (ICML 2026), https://proceedings.mlr.press/v306/chen26l.html.
+
+
+## Session 38 — passive event trace before forecast UI (2026-12-20)
+
+The next implementation gate is a passive append-only session trace. It records raw attempts separately from accepted/rejected outcomes, observations actually exposed to the player, optional participant-authored hypotheses/goals, pre-outcome forecasts and later outcome reveals. It must not prompt the player during first-contact exploration or influence simulation state.
+
+This is deliberately **not** a full event-sourced rewrite. The current prototype is a single-player deterministic experiment; only the trace needs strict sequence, immutable payload copies, schema versioning and forecast-before-outcome ordering. Microsoft warns that full event sourcing adds complexity and should be adopted only when its benefits justify the trade-offs: https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing. Repeated measurement can itself affect behavior; a mixed-method ESM study reports habituation/reactivity concerns, so first-contact exploration remains unprompted: https://pubmed.ncbi.nlm.nih.gov/36174163/.
+
+See [Session Event Trace Contract](session-event-trace-contract.md). This is a design specification only: no recorder code, tests, human study, consent flow, or replay implementation has been added. The previous verified test baseline is Run #98 (220/0); it predates Session 38 and does not verify this document.
