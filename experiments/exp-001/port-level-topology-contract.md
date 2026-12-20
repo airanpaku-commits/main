@@ -111,3 +111,10 @@ The isolated topology projection is now consumed by an explicit PortVibrationAda
 The deterministic integration fixture uses metal/contact → cable/end_a → cable internal link → cable/end_b → weight/contact. It checks all four node records, three reciprocal links, preserved 0.8 coupling, forward and reverse propagation, and independent source-attachment and receiver-attachment removal counterfactuals. A missing physical record must be rejected rather than defaulted.
 
 This is an adapter spike, not scene migration. Physical node parameters are still fixture-supplied; no material-derived parameter model exists. The test commit is 464cd6b; its Actions result must be checked before calling this validated.
+
+## CI verification — 2026-12-20
+
+- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
+- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
+- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
+- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
