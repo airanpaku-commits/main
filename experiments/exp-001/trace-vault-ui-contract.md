@@ -1,0 +1,63 @@
+# Trace Vault UI Contract
+
+Status: design contract; no participant-facing UI or human-comprehension result is claimed.
+Date: 2026-12-21
+
+## Purpose and boundary
+
+Trace Vault is an explicit, separate surface for managing research traces. It is not part of the ordinary world interaction loop and must never block, reward, or steer gameplay. Its purpose is to make the data lifecycle legible and controllable, not to add an AI feature.
+
+The current implementation exposes local persistence, participant-only export, and deletion as separate APIs. This UI must preserve those boundaries rather than collapse them into one broad "consent" switch.
+
+## Independent decisions
+
+1. **Recording** — allow this session to capture an in-memory participant trace. Declining means no recorder is created and no event is captured.
+2. **Local save** — separately choose whether to write the completed trace to this device. Recording consent does not imply save consent.
+3. **Export** — separately authorize generation of a portable participant-only file. Explain that the current export operation returns file content; the UI/platform bridge must ask the user to choose a destination. Export itself does not upload or share.
+4. **Delete** — require a separate, explicit confirmation naming the selected trace. Report success only after checking the known application-managed final, temporary, and backup paths.
+
+No option may be preselected. No decision may be inferred from another decision. Declining or dismissing the panel must leave the game usable.
+
+## Required screen information
+
+- A plain-language statement that traces may contain recorded actions, outcomes, forecasts, and session metadata.
+- The storage location and retention behavior, once those are actually implemented and verified. Until then show "Not yet configured" rather than inventing a duration or path.
+- A clear distinction between "saved on this device" and "exported to a destination you choose".
+- An explicit "Export does not upload" statement, paired with a warning that the user may later share the exported file themselves.
+- A deletion limitation: deletion attempts to remove known app-managed files; it cannot guarantee secure erasure from backups, snapshots, or storage media.
+- The trace identifier and enough metadata to identify the selected trace without exposing evaluator-only data.
+
+## Interaction states
+
+- **Overview**: show trace availability and independent actions; no action has happened.
+- **Recording decision**: start only after an affirmative recording choice. Decline returns to Overview without creating a recorder.
+- **Save decision**: show only after a completed trace exists; affirmative choice invokes local save. A save failure must be visible and must not be represented as saved.
+- **Export decision**: show participant-only fields, destination explanation, and separate confirmation. If the platform destination bridge is unavailable, disable the final export action and explain why; do not silently copy, upload, or save elsewhere.
+- **Delete confirmation**: name the trace and explain the limited deletion guarantee. Cancel changes nothing. Confirm invokes deletion; show success only after verified absence. On failure, preserve the trace status as unresolved and show the failure.
+- **Error/recovery**: retain enough context to retry or cancel. Never turn an exception into a success message.
+
+## Revocation and retention
+
+Revoking future recording consent stops new capture immediately; it does not silently delete an existing trace. Existing local data remains subject to the separate delete action. A retention duration cannot be promised until a cleanup policy is implemented and tested. The first UI version must not imply automatic expiration.
+
+## Accessibility and comprehension acceptance criteria
+
+- All decisions are keyboard/gamepad navigable and have visible focus.
+- Destructive action is not adjacent to the default/primary action without a confirmation step.
+- Button labels describe the consequence ("Save on this device", "Prepare export file", "Delete this trace"), not vague verbs ("Continue", "Manage").
+- A user can correctly answer, before acting: what is recorded, whether it leaves the device, where export goes, what deletion can and cannot remove, and whether recording implies saving.
+- Comprehension must be tested with participants only after explicit study approval. Automated UI tests cannot substitute for that evidence.
+
+## Non-goals
+
+- No AI interpretation, summarization, upload, telemetry, cloud sync, or automatic sharing.
+- No automatic save/export after gameplay.
+- No secure-erasure claim.
+- No assumption that this infrastructure itself advances the novel-experience goal. The actual player-experience hypothesis remains unvalidated.
+
+## Implementation sequence
+
+1. Add a standalone Trace Vault panel/controller, outside the game-world simulation.
+2. Test every state transition, declined consent, cancellation, failure, and retry with injected store/platform adapters.
+3. Keep the destination adapter unavailable until browser download/desktop picker behavior is implemented for a target platform.
+4. Conduct a comprehension study only with explicit approval; record results and negative findings.
