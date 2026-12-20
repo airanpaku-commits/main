@@ -6,6 +6,7 @@ const LocalTraceFileSystem = preload("res://scripts/local_trace_file_system.gd")
 const STORAGE_DIR := "user://session_traces"
 const MAX_TRACE_BYTES := 1048576
 const MAX_TRACE_ENTRIES := 500
+const MAX_TRACE_TOTAL_BYTES := 16777216
 
 var _fs: RefCounted
 
@@ -96,6 +97,7 @@ func list_traces() -> Dictionary:
 	filenames.sort()
 	var traces: Array[Dictionary] = []
 	var invalid: Array[Dictionary] = []
+	var total_candidate_bytes := 0
 	for raw_name in filenames:
 		if not raw_name is String:
 			continue
@@ -113,6 +115,9 @@ func list_traces() -> Dictionary:
 		if size > MAX_TRACE_BYTES:
 			invalid.append({"filename": filename, "reason": "trace exceeds size limit"})
 			continue
+		if total_candidate_bytes + size > MAX_TRACE_TOTAL_BYTES:
+			return {"ok": false, "error": "trace directory exceeds aggregate scan byte limit", "limit_bytes": MAX_TRACE_TOTAL_BYTES, "observed_bytes": total_candidate_bytes + size}
+		total_candidate_bytes += size
 		var loaded: Dictionary = load_trace(session_id)
 		if not loaded.get("ok", false):
 			invalid.append({"filename": filename, "reason": str(loaded.get("error", "trace validation failed"))})
