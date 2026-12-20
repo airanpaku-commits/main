@@ -23,8 +23,8 @@ func register_component(component_id: String, definition: Dictionary) -> Diction
 	for raw_port_id in raw_ports:
 		var port_id := str(raw_port_id)
 		var raw_port: Variant = raw_ports[raw_port_id]
-		if port_id.is_empty() or typeof(raw_port) != TYPE_DICTIONARY:
-			return _reject("invalid port declaration")
+		if port_id.is_empty() or ports.has(port_id) or typeof(raw_port) != TYPE_DICTIONARY:
+			return _reject("invalid or duplicate port declaration")
 		var compatibility := str(raw_port.get("compatibility_class", ""))
 		var capacity: Variant = raw_port.get("capacity", null)
 		if compatibility.is_empty() or typeof(capacity) != TYPE_INT or int(capacity) < 0:
@@ -123,10 +123,12 @@ func _count_attachments(component_id: String, port_id: String) -> int:
 	return count
 
 func _vertex_id(component_id: String, port_id: String) -> String:
-	return "%s::%s" % [component_id, port_id]
+	return JSON.stringify([component_id, port_id])
 
 func _pair_key(a: String, b: String) -> String:
-	return a + "|" + b if a < b else b + "|" + a
+	var pair := [a, b]
+	pair.sort()
+	return JSON.stringify(pair)
 
 func _reject(message: String) -> Dictionary:
 	return {"valid": false, "errors": [message], "revision": revision}
