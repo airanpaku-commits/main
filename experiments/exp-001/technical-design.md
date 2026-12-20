@@ -550,3 +550,10 @@ The evaluator's ground truth, hidden topology and treatment/scoring metadata mus
 Do not convert the whole WorldState into an event-sourced aggregate: Microsoft’s architecture guidance explicitly warns that the pattern adds complexity and is not justified for most systems. The narrow recorder gives the experiment the required trace integrity without turning architecture into the research outcome: https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing.
 
 Next code gate: pure `SessionEventRecorder` with tests for monotonic sequence, invalid append atomicity, deep-copy isolation, attempt/resolution separation, forecast/outcome ordering, evaluator separation, serialization round-trip and deterministic replay. This remains design-only; no human study or novel experience evidence exists.
+
+
+## Session trace recorder implementation (2026-12-20)
+
+The passive trace contract now has a pure GDScript implementation. The recorder owns sequence allocation and validates event type/payload shape, monotonic elapsed time, attempt-resolution references, phase restrictions, forecast/outcome ordering and matching target sets. Payloads and retrieved events are recursively copied. JSON restoration replays the serialized events through the same validation path rather than trusting the serialized envelope.
+
+Rejected alternatives remain full WorldState event sourcing and debug-string logging. The recorder is deliberately not connected to the scene. It has no disk I/O, consent, export/deletion workflow or human-study approval. CI for the implementation/test commit is not yet verified; do not infer success from prior runs.
