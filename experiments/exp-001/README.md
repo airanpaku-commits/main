@@ -413,3 +413,10 @@ A source audit found a mismatch between whole-node graph edges and the proposed 
 - Run #85 (ID 50565522797), associated with test correction commit `14d06a7`, completed successfully. Job `test` and all steps (Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup) completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **195 passed / 0 failed**. The log contains the port-level regression suite and the corrected edge-count assertion. [Run #85](https://github.com/airanpaku-commits/main/actions/runs/50565522797).
 - This verifies the port graph and tests as of `14d06a7`. Subsequent documentation-only commits are not covered by Run #85. No claim is made that the current documentation HEAD has a separate CI run.
+
+
+## Port-to-vibration adapter spike (2026-12-20)
+
+Added an explicit adapter from the port graph's topology projection to the existing deterministic vibration model. Topology identity and physical parameters remain separate: callers must provide a complete, validated mass/stiffness/damping record for every projected port. The adapter does not infer material physics or supply hidden defaults.
+
+The new integration fixture tests the complete source-contact → cable-end A → cable internal link → cable-end B → receiver-contact path, reverse propagation, coupling preservation, and separate detach counterfactuals for both external attachments. CI status is pending verification for test commit 464cd6b; do not infer success from the earlier 195/0 run. This remains a deterministic graph-level approximation, not a full mechanical solver or evidence of player discovery/transfer.
