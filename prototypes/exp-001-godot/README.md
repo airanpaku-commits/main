@@ -167,3 +167,10 @@ Regression assertions were added for port identity, independent ends, capacity, 
 - Run #85 (ID 50565522797), associated with test correction commit `14d06a7`, completed successfully. Job `test` and all steps (Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup) completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **195 passed / 0 failed**. The log contains the port-level regression suite and the corrected edge-count assertion. [Run #85](https://github.com/airanpaku-commits/main/actions/runs/50565522797).
 - This verifies the port graph and tests as of `14d06a7`. Subsequent documentation-only commits are not covered by Run #85. No claim is made that the current documentation HEAD has a separate CI run.
+
+
+## Port-to-vibration adapter spike (2026-12-20)
+
+Added scripts/port_vibration_adapter.gd to convert PortTopologyGraph.topology_projection() into the explicit node/edge input expected by VibrationModel. Physical parameters are supplied separately and must cover every projected port; the adapter rejects missing or invalid records instead of assuming material values.
+
+The new tests exercise source-to-receiver propagation through both ends of a cable and its internal link, reverse propagation, preserved 0.8 coupling, and independent detach counterfactuals. Commit 464cd6b contains the test addition; CI is pending verification. No player-facing scene or spatial interaction has been migrated.
