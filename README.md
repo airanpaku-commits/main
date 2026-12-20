@@ -360,3 +360,12 @@ The in-memory session recorder now has a separate opt-in local save/load adapter
 ## Session 42 — trace lifecycle gate (2026-12-20)
 
 Session 41 adds consent-gated local save/load; it does **not** yet gate in-memory recording on recording consent. Run #111 confirms the current storage baseline at Godot 4.4.1, **246 passed / 0 failed** (decoded job log): https://github.com/airanpaku-commits/main/actions/runs/50619015595. Export, verified deletion, end-to-end recording consent, platform export UI and human validation remain open. Next: implement lifecycle gating and explicit export/delete with failure-injection tests. Details: [Session 42](devlog/2026-12-20-session-42.md).
+
+
+## Session 43 — recording-consent gate prototype (2026-12-20)
+
+- Added `SessionRecordingSession`: it creates a recorder only after explicit recording consent, routes event capture through the active session, and closes the capture gate on finish.
+- Added regression assertions for declined consent, no active recorder, rejected pre-consent capture, consented start, accepted capture, finish, retained participant trace, and rejected post-finish capture.
+- This is a lifecycle boundary, not a security sandbox: code holding the returned completed recorder can still mutate it, and no revocation/retention UI is implemented. Persistence consent remains separate.
+- The new test commit has no Actions run returned by commit-scoped lookup at the time of this record. No test count or pass is claimed. Previous verified baseline is Run #111 (246 passed / 0 failed), which predates this code.
+- Export, verified deletion, platform destination UI, target-device filesystem behavior, and human consent-comprehension testing remain open.
