@@ -438,3 +438,10 @@ Session 35 finite-input correction verified by [Run #94](https://github.com/aira
 
 The current vibration model cannot uniquely identify its authored physical parameters. Scaled mass/stiffness pairs and compensating coupling/damping pairs can produce exactly equal responses; source-node parameters do not affect the initial strike response. This is documented in [Vibration parameter identifiability audit](vibration-parameter-identifiability-audit.md). New regression tests are in commit `ed9a2c8`; CI is pending. No player learning or material-discovery claim is made.
 
+
+
+## 2026-12-20 — Player prediction experiment gate
+
+The parameter-identifiability regression suite is verified by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603): Godot 4.4.1, **220 passed / 0 failed**, with all job steps successful. The tested commit is `ed9a2c8`; later documentation commits are not covered.
+
+Because the current vibration heuristic has exact parameter equivalences, the next player-learning target is observable outcome prediction under intervention, not unique hidden-parameter recovery. Proposed next step: a replayable matched-trial harness with pre-outcome receiver forecasts, confidence, Brier scoring, negative-control intervention and hold-out topology transfer. This is design only; no new harness or human playtest exists. CausalGame (ICML 2026) and an interactive calibration study (2024) inform the evaluation design, not prototype claims: https://proceedings.mlr.press/v306/chen26l.html ; https://ideas.repec.org/a/wly/fufsci/v6y2024i2ne177.html.
