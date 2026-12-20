@@ -5,6 +5,7 @@ const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const LocalTraceFileSystem = preload("res://scripts/local_trace_file_system.gd")
 const STORAGE_DIR := "user://session_traces"
 const MAX_TRACE_BYTES := 1048576
+const MAX_TRACE_ENTRIES := 500
 
 var _fs: RefCounted
 
@@ -89,6 +90,8 @@ func list_traces() -> Dictionary:
 	var listing: Dictionary = _fs.call("list_files", STORAGE_DIR)
 	if not listing.get("ok", false) or not listing.get("entries") is Array:
 		return {"ok": false, "error": "trace directory could not be listed"}
+	if listing.get("truncated", false) or listing["entries"].size() > MAX_TRACE_ENTRIES:
+		return {"ok": false, "error": "trace directory exceeds listing limit", "limit": MAX_TRACE_ENTRIES}
 	var filenames: Array = listing["entries"].duplicate()
 	filenames.sort()
 	var traces: Array[Dictionary] = []
