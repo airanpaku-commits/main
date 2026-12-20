@@ -289,3 +289,8 @@ Write a concise Trace Vault interaction contract covering independent consent, n
 ## Session 46 — Trace Vault UI contract (2026-12-21)
 
 Defined [Trace Vault UI Contract](../../experiments/exp-001/trace-vault-ui-contract.md): recording, local save, export and deletion remain independent actions with distinct confirmations and failure states. Export is explicitly no-upload and requires a platform destination adapter; retention is not promised until implemented; deletion is not secure erasure. This session adds no runtime UI or human-study evidence. See [Session 46 devlog](../../devlog/2026-12-21-session-46.md).
+
+
+## Trace Vault implementation gate — Session 47 (2026-12-21)
+
+The UI remains deferred because the current trace store can load only by a caller-supplied session ID and the filesystem adapter cannot enumerate directory entries. A participant-facing overview and record selection would therefore be incomplete. The next prerequisite is an injected, bounded directory listing plus strict filename and recorder-schema validation; only participant-safe summaries may be exposed. See [Trace Vault UI contract](../../experiments/exp-001/trace-vault-ui-contract.md) and [Session 47 devlog](../../devlog/2026-12-21-session-47.md). No runtime code changed in Session 47.
