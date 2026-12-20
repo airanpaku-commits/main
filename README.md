@@ -298,3 +298,8 @@ Runs #72 and #73 failed with **167 passed / 2 failed**. The decoded logs show a 
 ## Port-level topology design gate (2026-12-20)
 
 Experiment 001 now has a [port-level topology contract](experiments/exp-001/port-level-topology-contract.md). It separates component-owned ports and internal transfer from player-created external attachments, with per-port capacity and exact connection identity. This is design only; runtime implementation and spatial interaction remain pending. See [Session 32](devlog/2026-12-20-session-32.md). Run #77 is verified at 176 passed / 0 failed on Godot 4.4.1 for commit dfd62a4, not the current documentation HEAD.
+
+
+## Port topology implementation spike (2026-12-20)
+
+Session 33 adds an isolated component/port topology model and regression assertions for port identity, per-port capacity, exact detach and persistence of component-internal transfer. It is not yet wired into the Listening Span scene, and its topology projection is not yet a physics-ready vibration-model input. The new tests await a CI run that includes the test-runner commit; no new pass count is claimed. See [Session 33](devlog/2026-12-20-session-33.md).
