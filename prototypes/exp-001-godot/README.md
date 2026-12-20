@@ -305,3 +305,8 @@ The aggregate read budget is not yet capped (the theoretical per-call ceiling is
 
 ### Trace discovery CI verification (Session 48)
 [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) verifies commit c96b7a5: Godot 4.4.1, all workflow steps successful, 274 passed / 0 failed in decoded job log. Runs #121–#124 failed due to a test-script type-inference parse error; the test variable was explicitly typed and Run #125 passed. The UI, platform destination adapter and participant comprehension test remain unimplemented.
+
+
+## Trace discovery aggregate byte budget — Session 49
+
+Trace discovery now caps aggregate candidate bytes at 16 MiB. It returns an explicit error with byte-limit metadata instead of a partial overview when the next candidate exceeds the ceiling. The 500-entry and 1 MiB per-file limits remain. A regression test covers 17 one-MiB candidates. This is not a security boundary; size-check/read races remain possible. CI verification is pending in Runs #127/#128. No Trace Vault UI or gameplay integration is implied. See [Session 49](../../devlog/2026-12-21-session-49.md).
