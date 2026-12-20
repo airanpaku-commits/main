@@ -100,3 +100,8 @@ A first save/load implementation now exists in prototypes/exp-001-godot/scripts/
 Failure-injection tests cover no-write without consent, save/load equivalence, failed staged replacement preserving the prior valid save, write failure, cleanup after successful restore, and path traversal rejection. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485) completed successfully on test commit 1cab0d3; decoded job log confirms Godot 4.4.1 and **246 passed / 0 failed**.
 
 This is not the complete storage contract: export and delete are not implemented, and the backup-assisted rename is not a universal crash-atomicity guarantee. No scene integration or human study has been performed.
+
+
+### Consent boundary clarification — Session 41
+
+The current save_trace(recorder, consent_granted) flag gates disk persistence only. It does not prevent a caller from constructing or appending to an in-memory recorder before consent. Therefore it does not yet implement the full pre-recording opt-in requirement described above. A future session/lifecycle coordinator must gate recorder creation and event capture on recording consent, and must distinguish permission to record from permission to persist/export. Until then, describe this code only as consent-gated persistence, not end-to-end consent management.
