@@ -496,3 +496,10 @@ Tests were added but remain CI-unverified until a workflow run checks out the te
 The port topology spike now has a separate PortVibrationAdapter boundary. Its input is a topology projection plus explicit physical node records keyed by the projected component/port identity. Its output is the legacy VibrationModel schema: physical node dictionaries and undirected edge dictionaries with stable IDs and coupling. The adapter rejects missing/extra node records, malformed physical values, invalid endpoints, duplicate IDs and out-of-range coupling.
 
 This separation is deliberate: topology must not invent mechanical parameters, and the player-facing interaction layer must not own physical validation. The test fixture covers the complete cable path in both directions and removal of either external connection. The model is still a simplified strongest-path signal propagation model; fixture parameters are not measured material properties. Test commit: 464cd6b; CI outcome pending direct job-log verification.
+
+## CI verification — 2026-12-20
+
+- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
+- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
+- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
+- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
