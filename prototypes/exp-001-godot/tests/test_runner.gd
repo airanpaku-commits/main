@@ -9,6 +9,7 @@ const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const PredictionTrial = preload("res://scripts/prediction_trial.gd")
 const TopologyGraph = preload("res://scripts/topology_graph.gd")
 const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
+const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 
 var passed := 0
 var failed := 0
@@ -45,6 +46,7 @@ func _run_tests() -> void:
 	_test_topology_graph_supports_two_distinct_goals()
 	_test_physical_connection_is_reciprocal_and_single_identity()
 	_test_port_topology_owns_endpoint_identity_and_internal_transfer()
+	_test_port_vibration_adapter_preserves_component_transfer()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -239,6 +241,51 @@ func _test_port_topology_owns_endpoint_identity_and_internal_transfer() -> void:
 	snapshot["attachments"].clear()
 	_check(graph.components["cable"]["internal_links"].size() == 1 and graph.attachments.size() == 2, "port graph snapshot deeply isolates internal links and attachments")
 	_check(not graph.detach_attachment("missing-connection").get("valid", true), "port graph rejects unknown connection identity")
+
+func _test_port_vibration_adapter_preserves_component_transfer() -> void:
+	var graph = PortTopologyGraph.new()
+	_check(graph.register_component("cable", {
+		"ports": {
+			"end_a": {"compatibility_class": "vibration", "capacity": 1},
+			"end_b": {"compatibility_class": "vibration", "capacity": 1}
+		},
+		"internal_links": [{"a": "end_a", "b": "end_b", "coupling": 0.8}]
+	}).get("valid", false), "adapter fixture registers cable internal continuity")
+	_check(graph.register_component("metal", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "adapter fixture registers source contact")
+	_check(graph.register_component("weight", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "adapter fixture registers receiver contact")
+	var source_attach: Dictionary = graph.attach_ports("metal", "contact", "cable", "end_a", 0.8)
+	var target_attach: Dictionary = graph.attach_ports("cable", "end_b", "weight", "contact", 0.8)
+	_check(source_attach.get("valid", false) and target_attach.get("valid", false), "adapter fixture attaches source and receiver to opposite cable ends")
+	var projection: Dictionary = graph.topology_projection()
+	var physical_nodes := {}
+	for vertex_id in projection["nodes"]:
+		physical_nodes[str(vertex_id)] = {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
+	var adapted: Dictionary = PortVibrationAdapter.build(projection, physical_nodes)
+	_check(adapted.get("valid", false), "port adapter creates explicit vibration node and edge records")
+	_check(adapted.get("nodes", {}).size() == 4 and adapted.get("edges", []).size() == 3, "adapter preserves all four ports and three transfer links")
+	_check(adapted.get("edges", []).all(func(edge): return edge.has("a") and edge.has("b") and not edge.has("from") and not edge.has("to")), "adapter maps every link to reciprocal physical edges")
+	_check(adapted.get("edges", []).all(func(edge): return is_equal_approx(float(edge["coupling"]), 0.8)), "adapter preserves internal and external coupling values")
+	var source_id := JSON.stringify(["metal", "contact"])
+	var receiver_id := JSON.stringify(["weight", "contact"])
+	var forward: Dictionary = VibrationModel.propagate(adapted["nodes"], adapted["edges"], source_id, 1.0, 1.591549)
+	_check(forward.get("valid", false) and forward.get("amplitudes", {}).has(receiver_id), "signal traverses source contact, cable end A, internal link, end B and receiver")
+	_check(forward.get("paths", {}).get(receiver_id, []).size() == 4, "adapter propagation records the complete component path")
+	var reverse: Dictionary = VibrationModel.propagate(adapted["nodes"], adapted["edges"], receiver_id, 1.0, 1.591549)
+	_check(reverse.get("valid", false) and reverse.get("amplitudes", {}).has(source_id), "passive component path propagates in reverse")
+	var detached_source: Dictionary = graph.detach_attachment(str(source_attach["attachment"]["connection_id"]))
+	var without_source: Dictionary = PortVibrationAdapter.build(graph.topology_projection(), physical_nodes)
+	var blocked_source: Dictionary = VibrationModel.propagate(without_source["nodes"], without_source["edges"], source_id, 1.0, 1.591549)
+	_check(detached_source.get("valid", false) and not blocked_source.get("amplitudes", {}).has(receiver_id), "detaching source attachment blocks only the dependent path")
+	var restored_source: Dictionary = graph.attach_ports("metal", "contact", "cable", "end_a", 0.8)
+	var detached_target: Dictionary = graph.detach_attachment(str(target_attach["attachment"]["connection_id"]))
+	var without_target: Dictionary = PortVibrationAdapter.build(graph.topology_projection(), physical_nodes)
+	var blocked_target: Dictionary = VibrationModel.propagate(without_target["nodes"], without_target["edges"], source_id, 1.0, 1.591549)
+	_check(restored_source.get("valid", false) and detached_target.get("valid", false), "adapter fixture can independently restore source and detach receiver")
+	_check(not blocked_target.get("amplitudes", {}).has(receiver_id), "detaching receiver attachment blocks the receiver path")
+	var incomplete_nodes: Dictionary = physical_nodes.duplicate(true)
+	incomplete_nodes.erase(JSON.stringify(["cable", "end_b"]))
+	var invalid: Dictionary = PortVibrationAdapter.build(projection, incomplete_nodes)
+	_check(not invalid.get("valid", true), "adapter rejects missing physical parameters instead of inventing defaults")
 
 func _check(condition: bool, label: String) -> void:
 	if condition:
