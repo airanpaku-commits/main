@@ -8,6 +8,7 @@ const VibrationModel = preload("res://scripts/vibration_model.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const PredictionTrial = preload("res://scripts/prediction_trial.gd")
 const TopologyGraph = preload("res://scripts/topology_graph.gd")
+const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
 
 var passed := 0
 var failed := 0
@@ -43,6 +44,7 @@ func _run_tests() -> void:
 	_test_topology_graph_validates_generic_operations()
 	_test_topology_graph_supports_two_distinct_goals()
 	_test_physical_connection_is_reciprocal_and_single_identity()
+	_test_port_topology_owns_endpoint_identity_and_internal_transfer()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -191,6 +193,52 @@ func _test_main_scene_starts() -> void:
 	_check(reset_edges.size() == 2 and reset_edges.all(func(edge): return is_equal_approx(float(edge.get("coupling", -1.0)), 0.8)), "main scene reset restores both physical edges with original coupling")
 	instance.queue_free()
 	await process_frame
+
+
+func _test_port_topology_owns_endpoint_identity_and_internal_transfer() -> void:
+	var graph = PortTopologyGraph.new()
+	var cable := {
+		"ports": {
+			"end_a": {"compatibility_class": "vibration", "capacity": 2},
+			"end_b": {"compatibility_class": "vibration", "capacity": 1},
+			"aux": {"compatibility_class": "vibration", "capacity": 1}
+		},
+		"internal_links": [{"a": "end_a", "b": "end_b", "coupling": 0.8}]
+	}
+	_check(graph.register_component("cable", cable).get("valid", false), "port graph registers a component with two ends and an internal link")
+	_check(graph.register_component("metal", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 2}}}).get("valid", false), "port graph registers an external source component")
+	_check(graph.register_component("weight", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "port graph registers an external receiver component")
+	_check(graph.register_component("lamp", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "port graph registers another receiver component")
+	_check(graph.register_component("fluid", {"ports": {"contact": {"compatibility_class": "fluid", "capacity": 1}}}).get("valid", false), "port graph registers an incompatible component")
+	var source_attachment: Dictionary = graph.attach_ports("metal", "contact", "cable", "end_a", 0.8)
+	var target_attachment: Dictionary = graph.attach_ports("cable", "end_b", "weight", "contact", 0.8)
+	_check(source_attachment.get("valid", false) and target_attachment.get("valid", false), "external attachments connect distinct physical cable ends")
+	_check(source_attachment.get("attachment", {}).get("a_port") == "contact" and source_attachment.get("attachment", {}).get("b_port") == "end_a", "attachment stores exact endpoint port identities")
+	var revision_before_rejections: int = graph.revision
+	var next_before_rejections: int = graph.next_attachment_number
+	var occupied_end: Dictionary = graph.attach_ports("cable", "end_b", "lamp", "contact")
+	_check(not occupied_end.get("valid", true), "occupied cable end enforces its own capacity")
+	var incompatible: Dictionary = graph.attach_ports("cable", "aux", "fluid", "contact")
+	_check(not incompatible.get("valid", true), "port graph rejects incompatible physical classes")
+	var duplicate_reverse: Dictionary = graph.attach_ports("cable", "end_a", "metal", "contact", 0.8)
+	_check(not duplicate_reverse.get("valid", true), "reversing endpoint order cannot duplicate an attachment")
+	_check(graph.revision == revision_before_rejections and graph.next_attachment_number == next_before_rejections, "rejected attachments preserve revision and next identity")
+	var auxiliary: Dictionary = graph.attach_ports("cable", "aux", "lamp", "contact")
+	_check(auxiliary.get("valid", false), "a separate free port remains usable when another cable end is occupied")
+	var projection: Dictionary = graph.topology_projection()
+	_check(projection.get("nodes", {}).has("cable::end_a") and projection.get("nodes", {}).has("cable::end_b"), "projection creates stable component-port vertices")
+	var internal_edges: Array = projection.get("edges", []).filter(func(edge): return edge.get("kind") == "internal")
+	_check(internal_edges.size() == 1 and is_equal_approx(float(internal_edges[0].get("coupling", -1.0)), 0.8), "projection preserves the cable-owned internal transfer link")
+	var detached: Dictionary = graph.detach_attachment(str(source_attachment.get("attachment", {}).get("connection_id", "")))
+	_check(detached.get("valid", false), "external attachment can be detached by exact connection identity")
+	var after_detach: Dictionary = graph.topology_projection()
+	_check(after_detach.get("edges", []).size() == 2, "detaching one end leaves the internal link and unrelated attachment")
+	_check(after_detach.get("edges", []).any(func(edge): return edge.get("kind") == "internal"), "external detach does not delete component-internal continuity")
+	var snapshot: Dictionary = graph.snapshot()
+	snapshot["components"]["cable"]["internal_links"].clear()
+	snapshot["attachments"].clear()
+	_check(graph.components["cable"]["internal_links"].size() == 1 and graph.attachments.size() == 2, "port graph snapshot deeply isolates internal links and attachments")
+	_check(not graph.detach_attachment("missing-connection").get("valid", true), "port graph rejects unknown connection identity")
 
 func _check(condition: bool, label: String) -> void:
 	if condition:
