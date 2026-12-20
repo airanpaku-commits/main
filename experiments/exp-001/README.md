@@ -431,3 +431,5 @@ The new integration fixture tests the complete source-contact → cable-end A �
 ## Session 35 — physical input integrity
 
 The adapter/model boundary now rejects non-finite physical parameters and signal inputs. This closes a validation hole; it does not improve physical fidelity or player experience by itself. Regression tests are added and CI is pending. See technical-design.md and devlog/2026-12-20-session-35.md.
+
+Session 35 finite-input correction verified by [Run #94](https://github.com/airanpaku-commits/main/actions/runs/50575566815): Godot 4.4.1, **216 passed / 0 failed**, including NaN/infinity regressions. This covers code/test commit a5a48dd, not subsequent documentation commits. The current vibration equation remains a heuristic, not a calibrated SDOF response.
