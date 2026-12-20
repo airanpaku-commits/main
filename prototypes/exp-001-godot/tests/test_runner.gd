@@ -40,6 +40,7 @@ func _run_tests() -> void:
 	_test_vibration_model_transfers_signal_through_connected_nodes()
 	_test_vibration_model_respects_damping_and_frequency()
 	_test_vibration_model_rejects_invalid_inputs()
+	_test_vibration_model_parameter_identifiability_limits()
 	_test_vibration_strike_produces_replayable_observation_trace()
 	_test_prediction_trial_compares_forecasts()
 	_test_topology_graph_validates_generic_operations()
@@ -679,3 +680,28 @@ func _test_rejects_non_finite_physics_values() -> void:
 	_check(not nan_frequency.get("valid", true), "vibration model rejects NaN input frequency")
 	var nan_model: Dictionary = VibrationModel.propagate({"A": {"mass": 1.0, "stiffness": 100.0, "damping": NAN}}, [], "A", 1.0, 1.0)
 	_check(not nan_model.get("valid", true), "vibration model rejects non-finite node parameters")
+
+
+func _test_vibration_model_parameter_identifiability_limits() -> void:
+	var nodes := {
+		"source": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.1},
+		"target_a": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.2},
+		"target_b": {"mass": 4.0, "stiffness": 157.9136, "damping": 0.2},
+		"target_c": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.6},
+		"target_d": {"mass": 1.0, "stiffness": 39.4784, "damping": 0.0}
+	}
+	var edges := [
+		{"a": "source", "b": "target_a", "coupling": 1.0},
+		{"a": "source", "b": "target_b", "coupling": 1.0},
+		{"a": "source", "b": "target_c", "coupling": 0.8},
+		{"a": "source", "b": "target_d", "coupling": 0.5}
+	]
+	var result: Dictionary = VibrationModel.propagate(nodes, edges, "source", 1.0, 1.0, 1)
+	var amplitudes: Dictionary = result.get("amplitudes", {})
+	_check(result.get("valid", false), "identifiability fixture is accepted")
+	_check(is_equal_approx(amplitudes.get("target_a", -1.0), amplitudes.get("target_b", -2.0)), "mass and stiffness scaled together are observationally equivalent")
+	_check(is_equal_approx(amplitudes.get("target_c", -1.0), amplitudes.get("target_d", -2.0)), "edge coupling and damping can compensate to produce the same response")
+	var changed_source := nodes.duplicate(true)
+	changed_source["source"] = {"mass": 100.0, "stiffness": 1.0, "damping": 9.0}
+	var source_changed: Dictionary = VibrationModel.propagate(changed_source, edges, "source", 1.0, 1.0, 1)
+	_check(is_equal_approx(amplitudes.get("target_a", -1.0), source_changed.get("amplitudes", {}).get("target_a", -2.0)), "source-node physical parameters do not affect the initial strike response")
