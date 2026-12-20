@@ -147,3 +147,10 @@ The current graph connects whole nodes, not individual ports. The planned spatia
 ## Port-level topology design gate (2026-12-20)
 
 [Port-level topology contract](../../experiments/exp-001/port-level-topology-contract.md) separates component-owned ports, external attachments and internal component transfer. This resolves the identity mismatch between a physical cable end and the current whole-node graph API at the design level only. No port-level runtime API, projection adapter, spatial scene or controller has been implemented. The existing 176-test CI result is Run #77 for commit dfd62a4, not current HEAD. See [Session 32](../../devlog/2026-12-20-session-32.md).
+
+
+## Port topology implementation spike (2026-12-20)
+
+Added `scripts/port_topology_graph.gd` as an isolated model. Components own named ports and passive internal links; external attachments join exact ports and receive graph-owned connection IDs. Capacity is enforced per port, compatibility is symmetric exact-class equality, and rejected operations leave revision and next identity unchanged. `topology_projection()` emits stable port vertices and internal/external edges, but is not yet a physics-ready `VibrationModel` input: physical node parameters and a separately tested adapter are still required.
+
+Regression assertions were added for port identity, independent ends, capacity, incompatibility, duplicate endpoint order, atomic rejection, detach/internal-link persistence and deep snapshots. They have not yet been confirmed in a completed Actions run. Run #82 targets an earlier source commit, so its result must not be used to claim these tests passed. See [Session 33](../../devlog/2026-12-20-session-33.md).
