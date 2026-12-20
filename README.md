@@ -328,3 +328,7 @@ Added an explicit port-to-vibration adapter spike. It joins the already-tested c
 - Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
 - Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
+
+## Non-finite physics input guard — Session 35
+
+A source audit found that NaN/infinity could bypass ordinary range checks in the port adapter and vibration model. Added finite-value validation for physical node values, coupling and strike inputs, with regression tests. CI is pending; previous verified baseline remains Run #89 at 210 passed / 0 failed on commit 464cd6b, not this change. See devlog/2026-12-20-session-35.md.
