@@ -549,3 +549,10 @@ Hypothesis: completing the data API is not sufficient for trustworthy participan
 
 ### Next step
 Write a concise Trace Vault interaction contract covering independent consent, no-upload wording, destination selection, failure states, revocation/retention disclosure and confirmation before deletion. Then implement it as a standalone panel with tests; keep it outside the game-world simulation and run a human comprehension test only after explicit study approval.
+
+
+## Session 48 — Validated trace discovery
+
+Added SessionTraceStore.list_traces() and injected filesystem operations for direct-child listing and file-size inspection. Discovery accepts only valid session-ID .json names, validates each candidate through the recorder schema, and returns sorted metadata-only summaries. Malformed, unreadable and oversized candidates are diagnosed; temporary/backup, nested and invalid-name entries are excluded. A 500-entry ceiling prevents silently partial overviews, and each trace is capped at 1 MiB.
+
+This is research-data infrastructure, not evidence of a novel player experience. Aggregate scan bytes can still approach 500 MiB in the current worst case; UI work should consider a smaller aggregate budget. CI for the implementation is pending verification. See [Session 48](../../devlog/2026-12-21-session-48.md).
