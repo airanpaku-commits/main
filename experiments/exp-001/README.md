@@ -480,3 +480,8 @@ The recorder is an experiment instrument only. It is not connected to the scene,
 ## Session 40 — consent-first local trace storage
 
 The in-memory recorder is verified, but persistence is not implemented. The next gate is an opt-in local-only storage adapter with explicit save, export and delete, plus evaluator-data exclusion and failure-injection tests. See [Session Trace Storage Contract](session-trace-storage-contract.md) and [Session 40 Devlog](../../devlog/2026-12-20-session-40.md). No human study or novel experience claim is made.
+
+
+## Session 41 — local trace store implementation
+
+Added an opt-in SessionTraceStore separate from the in-memory recorder, with a local user:// filesystem adapter, staged JSON validation, replacement recovery and fresh-recorder load. The test suite now covers consent gating, round-trip equivalence, write/replacement failure preservation and path traversal. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485) confirms **246 passed / 0 failed** on Godot 4.4.1. Export/delete, UI integration and platform crash-safety remain unimplemented. See Session 41 Devlog (../../devlog/2026-12-20-session-41.md).
