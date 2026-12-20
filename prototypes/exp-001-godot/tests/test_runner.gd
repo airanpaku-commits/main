@@ -11,9 +11,42 @@ const TopologyGraph = preload("res://scripts/topology_graph.gd")
 const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
+const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 
 var passed := 0
 var failed := 0
+
+class MemoryTraceFileSystem extends RefCounted:
+	var files: Dictionary = {}
+	var fail_write := false
+	var fail_read := false
+	var fail_rename_source_suffix := ""
+	func ensure_directory(_path: String) -> bool:
+		return true
+	func write_text(path: String, content: String) -> bool:
+		if fail_write:
+			return false
+		files[path] = content
+		return true
+	func read_text(path: String) -> Dictionary:
+		if fail_read or not files.has(path):
+			return {"ok": false, "text": ""}
+		return {"ok": true, "text": files[path]}
+	func rename_file(source: String, destination: String) -> bool:
+		if fail_rename_source_suffix != "" and source.ends_with(fail_rename_source_suffix):
+			return false
+		if not files.has(source) or files.has(destination):
+			return false
+		files[destination] = files[source]
+		files.erase(source)
+		return true
+	func remove_file(path: String) -> bool:
+		if not files.has(path):
+			return false
+		files.erase(path)
+		return true
+	func exists(path: String) -> bool:
+		return files.has(path)
 
 func _initialize() -> void:
 	call_deferred("_run_tests")
@@ -51,6 +84,7 @@ func _run_tests() -> void:
 	_test_port_vibration_adapter_preserves_component_transfer()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
+	_test_session_trace_store_consent_round_trip_and_recovery()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -768,3 +802,32 @@ func _test_session_event_recorder_integrity() -> void:
 	passive.append_event("session_started", 0, {"build": "test", "initial_world_revision": revision_before, "topology_fingerprint": "baseline"})
 	passive.append_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
 	_check(world.snapshot() == before and world.revision == revision_before, "passive recording does not mutate world state")
+
+
+func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
+	var fs := MemoryTraceFileSystem.new()
+	var store := SessionTraceStore.new(fs)
+	var recorder = SessionEventRecorder.new("trace-test")
+	recorder.append_event("session_started", 0, {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"})
+	var denied: Dictionary = store.save_trace(recorder, false)
+	_check(not denied.get("ok", true) and fs.files.is_empty(), "trace store performs no write without explicit consent")
+	var saved: Dictionary = store.save_trace(recorder, true)
+	_check(saved.get("ok", false), "trace store saves a consented participant trace")
+	var loaded: Dictionary = store.load_trace("trace-test")
+	_check(loaded.get("ok", false), "trace store restores a saved trace into a fresh recorder")
+	if loaded.get("ok", false):
+		_check(loaded["recorder"].get_events() == recorder.get_events(), "saved trace preserves ordered events")
+	var final_path := "user://session_traces/trace-test.json"
+	var original_bytes: String = fs.files.get(final_path, "")
+	recorder.append_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
+	fs.fail_rename_source_suffix = ".tmp"
+	var failed_replace: Dictionary = store.save_trace(recorder, true)
+	_check(not failed_replace.get("ok", true), "trace store reports a failed staged replacement")
+	_check(fs.files.get(final_path, "") == original_bytes, "failed replacement preserves the previous valid trace")
+	_check(not fs.files.has(final_path + ".tmp") and not fs.files.has(final_path + ".bak"), "failed replacement cleans temporary files after successful recovery")
+	fs.fail_rename_source_suffix = ""
+	fs.fail_write = true
+	var failed_write: Dictionary = store.save_trace(recorder, true)
+	_check(not failed_write.get("ok", true), "trace store reports write failure")
+	_check(fs.files.get(final_path, "") == original_bytes, "write failure leaves the previous valid trace unchanged")
+	_check(not store.load_trace("../trace-test").get("ok", true), "trace store rejects path traversal in session identifiers")
