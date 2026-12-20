@@ -2,7 +2,7 @@
 
 ## Status and decision
 
-Design only. No disk-storage code, consent UI, export UI, deletion implementation, or human study is included in this change.
+Partially implemented (Session 41): consent-gated local save/load exists behind SessionTraceStore. Export, delete, recording-consent lifecycle, consent UI, platform validation, and human study are not implemented.
 
 The next engineering boundary is a **consent-first, local-only trace vault** around the already-tested in-memory `SessionEventRecorder`. The recorder remains the authoritative in-memory trace. Persistence is a separate adapter with explicit user actions; it must not become an automatic side effect of recording.
 
@@ -105,3 +105,52 @@ This is not the complete storage contract: export and delete are not implemented
 ### Consent boundary clarification — Session 41
 
 The current save_trace(recorder, consent_granted) flag gates disk persistence only. It does not prevent a caller from constructing or appending to an in-memory recorder before consent. Therefore it does not yet implement the full pre-recording opt-in requirement described above. A future session/lifecycle coordinator must gate recorder creation and event capture on recording consent, and must distinguish permission to record from permission to persist/export. Until then, describe this code only as consent-gated persistence, not end-to-end consent management.
+
+
+## Session 42 — export, deletion, and consent lifecycle gate (2026-12-20)
+
+### Question and hypothesis
+
+What is the smallest safe completion of the participant-owned trace lifecycle after save/load? Hypothesis: export and deletion should be explicit store operations with fail-closed results, while recording consent, persistence consent, and export intent remain separate decisions.
+
+### Verified current implementation
+
+- `SessionTraceStore.save_trace(recorder, consent_granted)` gates disk persistence, but callers can still construct a recorder and append events without recording consent.
+- `load_trace` validates into a fresh recorder.
+- The store currently has no export or delete operation.
+- The current filesystem adapter exposes write/read/rename/remove/exists/directory creation. It does not expose a platform file picker or browser download.
+- Run #111 (ID 50619015595) completed successfully for commit `1252ca44a4fe159b40ae567ab8af759f8c11a594`; job `test` and all configured steps succeeded. Decoded log: Godot 4.4.1, **246 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/50619015595. This verifies the current storage implementation/test baseline, not export/delete or a real platform filesystem.
+
+### Decisions
+
+1. **Recording consent** gates recorder creation and event capture. No recorder is created and no trace event is appended when it is declined.
+2. **Persistence consent** is separate and is requested only when saving a completed participant trace. Existing save consent must not be described as recording consent.
+3. **Export** is an explicit operation that validates the trace and returns a portable participant-only JSON payload. Destination selection/download belongs to a platform adapter/UI; the core store must not silently choose a destination or upload.
+4. **Deletion** is explicit and targets the final, temporary, and backup paths for one internally validated session ID. Success is returned only after removal attempts and a final existence check confirm that all known paths are absent. Any failure is surfaced; no secure-erasure guarantee is made.
+5. If a backup exists because a prior replacement could not complete, normal save remains blocked for manual recovery. An explicit delete request may remove all three known paths, but must report failure if any remain.
+6. Evaluator truth, treatment assignment, scoring keys, and private annotations remain outside the player store and export format.
+
+### Alternatives considered
+
+- One combined consent boolean: rejected because permission to record, persist, and export are different user choices.
+- Auto-export after save: rejected because it silently crosses a data boundary and requires platform-specific destination behavior.
+- Treating deletion of known files as secure erasure: rejected because filesystem snapshots, backups, SSD behavior, and browser-managed storage are outside the adapter's control.
+- Adding cloud storage or paid services: rejected; no demonstrated research value justifies external cost or data transfer.
+
+### Exact changes and experiment steps
+
+- No runtime code or tests changed in this design session.
+- This section updates the lifecycle contract and establishes the next implementation/test gate.
+- Next implementation should add a lifecycle coordinator that refuses event capture before recording consent, then add export serialization and delete-with-verification to SessionTraceStore with injected failure tests.
+
+### Limitations and unresolved questions
+
+- No consent UI or human-comprehension test exists.
+- Browser export requires a browser-specific download bridge; desktop export may use a file dialog. Neither is implemented.
+- Deletion can only promise removal of known application files, not secure erasure.
+- Actual filesystem failure semantics and crash recovery remain untested on target devices.
+- No participant trace has yet been collected in a human study.
+
+### Next step
+
+Implement the consent-gated recording lifecycle coordinator and pure export/delete store operations with failure injection. Keep UI and platform destination selection separate. Verify with CI before scene integration.
