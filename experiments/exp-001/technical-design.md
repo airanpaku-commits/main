@@ -465,3 +465,7 @@ Run #77 (ID 50548244899), commit `dfd62a4`, completed successfully. The job and 
 Source review found that the spatial design selects individual cable ends/contact surfaces, but TopologyGraph currently connects whole node IDs and enforces a node-wide degree limit. This cannot state which cable end is occupied. Tracking occupancy in the UI/controller would duplicate compatibility and capacity rules and make the supposed generic operation split across layers.
 
 Before spatial UI implementation, specify stable component-owned port IDs and make external physical connections join port IDs. Model cable-internal transmission separately from external attachment. Define port compatibility/capacity, connection identity, snapshots, and migration of existing node-level tests. The controller should translate pointer/touch events into port IDs only. This is a design gate; no code or tests changed. See [Session 31](../../devlog/2026-12-20-session-31.md).
+
+## Port-level topology proposal (2026-12-20)
+
+See [port-level topology contract](port-level-topology-contract.md). Components own stable ports and internal transfer links; player-created attachments join explicit port references. Capacity is per port, duplicate detection is endpoint-order independent, and detachment uses one graph-owned connection ID. A tested projection is required before feeding this representation into the existing node-level vibration model. This is a proposal only; no runtime or tests changed. Preserve the current 0.8 coupling through migration.
