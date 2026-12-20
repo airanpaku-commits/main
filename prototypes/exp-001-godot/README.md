@@ -188,3 +188,10 @@ Session 35 finite-input correction verified by [Run #94](https://github.com/aira
 
 The deterministic model is a heuristic signal score, not a parameter-identifying physical solver. Distinct mass/stiffness and coupling/damping combinations can produce identical outputs; source-node physical parameters are not used for the first-hop response. A regression test for these invariances was added in `ed9a2c8`; CI is pending. See the [identifiability audit](../../experiments/exp-001/vibration-parameter-identifiability-audit.md). Do not interpret qualitative observations as unique material measurements.
 
+
+
+## Parameter identifiability and next evaluation gate (2026-12-20)
+
+The current vibration model does not support unique inference of all authored physical parameters. The regression suite for these equivalences is verified by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603): Godot 4.4.1, **220 passed / 0 failed**, all workflow steps successful. Run #97 covers test commit `ed9a2c8`, not later documentation commits.
+
+The next candidate is a replayable player-forecast trial: capture receiver-level qualitative probabilities and confidence before a strike, compare matched intervention outcomes, include a negative control and hold-out topology, and score forecasts separately from player-experience outcomes. This harness is not implemented; the existing model remains a deterministic heuristic, not a calibrated mechanical solver.
