@@ -565,3 +565,6 @@ Runs #100 (`50601573303`) and #101 (`50601591629`) failed at 221 passed / 1 fail
 
 
 Run #103 (`50601657606`) verified that the typed-array return error was removed, but Domain Tests still failed: **235 passed / 1 failed**. The sole failure is the recorder JSON round-trip assertion. A conditional diagnostic print was added in `04a6aae` to expose load errors and expected/actual structures on the next run. This is not a correction; serialization compatibility remains unresolved.
+
+
+Run #104's diagnostic output showed that JSON restoration failed because `initial_world_revision` was parsed as a floating-point Variant and strict integer type validation rejected it. Corrected by validating finite integral numeric values and normalizing integer-valued event fields to int before replaying events (commit `954a064`). CI remains pending; the failure is retained as a regression finding.
