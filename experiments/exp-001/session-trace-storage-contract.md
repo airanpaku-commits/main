@@ -163,3 +163,8 @@ The first lifecycle coordinator is implemented in `prototypes/exp-001-godot/scri
 Commits: coordinator `967f3a2`; test integration `e58b523`. Commit-scoped Actions lookup for `e58b523` returned no run; tests are pending and no count is claimed. Run #111 (246 passed / 0 failed) remains the last verified baseline and predates this implementation.
 
 Next: obtain a CI run for the test commit and inspect the decoded job log. Then implement export serialization and delete-with-final-existence-verification as separate store operations with failure injection. Keep evaluator-only data outside the store and export.
+
+
+### Session 43 CI verification
+
+[GitHub Actions Run #113](https://github.com/airanpaku-commits/main/actions/runs/50631720351), triggered for test commit `e58b5230d816727ec8096ea68c3cfdc22f82abd2`, completed successfully. Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully. Decoded job log reports Godot 4.4.1 and **254 passed / 0 failed** (254 PASS lines, zero FAIL lines). This verifies the coordinator and test-runner changes, not the later documentation-only commits.
