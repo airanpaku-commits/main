@@ -673,3 +673,10 @@ Verify CI and inspect the decoded log. Then consider an aggregate byte budget be
 - Focused fix: declare safe_summary with explicit type Dictionary in test_runner.gd (commit c96b7a5).
 - [Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) completed success for c96b7a5. Checkout, Install Godot, Verify project import, Smoke test main scene and Run domain tests all succeeded. Decoded log confirms Godot 4.4.1 and TEST SUMMARY: 274 passed, 0 failed. New assertions for empty discovery, multi-phase records, deterministic order, invalid candidate diagnostics, metadata-only summaries, listing failure and 500-entry overflow appear as PASS lines.
 - This verifies the implementation code/test commit c96b7a5. Later documentation-only commit in this update is not covered by Run #125.
+
+
+## Session 51 — Prediction/transfer experiment gate
+
+Trace Vault feature expansion is paused because it is instrumentation rather than evidence of the target experience. Proposed next experiment: use a reproducible source–cable–receiver fixture with explicitly frozen mass, stiffness, damping and coupling values; elicit a participant's own goal and pre-outcome prediction; permit one topology intervention; elicit a second prediction; execute the deterministic model; then repeat on a structurally different hold-out topology. Capture goal provenance, receiver prediction accuracy, confidence calibration, intervention choice, time-to-first-valid-prediction, transfer accuracy and causal explanation. Include a no-AI baseline. Do not claim transfer or enjoyment from automated unit tests. Before implementing, inspect the actual VibrationModel response semantics and freeze concrete fixture values; do not invent material-derived parameters.
+
+Run #128 (test commit 1ad885f) remained in progress at Session 51. Job steps through main-scene smoke test succeeded, but Domain Tests remained in progress. The log retrieval returned repeated unreadable characters and no summary. Run #127's 274 passed / 0 failed predates the aggregate-overflow regression test. No result is claimed. See [Session 51 devlog](../../devlog/2026-12-21-session-51.md).
