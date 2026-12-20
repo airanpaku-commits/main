@@ -469,3 +469,10 @@ Before spatial UI implementation, specify stable component-owned port IDs and ma
 ## Port-level topology proposal (2026-12-20)
 
 See [port-level topology contract](port-level-topology-contract.md). Components own stable ports and internal transfer links; player-created attachments join explicit port references. Capacity is per port, duplicate detection is endpoint-order independent, and detachment uses one graph-owned connection ID. A tested projection is required before feeding this representation into the existing node-level vibration model. This is a proposal only; no runtime or tests changed. Preserve the current 0.8 coupling through migration.
+
+
+## Port topology implementation spike — 2026-12-20
+
+An isolated `PortTopologyGraph` now implements component registration, component-owned port declarations/internal links, external port attachments, per-port capacity, exact-class symmetric compatibility, unordered duplicate rejection, stable attachment IDs, exact detach, deep snapshots and a topology-only projection. The projection uses collision-safe JSON-encoded [component_id, port_id] identities. It deliberately does not pretend to be ready for `VibrationModel`: a follow-on adapter must add explicit mass/stiffness/damping node records and map both internal and external links without silently changing the legacy node-level schema.
+
+Tests were added but remain CI-unverified until a workflow run checks out the test-runner commit. Run #82 was observed in progress for an earlier commit and is not coverage of those tests. No player-facing scene migration or spatial interaction has occurred. See [Session 33](../../devlog/2026-12-20-session-33.md).
