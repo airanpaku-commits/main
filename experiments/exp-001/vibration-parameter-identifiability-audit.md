@@ -56,3 +56,11 @@ Do not expose mass/stiffness/damping numbers or claim that a player has identifi
 
 ## Next step
 Verify CI for `ed9a2c8`. Then define a player-observable prediction contract and a minimal matched pair of worlds in which one intervention changes a receiver outcome while preserving an alternative explanation as a negative control. Only after this can the spatial cable interaction be judged against actual player inference rather than mere graph editing.
+
+
+## CI verification correction — 2026-12-20
+
+The identifiability test commit `ed9a2c8a49de7d63a6851db5e66531fe764b92d1` is covered by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603). Job `test` and all workflow steps completed successfully; decoded logs confirm Godot 4.4.1 and **220 passed / 0 failed**, including the three identifiability assertions. This does not change the model's limitations or establish human learning.
+
+## Player-facing objective decision
+Treat qualitative prediction under intervention as the learning target, not unique recovery of hidden mass/stiffness/damping/coupling. The next experiment should elicit receiver-level forecasts before revealing outcomes, compare matched single-intervention variants and a negative control, then test transfer to a changed topology. Record confidence and evaluate forecast quality/calibration separately from human experience outcomes. This is a proposed protocol, not an implemented or playtested feature.
