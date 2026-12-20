@@ -220,3 +220,29 @@ Run #106 verifies the previous documentation commit at 236 passed / 0 failed; it
 ## Session 41 — local trace storage
 
 Added scripts/session_trace_store.gd and scripts/local_trace_file_system.gd. Persistence is explicit and separate from event recording; staged JSON is restored into a fresh recorder before replacement. Failure-injection tests cover consent, round-trip, replacement recovery, write failure and path traversal. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485): Godot 4.4.1, **246 passed / 0 failed**. No gameplay scene integration, export/delete UI or cross-platform crash-safety claim.
+
+
+## Session 44 — explicit participant export and verified deletion (2026-12-20)
+
+### Question and decision
+Can the local trace lifecycle be completed without coupling it to a platform file picker or claiming secure erasure? Add two narrow store operations: export returns a validated participant-only JSON payload after separate export consent; delete attempts the final, temporary and backup paths and returns success only after confirming all are absent. The caller remains responsible for choosing a destination; no upload or sharing occurs.
+
+### Exact changes
+- Added `export_trace(recorder, consent_granted)`: validates recorder type, session ID, size and JSON round-trip before returning content, filename and MIME type. It does not write a file or mutate the recorder.
+- Added `delete_trace(session_id, consent_granted)`: attempts all three known paths, then independently checks existence. Repeated deletion of an already absent trace is successful; any remaining file is a failure.
+- Extended the injected filesystem test double with a targeted delete failure and added tests for separate export/delete consent, participant-only export, source immutability, removal of final/temp/backup, idempotence, and failure reporting/recovery.
+- No platform picker, browser download, secure overwrite, or evaluator-data store was added.
+
+### Alternatives
+- Platform-specific export UI now: deferred; this API should remain testable and portable.
+- Secure deletion claim: rejected; filesystem layers, backups and snapshots prevent such a guarantee.
+- Delete only the final JSON: rejected because interrupted replacement may leave temp/backup files.
+
+### Results and limitations
+- CI status at implementation time: pending; do not infer success from Run #113 (254 passed / 0 failed), which predates this change.
+- The adapter only knows the final, `.tmp`, and `.bak` names for a supplied session ID; it cannot discover arbitrary orphan files.
+- Export is a returned string, not a destination write. Browser download and desktop file picker remain unimplemented.
+- Consent UI, revocation semantics, retention policy, platform filesystem behavior, and human comprehension testing remain open.
+
+### Next step
+Run CI and inspect the decoded log. If verified, design the smallest explicit consent/export/delete UI separately, with clear no-upload wording and no gameplay coupling.

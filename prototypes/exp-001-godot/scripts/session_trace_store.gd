@@ -74,6 +74,41 @@ func load_trace(session_id: String, phase: String = "unprompted_exploration") ->
 		return {"ok": false, "error": "saved trace failed validation", "details": validation.get("errors", [])}
 	return {"ok": true, "recorder": recorder}
 
+func export_trace(recorder: RefCounted, consent_granted: bool) -> Dictionary:
+	if not consent_granted:
+		return {"ok": false, "error": "explicit export consent is required"}
+	if recorder == null or not recorder is SessionEventRecorder:
+		return {"ok": false, "error": "a SessionEventRecorder is required"}
+	if not _valid_session_id(recorder.session_id):
+		return {"ok": false, "error": "session id contains unsupported characters"}
+	var serialized: String = recorder.to_json()
+	if serialized.to_utf8_buffer().size() > MAX_TRACE_BYTES:
+		return {"ok": false, "error": "trace exceeds size limit"}
+	var validator = SessionEventRecorder.new(recorder.session_id, recorder.phase)
+	var validation: Dictionary = validator.load_json(serialized)
+	if not validation.get("valid", false) or validator.get_events() != recorder.get_events():
+		return {"ok": false, "error": "trace failed export validation"}
+	return {"ok": true, "content": serialized, "file_name": recorder.session_id + ".json", "mime_type": "application/json"}
+
+func delete_trace(session_id: String, consent_granted: bool) -> Dictionary:
+	if not consent_granted:
+		return {"ok": false, "error": "explicit deletion consent is required"}
+	if not _valid_session_id(session_id):
+		return {"ok": false, "error": "session id contains unsupported characters"}
+	var final_path := _final_path(session_id)
+	var paths := [final_path, final_path + ".tmp", final_path + ".bak"]
+	var failed_paths: Array[String] = []
+	for path in paths:
+		if _fs.call("exists", path) and not _fs.call("remove_file", path):
+			failed_paths.append(path)
+	var remaining: Array[String] = []
+	for path in paths:
+		if _fs.call("exists", path):
+			remaining.append(path)
+	if not remaining.is_empty():
+		return {"ok": false, "error": "one or more trace files remain", "remaining_paths": remaining, "failed_paths": failed_paths}
+	return {"ok": true, "deleted_paths": paths}
+
 func _final_path(session_id: String) -> String:
 	return STORAGE_DIR + "/" + session_id + ".json"
 

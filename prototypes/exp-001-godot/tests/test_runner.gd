@@ -22,6 +22,7 @@ class MemoryTraceFileSystem extends RefCounted:
 	var fail_write := false
 	var fail_read := false
 	var fail_rename_source_suffix := ""
+	var fail_remove_path := ""
 	func ensure_directory(_path: String) -> bool:
 		return true
 	func write_text(path: String, content: String) -> bool:
@@ -42,6 +43,8 @@ class MemoryTraceFileSystem extends RefCounted:
 		files.erase(source)
 		return true
 	func remove_file(path: String) -> bool:
+		if fail_remove_path != "" and path == fail_remove_path:
+			return false
 		if not files.has(path):
 			return false
 		files.erase(path)
@@ -833,6 +836,28 @@ func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
 	_check(not failed_write.get("ok", true), "trace store reports write failure")
 	_check(fs.files.get(final_path, "") == original_bytes, "write failure leaves the previous valid trace unchanged")
 	_check(not store.load_trace("../trace-test").get("ok", true), "trace store rejects path traversal in session identifiers")
+
+	var export_denied: Dictionary = store.export_trace(recorder, false)
+	_check(not export_denied.get("ok", true), "trace export requires separate explicit consent")
+	var exported: Dictionary = store.export_trace(recorder, true)
+	_check(exported.get("ok", false) and exported.get("file_name", "") == "trace-test.json", "explicit export returns a portable participant trace")
+	_check(str(exported.get("content", "")).contains("action_attempted") and not str(exported.get("content", "")).contains("evaluator_secret"), "export serializes participant events without evaluator-only fixture data")
+	_check(recorder.get_events().size() == 2, "export does not mutate the source recorder")
+	var denied_delete: Dictionary = store.delete_trace("trace-test", false)
+	_check(not denied_delete.get("ok", true) and fs.files.has(final_path), "trace deletion requires separate explicit consent")
+	fs.files[final_path + ".tmp"] = "stale"
+	fs.files[final_path + ".bak"] = "backup"
+	var deleted: Dictionary = store.delete_trace("trace-test", true)
+	_check(deleted.get("ok", false) and not fs.exists(final_path) and not fs.exists(final_path + ".tmp") and not fs.exists(final_path + ".bak"), "delete removes final, temporary and backup files and verifies absence")
+	var repeated_delete: Dictionary = store.delete_trace("trace-test", true)
+	_check(repeated_delete.get("ok", false), "deleting an already absent trace is idempotent")
+	fs.files[final_path] = original_bytes
+	fs.fail_remove_path = final_path
+	var failed_delete: Dictionary = store.delete_trace("trace-test", true)
+	_check(not failed_delete.get("ok", true) and fs.exists(final_path), "delete failure is surfaced without claiming success")
+	fs.fail_remove_path = ""
+	var cleaned: Dictionary = store.delete_trace("trace-test", true)
+	_check(cleaned.get("ok", false) and not fs.exists(final_path), "trace can be deleted after the injected failure is removed")
 
 
 func _test_session_recording_consent_gate() -> void:
