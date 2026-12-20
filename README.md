@@ -460,3 +460,10 @@ Implemented validated local trace discovery for Trace Vault. The filesystem adap
 ## Session 49 — Aggregate trace discovery budget (2026-12-21)
 
 Added a 16 MiB aggregate candidate-byte ceiling to validated trace discovery, with an all-or-nothing overflow error and regression coverage. This narrows research-data resource usage; it does not advance the novel player-experience claim by itself. CI is pending verification in Runs #127/#128. See [Session 49 devlog](devlog/2026-12-21-session-49.md).
+
+
+## CI checkpoint — 2026-12-21 Session 50
+- [Run #128](https://github.com/airanpaku-commits/main/actions/runs/50675568567), test commit `1ad885f`, remains in progress. Checkout, Install Godot, Project Import, and Main Scene Smoke Test succeeded; Domain Tests are still running. The live log did not yet contain a test summary, so no pass count or success is claimed.
+- [Run #127](https://github.com/airanpaku-commits/main/actions/runs/50675560023) verifies the aggregate-budget code before its regression test: Godot 4.4.1, 274 passed / 0 failed. It does not cover the new aggregate-overflow test.
+- Session 50 added only a dated verification record; no runtime code changed. Trace Vault remains research infrastructure. Next priority after CI verification is a player-observable prediction and hold-out transfer trial, not more instrumentation.
+- Details: [Session 50 devlog](devlog/2026-12-21-session-50.md).
