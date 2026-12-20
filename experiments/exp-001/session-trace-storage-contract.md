@@ -91,3 +91,12 @@ No name, email, account identifier, voice, free-form chat, device identifier, ex
 ## Next step
 
 Implement a pure `SessionTraceStore` adapter with an injectable filesystem boundary. Start with save/load validation and failure-injection tests; then export/delete. Keep evaluator fixtures outside the adapter. Do not connect the store to the scene until those tests pass. Do not add AI or external services.
+
+
+## Implementation status — Session 41 (2026-12-20)
+
+A first save/load implementation now exists in prototypes/exp-001-godot/scripts/session_trace_store.gd, backed by local_trace_file_system.gd. Save requires an explicit consent flag, validates a staged JSON file by restoring it into a fresh recorder, constrains the session ID used in the filename, bounds trace size, and uses a backup-assisted replacement sequence. Load returns a newly validated recorder and does not mutate an existing active recorder.
+
+Failure-injection tests cover no-write without consent, save/load equivalence, failed staged replacement preserving the prior valid save, write failure, cleanup after successful restore, and path traversal rejection. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485) completed successfully on test commit 1cab0d3; decoded job log confirms Godot 4.4.1 and **246 passed / 0 failed**.
+
+This is not the complete storage contract: export and delete are not implemented, and the backup-assisted rename is not a universal crash-atomicity guarantee. No scene integration or human study has been performed.
