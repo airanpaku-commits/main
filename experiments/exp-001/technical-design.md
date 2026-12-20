@@ -503,3 +503,7 @@ This separation is deliberate: topology must not invent mechanical parameters, a
 - Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
 - Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
+
+## 2026-12-20 — Reject non-finite physical inputs
+
+A source audit found that numeric type checks and ordinary range comparisons did not reject IEEE NaN or infinity. Comparisons against NaN are false, so malformed fixture/runtime values could evade positive-mass, stiffness and coupling checks. The adapter now requires finite mass, stiffness, damping and coupling; the vibration model requires finite input amplitude/frequency, node values and edge coupling. Regression tests cover NaN and infinity. This is input integrity, not improved physical fidelity. The previous verified baseline is Run #89 (210 passed / 0 failed, Godot 4.4.1, commit 464cd6b); it predates this change. New CI is pending. The model remains an uncalibrated signal approximation; next is a parameter-sensitivity audit, not an AI integration.
