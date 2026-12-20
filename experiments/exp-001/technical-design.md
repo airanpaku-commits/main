@@ -636,3 +636,33 @@ Can the local trace lifecycle be completed without coupling it to a platform fil
 
 ### Next step
 Run CI and inspect the decoded log. If verified, design the smallest explicit consent/export/delete UI separately, with clear no-upload wording and no gameplay coupling.
+
+
+## Trace discovery implementation — Session 48 (2026-12-21)
+
+### Question and hypothesis
+Can participants find saved traces without trusting filenames or exposing raw/evaluator-only payloads? Direct-child enumeration, bounded candidate counts and bytes, and full schema validation should allow an honest metadata-only overview.
+
+### Exact changes
+- LocalTraceFileSystem.list_files(directory) enumerates files incrementally and stops after observing more than 500 file entries; it reports truncation rather than returning a silently incomplete list.
+- file_size(path) reads the file length without loading its contents.
+- SessionTraceStore.list_traces() refuses failed/truncated listings, accepts only valid session-ID plus exact .json names, checks the 1 MiB per-record limit, validates with SessionEventRecorder.load_json(), and returns only session ID, phase, event count and duration.
+- load_trace() infers the stored phase when omitted and still validates it against the supported phase set; an explicit phase argument remains an assertion.
+- Tests cover empty/mixed directories, multiple phases, deterministic ordering, invalid filenames, temporary/backup/nested files, malformed JSON, oversized and unreadable records, summary minimization, listing failure and entry overflow.
+
+### Alternatives and rationale
+Manual ID entry and filename-only trust were rejected because they do not provide a reliable participant-facing overview. Unbounded enumeration and file reads were rejected. UI and platform export work remain deferred until discovery is trustworthy.
+
+### CI and limitations
+- Baseline before these code changes: [Run #117](https://github.com/airanpaku-commits/main/actions/runs/50662839490), Godot 4.4.1, 263 passed / 0 failed in decoded job log. This does not test Session 48 code.
+- Session 48 implementation CI has not yet been verified. No local Godot runtime was available in this connector-only session.
+- Limits: 500 entries × 1 MiB means aggregate bytes could still approach 500 MiB; a smaller total byte budget is a next hardening step. File metadata can change between size check and read (TOCTOU); the read path still checks actual content size after reading, but that check cannot prevent the allocation. This is not a security sandbox.
+- No UI, browser/desktop destination, retention, secure erasure, human comprehension study or novel player-experience result is claimed.
+
+### Sources
+- Repository code: session_trace_store.gd, local_trace_file_system.gd, session_event_recorder.gd, tests/test_runner.gd.
+- Godot archive: https://godotengine.org/download/archive/ (4.8 stable, 2026-12-10).
+- Godot release policy: https://docs.godotengine.org/en/stable/about/release_policy.html (4.4 EOL).
+
+### Next step
+Verify CI and inspect the decoded log. Then consider an aggregate byte budget before implementing the standalone panel. Keep the panel outside gameplay and return research priority to vibration-parameter sensitivity and player prediction/transfer.
