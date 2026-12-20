@@ -321,3 +321,10 @@ Session 33 adds an isolated component/port topology model and regression asserti
 ## Port topology adapter progress (2026-12-20)
 
 Added an explicit port-to-vibration adapter spike. It joins the already-tested component/port topology representation to the existing signal model without conflating topology and physical parameters. Tests cover a complete cable path, reciprocal propagation, coupling preservation and detach counterfactuals. Test commit 464cd6b is awaiting direct CI-log verification; the earlier Run #87 (195 passed / 0 failed) predates this adapter and does not cover it. The work remains infrastructure, not proof of a novel player experience.
+
+## CI verification — 2026-12-20
+
+- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
+- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
+- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
+- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
