@@ -284,3 +284,8 @@ Hypothesis: completing the data API is not sufficient for trustworthy participan
 
 ### Next step
 Write a concise Trace Vault interaction contract covering independent consent, no-upload wording, destination selection, failure states, revocation/retention disclosure and confirmation before deletion. Then implement it as a standalone panel with tests; keep it outside the game-world simulation and run a human comprehension test only after explicit study approval.
+
+
+## Session 46 — Trace Vault UI contract (2026-12-21)
+
+Defined [Trace Vault UI Contract](../../experiments/exp-001/trace-vault-ui-contract.md): recording, local save, export and deletion remain independent actions with distinct confirmations and failure states. Export is explicitly no-upload and requires a platform destination adapter; retention is not promised until implemented; deletion is not secure erasure. This session adds no runtime UI or human-study evidence. See [Session 46 devlog](../../devlog/2026-12-21-session-46.md).
