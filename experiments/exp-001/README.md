@@ -445,3 +445,17 @@ The current vibration model cannot uniquely identify its authored physical param
 The parameter-identifiability regression suite is verified by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603): Godot 4.4.1, **220 passed / 0 failed**, with all job steps successful. The tested commit is `ed9a2c8`; later documentation commits are not covered.
 
 Because the current vibration heuristic has exact parameter equivalences, the next player-learning target is observable outcome prediction under intervention, not unique hidden-parameter recovery. Proposed next step: a replayable matched-trial harness with pre-outcome receiver forecasts, confidence, Brier scoring, negative-control intervention and hold-out topology transfer. This is design only; no new harness or human playtest exists. CausalGame (ICML 2026) and an interactive calibration study (2024) inform the evaluation design, not prototype claims: https://proceedings.mlr.press/v306/chen26l.html ; https://ideas.repec.org/a/wly/fufsci/v6y2024i2ne177.html.
+
+
+## Session 37 — spontaneous discovery before forecast scoring (2026-12-20)
+
+Research on novice reasoning in unfamiliar games suggests that players may use bounded, shallow simulation to evaluate and act before they have played extensively. Therefore, a forecast-first UI risks turning the desired experience into a prediction quiz. Keep probability forecasts and Brier scoring as evaluator instrumentation, but place them after an unprompted first-contact phase.
+
+The staged protocol is:
+1. Unprompted exploration without a prescribed goal or forecast UI; capture hypotheses, attempted actions and self-generated goals.
+2. Pre-outcome receiver forecasts and matched interventions, including negative controls.
+3. A hold-out topology where the participant must transfer a principle and author a useful goal or connection.
+
+Measure prediction/calibration separately from spontaneous discovery, transfer, perceived agency and enjoyment. No human study has been run. See [Session 37 research note](fast-simulation-and-player-discovery.md) and [devlog](../../devlog/2026-12-20-session-37.md).
+
+Sources: Collins et al. (2026-07-15), https://www.nature.com/articles/s41586-026-10722-1 ; Lee et al. (2024-02-27), https://pubmed.ncbi.nlm.nih.gov/38295800/ ; Chen et al. (ICML 2026), https://proceedings.mlr.press/v306/chen26l.html.
