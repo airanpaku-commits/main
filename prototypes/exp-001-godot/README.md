@@ -246,3 +246,41 @@ Can the local trace lifecycle be completed without coupling it to a platform fil
 
 ### Next step
 Run CI and inspect the decoded log. If verified, design the smallest explicit consent/export/delete UI separately, with clear no-upload wording and no gameplay coupling.
+
+
+## Session 45 — Session 44 CI verification and consent-surface gate (2026-12-21)
+
+### Question and decision
+Does Session 44's trace export/deletion API now have direct CI evidence, and what is the next meaningful boundary? Run #114 verifies the implementation. The next step is a separate, explicit Trace Vault UI contract/prototype; do not attach persistence to ordinary gameplay or imply that export uploads data.
+
+### Verified facts and sources
+- Repository HEAD: `0533f137132d597b3b5dccec8152952e65a27c0e` (main); latest push 2026-12-20T14:25:18Z.
+- [GitHub Actions Run #114](https://github.com/airanpaku-commits/main/actions/runs/50637191871), workflow `Godot headless tests`, completed success for the current HEAD. Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup all completed successfully.
+- Decoded job log: Godot 4.4.1; `TEST SUMMARY: 263 passed, 0 failed`. The log contains 263 PASS lines and no FAIL lines. This run directly includes Session 44 export/delete tests.
+- Repository is public, unarchived, default branch `main`, and `has_discussions=false`.
+- Comment scan from checkpoint `2026-12-20T02:22:55Z`: open and closed issue searches returned zero; all-state PR search returned zero; issue-comment and inline-review-comment REST collections since the checkpoint both returned empty arrays. Discussions are disabled. No new external comments/reviews found; no replies or reactions made. New successful scan checkpoint: `2026-12-21T00:27:56+09:00`.
+- GitHub Actions workflow-run/job-log API references: https://docs.github.com/en/rest/actions/workflow-runs and https://docs.github.com/en/rest/actions/workflow-jobs.
+
+### Hypothesis and alternatives
+Hypothesis: completing the data API is not sufficient for trustworthy participant use; the next risk is whether consent, destination, retention and deletion semantics are understandable before any trace is written or exported.
+- Build platform-specific download/picker directly into SessionTraceStore: rejected; it would mix storage with platform UI.
+- Auto-save or auto-export after gameplay: rejected; it contradicts explicit consent boundaries.
+- Add AI analysis of traces: deferred; it adds no evidence of a novel player experience and increases data sensitivity.
+- Selected: specify and implement a separate Trace Vault surface with distinct recording, local-save, export and delete actions; state explicitly that export returns a file payload for a user-selected destination and does not upload.
+
+### Exact changes / experiment steps
+- No runtime code changed in this verification session.
+- Re-inspected current HEAD, latest Actions run, job step summaries and decoded job log.
+- Audited SessionTraceStore and SessionRecordingSession boundaries against the run's tests.
+- Updated the project status notes and this devlog with verified evidence and the next gate.
+
+### Results, negative findings and limitations
+- Run #114 verifies the API and tests, not a participant-facing consent UI or platform download flow.
+- Export returns validated participant JSON; no browser download/desktop picker is invoked.
+- Delete verifies absence of the known final, `.tmp` and `.bak` paths only; it is not secure erasure and cannot discover arbitrary orphan files.
+- Recording consent, persistence consent, export consent and deletion consent still have no user-facing comprehension test.
+- This is research infrastructure. No claim of novel player experience, player agency, or user benefit is supported yet.
+- Workflow still pins Godot 4.4.1; this session does not change the engine version.
+
+### Next step
+Write a concise Trace Vault interaction contract covering independent consent, no-upload wording, destination selection, failure states, revocation/retention disclosure and confirmation before deletion. Then implement it as a standalone panel with tests; keep it outside the game-world simulation and run a human comprehension test only after explicit study approval.
