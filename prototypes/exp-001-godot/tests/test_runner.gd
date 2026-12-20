@@ -64,7 +64,7 @@ class MemoryTraceFileSystem extends RefCounted:
 				var name := candidate.substr(prefix.length())
 				if not name.contains("/"):
 					entries.append(name)
-		return {"ok": true, "entries": entries}
+		return {"ok": true, "entries": entries, "truncated": entries.size() > SessionTraceStore.MAX_TRACE_ENTRIES}
 	func file_size(path: String) -> int:
 		if not files.has(path):
 			return -1
@@ -913,6 +913,11 @@ func _test_session_trace_store_discovery_validation_and_ordering() -> void:
 	fs.fail_list = true
 	var failed_listing: Dictionary = store.list_traces()
 	_check(not failed_listing.get("ok", true), "trace discovery surfaces filesystem listing failure")
+	fs.fail_list = false
+	for index in range(SessionTraceStore.MAX_TRACE_ENTRIES + 1):
+		fs.files["user://session_traces/bulk-%03d.tmp" % index] = "temporary"
+	var overflow: Dictionary = store.list_traces()
+	_check(not overflow.get("ok", true) and overflow.get("limit", 0) == SessionTraceStore.MAX_TRACE_ENTRIES, "trace discovery rejects directories exceeding the entry limit")
 
 
 func _test_session_recording_consent_gate() -> void:
