@@ -154,3 +154,12 @@ What is the smallest safe completion of the participant-owned trace lifecycle af
 ### Next step
 
 Implement the consent-gated recording lifecycle coordinator and pure export/delete store operations with failure injection. Keep UI and platform destination selection separate. Verify with CI before scene integration.
+
+
+## Session 43 — recording-consent gate prototype (2026-12-20)
+
+The first lifecycle coordinator is implemented in `prototypes/exp-001-godot/scripts/session_recording_session.gd`. It refuses to instantiate a recorder when recording consent is false, routes event append through the coordinator only while active, and closes the gate when the session is finished. The test runner adds assertions for denied start/capture, consented start/capture, finish, retained trace, and post-finish rejection. This is not a sandbox: the completed recorder is returned for the separately consented persistence step and can be mutated by a caller holding that reference. No revocation UI or retention policy exists.
+
+Commits: coordinator `967f3a2`; test integration `e58b523`. Commit-scoped Actions lookup for `e58b523` returned no run; tests are pending and no count is claimed. Run #111 (246 passed / 0 failed) remains the last verified baseline and predates this implementation.
+
+Next: obtain a CI run for the test commit and inspect the decoded job log. Then implement export serialization and delete-with-final-existence-verification as separate store operations with failure injection. Keep evaluator-only data outside the store and export.
