@@ -294,3 +294,10 @@ Defined [Trace Vault UI Contract](../../experiments/exp-001/trace-vault-ui-contr
 ## Trace Vault implementation gate — Session 47 (2026-12-21)
 
 The UI remains deferred because the current trace store can load only by a caller-supplied session ID and the filesystem adapter cannot enumerate directory entries. A participant-facing overview and record selection would therefore be incomplete. The next prerequisite is an injected, bounded directory listing plus strict filename and recorder-schema validation; only participant-safe summaries may be exposed. See [Trace Vault UI contract](../../experiments/exp-001/trace-vault-ui-contract.md) and [Session 47 devlog](../../devlog/2026-12-21-session-47.md). No runtime code changed in Session 47.
+
+
+## Trace discovery API — Session 48
+
+SessionTraceStore.list_traces() now enumerates direct-child JSON candidates through the injected filesystem adapter. It validates filenames, caps the directory at 500 file entries, limits each record to 1 MiB, and validates the complete recorder schema. Results are deterministic participant-safe summaries containing only session_id, phase, event_count, and duration_ms. Malformed, oversized and unreadable valid-name candidates are returned as diagnostics. Temporary/backup, nested and invalid-name entries are excluded.
+
+The aggregate read budget is not yet capped (the theoretical per-call ceiling is about 500 MiB), and size-check/read races remain possible. This is not a security boundary. Trace Vault UI and platform destination adapters remain unimplemented. CI for Session 48 code is pending verification.
