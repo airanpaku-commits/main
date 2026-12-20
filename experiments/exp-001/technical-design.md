@@ -600,3 +600,8 @@ Session 41 implemented consent-gated persistence, not end-to-end recording conse
 The next boundary is a lifecycle coordinator that gates recorder creation/event capture on recording consent, plus explicit export and delete operations in SessionTraceStore. Export should return validated participant-only JSON; desktop file-dialog and browser-download behavior belong in platform-specific adapters. Delete must attempt removal of final, temporary and backup paths and verify absence before returning success. It must not claim secure erasure. Evaluator-only records remain outside the player store.
 
 Run #111 (https://github.com/airanpaku-commits/main/actions/runs/50619015595) verifies commit 1252ca44a4fe159b40ae567ab8af759f8c11a594: Godot 4.4.1, 246 passed / 0 failed, confirmed in decoded job log. This is the existing storage baseline only; export/delete and lifecycle gating have no tests yet. See [Session 42 devlog](../../devlog/2026-12-20-session-42.md) and [storage contract](session-trace-storage-contract.md).
+
+
+## Session 43 — trace lifecycle implementation status (2026-12-20)
+
+A minimal recording-consent coordinator now gates recorder creation and event capture before persistence. It does not provide revocation UX, secure isolation from callers, persistence consent, export, or deletion. The completion path deliberately returns the participant recorder to the separately consented store boundary. Test integration was committed, but no Actions run was returned for that commit at inspection; no pass claim is made. See the Session 43 devlog and session-trace-storage-contract for exact behavior and limits.
