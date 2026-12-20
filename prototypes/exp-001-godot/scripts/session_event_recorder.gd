@@ -34,6 +34,8 @@ func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 		errors.append("unknown phase")
 	if not EVENT_PAYLOAD_KEYS.has(event_type):
 		errors.append("unknown event type")
+	if events.is_empty() and event_type != "session_started":
+		errors.append("session_started must be the first event")
 	if elapsed_ms < 0 or elapsed_ms < _last_elapsed_ms:
 		errors.append("elapsed_ms must be non-negative and monotonic")
 	if errors.is_empty():
@@ -174,7 +176,9 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != SCHEMA_VERSION or raw_event.get("session_id") != session_id or raw_event.get("phase") != phase:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
-		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), raw_event.get("payload", {}))
+		if not raw_event.get("payload") is Dictionary:
+			return {"valid": false, "errors": ["serialized event payload is invalid"]}
+		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), raw_event["payload"])
 		if not result.get("valid", false):
 			return {"valid": false, "errors": result.get("errors", [])}
 	events = candidate.events
