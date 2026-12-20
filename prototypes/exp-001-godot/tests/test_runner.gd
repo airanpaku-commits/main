@@ -47,6 +47,7 @@ func _run_tests() -> void:
 	_test_physical_connection_is_reciprocal_and_single_identity()
 	_test_port_topology_owns_endpoint_identity_and_internal_transfer()
 	_test_port_vibration_adapter_preserves_component_transfer()
+	_test_rejects_non_finite_physics_values()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -659,3 +660,22 @@ func _test_vibration_strike_produces_replayable_observation_trace() -> void:
 	_check(not invalid.get("valid", true) and invalid.get("trace", []).is_empty(), "invalid strike produces no misleading trace")
 	var bad_threshold: Dictionary = VibrationExperiment.perform_strike(nodes, edges, "metal", 1.0, 1.0, -1.0)
 	_check(not bad_threshold.get("valid", true), "negative observation threshold is rejected")
+
+
+func _test_rejects_non_finite_physics_values() -> void:
+	var vertex_id := JSON.stringify(["component", "port"])
+	var projection := {"nodes": {vertex_id: {}}, "edges": [], "revision": 1}
+	var nan_result: Dictionary = PortVibrationAdapter.build(projection, {vertex_id: {"mass": NAN, "stiffness": 100.0, "damping": 0.1}})
+	_check(not nan_result.get("valid", true), "port adapter rejects NaN physical parameters")
+	var infinite_result: Dictionary = PortVibrationAdapter.build(projection, {vertex_id: {"mass": 1.0, "stiffness": INF, "damping": 0.1}})
+	_check(not infinite_result.get("valid", true), "port adapter rejects infinite physical parameters")
+	var edge_projection := {"nodes": {vertex_id: {}}, "edges": [{"edge_id": "edge-1", "a": vertex_id, "b": vertex_id, "coupling": NAN}], "revision": 1}
+	var edge_result: Dictionary = PortVibrationAdapter.build(edge_projection, {vertex_id: {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}})
+	_check(not edge_result.get("valid", true), "port adapter rejects non-finite coupling")
+	var valid_nodes := {"A": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}}
+	var infinite_input: Dictionary = VibrationModel.propagate(valid_nodes, [], "A", INF, 1.0)
+	_check(not infinite_input.get("valid", true), "vibration model rejects infinite input amplitude")
+	var nan_frequency: Dictionary = VibrationModel.propagate(valid_nodes, [], "A", 1.0, NAN)
+	_check(not nan_frequency.get("valid", true), "vibration model rejects NaN input frequency")
+	var nan_model: Dictionary = VibrationModel.propagate({"A": {"mass": 1.0, "stiffness": 100.0, "damping": NAN}}, [], "A", 1.0, 1.0)
+	_check(not nan_model.get("valid", true), "vibration model rejects non-finite node parameters")
