@@ -427,3 +427,7 @@ The new integration fixture tests the complete source-contact → cable-end A �
 - Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
 - Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
+
+## Session 35 — physical input integrity
+
+The adapter/model boundary now rejects non-finite physical parameters and signal inputs. This closes a validation hole; it does not improve physical fidelity or player experience by itself. Regression tests are added and CI is pending. See technical-design.md and devlog/2026-12-20-session-35.md.
