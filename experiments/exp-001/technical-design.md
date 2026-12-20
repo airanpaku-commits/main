@@ -557,3 +557,8 @@ Next code gate: pure `SessionEventRecorder` with tests for monotonic sequence, i
 The passive trace contract now has a pure GDScript implementation. The recorder owns sequence allocation and validates event type/payload shape, monotonic elapsed time, attempt-resolution references, phase restrictions, forecast/outcome ordering and matching target sets. Payloads and retrieved events are recursively copied. JSON restoration replays the serialized events through the same validation path rather than trusting the serialized envelope.
 
 Rejected alternatives remain full WorldState event sourcing and debug-string logging. The recorder is deliberately not connected to the scene. It has no disk I/O, consent, export/deletion workflow or human-study approval. CI for the implementation/test commit is not yet verified; do not infer success from prior runs.
+
+
+### Recorder CI failure correction — Session 39 (2026-12-20)
+
+Runs #100 (`50601573303`) and #101 (`50601591629`) failed at 221 passed / 1 failed. Their decoded logs identify a GDScript return-type mismatch: `get_events() -> Array[Dictionary]` returned the generic Array from the recursive copier. The failed assertion and subsequent out-of-bounds access were consequences of this script error. Corrected by constructing a typed result array and deep-copying each event into it (commit `636a7c7`). The fix commit's workflow lookup had not returned a run at documentation time; do not claim it passes until a new job log confirms it.
