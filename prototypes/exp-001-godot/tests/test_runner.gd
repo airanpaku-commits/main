@@ -907,7 +907,7 @@ func _test_session_trace_store_discovery_validation_and_ordering() -> void:
 		ids.append(str(summary.get("session_id", "")))
 	_check(ids == ["alpha", "forecast", "zeta"], "trace discovery returns only valid direct-child records in deterministic order")
 	_check(listed.get("invalid", []).size() == 3, "trace discovery reports malformed, oversized and unreadable candidate records")
-	var safe_summary := listed.get("traces", [])[0] if not listed.get("traces", []).is_empty() else {}
+	var safe_summary: Dictionary = listed.get("traces", [])[0] if not listed.get("traces", []).is_empty() else {}
 	_check(safe_summary.keys().size() == 4 and safe_summary.has("event_count") and not safe_summary.has("events"), "trace discovery exposes only participant-safe summary fields")
 	_check(safe_summary.get("duration_ms", -1) == 125, "trace discovery reports duration from validated event timestamps")
 	fs.fail_list = true
