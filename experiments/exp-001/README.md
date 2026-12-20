@@ -575,3 +575,7 @@ Next: verify Run #128's terminal job and decoded log, then stop expanding trace-
 
 ## Session 51 — Player prediction and transfer protocol
 Trace Vault feature work is paused. A proposed no-AI experiment asks participants to state a self-generated goal and predict receiver responses before a deterministic vibration outcome, make one topology intervention, predict again, and repeat on a structurally different hold-out topology. Record prediction accuracy, confidence, causal explanation, intervention choice, and transfer accuracy. This is only a protocol proposal: actual VibrationModel semantics and fixture parameters must be inspected and frozen before implementation or human testing. Run #128 for the aggregate trace-budget regression test remains in progress with no readable final log; no result is claimed. See [Session 51 devlog](../../devlog/2026-12-21-session-51.md).
+
+## Session 52 — Explicit forecast commitment gate
+
+The forecast selectors previously defaulted to “反応なし”, so an untouched control could be scored as a deliberate negative forecast. Session 52 adds an explicit “未予測” default and blocks execution until all declared targets have a selected forecast. Exact target coverage is validated, and four regression assertions cover untouched, complete, missing, and unexpected targets. This is a measurement-integrity correction, not evidence of player understanding or transfer. CI pending.

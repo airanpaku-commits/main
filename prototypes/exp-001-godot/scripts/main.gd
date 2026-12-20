@@ -161,6 +161,7 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 		label.text = str(NODE_LABELS[node_id])
 		column.add_child(label)
 		var selector := OptionButton.new()
+		selector.add_item("未予測")
 		selector.add_item("反応なし")
 		selector.add_item("弱い反応")
 		selector.add_item("中程度の反応")
@@ -199,6 +200,16 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	_refresh_vibration_trace()
 
 func _on_strike() -> void:
+	var predictions: Dictionary = {}
+	for node_id in prediction_selectors:
+		var selector: OptionButton = prediction_selectors[node_id]
+		predictions[node_id] = selector.get_item_text(selector.get_selected())
+	var forecast_check: Dictionary = PredictionTrial.validate_forecast_coverage(
+		predictions, ["cable", "weight", "isolated"]
+	)
+	if not bool(forecast_check.get("valid", false)):
+		vibration_output.text = "[color=tomato]全対象の予測を選択してから実験してください。[/color]"
+		return
 	var result: Dictionary = VibrationExperiment.perform_strike(
 		VIBRATION_NODES,
 		vibration_edges,
@@ -212,10 +223,6 @@ func _on_strike() -> void:
 		return
 
 	var observations: Array = result["observations"]
-	var predictions: Dictionary = {}
-	for node_id in prediction_selectors:
-		var selector: OptionButton = prediction_selectors[node_id]
-		predictions[node_id] = selector.get_item_text(selector.get_selected())
 	var comparison: Dictionary = PredictionTrial.compare(predictions, observations)
 	var lines: Array[String] = []
 	for observation in observations:

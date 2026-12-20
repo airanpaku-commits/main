@@ -99,6 +99,7 @@ func _run_tests() -> void:
 	_test_vibration_model_parameter_identifiability_limits()
 	_test_vibration_strike_produces_replayable_observation_trace()
 	_test_prediction_trial_compares_forecasts()
+	_test_prediction_trial_requires_complete_forecasts()
 	_test_topology_graph_validates_generic_operations()
 	_test_topology_graph_supports_two_distinct_goals()
 	_test_physical_connection_is_reciprocal_and_single_identity()
@@ -216,6 +217,20 @@ func _test_topology_graph_supports_two_distinct_goals() -> void:
 	var removed_two: Dictionary = VibrationExperiment.perform_strike(physical_nodes, goal_two_counterfactual.edges, "S", 1.0, 1.591549)
 	_check(removed_two.get("model_result", {}).get("amplitudes", {}).has("A") and not removed_two.get("model_result", {}).get("amplitudes", {}).has("C"), "goal two loses its C requirement when the prerequisite edge is removed")
 	_check(goal_one.edges.size() == 1 and goal_two.edges.size() == 2, "two distinct goal structures use no goal-specific operation")
+
+
+func _test_prediction_trial_requires_complete_forecasts() -> void:
+	var required := ["cable", "weight", "isolated"]
+	var incomplete := {"cable": "弱い反応", "weight": "反応なし", "isolated": "未予測"}
+	var rejected: Dictionary = PredictionTrial.validate_forecast_coverage(incomplete, required)
+	_check(not rejected.get("valid", true), "prediction trial rejects an untouched default forecast")
+	var complete := {"cable": "弱い反応", "weight": "反応なし", "isolated": "反応なし"}
+	var accepted: Dictionary = PredictionTrial.validate_forecast_coverage(complete, required)
+	_check(accepted.get("valid", false), "prediction trial accepts explicit forecasts for every target")
+	var missing := {"cable": "弱い反応", "weight": "反応なし"}
+	_check(not PredictionTrial.validate_forecast_coverage(missing, required).get("valid", true), "prediction trial rejects omitted targets")
+	var extra := {"cable": "弱い反応", "weight": "反応なし", "isolated": "反応なし", "hidden": "反応なし"}
+	_check(not PredictionTrial.validate_forecast_coverage(extra, required).get("valid", true), "prediction trial rejects unregistered targets")
 
 
 func _test_prediction_trial_compares_forecasts() -> void:
