@@ -183,3 +183,8 @@ The new tests exercise source-to-receiver propagation through both ends of a cab
 - Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
 
 Session 35 finite-input correction verified by [Run #94](https://github.com/airanpaku-commits/main/actions/runs/50575566815): Godot 4.4.1, **216 passed / 0 failed**, including NaN/infinity regressions. This covers code/test commit a5a48dd, not subsequent documentation commits. The current vibration equation remains a heuristic, not a calibrated SDOF response.
+
+## Vibration model identifiability limitation (2026-12-20)
+
+The deterministic model is a heuristic signal score, not a parameter-identifying physical solver. Distinct mass/stiffness and coupling/damping combinations can produce identical outputs; source-node physical parameters are not used for the first-hop response. A regression test for these invariances was added in `ed9a2c8`; CI is pending. See the [identifiability audit](../../experiments/exp-001/vibration-parameter-identifiability-audit.md). Do not interpret qualitative observations as unique material measurements.
+
