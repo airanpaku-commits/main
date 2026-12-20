@@ -390,3 +390,7 @@ The live scene now preserves coupling 0.8 on initial construction, reconnect and
 ## Port-level topology design gate (2026-12-20)
 
 A source audit found a mismatch between whole-node graph edges and the proposed interaction with individual cable ends. The next step is to define stable port identities, per-port capacity/compatibility, connection IDs, and cable-internal transmission separately from external attachments. This prevents the controller from becoming a second hidden rules engine. The audit is design-only; see [Session 31](../../devlog/2026-12-20-session-31.md).
+
+## Port-level topology contract (2026-12-20)
+
+[Port-level topology contract](port-level-topology-contract.md) specifies stable component/port/connection identity, per-port capacity, symmetric compatibility, component-owned internal transfer, exact-connection detachment and an explicit projection to the existing node-level vibration model. It is a design gate only; runtime code and tests are unchanged. Run #77 remains the latest independently inspected run (176 passed / 0 failed on Godot 4.4.1), targeting dfd62a4 rather than current HEAD. See [Session 32](../../devlog/2026-12-20-session-32.md).
