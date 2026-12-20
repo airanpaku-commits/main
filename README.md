@@ -345,3 +345,8 @@ The current vibration model has structural parameter ambiguities: mass/stiffness
 - [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603), test commit `ed9a2c8`: Godot 4.4.1, all workflow steps successful, decoded job log confirms **220 passed / 0 failed**. Includes the mass/stiffness equivalence, coupling/damping equivalence and source-parameter invariance assertions.
 - Current repository HEAD is later documentation commit `26cb852`; Run #97 verifies the test commit, not the current documentation HEAD.
 - Next gate: implement a player-observable prediction trial (matched interventions, pre-outcome forecasts/confidence, scoring, negative control and hold-out topology) before adding AI or model complexity. No human experience claim is made.
+
+
+## Session 40 — local trace storage design (2026-12-20)
+
+The in-memory session recorder is verified, but persistence is not implemented. The next engineering gate is consent-first, local-only storage with explicit save/export/delete and evaluator-data separation. See [Session Trace Storage Contract](experiments/exp-001/session-trace-storage-contract.md) and [Session 40 Devlog](devlog/2026-12-20-session-40.md). This is infrastructure for trustworthy research, not evidence of a novel player experience.

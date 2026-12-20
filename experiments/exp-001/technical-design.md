@@ -575,3 +575,12 @@ Run #104's diagnostic output showed that JSON restoration failed because `initia
 Run #105 (ID `50601762580`) for commit `954a064f9673c7c650e419aeda7ba5eaaecc1f4f` completed successfully. Job `test` and all workflow steps succeeded. The decoded job log confirms Godot 4.4.1 and **236 passed / 0 failed**, including the JSON round-trip regression. Earlier #100/#101/#103/#104 failures remain preserved in the Session 39 devlog. This verifies a pure recorder, not scene integration or any player-experience claim.
 
 Next gate: local-only consent/storage boundary with explicit save, export and deletion, plus strict separation of evaluator-only records. Test atomicity and data leakage before connecting the recorder to the scene. Human testing remains blocked until consent and deletion are usable.
+
+
+## Session 40 — consent-first trace persistence boundary (2026-12-20)
+
+The `SessionEventRecorder` remains memory-only and scene-independent. Persistence must be a separate adapter: opt-in before recording, explicit save after the session, separate export, and explicit deletion. The player trace contains no evaluator answer key or treatment metadata. A second local file is not a security boundary; evaluator data stays outside the player runtime and participant export.
+
+Use `user://` for persistent app data. Stage a same-directory temporary file, validate it by reopening and restoring into a fresh recorder, then replace the prior file with a checked rename. This is a staged-replacement design, not a universal crash-atomicity guarantee. Preserve the prior valid file on failure. Inject filesystem operations to test open/write/flush/read/parse/rename/delete failures. Do not add FileAccess to the recorder itself.
+
+See [Session Trace Storage Contract](session-trace-storage-contract.md) for lifecycle, invariants, alternatives, platform caveats and test plan. This is design-only; no storage code or tests have been added. Run #106 verifies the previous docs commit (236/0); this new design commit requires its own CI check.

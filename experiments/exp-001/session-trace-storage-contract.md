@@ -1,0 +1,93 @@
+# Session trace storage contract — Experiment 001 (2026-12-20)
+
+## Status and decision
+
+Design only. No disk-storage code, consent UI, export UI, deletion implementation, or human study is included in this change.
+
+The next engineering boundary is a **consent-first, local-only trace vault** around the already-tested in-memory `SessionEventRecorder`. The recorder remains the authoritative in-memory trace. Persistence is a separate adapter with explicit user actions; it must not become an automatic side effect of recording.
+
+## Question and hypothesis
+
+Can a participant retain and retrieve their own research trace without silently collecting data, leaking evaluator-only information, or risking the in-memory recorder's integrity when storage fails?
+
+Hypothesis: separating recorder, player-owned storage, export, and evaluator records into distinct interfaces makes consent and data-flow invariants testable before any scene integration.
+
+## Data classes and trust boundaries
+
+1. **Player trace (participant-owned):** schema version, opaque session ID, sequence, elapsed time, phase, event type, validated event payloads, and only observations actually exposed to the player. Participant-authored hypothesis/goal text is included only when volunteered or explicitly requested at a phase boundary.
+2. **Evaluator record (research-only):** treatment assignment, hidden topology/ground truth, scoring key, and analysis annotations. It is never serialized by `SessionEventRecorder`, passed to the resolver, placed in player snapshots, or included in player export. In prototype/CI fixtures it stays in a separate test harness. A future human study needs a separately governed research-data plan; a local file beside the player trace is not a security boundary.
+3. **Transient state:** active trace and temporary serialization buffers remain in memory until the participant explicitly chooses to save.
+
+No name, email, account identifier, voice, free-form chat, device identifier, external telemetry, or model chain-of-thought is collected. Session IDs are opaque, not identity tokens.
+
+## User-visible lifecycle
+
+- **Before recording:** show a concise explanation of what is recorded, why, where it is stored, how to export/delete it, and that declining does not block play. Recording must be opt-in; no consent means no trace is created or persisted.
+- **During play:** keep the trace in memory. Do not write each action automatically and do not interrupt unprompted exploration with questionnaires.
+- **Save:** a distinct, explicit action after the session. Save only the participant trace; do not save evaluator data. A failed save must leave the in-memory trace intact and report failure without claiming persistence.
+- **Export:** a separate explicit action that produces a portable copy of the participant trace only. The user chooses the destination through a platform-appropriate file picker or documented browser download flow. Export must not silently upload or share.
+- **Delete:** explicit deletion of the stored trace and any associated temporary files. Report success only after every known file is removed and the storage directory is checked. Deleting a stored copy does not imply deletion of a separately governed research copy; such a copy is out of scope until separately consented and documented.
+
+## Storage design constraints
+
+- Godot persistent application data belongs under `user://`, not `res://`; the latter is project content and may be read-only in exported builds.
+- Use one opaque session filename and a versioned JSON envelope. Do not put player-provided text in a filename.
+- Write to a temporary sibling file, check open/write/flush/close errors, reopen and parse the staged file, and revalidate it by restoring into a fresh `SessionEventRecorder`. Only then replace the final file using a same-directory rename.
+- Treat rename as a staged replacement strategy, **not as a universal crash-atomicity guarantee**. Verify behavior on each target platform; preserve the previous valid file if staging or validation fails. Do not delete the previous file before the replacement has been validated.
+- Loading is fail-closed: malformed JSON, unknown schema versions, duplicate IDs, invalid events, or partial files must not partially populate the active recorder. Keep the original in-memory session unchanged.
+- Use a narrow storage interface so tests can inject write, flush, read, rename, and delete failures. Avoid coupling the recorder to FileAccess or UI.
+- Bound trace size and validate exported content before writing; reject path traversal and arbitrary caller-supplied paths at the storage layer.
+- No encryption or anti-tamper claim is made. Local files are accessible to the device owner and potentially to other software running with the same user privileges.
+
+## Required invariants and tests before scene integration
+
+1. No opt-in: no storage write and no export.
+2. Explicit save writes only the player trace; evaluator sentinel fields never appear in bytes.
+3. Successful save can be loaded into a fresh recorder with identical ordered events.
+4. A write/open/flush/close/parse/validation/rename failure returns failure and leaves the active in-memory trace unchanged.
+5. A failed replacement preserves the prior valid save.
+6. Malformed or truncated input cannot partially replace the active recorder.
+7. Export is explicit, contains only the participant trace, and does not mutate the source trace.
+8. Delete removes final and temporary files; injected deletion failure is surfaced and not reported as success.
+9. Repeated save/export/delete operations are idempotent where meaningful.
+10. File names are generated internally; path traversal and arbitrary path injection are rejected.
+11. Size limits and schema-version policy are enforced.
+12. No storage action mutates WorldState, TopologyGraph, VibrationModel, RNG state, or player-visible simulation output.
+
+## Alternatives considered
+
+- **Auto-save every event:** rejected for v1. It increases write frequency and makes persistence implicit; no crash-recovery requirement has been established.
+- **Store evaluator fields in a second local file:** rejected as a false security boundary. The participant's device owner can inspect both files; evaluator data should remain outside the player runtime.
+- **Full database/event-sourcing layer:** rejected. One bounded JSON trace per session is sufficient for this single-player experiment.
+- **Direct FileAccess calls inside SessionEventRecorder:** rejected because it mixes measurement with consent, filesystem failure handling, and UI.
+- **Cloud telemetry or paid hosted storage:** excluded; it creates external cost and privacy obligations without evidence of research value.
+- **Design a narrow storage adapter with injectable filesystem operations:** selected because failure behavior and data exclusion can be tested without connecting UI or AI.
+
+## Sources and verified facts
+
+- Godot stable documentation says persistent application data should use `user://`; project resources under `res://` may be read-only in exported builds: https://docs.godotengine.org/en/stable/tutorials/io/data_paths.html
+- Godot FileAccess documents `flush()` as writing buffered data and notes that close also flushes; frequent flushes can reduce performance: https://docs.godotengine.org/en/4.5/classes/class_fileaccess.html
+- Godot 4.4 DirAccess documents `rename_absolute()` and its error return, and says rename overwrites an existing destination when permitted: https://docs.godotengine.org/en/4.4/classes/class_diraccess.html
+- These APIs establish available primitives, not a cross-platform guarantee of crash-atomic replacement or secure deletion. Those properties require target-platform tests and must not be assumed.
+- Recorder implementation CI is verified by Run #105 (Godot 4.4.1, 236 passed / 0 failed): https://github.com/airanpaku-commits/main/actions/runs/50601762580
+- Documentation CI Run #106 is verified separately: https://github.com/airanpaku-commits/main/actions/runs/50607384150
+
+## Exact changes in this design step
+
+- Added this contract.
+- Updated Experiment README, Experiment Technical Design, prototype README, and root README with the storage gate and current verified CI distinction.
+- Added Session 40 Devlog with repository inspection, Run #106 evidence, research sources, alternatives, limitations and next step.
+- No GDScript, scene, recorder, storage, or test code was changed. No local Godot execution was performed.
+
+## Limitations and unresolved questions
+
+- Whether same-directory rename replacement behaves as required on Windows, macOS, Linux, Android and Web exports is untested.
+- Godot's Web `user://` uses a browser-managed virtual filesystem; user-controlled export requires a separate browser-specific interaction and cannot be assumed to behave like desktop FileDialog.
+- Secure erasure cannot be guaranteed on SSDs, browser storage, backups, or filesystem snapshots. The product can delete known application files and state that limitation accurately.
+- Consent wording, retention duration, and any transfer of research copies require a separate protocol before human testing.
+- The current recorder schema does not yet include a consent receipt or storage manifest; these should not be added to gameplay events unless needed for auditability.
+- No player study has tested whether recording itself changes behavior or whether the proposed export/deletion flow is understandable.
+
+## Next step
+
+Implement a pure `SessionTraceStore` adapter with an injectable filesystem boundary. Start with save/load validation and failure-injection tests; then export/delete. Keep evaluator fixtures outside the adapter. Do not connect the store to the scene until those tests pass. Do not add AI or external services.

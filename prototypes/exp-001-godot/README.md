@@ -208,3 +208,10 @@ The next candidate is a replayable player-forecast trial: capture receiver-level
 - Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all succeeded.
 - Decoded job log confirms Godot 4.4.1 and **236 passed / 0 failed**, including session trace JSON round-trip and passive-recording non-mutation.
 - This verifies the isolated recorder and test suite only. It is not connected to the scene and has no persistent storage, export/deletion or consent workflow.
+
+
+## Session trace persistence gate (2026-12-20)
+
+The recorder is verified as an in-memory component, not a persistence system. Before scene integration, implement a separate opt-in local store with staged save/validation, explicit export and deletion, injected failure tests, and strict evaluator-data exclusion. The design is in [Session Trace Storage Contract](../../experiments/exp-001/session-trace-storage-contract.md). No storage implementation, consent UI, export/delete flow or human study exists yet.
+
+Run #106 verifies the previous documentation commit at 236 passed / 0 failed; it does not verify this new documentation commit or any storage behavior.

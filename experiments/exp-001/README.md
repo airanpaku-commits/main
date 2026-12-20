@@ -475,3 +475,8 @@ See [Session Event Trace Contract](session-event-trace-contract.md). This is a d
 Added a pure GDScript `SessionEventRecorder` separate from WorldState and scene code. It assigns contiguous sequence numbers, validates typed event payloads, deep-copies on append and retrieval, keeps action attempts separate from resolutions, blocks forecasts during unprompted exploration, and requires outcome events to reference one earlier forecast with the same target set. JSON export/import rebuilds and revalidates the event stream.
 
 The recorder is an experiment instrument only. It is not connected to the scene, does not persist files, does not provide consent/export/deletion UI, and does not establish player discovery or agency. Regression tests were added; CI result is pending direct job-log inspection. See [Session 39](../../devlog/2026-12-20-session-39.md).
+
+
+## Session 40 — consent-first local trace storage
+
+The in-memory recorder is verified, but persistence is not implemented. The next gate is an opt-in local-only storage adapter with explicit save, export and delete, plus evaluator-data exclusion and failure-injection tests. See [Session Trace Storage Contract](session-trace-storage-contract.md) and [Session 40 Devlog](../../devlog/2026-12-20-session-40.md). No human study or novel experience claim is made.
