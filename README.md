@@ -350,3 +350,8 @@ The current vibration model has structural parameter ambiguities: mass/stiffness
 ## Session 40 — local trace storage design (2026-12-20)
 
 The in-memory session recorder is verified, but persistence is not implemented. The next engineering gate is consent-first, local-only storage with explicit save/export/delete and evaluator-data separation. See [Session Trace Storage Contract](experiments/exp-001/session-trace-storage-contract.md) and [Session 40 Devlog](devlog/2026-12-20-session-40.md). This is infrastructure for trustworthy research, not evidence of a novel player experience.
+
+
+## Session 41 — consent-first trace persistence
+
+The in-memory session recorder now has a separate opt-in local save/load adapter with staged validation and replacement recovery. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485) verifies the implementation and failure-injection tests: Godot 4.4.1, **246 passed / 0 failed**. Export/delete, scene integration, cross-platform crash behavior and human experience evaluation remain unresolved. See Session 41 Devlog (devlog/2026-12-20-session-41.md) and storage contract (experiments/exp-001/session-trace-storage-contract.md).
