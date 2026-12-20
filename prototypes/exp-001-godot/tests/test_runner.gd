@@ -10,6 +10,7 @@ const PredictionTrial = preload("res://scripts/prediction_trial.gd")
 const TopologyGraph = preload("res://scripts/topology_graph.gd")
 const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
+const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 
 var passed := 0
 var failed := 0
@@ -49,6 +50,7 @@ func _run_tests() -> void:
 	_test_port_topology_owns_endpoint_identity_and_internal_transfer()
 	_test_port_vibration_adapter_preserves_component_transfer()
 	_test_rejects_non_finite_physics_values()
+	_test_session_event_recorder_integrity()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -705,3 +707,62 @@ func _test_vibration_model_parameter_identifiability_limits() -> void:
 	changed_source["source"] = {"mass": 100.0, "stiffness": 1.0, "damping": 9.0}
 	var source_changed: Dictionary = VibrationModel.propagate(changed_source, edges, "source", 1.0, 1.0, 1)
 	_check(is_equal_approx(amplitudes.get("target_a", -1.0), source_changed.get("amplitudes", {}).get("target_a", -2.0)), "source-node physical parameters do not affect the initial strike response")
+
+
+func _test_session_event_recorder_integrity() -> void:
+	var recorder = SessionEventRecorder.new("session-test")
+	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "baseline"}
+	var started: Dictionary = recorder.append_event("session_started", 0, start_payload)
+	_check(started.get("valid", false) and started.get("event", {}).get("sequence") == 0, "session recorder starts sequence at zero")
+	var invalid: Dictionary = recorder.append_event("unknown_event", 1, {})
+	_check(not invalid.get("valid", true) and recorder.get_events().size() == 1, "invalid event does not consume a sequence")
+	var attempt_payload := {"intent": "strike", "object_ids": ["metal"]}
+	var attempt: Dictionary = recorder.append_event("action_attempted", 10, attempt_payload)
+	attempt_payload["object_ids"].append("mutated")
+	_check(attempt.get("valid", false) and recorder.get_events()[1]["payload"]["object_ids"].size() == 1, "recorder deep-copies payload on append")
+	var resolved: Dictionary = recorder.append_event("action_resolved", 11, {
+		"attempt_sequence": 1,
+		"accepted": false,
+		"rejection_category": "invalid_target",
+		"resulting_world_revision": 0
+	})
+	_check(resolved.get("valid", false) and recorder.get_events().size() == 3, "action attempt and rejected resolution remain separate events")
+	var duplicate_resolution: Dictionary = recorder.append_event("action_resolved", 12, {
+		"attempt_sequence": 1,
+		"accepted": false,
+		"rejection_category": "invalid_target",
+		"resulting_world_revision": 0
+	})
+	_check(not duplicate_resolution.get("valid", true), "an action attempt cannot be resolved twice")
+	var out_of_order: Dictionary = recorder.append_event("observation_exposed", 9, {"observation_id": "obs-1", "content": {"detected": true}})
+	_check(not out_of_order.get("valid", true), "event elapsed time must be monotonic")
+	var exposed: Dictionary = recorder.append_event("observation_exposed", 12, {"observation_id": "obs-1", "content": {"detected": true}})
+	_check(exposed.get("valid", false), "valid exposed observation is recorded")
+	var exported_events: Array = recorder.get_events()
+	exported_events[1]["payload"]["intent"] = "tampered"
+	_check(recorder.get_events()[1]["payload"]["intent"] == "strike", "event retrieval returns a deep copy")
+	var unprompted_forecast: Dictionary = recorder.append_event("forecast_committed", 13, {"forecasts": {"weight": {"probability": 0.8}}})
+	_check(not unprompted_forecast.get("valid", true), "forecast is rejected during unprompted exploration")
+
+	var trial = SessionEventRecorder.new("forecast-session", "forecast_trial")
+	_check(trial.append_event("session_started", 0, start_payload).get("valid", false), "forecast trial session starts")
+	var forecast: Dictionary = trial.append_event("forecast_committed", 5, {"forecasts": {"weight": {"probability": 0.8}, "panel": {"probability": 0.2}}})
+	_check(forecast.get("valid", false) and forecast.get("event", {}).get("sequence") == 1, "forecast is committed before outcome")
+	var wrong_targets: Dictionary = trial.append_event("outcome_revealed", 6, {"forecast_sequence": 1, "outcomes": {"weight": "detected"}})
+	_check(not wrong_targets.get("valid", true), "outcome with mismatched targets is rejected atomically")
+	var outcome: Dictionary = trial.append_event("outcome_revealed", 6, {"forecast_sequence": 1, "outcomes": {"weight": "detected", "panel": "absent"}})
+	_check(outcome.get("valid", false), "outcome references an earlier matching forecast")
+	var duplicate_outcome: Dictionary = trial.append_event("outcome_revealed", 7, {"forecast_sequence": 1, "outcomes": {"weight": "detected", "panel": "absent"}})
+	_check(not duplicate_outcome.get("valid", true), "forecast outcome cannot be revealed twice")
+
+	var json_text: String = trial.to_json()
+	var restored = SessionEventRecorder.new("forecast-session", "forecast_trial")
+	var loaded: Dictionary = restored.load_json(json_text)
+	_check(loaded.get("valid", false) and restored.get_events() == trial.get_events(), "session trace survives JSON round-trip")
+	var world = WorldState.new()
+	var before: Dictionary = world.snapshot()
+	var revision_before: int = world.revision
+	var passive = SessionEventRecorder.new("passive-session")
+	passive.append_event("session_started", 0, {"build": "test", "initial_world_revision": revision_before, "topology_fingerprint": "baseline"})
+	passive.append_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
+	_check(world.snapshot() == before and world.revision == revision_before, "passive recording does not mutate world state")
