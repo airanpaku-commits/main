@@ -489,3 +489,10 @@ Tests were added but remain CI-unverified until a workflow run checks out the te
 - Run #85 (ID 50565522797), associated with test correction commit `14d06a7`, completed successfully. Job `test` and all steps (Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup) completed successfully.
 - Decoded job log confirms Godot 4.4.1 and **195 passed / 0 failed**. The log contains the port-level regression suite and the corrected edge-count assertion. [Run #85](https://github.com/airanpaku-commits/main/actions/runs/50565522797).
 - This verifies the port graph and tests as of `14d06a7`. Subsequent documentation-only commits are not covered by Run #85. No claim is made that the current documentation HEAD has a separate CI run.
+
+
+## Port projection adapter — 2026-12-20
+
+The port topology spike now has a separate PortVibrationAdapter boundary. Its input is a topology projection plus explicit physical node records keyed by the projected component/port identity. Its output is the legacy VibrationModel schema: physical node dictionaries and undirected edge dictionaries with stable IDs and coupling. The adapter rejects missing/extra node records, malformed physical values, invalid endpoints, duplicate IDs and out-of-range coupling.
+
+This separation is deliberate: topology must not invent mechanical parameters, and the player-facing interaction layer must not own physical validation. The test fixture covers the complete cable path in both directions and removal of either external connection. The model is still a simplified strongest-path signal propagation model; fixture parameters are not measured material properties. Test commit: 464cd6b; CI outcome pending direct job-log verification.
