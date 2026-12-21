@@ -475,3 +475,8 @@ Run #128 for the aggregate trace-budget regression test remains in progress. Its
 ### Session 54 — Trace discovery budget preflight
 
 Trace discovery now checks the complete eligible candidate-size total before reading any files, rejecting aggregate overflow without parsing candidates. Added a zero-read regression assertion and replaced the oversized malformed test fixture with valid JSON to keep CI diagnostics bounded. Commits 98df3da and 89bde2c; CI pending. This improves research-data resource handling, not the player experience directly. See [Session 54 devlog](devlog/2026-12-21-session-54.md).
+
+
+### Session 54 CI verification
+
+[Run #133](https://github.com/airanpaku-commits/main/actions/runs/50714255450) completed successfully for test commit 89bde2c. All workflow steps succeeded; decoded log confirms Godot 4.4.1 and **283 passed / 0 failed**, including the assertion that aggregate overflow is rejected before candidate reads. [Run #132](https://github.com/airanpaku-commits/main/actions/runs/50714252228) verifies the preflight code at **282 passed / 0 failed** before the zero-read assertion. Runs #130/#131 remained in progress with no terminal summary; no result is inferred. See [Session 54 devlog](devlog/2026-12-21-session-54.md).
