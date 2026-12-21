@@ -159,3 +159,10 @@ A naive pointer-down implementation that immediately calls `detach_attachment` i
 Add and test an atomic graph-level move/reattach operation (or equivalent staged transaction) before connecting pointer/touch input. The renderer should only translate pointer geometry into exact component/port identities. The graph remains the sole authority for topology invariants. This is an implementation prerequisite, not a claim that the spatial interaction exists.
 
 Session 66 made no runtime changes and ran no local tests. Run #167 remains the verified controller/test evidence: Godot 4.4.1, 332 passed / 0 failed. It does not test this new move contract.
+
+
+## Session 67 — Preserve attached cable ends during movement (2026-12-22)
+
+A connected cable end must not be detached on pointer-down. PortTopologyGraph.reattach_attachment now supports replacing the remote endpoint of one identified attachment in one graph mutation. The held component/port must match one endpoint of the selected connection; the replacement target is checked for component existence, compatibility, remaining capacity and duplicate physical attachment while the old connection is excluded. Success preserves connection ID and coupling, returns the previous attachment, and increments revision once. Rejection leaves the complete topology snapshot unchanged. CableInteractionController.reattach_on provides the input-adapter entry point.
+
+The deterministic controller test now exercises an incompatible attempted move followed by a compatible move, stable identity, exact revision behavior, internal cable continuity and an unrelated second attachment. This is not yet a diegetic interaction: no 2D scene, pointer/touch wiring, hit testing, feedback cues or human evaluation exist. The code/test commit 78b2a01 has no matching Actions run or status visible in this check; the earlier Run #167 (332/0) predates this implementation and cannot validate it.
