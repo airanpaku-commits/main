@@ -1011,6 +1011,8 @@ func _test_session_recording_consent_gate() -> void:
 	_check(not session.is_recording(), "declined recording consent creates no active recorder")
 	var denied_event: Dictionary = session.record_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
 	_check(not denied_event.get("valid", true), "event capture is rejected when recording consent is absent")
+	var denied_transition: Dictionary = session.transition_phase("forecast_trial", 2)
+	_check(not denied_transition.get("valid", true), "phase transition is rejected when recording consent is absent")
 
 	var started: Dictionary = session.start(true, "consent-granted", "unprompted_exploration", {
 		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"
@@ -1018,8 +1020,10 @@ func _test_session_recording_consent_gate() -> void:
 	_check(started.get("ok", false) and session.is_recording(), "explicit recording consent starts a session")
 	var recorded: Dictionary = session.record_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
 	_check(recorded.get("valid", false), "consented session accepts an event through the lifecycle gate")
+	var transitioned: Dictionary = session.transition_phase("forecast_trial", 2)
+	_check(transitioned.get("valid", false), "consented session accepts a phase transition through the lifecycle gate")
 	var completed: Dictionary = session.finish()
 	_check(completed.get("ok", false) and not session.is_recording(), "finish closes the recording gate")
-	_check(completed.get("recorder").get_events().size() == 2, "completed session retains its participant trace for explicit persistence")
+	_check(completed.get("recorder").get_events().size() == 3, "completed session retains its participant trace for explicit persistence")
 	var after_finish: Dictionary = session.record_event("action_attempted", 2, {"intent": "inspect", "object_ids": []})
 	_check(not after_finish.get("valid", true), "event capture is rejected after session completion")
