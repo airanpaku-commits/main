@@ -398,3 +398,12 @@ A fresh read of `main.gd`, `topology_graph.gd`, `vibration_model.gd`, and `vibra
 The next spatial interaction must use `PortTopologyGraph`, not `TopologyGraph.connect_nodes`, as its source of truth. A cable has two component-owned endpoints plus an internal transfer link; player attachments connect exact ports and receive stable graph-owned connection IDs. The controller should only map hold/release/cancel/detach input to `attach_ports` and `detach_attachment`; compatibility, capacity and duplicate checks stay in the graph. No spatial controller or scene has been implemented yet. See [diegetic interaction design](../../experiments/exp-001/diegetic-topology-interaction.md) and [Session 64 devlog](../../devlog/2026-12-21-session-64.md).
 
 Run #164 verifies current HEAD `dd52135` with Godot 4.4.1 and **312 passed / 0 failed**; all listed job steps succeeded. This is domain/regression coverage, not spatial-interaction or human-playtest evidence. [Run #164](https://github.com/airanpaku-commits/main/actions/runs/50811605189).
+
+
+## Session 65 — Cable interaction controller (2026-12-21)
+
+Implemented `CableInteractionController` as a thin input adapter over `PortTopologyGraph`. It stores an exact held component/port without changing topology; release delegates to `attach_ports`; cancel is non-mutating; detach delegates the exact graph-issued connection ID to `detach_attachment`. The graph remains the only authority for compatibility, capacity, duplicate prevention, identity and revision.
+
+Added deterministic tests for hold/cancel non-mutation, valid release and single revision increment, incompatible release atomicity, recovery after rejection, a second independent attachment, exact-ID detach, preservation of internal continuity and unrelated attachments, deterministic snapshots, and unknown-ID rejection. This is controller-level engineering progress only: no spatial scene, pointer/touch wiring, player study or evidence of intuitive discovery exists yet.
+
+CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed / 0 failed, but ran before test-runner commit `d82e9da`; it does not verify the new controller tests. No result for the test-runner commit was available when Session 65 was recorded. Do not claim the new tests passed until a matching workflow log confirms them. See [Session 65 devlog](../../devlog/2026-12-21-session-65.md) for exact changes, evidence and limitations.
