@@ -144,3 +144,10 @@ The research target is player agency and transfer through player-authored change
 Added an isolated `spatial_room.tscn` and Node2D controller. The room initializes one `PortTopologyGraph` with a source, two-ended cable, receiver and separate panel; attached endpoints can be dragged/re-attached, Escape cancels, and Space triggers a vibration observation. Cable drawing and `PortVibrationAdapter` input derive from the same topology projection and revision. Explicit physical records are fixture assumptions. Added regression assertions for initial topology, revision agreement, endpoint movement, panel observation and atomic rejection at a full port. This is not yet the default scene and has no human playtest evidence. See [Session 73 devlog](devlog/2026-12-22-session-73.md).
 
 Code/test commit [4732d3d](https://github.com/airanpaku-commits/main/commit/4732d3d1951532475c0e31f99c718be38c25f29c). Matching Actions Run #185 was queued at recording time; no result or count is claimed. Run #181 (362/0) tests an earlier SHA and does not verify this implementation.
+
+
+## CI failure diagnosis and focused correction
+
+Run #185 (ID 50924820714) completed with failure. The test job's setup, checkout, Godot installation, project import and main-scene smoke-test steps succeeded; only Run domain tests failed. Decoded log shows a GDScript parse error in scripts/spatial_room.gd:183: a dictionary .get() result was inferred as Variant while warnings are treated as errors. The dependent test runner then failed to compile. The apparent printed summary 362 passed / 0 failed is not valid evidence for this commit because the spatial-room test script did not compile; the workflow's explicit script-error scan correctly returned exit code 1.
+
+Focused fix: annotate the drawing label as String and convert the dictionary lookup with str(...). Fix commit: https://github.com/airanpaku-commits/main/commit/02583754ea7b0615ae1bd3c7c88c4506fc8cd841. Commit-scoped push-run lookup for this fix returned no run at the time of this update; its test result remains unverified. Do not count the prior 362 lines as passing tests for the spatial implementation.
