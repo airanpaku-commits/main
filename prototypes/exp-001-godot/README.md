@@ -460,3 +460,10 @@ The intended experience is player-authored causal-topology change, immediate leg
 Added `scenes/spatial_room.tscn` and `scripts/spatial_room.gd`. This isolated Node2D scene is a first playable spatial slice over one authoritative PortTopologyGraph: source → cable end A → cable internal link → cable end B → receiver, with a separate panel as a different target. Drag an attached port to reattach it atomically; Escape cancels; Space strikes the source. The visible edges and vibration adapter are both derived from the same projection/revision. Physical values and positions are explicit illustrative fixtures, not measured physics. The original main scene remains unchanged.
 
 Added scene-level regression assertions for initial graph, shared revisions, rendered edge projection, reattachment to the panel, resulting panel observation, and full-port rejection atomicity. [Session 73 devlog](../../devlog/2026-12-22-session-73.md). Run #185 was queued for code/test commit 4732d3d; no passing result is claimed until its decoded log is inspected.
+
+
+## CI failure diagnosis and focused correction
+
+Run #185 (ID 50924820714) completed with failure. The test job's setup, checkout, Godot installation, project import and main-scene smoke-test steps succeeded; only Run domain tests failed. Decoded log shows a GDScript parse error in scripts/spatial_room.gd:183: a dictionary .get() result was inferred as Variant while warnings are treated as errors. The dependent test runner then failed to compile. The apparent printed summary 362 passed / 0 failed is not valid evidence for this commit because the spatial-room test script did not compile; the workflow's explicit script-error scan correctly returned exit code 1.
+
+Focused fix: annotate the drawing label as String and convert the dictionary lookup with str(...). Fix commit: https://github.com/airanpaku-commits/main/commit/02583754ea7b0615ae1bd3c7c88c4506fc8cd841. Commit-scoped push-run lookup for this fix returned no run at the time of this update; its test result remains unverified. Do not count the prior 362 lines as passing tests for the spatial implementation.
