@@ -959,3 +959,14 @@ Next: implement an isolated room with one authoritative port graph, explicit phy
 ## Session 72 — Adjacent-work boundary and experience target (2026-12-22)
 
 Related work includes Multiverse Mechanica (ICLR 2026), a testbed for model mechanic-learning with authored ground-truth mechanics and causal counterfactual annotations, and Player-Driven Emergence in LLM-Driven Game Narrative (IEEE CoG 2024), which studies emergent narrative through LLM-driven NPC interaction. These are adjacent but do not directly test player manipulation of a physical causal topology. This is not evidence that the proposed experience is unprecedented; a broader systematic review across sandbox, construction, immersive-sim, programming and systemic games remains necessary. The current research hypothesis is that players can alter a causal substrate through legible actions, observe consequences, and transfer a discovered affordance to a structurally different context. Prioritize the spatial slice over adding an LLM or more authored goals. See [adjacent-work boundary](adjacent-work-boundary.md) and [Session 72](../../devlog/2026-12-22-session-72.md).
+
+
+## Session 73 — Spatial topology integration
+
+The first isolated spatial slice now instantiates one PortTopologyGraph and CableInteractionController. Its graph declares five ports: metal/contact, cable/end_a, cable/end_b, receiver/contact and panel/contact. The cable's internal transfer link remains separate from its two external attachments. Explicit per-port mass/stiffness/damping fixture records cover all five projected vertices.
+
+`SpatialRoom._refresh_shared_state()` obtains one `topology_projection()`, stores it for drawing, and passes that same projection to `PortVibrationAdapter.build()`. It records rendered and adapted revisions so scene tests can assert agreement. Endpoint drag uses `begin_hold` plus graph-owned `reattach_on`; rejected moves preserve the old attachment, and Escape cancels without graph mutation. Space invokes the existing deterministic vibration experiment.
+
+The new scene is deliberately not the default scene. The current model remains a strongest-path heuristic; spatial coordinates and physical parameters are authored fixtures. Mouse-only input and qualitative feedback have not been usability-tested. Scene-level regression assertions were added, but Run #185 was queued at documentation time; no result is claimed. See [Session 73 devlog](../../devlog/2026-12-22-session-73.md).
+
+Next gate: verify Run #185's decoded logs; then test touch/drag discoverability, add a materially different topology/transfer task, and only later consider replacing the default scene.
