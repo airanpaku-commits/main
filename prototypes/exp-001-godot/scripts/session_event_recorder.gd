@@ -227,6 +227,8 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
+		if serialized_version < SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
+			return {"valid": false, "errors": ["phase transitions require schema v3"]}
 		if str(raw_event.get("phase", "")) != candidate.phase:
 			return {"valid": false, "errors": ["serialized event phase does not match replay state"]}
 		if not raw_event.get("payload") is Dictionary:
