@@ -624,3 +624,7 @@ Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfull
 The live UI prompts for forecasts from the beginning, while the study protocol requires unprompted exploration before the forecast task. The recorder fixes phase at construction and rejects forecasts during `unprompted_exploration`; no phase-transition API exists. Do not connect the recorder to the current UI unchanged. See [phase-transition design](phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
 
 Run #145 job and all returned steps succeeded, but its job-log body was empty through the connector, so no exact test count is claimed. The last decoded-log count is Run #144: 289 passed / 0 failed on an earlier code/test commit. Current HEAD is not covered by that evidence.
+
+### Session 61 — Phase-aware trace schema
+
+Implemented recorder schema v3 with append-only phase changes, historical event-phase preservation, replay validation, v1/v2 loading compatibility, phase-scoped forecast outcomes, and consent-gated transition coordination. Added regression tests for valid/invalid transitions, atomic rejection, JSON round-trip, legacy migration and consent. UI phase separation is still not implemented; do not describe the current scene as unprompted exploration.
