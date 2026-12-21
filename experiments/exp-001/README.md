@@ -617,3 +617,10 @@ Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfull
 ## 2026-12-21 — 予測記録スキーマ v2
 
 予測記録は probability と categorical を明示的に区別する。categorical は none/weak/medium/strong と、任意の自己申告 confidence（1〜5）を保持する。confidence は確率や統計的較正値ではない。schema v1 の保存済みセッションは読み込み時に probability 型として移行し、再出力時は v2 になる。これは測定データの誠実性を守る変更であり、プレイヤーの理解・転移・面白さの実証ではない。Run #142 で Godot 4.4.1、289 passed / 0 failed を確認した。https://github.com/airanpaku-commits/main/actions/runs/50721181909
+
+
+## Session 59 — Protocol correction before recorder hookup (2026-12-21)
+
+The live UI prompts for forecasts from the beginning, while the study protocol requires unprompted exploration before the forecast task. The recorder fixes phase at construction and rejects forecasts during `unprompted_exploration`; no phase-transition API exists. Do not connect the recorder to the current UI unchanged. See [phase-transition design](phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
+
+Run #145 job and all returned steps succeeded, but its job-log body was empty through the connector, so no exact test count is claimed. The last decoded-log count is Run #144: 289 passed / 0 failed on an earlier code/test commit. Current HEAD is not covered by that evidence.
