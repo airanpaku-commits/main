@@ -921,3 +921,20 @@ Limitations: no playable spatial scene, pointer/touch integration, hit testing, 
 ### Session 68 verified CI result
 
 Run #179 (https://github.com/airanpaku-commits/main/actions/runs/50868923655) verifies test commit 890e2d2fc74248c8da07116d4c32610156f2ad59. Job `test` and all eight listed steps succeeded. Decoded Godot 4.4.1 log: **362 passed / 0 failed**. Explicit PASS assertions cover B-side held-end reattachment, replacement of only stored A, internal-link preservation, duplicate-pair rejection while a capacity-2 target still has free capacity, acceptance of a distinct second cable, and reverse duplicate rejection after partial occupancy with unchanged snapshot. The logged JSON parse error belongs to the malformed trace-discovery fixture and is followed by passing validation assertions; it is not a job failure. This does not verify the later documentation commits or spatial/player experience.
+
+
+## Session 69 — Spatial integration boundary (2026-12-22)
+
+### Finding
+The current UI cannot be integrated by swapping only its edge array. main.gd still initializes the legacy TopologyGraph with four component IDs and calls VibrationExperiment with component-keyed VIBRATION_NODES. PortTopologyGraph.topology_projection() instead emits one vertex per port. The intended room has at least five vertices: metal contact, cable end A, cable end B, receiver contact, and isolated-panel contact. PortVibrationAdapter.build() enforces exact one-to-one coverage between projected port vertices and explicit physical parameter records.
+
+### Decision
+Keep the existing Control scene intact while implementing a separate spatial-room scene. That scene owns one PortTopologyGraph and one CableInteractionController. Both cable rendering and vibration adapter input must derive from the same graph projection and revision. Supply explicit per-port mass/stiffness/damping fixture records; do not silently duplicate component-level values across cable ends or weaken adapter validation.
+
+### Alternatives
+- Edge-array-only substitution: rejected because node identity and physical record cardinality differ.
+- Adapter-side implicit duplication: rejected because it hides a modeling assumption.
+- Separate spatial slice with explicit port fixtures and shared graph snapshot: selected for isolation and auditability.
+- Immediate full main-scene rewrite: deferred to avoid coupling unrelated UI changes with topology integration.
+
+No runtime code changed and no local Godot tests ran in Session 69. Run #179 remains the latest listed Actions run and verifies code/test commit 890e2d2: all eight job steps succeeded; decoded Godot 4.4.1 log reports 362 passed / 0 failed. It does not verify Session 69 documentation commits or any spatial scene. Next: implement the isolated room, test graph/controller/renderer/adapter revision agreement, then consider making it the default scene.
