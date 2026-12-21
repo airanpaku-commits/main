@@ -757,3 +757,8 @@ Recorder schema v3 adds explicit forward-only phase transitions. Event-local pha
 `main.gd` now begins in `unprompted_exploration`, hides forecast controls, allows observation-only strikes and exposes forecasts only after an explicit player action into `forecast_trial`. The strike path does not compare empty/default forecasts during exploration. Scene-local traces include a phase field. The main-scene regression test covers initial visibility, exploration strike, empty forecast payload, explicit boundary, forecast gating and forecast-trial trace.
 
 The UI phase is not yet connected to `SessionRecordingSession`; there is no participant recording/persistence claim. Holdout Transfer is not implemented. The world remains a fixed small vibration fixture with limited player interventions. See [Session 62 devlog](../../devlog/2026-12-21-session-62.md). CI status must be taken from the decoded logs for Runs #158–#160; no success is inferred from queued/in-progress state.
+
+
+### Session 62 implementation and CI
+
+The phase UI is now unprompted-first. Run #159 exposed a test-only API misuse (`HBoxContainer.is_hidden()`); the log showed a Godot SCRIPT ERROR and the job failed despite 298/0 assertions. The test now checks `visible`. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies `40e6ed2` with Godot 4.4.1 and **312 passed / 0 failed**; all job steps succeeded. This does not validate the later documentation commits, recorder integration, Holdout UI, or any human-experience claim.
