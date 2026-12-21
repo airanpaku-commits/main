@@ -901,3 +901,18 @@ Run #173 (https://github.com/airanpaku-commits/main/actions/runs/50857379174) ve
 ### Session 67 refinement: no-op and rejection semantics
 
 A reattachment to the exact current remote endpoint is now idempotent: valid result, unchanged snapshot and no revision increment. The test runner additionally covers a held endpoint that is not part of the selected connection and a full destination port; both reject without changing the snapshot. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267 with Godot 4.4.1, all workflow steps successful, **348 passed / 0 failed** in the decoded log. Remaining untested edge cases include reversed attachment orientation and duplicate destination pair under a capacity greater than one.
+
+
+### Session 68 — Orientation and multi-capacity regression coverage
+
+Question: does the endpoint reattachment logic preserve semantics when the selected held endpoint is stored as attachment B, and does duplicate-pair detection remain independent of free capacity on a multi-capacity port?
+
+Hypothesis: canonical duplicate identity must be orientation-independent, while reattachment must replace only the endpoint opposite the held physical endpoint. Capacity is a separate constraint and must not permit the same physical pair twice.
+
+Decision: add focused regression tests before spatial integration. Alternatives were to proceed directly to 2D interaction or refactor the graph preemptively; tests are lower-risk and establish the invariant before the UI makes orientation bugs harder to diagnose.
+
+Changes in test commit 890e2d2: reverse-oriented reattachment fixture, assertion that stored A is replaced while cable remains B, internal-link preservation, and a capacity-2 hub fixture proving (1) reverse-order duplicate rejection with free capacity, (2) a distinct second cable can attach, and (3) duplicate rejection still holds after partial occupancy with snapshot unchanged.
+
+Verification: Run #179 (https://github.com/airanpaku-commits/main/actions/runs/50868923655) was queued when this note was written. No job steps, decoded log, or test count were available then. Earlier Run #178 verified 348 passed / 0 failed on commit 1b83b32 only; it does not cover 890e2d2. No local Godot binary/test execution was available in this session. No failure has yet been observed, but the new tests remain unverified pending Run #179.
+
+Limitations: no playable spatial scene, pointer/touch integration, hit testing, rendering, or human pilot evidence. The vibration model remains a heuristic and physical parameters remain authored fixtures. Next: inspect Run #179 and decode its job log; if successful, document exact count. Then prioritize the minimal spatial slice using one authoritative PortTopologyGraph snapshot for both rendered attachments and PortVibrationAdapter input. Keep Godot 4.4.1 CI pin under review; official Godot archive lists 4.8 stable on 2026-12-10 and release policy recommends the newest stable for new projects, but do not silently change the CI engine.
