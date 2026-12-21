@@ -365,3 +365,7 @@ Run #144 verifies the code/test tree at `0b6675a`: Godot 4.4.1, **289 passed / 0
 ## Session 59 — Phase protocol review (2026-12-21)
 
 The recorder cannot yet represent the intended unprompted-exploration → forecast-trial sequence: phase is fixed at recorder creation and forecast events are invalid in the initial phase. The current UI also displays forecast controls immediately, so attaching the recorder as-is would mislabel prompted behavior as spontaneous discovery. Next: add an explicit forward-only phase transition and hide forecast controls until the player deliberately enters the forecast trial. No runtime changes were made in Session 59. See [phase-transition design](../../experiments/exp-001/phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
+
+### Session 61 — Recorder schema v3
+
+`SessionEventRecorder` now supports explicit forward-only phase transitions and schema-v3 replay. Historical event phases are preserved; v1/v2 traces remain loadable and are re-emitted as v3. `SessionRecordingSession.transition_phase()` requires an active consented session. Regression tests cover transition order, failed-transition atomicity, phase-local forecast outcomes, mixed-phase round-trip, invalid envelope rejection and legacy compatibility. The UI still presents forecasts immediately and remains a known protocol mismatch.
