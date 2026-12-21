@@ -896,3 +896,8 @@ Add direct graph-level tests for reversed attachment orientation, target capacit
 ### Session 67 verified CI result
 
 Run #173 (https://github.com/airanpaku-commits/main/actions/runs/50857379174) verifies code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. Job test and all listed workflow steps succeeded. Decoded log identifies Godot 4.4.1 and reports **342 passed / 0 failed**. The eight reattachment-specific assertions are visible as PASS lines, including rejection atomicity, retry, stable identity, single revision increment, prior endpoint reporting and continuity preservation. This does not verify the later documentation commits, spatial UI or human outcomes.
+
+
+### Session 67 refinement: no-op and rejection semantics
+
+A reattachment to the exact current remote endpoint is now idempotent: valid result, unchanged snapshot and no revision increment. The test runner additionally covers a held endpoint that is not part of the selected connection and a full destination port; both reject without changing the snapshot. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267 with Godot 4.4.1, all workflow steps successful, **348 passed / 0 failed** in the decoded log. Remaining untested edge cases include reversed attachment orientation and duplicate destination pair under a capacity greater than one.

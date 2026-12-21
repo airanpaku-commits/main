@@ -94,3 +94,8 @@ Implemented graph-level reattachment for an existing physical cable connection. 
 ### Session 67 CI verification
 
 Run #173 verifies code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. Job test and every listed step succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. The decoded log identifies Godot 4.4.1 and reports **342 passed / 0 failed**. It includes explicit PASS lines for incompatible reattachment preserving the old snapshot, retry, successful move, stable connection ID, one revision increment, previous endpoint reporting, and preservation of cable continuity/unrelated attachment. Later documentation commits are not covered. [Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174).
+
+
+### Session 67 edge-case refinement and CI verification
+
+Same-target reattachment is now explicitly idempotent: it returns a valid unchanged result and does not advance revision. Tests also reject a held endpoint that does not belong to the selected connection and a destination port whose capacity is already occupied, preserving the entire prior snapshot in both cases. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267: job test and all steps succeeded; decoded Godot 4.4.1 log reports **348 passed / 0 failed**. New assertions appear as PASS lines. Later documentation commit is not covered.

@@ -433,3 +433,8 @@ PortTopologyGraph.reattach_attachment validates a replacement endpoint while exc
 ### Session 67 verified CI result
 
 [Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174) verifies reattachment code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. All job steps succeeded; decoded Godot 4.4.1 log confirms **342 passed / 0 failed**. The new reattachment assertions appear as PASS lines in the log. This does not test spatial input integration or human experience. Later documentation commits are not covered.
+
+
+### Session 67 reattachment edge cases and CI
+
+Same-target reattachment now returns valid/unchanged without mutating revision. The tests also verify wrong held-end identity and full destination-port capacity are rejected atomically. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies test commit b4211ac771367b1d20ea0240792832daaf261267; all workflow steps succeeded and the decoded Godot 4.4.1 log confirms **348 passed / 0 failed**. This remains graph/controller coverage, not spatial interaction or human experience evidence.

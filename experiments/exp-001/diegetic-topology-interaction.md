@@ -171,3 +171,8 @@ The deterministic controller test now exercises an incompatible attempted move f
 ### Session 67 verified CI result
 
 Run #173 verifies the atomic reattachment implementation and tests at commit 78b2a019ace0a303900b88edcc3a3b6b39234046. All workflow job steps succeeded; decoded Godot 4.4.1 output reports **342 passed / 0 failed** and explicitly logs the reattachment assertions. [Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174). This remains model/controller-level evidence only, not a spatial interaction or human-playtest result.
+
+
+### Session 67 refinement and CI
+
+Same-target reattachment is idempotent and does not increment revision. Wrong held-end identity and destination capacity exhaustion are rejected while preserving the old connection. Run #177 verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267; all steps succeeded and decoded Godot 4.4.1 output reports **348 passed / 0 failed**. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349). No spatial or human-playtest claim follows from these model/controller tests.
