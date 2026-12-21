@@ -684,3 +684,8 @@ Run #128 (test commit 1ad885f) remained in progress at Session 51. Job steps thr
 ## Session 52 — Forecast commitment validity
 
 Prediction accuracy requires a fixed target set and an explicit pre-outcome forecast for every target. The previous UI initialized each selector to “反応なし”, making an untouched control indistinguishable from a deliberate negative forecast. The revised UI adds “未予測” and blocks the strike until all three declared targets have a non-default choice. The validator enforces exact target coverage. This does not prove a thoughtful forecast; random selection remains possible, confidence is not captured, and SessionEventRecorder is not yet wired to this UI.
+
+
+## Session 53 — Forecast data integrity and model claim boundary
+
+The current UI records categorical player forecasts, while SessionEventRecorder v1 accepts only numeric probabilities. Do not map categories to arbitrary probabilities. Design a backward-compatible, versioned forecast representation with an explicit kind (categorical vs probability) and separately stored self-reported ordinal confidence; do not call ordinal confidence statistical calibration. The actual VibrationModel is a maximum-path-amplitude graph heuristic with a target-node frequency-response multiplier and no phase, interference or time-domain dynamics. Its output categories are thresholded heuristic observations, not calibrated physical measurements. Run #130 remains in progress; its job log retrieval is unreadable and no count is claimed. The recorder/UI integration and any human evidence remain absent.
