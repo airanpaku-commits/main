@@ -839,3 +839,32 @@ CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed
 ### Session 65 verified CI update
 
 [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648) verifies controller/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded; decoded Godot 4.4.1 log confirms **332 passed / 0 failed**, including the new cable interaction controller tests. The later documentation-only commits are not covered by this run. See `devlog/2026-12-21-session-65.md` for exact step results and limitations.
+
+
+## Session 66 — Controller-to-world integration audit (2026-12-22)
+
+### Question
+Does the Session 65 controller currently enable player-authored topology in the playable experiment, and what is the smallest safe next integration step?
+
+### Verified facts
+- `scenes/main.tscn` remains a `Control` root with `scripts/main.gd`.
+- `main.gd` still initializes the older `TopologyGraph` over four node IDs (metal, cable, weight, isolated), creates authored metal→cable and cable→weight links, and offers one cable/weight toggle.
+- `CableInteractionController` is a separate RefCounted adapter over `PortTopologyGraph`; the live main scene does not instantiate it.
+- `PortTopologyGraph` stores component ports, component-owned internal links and external attachments separately. It exposes `attach_ports` and exact-ID `detach_attachment`; no atomic move/replace operation was found.
+- `PortVibrationAdapter.build(projection, physical_nodes)` can convert a port projection to the vibration model, but requires an explicit physical-node record for every projected port. This is the viable route to keep the spatial topology and vibration response aligned without inventing physical defaults.
+
+### Hypothesis and alternatives
+A spatial room can materially advance the experience goal only if the visible cable geometry, endpoint interaction, authoritative topology and observed vibration all describe the same state. A separate decorative 2D scene over the old toggle would create two sources of truth and would not test the intended experience. Replacing the entire UI at once is also unnecessary and risks losing useful forecast/observation instrumentation.
+
+Selected direction: integrate a small 2D room into the existing experiment, migrate only the vibration topology path to `PortTopologyGraph` plus `PortVibrationAdapter`, and retain prediction/trace controls as temporary instrumentation. Do not add more object types or AI.
+
+### Newly identified transactional requirement
+The current controller can attach a held port and can detach by exact connection ID, but the scene must also support dragging an already-attached end. A detach-then-attach sequence is not safe: an invalid target would leave the original attachment lost, and the graph would expose an intermediate topology/revision. Before pointer/touch wiring, add a graph-level atomic reattachment operation or a staged transaction with explicit cancel/commit semantics. Specify whether the connection identity is preserved across a move and test revision/identity behavior.
+
+### CI evidence
+Run #167 (ID 50833726648) is the latest directly inspected matching code/test run. Job `test` and all listed steps completed successfully: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log reports Godot 4.4.1 and **332 passed / 0 failed**, including the new controller tests. The expected malformed-JSON diagnostic belongs to the negative trace fixture and is followed by PASS assertions; Node.js 20 deprecation warning is non-fatal. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648).
+
+The connector returned no run for the documentation HEAD `b5b61cf878f07bb301902691418f9f6da639edae` and does not expose a repository-wide workflow-run listing in this session. Do not claim #167 covers current HEAD or is the latest repository-wide run. No CI failure was observed in the retrieved evidence.
+
+### Limitations and next step
+No runtime changes or local tests were made in Session 66. The controller is not wired to a spatial scene; no player study exists; compatibility classes, port capacities, coupling and vibration parameters remain authored; the vibration model remains a strongest-path heuristic rather than calibrated mechanical dynamics. Next: specify and test atomic reattachment/move semantics, then implement a minimal 2D room whose port graph feeds the same vibration adapter used for observations.
