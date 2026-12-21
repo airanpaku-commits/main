@@ -11,6 +11,11 @@ var vibration_output: RichTextLabel
 var vibration_trace_view: RichTextLabel
 var vibration_trace: Array[Dictionary] = []
 var prediction_selectors: Dictionary = {}
+var prediction_title: Label
+var prediction_row: HBoxContainer
+var phase_label: Label
+var phase_button: Button
+var active_phase := "unprompted_exploration"
 var vibration_graph: TopologyGraph
 var vibration_edges: Array = []
 var weight_connected := true
@@ -134,6 +139,14 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(description)
 
+	phase_label = Label.new()
+	phase_label.text = "Phase 1 / 3：自発的探索 — 予測入力なし"
+	content.add_child(phase_label)
+	phase_button = Button.new()
+	phase_button.text = "探索を終えて予測実験へ"
+	phase_button.pressed.connect(_on_advance_to_forecast)
+	content.add_child(phase_button)
+
 	var controls := HBoxContainer.new()
 	content.add_child(controls)
 	var frequency_label := Label.new()
@@ -149,10 +162,10 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	controls.add_child(strike_frequency)
 
 
-	var prediction_title := Label.new()
+	prediction_title = Label.new()
 	prediction_title.text = "叩く前に予測してください"
 	content.add_child(prediction_title)
-	var prediction_row := HBoxContainer.new()
+	prediction_row = HBoxContainer.new()
 	content.add_child(prediction_row)
 	for node_id in ["cable", "weight", "isolated"]:
 		var column := VBoxContainer.new()
@@ -168,6 +181,8 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 		selector.add_item("強い反応")
 		column.add_child(selector)
 		prediction_selectors[node_id] = selector
+	prediction_title.hide()
+	prediction_row.hide()
 
 	var toggle_button := Button.new()
 	toggle_button.text = "ケーブルと重りの接続を切り替える"
@@ -199,17 +214,30 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	content.add_child(vibration_trace_view)
 	_refresh_vibration_trace()
 
+func _on_advance_to_forecast() -> void:
+	if active_phase != "unprompted_exploration":
+		return
+	active_phase = "forecast_trial"
+	phase_label.text = "Phase 2 / 3：予測実験"
+	phase_button.hide()
+	prediction_title.show()
+	prediction_row.show()
+	vibration_output.text = "探索フェーズを終了しました。次の実験から予測を記録します。"
+
 func _on_strike() -> void:
 	var predictions: Dictionary = {}
 	for node_id in prediction_selectors:
 		var selector: OptionButton = prediction_selectors[node_id]
 		predictions[node_id] = selector.get_item_text(selector.get_selected())
-	var forecast_check: Dictionary = PredictionTrial.validate_forecast_coverage(
-		predictions, ["cable", "weight", "isolated"]
-	)
-	if not bool(forecast_check.get("valid", false)):
-		vibration_output.text = "[color=tomato]全対象の予測を選択してから実験してください。[/color]"
-		return
+	if active_phase == "forecast_trial":
+		var forecast_check: Dictionary = PredictionTrial.validate_forecast_coverage(
+			predictions, ["cable", "weight", "isolated"]
+		)
+		if not bool(forecast_check.get("valid", false)):
+			vibration_output.text = "[color=tomato]全対象の予測を選択してから実験してください。[/color]"
+			return
+	else:
+		predictions.clear()
 	var result: Dictionary = VibrationExperiment.perform_strike(
 		VIBRATION_NODES,
 		vibration_edges,
@@ -223,7 +251,9 @@ func _on_strike() -> void:
 		return
 
 	var observations: Array = result["observations"]
-	var comparison: Dictionary = PredictionTrial.compare(predictions, observations)
+	var comparison: Dictionary = {}
+	if active_phase == "forecast_trial":
+		comparison = PredictionTrial.compare(predictions, observations)
 	var lines: Array[String] = []
 	for observation in observations:
 		var node_id := str(observation["node_id"])
@@ -241,9 +271,13 @@ func _on_strike() -> void:
 	var comparison_lines: Array[String] = []
 	for item in comparison["items"]:
 		comparison_lines.append("%s：予測 %s / 実際 %s / %s" % [str(NODE_LABELS.get(item["node_id"], item["node_id"])), item["predicted"], item["actual"], "一致" if item["correct"] else "不一致"])
-	vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s\n[b]予測一致：%d / %d[/b]\n%s" % [strike_frequency.value, "\n".join(lines), int(comparison["correct"]), int(comparison["total"]), "\n".join(comparison_lines)]
+	if active_phase == "forecast_trial":
+		vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s\n[b]予測一致：%d / %d[/b]\n%s" % [strike_frequency.value, "\n".join(lines), int(comparison["correct"]), int(comparison["total"]), "\n".join(comparison_lines)]
+	else:
+		vibration_output.text = "[b]探索中の観測結果（周波数 %.1f Hz）[/b]\n%s" % [strike_frequency.value, "\n".join(lines)]
 	vibration_trace.append({
 		"experiment": vibration_trace.size() + 1,
+		"phase": active_phase,
 		"frequency": strike_frequency.value,
 		"predictions": predictions.duplicate(true),
 		"comparison": comparison.duplicate(true),
