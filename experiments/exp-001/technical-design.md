@@ -717,3 +717,8 @@ Run #135 (commit 17f66b5ae0075329f2cb458ac9911cb92c31ae06) completed successfull
 ## Verification follow-up 3 — 2026-12-21
 
 Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfully. Job test and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **283 passed / 0 failed**. [Run #136](https://github.com/airanpaku-commits/main/actions/runs/50714454815). Run #137 for commit 9c3f6bb08ab3aea1164e5d263428772d26886ff0 is the latest run and was queued at the time of this note; no result is claimed. Runs #133–#136 each verify the code/test tree with 283 passed / 0 failed; Run #133 is the direct evidence for the new zero-read assertion.
+
+
+## 2026-12-21 — Forecast recorder schema v2
+
+The recorder writes schema v2. Each forecast must declare a kind: probability uses a numeric probability in [0,1]; categorical uses none/weak/medium/strong plus optional self-reported ordinal confidence from 1 to 5. Ordinal confidence is not a calibrated probability. Schema-v1 sessions remain loadable and migrate to explicit probability records when read; re-export uses v2. UI integration remains separate and must not fabricate confidence or probabilities.
