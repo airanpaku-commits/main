@@ -453,3 +453,10 @@ Run #180 completed successfully for commit `ae0826658a5a64db05b7f2cb86081f6ec2ab
 ## Session 72 — Experience target and current integration state
 
 The intended experience is player-authored causal-topology change, immediate legible consequence, and transfer of a discovered affordance to a structurally different context. This is a hypothesis, not a novelty claim. The current playable scene remains Control-based; PortTopologyGraph, CableInteractionController and PortVibrationAdapter are not yet wired into spatial interaction. Do not interpret domain test success as player-experience evidence. See [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md) and [Session 72](../../devlog/2026-12-22-session-72.md).
+
+
+## Session 73 — Spatial room prototype
+
+Added `scenes/spatial_room.tscn` and `scripts/spatial_room.gd`. This isolated Node2D scene is a first playable spatial slice over one authoritative PortTopologyGraph: source → cable end A → cable internal link → cable end B → receiver, with a separate panel as a different target. Drag an attached port to reattach it atomically; Escape cancels; Space strikes the source. The visible edges and vibration adapter are both derived from the same projection/revision. Physical values and positions are explicit illustrative fixtures, not measured physics. The original main scene remains unchanged.
+
+Added scene-level regression assertions for initial graph, shared revisions, rendered edge projection, reattachment to the panel, resulting panel observation, and full-port rejection atomicity. [Session 73 devlog](../../devlog/2026-12-22-session-73.md). Run #185 was queued for code/test commit 4732d3d; no passing result is claimed until its decoded log is inspected.
