@@ -137,3 +137,10 @@ The current Godot policy recommends newest stable Godot 4 and lists 4.8 supporte
 ## Session 72 — Research direction (2026-12-22)
 
 The research target is player agency and transfer through player-authored changes to a causal substrate, not AI output. Adjacent work now reviewed includes ICLR 2026 mechanic-learning testbed Multiverse Mechanica and IEEE CoG 2024 player-driven emergent narrative. Neither is treated as proof of novelty. The current main scene remains Control-based and the port graph/controller are not yet connected to playable spatial interaction. See [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md) and [Session 72](devlog/2026-12-22-session-72.md).
+
+
+## Session 73 — First spatial causal-topology slice (2026-12-22)
+
+Added an isolated `spatial_room.tscn` and Node2D controller. The room initializes one `PortTopologyGraph` with a source, two-ended cable, receiver and separate panel; attached endpoints can be dragged/re-attached, Escape cancels, and Space triggers a vibration observation. Cable drawing and `PortVibrationAdapter` input derive from the same topology projection and revision. Explicit physical records are fixture assumptions. Added regression assertions for initial topology, revision agreement, endpoint movement, panel observation and atomic rejection at a full port. This is not yet the default scene and has no human playtest evidence. See [Session 73 devlog](devlog/2026-12-22-session-73.md).
+
+Code/test commit [4732d3d](https://github.com/airanpaku-commits/main/commit/4732d3d1951532475c0e31f99c718be38c25f29c). Matching Actions Run #185 was queued at recording time; no result or count is claimed. Run #181 (362/0) tests an earlier SHA and does not verify this implementation.
