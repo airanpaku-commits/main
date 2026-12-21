@@ -97,7 +97,12 @@ func list_traces() -> Dictionary:
 	filenames.sort()
 	var traces: Array[Dictionary] = []
 	var invalid: Array[Dictionary] = []
+	var candidates: Array[Dictionary] = []
 	var total_candidate_bytes := 0
+
+	# Preflight every eligible file size before reading or parsing any candidate.
+	# This makes the aggregate budget an actual I/O budget, not merely a late
+	# rejection after up to MAX_TRACE_TOTAL_BYTES have already been parsed.
 	for raw_name in filenames:
 		if not raw_name is String:
 			continue
@@ -118,6 +123,11 @@ func list_traces() -> Dictionary:
 		if total_candidate_bytes + size > MAX_TRACE_TOTAL_BYTES:
 			return {"ok": false, "error": "trace directory exceeds aggregate scan byte limit", "limit_bytes": MAX_TRACE_TOTAL_BYTES, "observed_bytes": total_candidate_bytes + size}
 		total_candidate_bytes += size
+		candidates.append({"filename": filename, "session_id": session_id})
+
+	for candidate in candidates:
+		var filename: String = candidate["filename"]
+		var session_id: String = candidate["session_id"]
 		var loaded: Dictionary = load_trace(session_id)
 		if not loaded.get("ok", false):
 			invalid.append({"filename": filename, "reason": str(loaded.get("error", "trace validation failed"))})
