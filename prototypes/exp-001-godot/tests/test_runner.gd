@@ -817,12 +817,12 @@ func _test_session_event_recorder_integrity() -> void:
 	var exported_events: Array = recorder.get_events()
 	exported_events[1]["payload"]["intent"] = "tampered"
 	_check(recorder.get_events()[1]["payload"]["intent"] == "strike", "event retrieval returns a deep copy")
-	var unprompted_forecast: Dictionary = recorder.append_event("forecast_committed", 13, {"forecasts": {"weight": {"probability": 0.8}}})
+	var unprompted_forecast: Dictionary = recorder.append_event("forecast_committed", 13, {"forecasts": {"weight": {"kind": "probability", "probability": 0.8}}})
 	_check(not unprompted_forecast.get("valid", true), "forecast is rejected during unprompted exploration")
 
 	var trial = SessionEventRecorder.new("forecast-session", "forecast_trial")
 	_check(trial.append_event("session_started", 0, start_payload).get("valid", false), "forecast trial session starts")
-	var forecast: Dictionary = trial.append_event("forecast_committed", 5, {"forecasts": {"weight": {"probability": 0.8}, "panel": {"probability": 0.2}}})
+	var forecast: Dictionary = trial.append_event("forecast_committed", 5, {"forecasts": {"weight": {"kind": "probability", "probability": 0.8}, "panel": {"kind": "probability", "probability": 0.2}}})
 	_check(forecast.get("valid", false) and forecast.get("event", {}).get("sequence") == 1, "forecast is committed before outcome")
 	var wrong_targets: Dictionary = trial.append_event("outcome_revealed", 6, {"forecast_sequence": 1, "outcomes": {"weight": "detected"}})
 	_check(not wrong_targets.get("valid", true), "outcome with mismatched targets is rejected atomically")
@@ -830,6 +830,22 @@ func _test_session_event_recorder_integrity() -> void:
 	_check(outcome.get("valid", false), "outcome references an earlier matching forecast")
 	var duplicate_outcome: Dictionary = trial.append_event("outcome_revealed", 7, {"forecast_sequence": 1, "outcomes": {"weight": "detected", "panel": "absent"}})
 	_check(not duplicate_outcome.get("valid", true), "forecast outcome cannot be revealed twice")
+
+	var categorical = SessionEventRecorder.new("categorical-session", "forecast_trial")
+	_check(categorical.append_event("session_started", 0, start_payload).get("valid", false), "categorical forecast session starts")
+	var categorical_forecast: Dictionary = categorical.append_event("forecast_committed", 1, {"forecasts": {"weight": {"kind": "categorical", "category": "strong", "confidence": 4}, "panel": {"kind": "categorical", "category": "none"}}})
+	_check(categorical_forecast.get("valid", false), "categorical forecast stores category and optional ordinal confidence")
+	var invalid_confidence: Dictionary = categorical.append_event("forecast_committed", 2, {"forecasts": {"weight": {"kind": "categorical", "category": "strong", "confidence": 6}}})
+	_check(not invalid_confidence.get("valid", true) and categorical.get_events().size() == 2, "out-of-range confidence is rejected atomically")
+	var missing_kind: Dictionary = categorical.append_event("forecast_committed", 2, {"forecasts": {"weight": {"category": "strong"}}})
+	_check(not missing_kind.get("valid", true), "forecast without kind is rejected rather than guessed")
+	var legacy_events := [{"schema_version": 1, "session_id": "legacy-session", "sequence": 0, "elapsed_ms": 0, "phase": "forecast_trial", "event_type": "session_started", "payload": start_payload}, {"schema_version": 1, "session_id": "legacy-session", "sequence": 1, "elapsed_ms": 1, "phase": "forecast_trial", "event_type": "forecast_committed", "payload": {"forecasts": {"weight": {"probability": 0.75}}}}]
+	var legacy_json := JSON.stringify({"schema_version": 1, "session_id": "legacy-session", "phase": "forecast_trial", "events": legacy_events})
+	var legacy_recorder = SessionEventRecorder.new("legacy-session", "forecast_trial")
+	var legacy_loaded: Dictionary = legacy_recorder.load_json(legacy_json)
+	var migrated_forecast: Dictionary = legacy_recorder.get_events()[1]["payload"]["forecasts"]["weight"] if legacy_loaded.get("valid", false) else {}
+	_check(legacy_loaded.get("valid", false) and migrated_forecast == {"kind": "probability", "probability": 0.75}, "schema v1 traces migrate to explicit v2 probability forecasts")
+	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 2, "legacy trace re-exports using current schema version")
 
 	var json_text: String = trial.to_json()
 	var restored = SessionEventRecorder.new("forecast-session", "forecast_trial")
