@@ -269,8 +269,9 @@ func _on_strike() -> void:
 		lines.append("%s：%s" % [label, visible_result])
 
 	var comparison_lines: Array[String] = []
-	for item in comparison["items"]:
-		comparison_lines.append("%s：予測 %s / 実際 %s / %s" % [str(NODE_LABELS.get(item["node_id"], item["node_id"])), item["predicted"], item["actual"], "一致" if item["correct"] else "不一致"])
+	if active_phase == "forecast_trial":
+		for item in comparison["items"]:
+			comparison_lines.append("%s：予測 %s / 実際 %s / %s" % [str(NODE_LABELS.get(item["node_id"], item["node_id"])), item["predicted"], item["actual"], "一致" if item["correct"] else "不一致"])
 	if active_phase == "forecast_trial":
 		vibration_output.text = "[b]観測結果（周波数 %.1f Hz）[/b]\n%s\n[b]予測一致：%d / %d[/b]\n%s" % [strike_frequency.value, "\n".join(lines), int(comparison["correct"]), int(comparison["total"]), "\n".join(comparison_lines)]
 	else:
