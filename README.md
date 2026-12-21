@@ -505,3 +505,10 @@ The event recorder now writes schema v2 forecasts with an explicit kind. Probabi
 ### Session 55 CI verification
 
 Run #140 initially failed at 271 passed / 10 failed because the JSON-parsed schema version was compared without numeric normalization; trace-store failures were downstream. The loader now normalizes the version before checking support. [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909) verifies the fix commit: Godot 4.4.1, all workflow steps successful, **289 passed / 0 failed**. This verifies recorder schema and migration tests, not participant-facing prediction or transfer.
+
+
+## Session 56 — Forecast capture integration gate (2026-12-21)
+
+The player-facing vibration task already requires categorical forecasts for cable, weight and isolated panel, but those predictions remain only in scene-local memory. SessionEventRecorder schema v2 now supports categorical forecasts without inventing probabilities, and SessionRecordingSession provides an explicit recording-consent gate. The next step is a narrow scene integration: opt-in recording, forecast-before-outcome ordering, exact target coverage, no inferred confidence, and separate persistence consent. This is measurement infrastructure, not evidence of player understanding, transfer or enjoyment. See [Session 56 devlog](devlog/2026-12-21-session-56.md).
+
+[Run #143](https://github.com/airanpaku-commits/main/actions/runs/50721250700) completed successfully: Godot 4.4.1, **289 passed / 0 failed** in the decoded job log. It predates the latest documentation HEAD; do not claim the current HEAD is covered by that run.
