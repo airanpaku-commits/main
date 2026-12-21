@@ -474,3 +474,12 @@ Focused fix: annotate the drawing label as String and convert the dictionary loo
 Run #187 (ID 50924993411) verifies fix commit 02583754ea7b0615ae1bd3c7c88c4506fc8cd841. Job test ID 157202802266 completed success; all eight listed steps succeeded. Decoded log reports Godot 4.4.1 and 371 passed / 0 failed. The earlier parse error is resolved. Run #187 includes the spatial room integration assertions present in commit 4732d3d, but it predates the subsequent observation-text UI/test change.
 
 A further usability audit found a critical gap: Space computed observations and changed only an internal array; the player could not see the resulting qualitative responses. Added visible observation text in the room and a regression assertion that the panel response is displayed. Changes are in script commit 5ed35e9 and test commit 0418c54. No matching Actions run was returned for 0418c54 at the time of this update; this follow-up remains unverified. Do not transfer Run #187's 371/0 result to the newer test commit.
+
+
+## Final verified CI result for Session 73
+
+[Run #190](https://github.com/airanpaku-commits/main/actions/runs/50925128194) verifies test commit 0418c54714abb2b93d9e4f4b63af5c7d8e031ad7, including the visible observation output and its regression assertion. Job test ID 157203261640 completed success. All eight listed steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Decoded Godot 4.4.1 log reports **372 passed / 0 failed** and contains no script parse/runtime errors. This is the latest matching test run directly inspected; later documentation-only commits are not covered, and no repository-wide Actions enumeration is exposed by the connector.
+
+The first implementation run #185 failed on the strict-typing parse error and was corrected in 0258375; #187 verified that correction at 371/0. A further inspection found observations were computed but not displayed; the visible observation UI and assertion were added before #190. The earlier #185 printed 362/0 count is explicitly not accepted as a successful result because script errors caused the job to fail.
+
+The latest documentation commits follow the tested SHA and have no matching CI result claimed. No default-scene replacement or human pilot occurred.
