@@ -379,3 +379,10 @@ The vibration panel now opens in an observation-first phase. Forecast selectors 
 ### Session 62 CI verification
 
 Run #159 failed because the regression test called nonexistent `HBoxContainer.is_hidden()`; the decoded log contains a Godot SCRIPT ERROR. The test was corrected to use `visible`. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) confirms Godot 4.4.1, **312 passed / 0 failed**, and successful import, smoke test and domain test steps for code/test commit `40e6ed2`. This is not a human playtest.
+
+
+## Session 63 — Affordance audit and next gate (2026-12-21)
+
+The latest repository-wide Actions run is [#162](https://github.com/airanpaku-commits/main/actions/runs/50780926304), created 2026-12-21T10:31:01Z for `daa9fc3`. The single `test` job and all steps succeeded; decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. Current HEAD `06c0290` is a later README-only commit and is not directly covered.
+
+A fresh read of `main.gd`, `topology_graph.gd`, `vibration_model.gd`, and `vibration_experiment.gd` confirms the player-facing affordance is still one strike source, frequency adjustment, and one cable/weight toggle. The graph enforces exact port-type equality and a maximum of two connections per node. The vibration model is a strongest-path signal heuristic with a simple detuning/damping response, not a time-domain or calibrated mechanical solver. Therefore a goal-selection UI at this point would add an abstract target to a mostly fixed affordance set. The next implementation gate is the documented minimal 2D room and generic cable-end interaction; keep the graph API authoritative and avoid target-name or goal-name special cases. No runtime changes or local tests were performed in Session 63.

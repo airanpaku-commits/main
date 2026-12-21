@@ -762,3 +762,28 @@ The UI phase is not yet connected to `SessionRecordingSession`; there is no part
 ### Session 62 implementation and CI
 
 The phase UI is now unprompted-first. Run #159 exposed a test-only API misuse (`HBoxContainer.is_hidden()`); the log showed a Godot SCRIPT ERROR and the job failed despite 298/0 assertions. The test now checks `visible`. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies `40e6ed2` with Godot 4.4.1 and **312 passed / 0 failed**; all job steps succeeded. This does not validate the later documentation commits, recorder integration, Holdout UI, or any human-experience claim.
+
+
+## Session 63 — Model semantics and goal-authoring gate (2026-12-21)
+
+### Question
+Does the current vibration substrate support adding a player-authored goal now, or would that merely add a goal selector over a largely fixed demonstration?
+
+### Verified implementation facts
+- `main.gd` offers one fixed source (metal), a frequency SpinBox, one cable/weight connect-disconnect toggle, and reset. The isolated panel has no player-facing connection operation.
+- `TopologyGraph` uses exact string equality for port compatibility and `MAX_CONNECTIONS_PER_NODE = 2`; the live scene has four authored nodes.
+- `VibrationModel.propagate()` traverses an undirected graph and retains the strongest amplitude found per node. Its per-node response is a deterministic function of natural-frequency detuning and damping. There is no time-domain integration, phase, wave interference, or calibrated material data.
+- The live scene supplies mass=1 and stiffness=100 for every node; damping is 0.1 except the weight at 0.3. These are authored fixture parameters, not measured material properties.
+- `VibrationExperiment` maps amplitudes to none/low/medium/strong categories using fixed detection and relative thresholds.
+
+### Hypothesis and alternatives
+A player-authored target is only meaningful if the player has enough causal affordances to pursue it through more than one world configuration. Adding a goal picker now was considered but deferred: it risks turning the current single-toggle fixture into a target-specific scoring exercise. Expanding the model into a realistic solver was also deferred because it would introduce substantial physical-model complexity before validating the interaction premise. Selected next gate: create the smallest 2D spatial presentation of the existing components and implement a thin, generic cable-end attachment/detachment controller over the existing graph API.
+
+### Decision rationale
+The existing [diegetic topology interaction design](diegetic-topology-interaction.md) already specifies the 2D slice, generic contact compatibility, stable edge identity, invalid-attempt atomicity, and cue-only versus explicit-instruction pilot. Session 63 reaffirms that sequence. The goal contract should be added only after the player can construct materially different topologies without node/edge menus. This advances the experience goal more directly than adding AI or another abstract goal schema.
+
+### CI evidence
+The repository-wide workflow-runs endpoint returned 162 runs. [Run #162](https://github.com/airanpaku-commits/main/actions/runs/50780926304) is newest (created 2026-12-21T10:31:01Z), for `daa9fc3`. Its `test` job and all steps succeeded. Decoded log: Godot 4.4.1, **312 passed / 0 failed**. Current HEAD `06c0290` is a subsequent README-only commit and is not the tested SHA. The log includes an expected JSON parser diagnostic from malformed-record test data; final test summary and job conclusion are successful.
+
+### Limitations and next step
+No runtime changes or local test execution occurred in this session. The model remains a deterministic strongest-path heuristic, not calibrated physical dynamics; no player study has tested spatial affordance legibility, causal understanding, transfer, agency, or enjoyment. Next: implement the minimal 2D room and generic cable-end interaction, test connect/disconnect identity and atomic invalid attempts, then run CI. Do not add a goal picker until the new interaction permits genuinely different topologies.

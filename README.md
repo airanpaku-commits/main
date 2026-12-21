@@ -40,3 +40,12 @@ The vibration panel now starts with forecast controls hidden. Players can strike
 ### Session 62 verification
 
 The first scene-level UI regression run (#159) failed on an invalid test API call (`HBoxContainer.is_hidden()`); the decoded log confirmed a Godot SCRIPT ERROR. The test was corrected to use the `visible` property. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies code/test commit `40e6ed2`: Godot 4.4.1, **312 passed / 0 failed**, all workflow steps successful. The result covers the unprompted-first UI and forecast transition assertions, not human discovery or transfer.
+
+
+## Session 63 — Revalidating the playable affordance boundary (2026-12-21)
+
+Repository-wide Actions enumeration is now available through the GitHub REST workflow-runs endpoint. It returns 162 runs; the newest is [Run #162](https://github.com/airanpaku-commits/main/actions/runs/50780926304), created 2026-12-21T10:31:01Z for documentation commit `daa9fc3`. Its sole `test` job and every step succeeded; the decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. The current HEAD `06c0290` is a later README-only commit (parent `daa9fc3`), so current HEAD is not the tested SHA. Repository-wide latest-run status is now verified; no later run exists in the returned first page because the API reports 162 total and #162 is newest.
+
+A source-level affordance audit found that the live vibration scene still exposes one strike source, a frequency control, and one cable/weight toggle. `TopologyGraph` accepts only exact-equal port types and caps each node at two connections. `VibrationModel` computes a deterministic strongest-path amplitude using a heuristic frequency response; it does not model phase, time-domain wave propagation, interference, or calibrated material behavior. Therefore a player-authored goal picker now would mostly score a fixed toy configuration, not demonstrate open-ended goal creation. The next gate remains the already documented minimal 2D spatial slice and generic cable-end interaction, with current instrumentation retained only as needed. A goal contract should follow only after players can create materially different topologies and those counterfactuals are legible.
+
+Comment watch: all-state issue and PR searches returned zero; repository metadata confirms Discussions disabled. No external comment/review IDs observed; no replies or reactions. See [Session 63 devlog](devlog/2026-12-21-session-63.md).
