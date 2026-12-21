@@ -438,3 +438,8 @@ PortTopologyGraph.reattach_attachment validates a replacement endpoint while exc
 ### Session 67 reattachment edge cases and CI
 
 Same-target reattachment now returns valid/unchanged without mutating revision. The tests also verify wrong held-end identity and full destination-port capacity are rejected atomically. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies test commit b4211ac771367b1d20ea0240792832daaf261267; all workflow steps succeeded and the decoded Godot 4.4.1 log confirms **348 passed / 0 failed**. This remains graph/controller coverage, not spatial interaction or human experience evidence.
+
+
+### Session 69 — Port-level spatial integration requirement
+
+The current main.gd still uses the legacy component-level TopologyGraph and four component-keyed physical records. Do not replace only its edge array with PortTopologyGraph.topology_projection(): the projection has one vertex per port (including two separate cable ends), and PortVibrationAdapter requires an explicit physical record for every projected vertex. The next implementation should be a separate spatial-room scene with one authoritative PortTopologyGraph; draw attachments and build vibration input from the same projection/revision. Author explicit per-port fixture parameters rather than silently copying one component record to multiple ports. Session 69 changed documentation only; no scene or runtime interaction is implemented yet. See [Session 69 devlog](../../devlog/2026-12-22-session-69.md).
