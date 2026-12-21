@@ -500,3 +500,8 @@ Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfull
 ## Session 55 — Typed forecasts without invented probabilities (2026-12-21)
 
 The event recorder now writes schema v2 forecasts with an explicit kind. Probability forecasts remain numeric; categorical forecasts store none/weak/medium/strong and optional self-reported ordinal confidence (1–5). Schema-v1 traces remain loadable and migrate probability records into the explicit v2 form. This is measurement integrity, not evidence of player understanding or calibrated confidence. See [Session 55 devlog](devlog/2026-12-21-session-55.md).
+
+
+### Session 55 CI verification
+
+Run #140 initially failed at 271 passed / 10 failed because the JSON-parsed schema version was compared without numeric normalization; trace-store failures were downstream. The loader now normalizes the version before checking support. [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909) verifies the fix commit: Godot 4.4.1, all workflow steps successful, **289 passed / 0 failed**. This verifies recorder schema and migration tests, not participant-facing prediction or transfer.
