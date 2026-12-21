@@ -868,3 +868,26 @@ The connector returned no run for the documentation HEAD `b5b61cf878f07bb3019026
 
 ### Limitations and next step
 No runtime changes or local tests were made in Session 66. The controller is not wired to a spatial scene; no player study exists; compatibility classes, port capacities, coupling and vibration parameters remain authored; the vibration model remains a strongest-path heuristic rather than calibrated mechanical dynamics. Next: specify and test atomic reattachment/move semantics, then implement a minimal 2D room whose port graph feeds the same vibration adapter used for observations.
+
+
+## Session 67 — Atomic endpoint reattachment
+
+### Question and hypothesis
+Can an already-connected cable end be moved without exposing a detach/attach intermediate state or losing the old connection on cancellation/rejection? A graph-owned replacement operation should provide a single mutation boundary.
+
+### Decision
+Add PortTopologyGraph.reattach_attachment(connection_id, held_component_id, held_port_id, target_component_id, target_port_id). The selected attachment is excluded from target-capacity and duplicate checks; the held endpoint must be one of its exact endpoints. On success, only the opposite endpoint changes, the original connection ID/coupling remain, the old attachment is returned for traceability, and revision advances once. On rejection, no graph field changes. The controller exposes reattach_on and clears only transient hold state after the attempt.
+
+### Alternatives
+- Detach then attach: rejected because it creates an observable intermediate topology and can lose the original connection.
+- Allocate a new connection ID: rejected for a continuous physical connection being moved; stable identity better represents continuity.
+- Stage a separate transaction object: deferred; the single synchronous graph mutation is sufficient for this model and avoids unnecessary transaction machinery.
+
+### Evidence and limits
+The test runner now asserts incompatible reattachment leaves the full snapshot unchanged, then a valid reattachment preserves connection identity, increments revision exactly once, reports the prior endpoint, and preserves cable internal continuity and another attachment. The change has been committed, but the GitHub Actions lookup for code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046 returned no workflow run and its combined status was empty. No local Godot runtime is available through this connector, so no passing test claim is made. Prior verified baseline: Run #167, Godot 4.4.1, 332 passed / 0 failed, commit d82e9da; it does not include Session 67.
+
+### Remaining risks
+The method is generic but currently models one held endpoint and one replacement target; no multi-edge cable transaction, concurrent mutation, pointer capture, drag threshold, spatial hit-testing, or visual rollback exists. A no-op reattachment to the same current target currently counts as a successful revision-changing mutation and should be considered for explicit idempotent semantics before UI integration. Numeric coupling validation and finite-value validation are not expanded in this change.
+
+### Next step
+Add direct graph-level tests for reversed attachment orientation, target capacity exhaustion, duplicate target attachment, unknown connection/held endpoint, and no-op semantics. Then build the minimal 2D room and route its visual connection state and vibration adapter from the same PortTopologyGraph snapshot. Do not claim player experience improvement before a human pilot.
