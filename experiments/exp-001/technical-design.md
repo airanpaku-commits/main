@@ -698,3 +698,7 @@ list_traces() now performs a metadata-only preflight over eligible direct-child 
 This closes a gap in the meaning of the 16 MiB budget: previously it limited the amount eventually accepted, but did not prevent the scan from reading/parsing up to the budget before rejection. It still does not prevent a file-size TOCTOU race or guarantee bounded allocation if a file grows after preflight; load_trace() retains its post-read size check, which occurs after allocation.
 
 CI at the time of the change: Runs #130 and #131 were still in progress, with unreadable/truncated logs after the aggregate fixture produced a huge JSON parse diagnostic. No test count or success is claimed for those runs. Commits 98df3da (preflight) and 89bde2c (regression assertion) trigger a fresh workflow; see Session 54 devlog.
+
+
+### Session 54 CI evidence
+Run #133 verifies commit 89bde2c, including the zero-read aggregate-overflow assertion: Godot 4.4.1, 283 passed / 0 failed, job and all steps successful. Run #132 verifies the preflight code commit 98df3da at 282 passed / 0 failed, before the additional assertion. Runs #130/#131 remained in progress with no terminal summary; no result is inferred. Run #134 for the README update was in progress at this note. See Session 54 devlog.
