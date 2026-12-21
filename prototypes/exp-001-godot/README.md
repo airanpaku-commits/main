@@ -443,3 +443,8 @@ Same-target reattachment now returns valid/unchanged without mutating revision. 
 ### Session 69 — Port-level spatial integration requirement
 
 The current main.gd still uses the legacy component-level TopologyGraph and four component-keyed physical records. Do not replace only its edge array with PortTopologyGraph.topology_projection(): the projection has one vertex per port (including two separate cable ends), and PortVibrationAdapter requires an explicit physical record for every projected vertex. The next implementation should be a separate spatial-room scene with one authoritative PortTopologyGraph; draw attachments and build vibration input from the same projection/revision. Author explicit per-port fixture parameters rather than silently copying one component record to multiple ports. Session 69 changed documentation only; no scene or runtime interaction is implemented yet. See [Session 69 devlog](../../devlog/2026-12-22-session-69.md).
+
+
+## Session 70 — Verification update
+
+Run #180 completed successfully for commit `ae0826658a5a64db05b7f2cb86081f6ec2ab4bf2`. The `test` job and all eight steps succeeded; decoded Godot 4.4.1 log confirms **362 passed / 0 failed**. This is documentation-commit coverage, not spatial-scene coverage, and it does not cover later HEAD `a1bf179`. No runtime changes occurred in Session 70. The playable main scene remains Control-based and uses legacy `TopologyGraph`; the port controller and adapter are not wired into it. See `devlog/2026-12-22-session-70.md`.
