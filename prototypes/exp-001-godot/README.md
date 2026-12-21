@@ -360,3 +360,8 @@ The live panel collects categorical forecasts but does not yet use SessionEventR
 ## Session 57 — Recorder integration gate recheck (2026-12-21)
 
 Run #144 verifies the code/test tree at `0b6675a`: Godot 4.4.1, **289 passed / 0 failed**, confirmed in the decoded job log. It includes schema-v2 categorical forecast validation and the recording-consent lifecycle tests. The later documentation HEAD is not covered by that run. The live panel still does not expose recording consent/status and still retains forecasts only in scene-local memory. No runtime integration was added in Session 57. Next: add an explicit opt-in control and tested event adapter; do not save automatically. See [Session 57](../../devlog/2026-12-21-session-57.md) and [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988).
+
+
+## Session 59 — Phase protocol review (2026-12-21)
+
+The recorder cannot yet represent the intended unprompted-exploration → forecast-trial sequence: phase is fixed at recorder creation and forecast events are invalid in the initial phase. The current UI also displays forecast controls immediately, so attaching the recorder as-is would mislabel prompted behavior as spontaneous discovery. Next: add an explicit forward-only phase transition and hide forecast controls until the player deliberately enters the forecast trial. No runtime changes were made in Session 59. See [phase-transition design](../../experiments/exp-001/phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
