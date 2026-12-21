@@ -26,3 +26,7 @@ The latest Actions run found was [Run #145](https://github.com/airanpaku-commits
 - No AI API, paid service, external cost, issue, PR, discussion or public post used.
 
 **Next step:** implement and test the schema-v3 phase transition/replay contract in isolation; keep the player UI and recorder hookup deferred until an actual unprompted exploration mode exists.
+
+## Latest research checkpoint — Session 61
+
+Recorder schema v3 now supports append-only forward phase transitions, preserving historical phase labels and validating mixed-phase replay. Schema v1/v2 remain loadable; v1/v2 records normalize to v3 on export. Phase transitions are consent-gated, and forecast outcomes cannot cross phase boundaries. The current UI still exposes forecast controls at first contact, so the intended unprompted exploration phase is not yet realized. See `experiments/exp-001/phase-transition-design.md` and `devlog/2026-12-21-session-61.md`. CI results for this code change are pending decoded job-log verification.
