@@ -355,3 +355,8 @@ Run #140 exposed a schema-version normalization defect (271 passed / 10 failed, 
 ## Session 56 — Forecast capture integration gate (2026-12-21)
 
 The live panel collects categorical forecasts but does not yet use SessionEventRecorder. Schema v2 and the consent coordinator are available; the next implementation must connect them without converting categories to probabilities or assuming confidence. Recording must be off by default, forecast events must precede the strike outcome, and save/export/delete remain separate explicit actions. The integration contract and test plan are in [Session 56 devlog](../../devlog/2026-12-21-session-56.md). No runtime integration or human evaluation is claimed yet.
+
+
+## Session 57 — Recorder integration gate recheck (2026-12-21)
+
+Run #144 verifies the code/test tree at `0b6675a`: Godot 4.4.1, **289 passed / 0 failed**, confirmed in the decoded job log. It includes schema-v2 categorical forecast validation and the recording-consent lifecycle tests. The later documentation HEAD is not covered by that run. The live panel still does not expose recording consent/status and still retains forecasts only in scene-local memory. No runtime integration was added in Session 57. Next: add an explicit opt-in control and tested event adapter; do not save automatically. See [Session 57](../../devlog/2026-12-21-session-57.md) and [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988).
