@@ -73,3 +73,14 @@ CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed
 ### Session 65 verified CI update
 
 [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648) verifies controller/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded; decoded Godot 4.4.1 log confirms **332 passed / 0 failed**, including the new cable interaction controller tests. The later documentation-only commits are not covered by this run. See `devlog/2026-12-21-session-65.md` for exact step results and limitations.
+
+
+## Session 66 — Spatial integration gate (2026-12-22)
+
+Re-inspection confirms that the Session 65 controller is not yet part of the playable scene. `main.tscn` is still a Control root and `main.gd` still constructs the older `TopologyGraph` with an authored metal→cable→weight setup and a single toggle. The new `CableInteractionController` instead depends on `PortTopologyGraph`; no bridge currently connects that controller to the live vibration experiment. Do not describe the prototype as having diegetic cable manipulation.
+
+The highest-value next step is now a minimal spatial slice that uses one authoritative `PortTopologyGraph` for both rendered cable endpoints and the vibration projection. Preserve the current prediction/observation controls as instrumentation, not as the primary interaction. Before wiring drag input, specify how an already-attached cable end is picked up, moved, cancelled, and released without losing the old connection on a failed attempt. The present controller exposes exact-ID detach but no atomic attachment-move operation; the graph currently exposes attach and detach separately. A naive detach-then-attach would create an intermediate state and can lose a valid connection if the new target is rejected.
+
+Run #167 verifies code/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded and the decoded Godot 4.4.1 log reports **332 passed / 0 failed**, including controller assertions. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648). It does not cover the later documentation HEAD. The connector can retrieve runs for a specified commit but did not provide a repository-wide Actions listing in this session; therefore #167 is the latest directly inspected matching code/test run, not a proven latest repository-wide run.
+
+No runtime changes or local test execution occurred in Session 66. No human evidence of legibility, causal understanding, transfer, agency or enjoyment exists. See [Session 66 devlog](devlog/2026-12-22-session-66.md).
