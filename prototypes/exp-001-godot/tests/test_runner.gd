@@ -21,6 +21,7 @@ class MemoryTraceFileSystem extends RefCounted:
 	var files: Dictionary = {}
 	var fail_write := false
 	var fail_read := false
+	var read_count := 0
 	var fail_read_path := ""
 	var fail_list := false
 	var fail_rename_source_suffix := ""
@@ -33,6 +34,7 @@ class MemoryTraceFileSystem extends RefCounted:
 		files[path] = content
 		return true
 	func read_text(path: String) -> Dictionary:
+		read_count += 1
 		if fail_read or path == fail_read_path or not files.has(path):
 			return {"ok": false, "text": ""}
 		return {"ok": true, "text": files[path]}
@@ -942,12 +944,14 @@ func _test_session_trace_store_aggregate_scan_budget() -> void:
 	var store := SessionTraceStore.new(fs)
 	for index in range(17):
 		var session_id := "budget-%02d" % index
-		fs.files["user://session_traces/" + session_id + ".json"] = "x".repeat(SessionTraceStore.MAX_TRACE_BYTES)
+		fs.files["user://session_traces/" + session_id + ".json"] = JSON.stringify("x".repeat(SessionTraceStore.MAX_TRACE_BYTES - 2))
+	var reads_before := fs.read_count
 	var result: Dictionary = store.list_traces()
 	_check(not result.get("ok", true), "trace discovery rejects aggregate candidate bytes above its budget")
 	_check(result.get("limit_bytes", 0) == SessionTraceStore.MAX_TRACE_TOTAL_BYTES, "aggregate trace scan reports its byte ceiling")
 	_check(result.get("observed_bytes", 0) > SessionTraceStore.MAX_TRACE_TOTAL_BYTES, "aggregate trace scan reports the first over-budget total")
 	_check(not result.has("traces"), "aggregate overflow does not return a misleading partial overview")
+	_check(fs.read_count == reads_before, "aggregate overflow is rejected before any candidate file is read")
 
 
 func _test_session_recording_consent_gate() -> void:
