@@ -30,3 +30,8 @@ The latest Actions run found was [Run #145](https://github.com/airanpaku-commits
 ## Latest research checkpoint — Session 61
 
 Recorder schema v3 now supports append-only forward phase transitions, preserving historical phase labels and validating mixed-phase replay. Schema v1/v2 remain loadable; v1/v2 records normalize to v3 on export. Phase transitions are consent-gated, and forecast outcomes cannot cross phase boundaries. The current UI still exposes forecast controls at first contact, so the intended unprompted exploration phase is not yet realized. See `experiments/exp-001/phase-transition-design.md` and `devlog/2026-12-21-session-61.md`. Run #154 verifies code/test commit `cf3b5d3` on Godot 4.4.1 with 304 passed / 0 failed; it does not cover later documentation commits or the pending UI phase split. See `devlog/2026-12-21-session-61.md`.
+
+
+## Latest research checkpoint — Session 62
+
+The vibration panel now starts with forecast controls hidden. Players can strike and inspect observations during `unprompted_exploration`; only an explicit phase-boundary action reveals forecasts and enables comparison in `forecast_trial`. The main-scene regression test covers this sequence. The UI phase is not yet connected to the consented recorder, Holdout Transfer is not implemented, and the world remains a constrained authored fixture. No human-experience claim is made. See [Session 62 devlog](devlog/2026-12-21-session-62.md). CI for the UI/test commits was pending at the time of recording; inspect decoded Actions logs before claiming success.
