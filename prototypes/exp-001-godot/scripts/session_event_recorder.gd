@@ -1,8 +1,9 @@
 class_name SessionEventRecorder
 extends RefCounted
 
-const SCHEMA_VERSION := 2
+const SCHEMA_VERSION := 3
 const LEGACY_SCHEMA_VERSION := 1
+const PREVIOUS_SCHEMA_VERSION := 2
 const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint"],
@@ -12,7 +13,8 @@ const EVENT_PAYLOAD_KEYS := {
 	"hypothesis_authored": ["text"],
 	"goal_authored": ["text", "object_ids"],
 	"forecast_committed": ["forecasts"],
-	"outcome_revealed": ["forecast_sequence", "outcomes"]
+	"outcome_revealed": ["forecast_sequence", "outcomes"],
+	"phase_changed": ["from_phase", "to_phase"]
 }
 
 var session_id: String
@@ -26,6 +28,17 @@ var _revealed_forecasts: Dictionary = {}
 func _init(p_session_id: String, p_phase: String = "unprompted_exploration") -> void:
 	session_id = p_session_id
 	phase = p_phase
+
+func next_phase(current_phase: String) -> String:
+	match current_phase:
+		"unprompted_exploration":
+			return "forecast_trial"
+		"forecast_trial":
+			return "holdout_transfer"
+	return ""
+
+func transition_phase(to_phase: String, elapsed_ms: int) -> Dictionary:
+	return append_event("phase_changed", elapsed_ms, {"from_phase": phase, "to_phase": to_phase})
 
 func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> Dictionary:
 	var errors: Array[String] = []
@@ -57,6 +70,8 @@ func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 	events.append(event)
 	_last_elapsed_ms = elapsed_ms
 	_commit_event_index(event)
+	if event_type == "phase_changed":
+		phase = str(payload["to_phase"])
 	return {"valid": true, "errors": [], "event": _deep_copy(event)}
 
 func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]:
@@ -66,6 +81,13 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 		if not allowed.has(str(key)):
 			errors.append("unknown payload field: " + str(key))
 	match event_type:
+		"phase_changed":
+			var from_phase := str(payload.get("from_phase", ""))
+			var to_phase := str(payload.get("to_phase", ""))
+			if from_phase != phase:
+				errors.append("from_phase must match the active phase")
+			if next_phase(phase) != to_phase:
+				errors.append("phase transition must advance exactly one phase")
 		"session_started":
 			for key in ["build", "initial_world_revision", "topology_fingerprint"]:
 				if not payload.has(key):
@@ -183,16 +205,26 @@ func load_json(json_text: String) -> Dictionary:
 	if not parsed is Dictionary:
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	var serialized_version := int(parsed.get("schema_version", -1))
-	if not [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
+	if not [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
-	if parsed.get("session_id") != session_id or parsed.get("phase") != phase or not parsed.get("events") is Array:
+	if parsed.get("session_id") != session_id or not parsed.get("events") is Array:
 		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
-	var candidate := SessionEventRecorder.new(session_id, phase)
-	for raw_event in parsed["events"]:
+	var serialized_events: Array = parsed["events"]
+	var initial_phase := str(parsed.get("phase", ""))
+	if serialized_version == SCHEMA_VERSION:
+		if serialized_events.is_empty() or not serialized_events[0] is Dictionary:
+			return {"valid": false, "errors": ["serialized session has no valid initial event"]}
+		initial_phase = str(serialized_events[0].get("phase", ""))
+	if not PHASES.has(initial_phase):
+		return {"valid": false, "errors": ["serialized initial phase is invalid"]}
+	var candidate := SessionEventRecorder.new(session_id, initial_phase)
+	for raw_event in serialized_events:
 		if not raw_event is Dictionary or raw_event.get("sequence") != candidate.events.size():
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
-		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id or raw_event.get("phase") != phase:
+		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
+		if str(raw_event.get("phase", "")) != candidate.phase:
+			return {"valid": false, "errors": ["serialized event phase does not match replay state"]}
 		if not raw_event.get("payload") is Dictionary:
 			return {"valid": false, "errors": ["serialized event payload is invalid"]}
 		var normalized_payload: Dictionary = _deep_copy(raw_event["payload"])
@@ -225,6 +257,8 @@ func load_json(json_text: String) -> Dictionary:
 	_resolved_attempts = candidate._resolved_attempts
 	_forecasts = candidate._forecasts
 	_revealed_forecasts = candidate._revealed_forecasts
+	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
+		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
 	return {"valid": true, "errors": []}
 
 static func _deep_copy(value):
