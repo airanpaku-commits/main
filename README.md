@@ -132,3 +132,8 @@ The repository-wide Actions API returned 181 runs. Newest is [Run #181](https://
 Session 71 re-inspected the actual scripts. The current Control-based `main.gd` still uses legacy component-level `TopologyGraph`; `CableInteractionController` uses `PortTopologyGraph`; `PortVibrationAdapter` requires explicit physical records for every projected port. Keep one authoritative port graph and derive rendering and vibration from the same projection/revision. No runtime code or local tests changed. See [Session 71 devlog](devlog/2026-12-22-session-71.md).
 
 The current Godot policy recommends newest stable Godot 4 and lists 4.8 supported. The displayed table omits 4.4, so do not infer a displayed EOL status for 4.4. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+
+## Session 72 — Research direction (2026-12-22)
+
+The research target is player agency and transfer through player-authored changes to a causal substrate, not AI output. Adjacent work now reviewed includes ICLR 2026 mechanic-learning testbed Multiverse Mechanica and IEEE CoG 2024 player-driven emergent narrative. Neither is treated as proof of novelty. The current main scene remains Control-based and the port graph/controller are not yet connected to playable spatial interaction. See [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md) and [Session 72](devlog/2026-12-22-session-72.md).
