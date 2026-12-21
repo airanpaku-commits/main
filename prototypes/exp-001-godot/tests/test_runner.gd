@@ -413,7 +413,36 @@ func _test_port_topology_owns_endpoint_identity_and_internal_transfer() -> void:
 	snapshot["components"]["cable"]["internal_links"].clear()
 	snapshot["attachments"].clear()
 	_check(graph.components["cable"]["internal_links"].size() == 1 and graph.attachments.size() == 2, "port graph snapshot deeply isolates internal links and attachments")
+
 	_check(not graph.detach_attachment("missing-connection").get("valid", true), "port graph rejects unknown connection identity")
+
+	var reverse_graph = PortTopologyGraph.new()
+	_check(reverse_graph.register_component("cable", cable).get("valid", false), "reverse-orientation fixture registers cable")
+	_check(reverse_graph.register_component("receiver_a", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "reverse-orientation fixture registers first receiver")
+	_check(reverse_graph.register_component("receiver_b", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "reverse-orientation fixture registers replacement receiver")
+	var reverse_attachment: Dictionary = reverse_graph.attach_ports("receiver_a", "contact", "cable", "end_b")
+	var reverse_controller := CableInteractionController.new(reverse_graph)
+	_check(reverse_attachment.get("valid", false), "reverse-orientation attachment is created")
+	_check(reverse_controller.begin_hold("cable", "end_b").get("valid", false), "controller holds B endpoint of reverse-oriented attachment")
+	var reverse_move: Dictionary = reverse_controller.reattach_on(str(reverse_attachment.get("attachment", {}).get("connection_id", "")), "receiver_b", "contact")
+	_check(reverse_move.get("valid", false), "reattachment succeeds when held endpoint is stored as B")
+	_check(str(reverse_move.get("attachment", {}).get("a_component", "")) == "receiver_b" and str(reverse_move.get("attachment", {}).get("b_component", "")) == "cable", "reverse-oriented reattachment replaces only stored A endpoint")
+	_check(reverse_graph.components["cable"]["internal_links"].size() == 1, "reverse-oriented reattachment preserves cable internal link")
+
+	var capacity_graph = PortTopologyGraph.new()
+	_check(capacity_graph.register_component("cable_a", {"ports": {"end": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "capacity fixture registers cable A")
+	_check(capacity_graph.register_component("cable_b", {"ports": {"end": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "capacity fixture registers cable B")
+	_check(capacity_graph.register_component("hub", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 2}}}).get("valid", false), "capacity fixture registers multi-capacity hub")
+	var first_hub_edge: Dictionary = capacity_graph.attach_ports("cable_a", "end", "hub", "contact")
+	var capacity_before_duplicate: Dictionary = capacity_graph.snapshot()
+	var duplicate_with_free_capacity: Dictionary = capacity_graph.attach_ports("hub", "contact", "cable_a", "end")
+	_check(not duplicate_with_free_capacity.get("valid", true) and capacity_graph.snapshot() == capacity_before_duplicate, "duplicate pair is rejected even when destination capacity remains")
+	var second_hub_edge: Dictionary = capacity_graph.attach_ports("cable_b", "end", "hub", "contact")
+	_check(first_hub_edge.get("valid", false) and second_hub_edge.get("valid", false), "multi-capacity hub accepts a distinct second cable")
+	var before_second_duplicate: Dictionary = capacity_graph.snapshot()
+	var second_duplicate: Dictionary = capacity_graph.attach_ports("hub", "contact", "cable_b", "end")
+	_check(not second_duplicate.get("valid", true) and capacity_graph.snapshot() == before_second_duplicate, "reverse duplicate remains rejected after multi-capacity port is partially occupied")
+
 
 func _test_port_vibration_adapter_preserves_component_transfer() -> void:
 	var graph = PortTopologyGraph.new()
