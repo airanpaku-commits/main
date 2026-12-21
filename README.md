@@ -68,3 +68,8 @@ Implemented `CableInteractionController` as a thin input adapter over `PortTopol
 Added deterministic tests for hold/cancel non-mutation, valid release and single revision increment, incompatible release atomicity, recovery after rejection, a second independent attachment, exact-ID detach, preservation of internal continuity and unrelated attachments, deterministic snapshots, and unknown-ID rejection. This is controller-level engineering progress only: no spatial scene, pointer/touch wiring, player study or evidence of intuitive discovery exists yet.
 
 CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed / 0 failed, but ran before test-runner commit `d82e9da`; it does not verify the new controller tests. No result for the test-runner commit was available when Session 65 was recorded. Do not claim the new tests passed until a matching workflow log confirms them. See [Session 65 devlog](../../devlog/2026-12-21-session-65.md) for exact changes, evidence and limitations.
+
+
+### Session 65 verified CI update
+
+[Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648) verifies controller/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded; decoded Godot 4.4.1 log confirms **332 passed / 0 failed**, including the new cable interaction controller tests. The later documentation-only commits are not covered by this run. See `devlog/2026-12-21-session-65.md` for exact step results and limitations.
