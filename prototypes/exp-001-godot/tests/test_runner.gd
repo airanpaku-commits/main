@@ -141,6 +141,7 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 		if str(item.get("node_id", "")) == panel_id and bool(item.get("detected", false)):
 			panel_detected = true
 	_check(observation.get("valid", false) and panel_detected, "vibration observation follows the player-created cable path to the panel")
+	_check(room.observation_text.contains("木製パネル"), "spatial room presents the observed panel response visibly")
 	var before_rejection: Dictionary = room.graph.snapshot()
 	var rejected: Dictionary = room.move_endpoint("cable", "end_b", "metal", "contact")
 	_check(not rejected.get("valid", true) and room.graph.snapshot() == before_rejection, "spatial room rejects a full target port without changing topology")
