@@ -428,3 +428,8 @@ Run #167 verifies controller/test commit `d82e9da`: Godot 4.4.1, all workflow st
 ### Session 67 — Atomic attachment movement
 
 PortTopologyGraph.reattach_attachment validates a replacement endpoint while excluding the selected attachment from target-capacity and duplicate checks. It updates the existing attachment in place, preserves its connection_id and coupling, returns both previous and current attachment records, and increments revision once only after validation. CableInteractionController.reattach_on maps a held exact endpoint to this operation. Tests cover rejected incompatible moves preserving the full graph snapshot, retry, successful reattachment, stable identity, single revision increment, and preservation of the cable's internal link and unrelated attachment. No spatial input integration is claimed. CI for commit 78b2a01 was not returned by the commit-specific Actions lookup and no combined status was present; test result is unverified.
+
+
+### Session 67 verified CI result
+
+[Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174) verifies reattachment code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. All job steps succeeded; decoded Godot 4.4.1 log confirms **342 passed / 0 failed**. The new reattachment assertions appear as PASS lines in the log. This does not test spatial input integration or human experience. Later documentation commits are not covered.
