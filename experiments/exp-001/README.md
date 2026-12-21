@@ -579,3 +579,8 @@ Trace Vault feature work is paused. A proposed no-AI experiment asks participant
 ## Session 52 — Explicit forecast commitment gate
 
 The forecast selectors previously defaulted to “反応なし”, so an untouched control could be scored as a deliberate negative forecast. Session 52 adds an explicit “未予測” default and blocks execution until all declared targets have a selected forecast. Exact target coverage is validated, and four regression assertions cover untouched, complete, missing, and unexpected targets. This is a measurement-integrity correction, not evidence of player understanding or transfer. CI pending.
+
+
+## Session 53 — Forecast/recorder schema boundary
+
+The scene now elicits explicit categorical forecasts, but SessionEventRecorder's current forecast schema requires numeric probabilities. There is no defensible mapping from none/weak/medium/strong categories to probabilities, so the UI is not yet connected to the recorder. Session 53 also inspected the actual model: it is a maximum-path-amplitude graph heuristic with a target-node frequency-response multiplier, not a time-domain wave solver; observations are thresholded heuristic categories. Next: version the recorder schema to preserve categorical forecasts and optional self-reported ordinal confidence without pretending that confidence is calibrated probability. Run #130 for the Session 52 code remains in progress and its decoded log is unreadable; no test result is claimed. See [Session 53](../../devlog/2026-12-21-session-53.md).
