@@ -1,7 +1,8 @@
 class_name SessionEventRecorder
 extends RefCounted
 
-const SCHEMA_VERSION := 1
+const SCHEMA_VERSION := 2
+const LEGACY_SCHEMA_VERSION := 1
 const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint"],
@@ -117,12 +118,22 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			else:
 				for target in payload["forecasts"]:
 					var forecast = payload["forecasts"][target]
-					if not forecast is Dictionary or not forecast.has("probability"):
-						errors.append("each forecast requires probability")
-					elif not forecast["probability"] is float and not forecast["probability"] is int:
-						errors.append("forecast probability must be numeric")
-					elif not is_finite(float(forecast["probability"])) or float(forecast["probability"]) < 0.0 or float(forecast["probability"]) > 1.0:
-						errors.append("forecast probability must be finite and between 0 and 1")
+					if not forecast is Dictionary or not forecast.has("kind"):
+						errors.append("each forecast requires an explicit kind")
+						continue
+					match str(forecast.get("kind", "")):
+						"probability":
+							if not forecast.has("probability") or (not forecast["probability"] is float and not forecast["probability"] is int):
+								errors.append("probability forecast requires a numeric probability")
+							elif not is_finite(float(forecast["probability"])) or float(forecast["probability"]) < 0.0 or float(forecast["probability"]) > 1.0:
+								errors.append("forecast probability must be finite and between 0 and 1")
+						"categorical":
+							if not forecast.get("category") is String or not ["none", "weak", "medium", "strong"].has(str(forecast.get("category", ""))):
+								errors.append("categorical forecast requires none, weak, medium or strong")
+							if forecast.has("confidence") and (not _is_integral_number(forecast["confidence"]) or int(forecast["confidence"]) < 1 or int(forecast["confidence"]) > 5):
+								errors.append("self-reported confidence must be an integer from 1 to 5")
+						"_":
+							errors.append("unknown forecast kind")
 		"outcome_revealed":
 			var forecast_sequence := int(payload.get("forecast_sequence", -1))
 			if not payload.has("forecast_sequence") or not _forecasts.has(forecast_sequence):
@@ -169,15 +180,16 @@ func load_json(json_text: String) -> Dictionary:
 	if not events.is_empty():
 		return {"valid": false, "errors": ["load_json requires an empty recorder"]}
 	var parsed = JSON.parse_string(json_text)
-	if not parsed is Dictionary or parsed.get("schema_version") != SCHEMA_VERSION:
+	if not parsed is Dictionary or not [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION].has(parsed.get("schema_version")):
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
+	var serialized_version := int(parsed["schema_version"])
 	if parsed.get("session_id") != session_id or parsed.get("phase") != phase or not parsed.get("events") is Array:
 		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
 	var candidate := SessionEventRecorder.new(session_id, phase)
 	for raw_event in parsed["events"]:
 		if not raw_event is Dictionary or raw_event.get("sequence") != candidate.events.size():
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
-		if raw_event.get("schema_version") != SCHEMA_VERSION or raw_event.get("session_id") != session_id or raw_event.get("phase") != phase:
+		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id or raw_event.get("phase") != phase:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
 		if not raw_event.get("payload") is Dictionary:
 			return {"valid": false, "errors": ["serialized event payload is invalid"]}
@@ -190,6 +202,16 @@ func load_json(json_text: String) -> Dictionary:
 				for key in ["attempt_sequence", "resulting_world_revision"]:
 					if normalized_payload.has(key):
 						normalized_payload[key] = int(normalized_payload[key])
+			"forecast_committed":
+				if serialized_version == LEGACY_SCHEMA_VERSION and normalized_payload.get("forecasts") is Dictionary:
+					var migrated_forecasts: Dictionary = {}
+					for target in normalized_payload["forecasts"]:
+						var legacy_forecast = normalized_payload["forecasts"][target]
+						if legacy_forecast is Dictionary and legacy_forecast.has("probability"):
+							migrated_forecasts[target] = {"kind": "probability", "probability": legacy_forecast["probability"]}
+						else:
+							migrated_forecasts[target] = legacy_forecast
+					normalized_payload["forecasts"] = migrated_forecasts
 			"outcome_revealed":
 				if normalized_payload.has("forecast_sequence"):
 					normalized_payload["forecast_sequence"] = int(normalized_payload["forecast_sequence"])
