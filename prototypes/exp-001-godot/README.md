@@ -448,3 +448,8 @@ The current main.gd still uses the legacy component-level TopologyGraph and four
 ## Session 70 — Verification update
 
 Run #180 completed successfully for commit `ae0826658a5a64db05b7f2cb86081f6ec2ab4bf2`. The `test` job and all eight steps succeeded; decoded Godot 4.4.1 log confirms **362 passed / 0 failed**. This is documentation-commit coverage, not spatial-scene coverage, and it does not cover later HEAD `a1bf179`. No runtime changes occurred in Session 70. The playable main scene remains Control-based and uses legacy `TopologyGraph`; the port controller and adapter are not wired into it. See `devlog/2026-12-22-session-70.md`.
+
+
+## Session 72 — Experience target and current integration state
+
+The intended experience is player-authored causal-topology change, immediate legible consequence, and transfer of a discovered affordance to a structurally different context. This is a hypothesis, not a novelty claim. The current playable scene remains Control-based; PortTopologyGraph, CableInteractionController and PortVibrationAdapter are not yet wired into spatial interaction. Do not interpret domain test success as player-experience evidence. See [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md) and [Session 72](../../devlog/2026-12-22-session-72.md).
