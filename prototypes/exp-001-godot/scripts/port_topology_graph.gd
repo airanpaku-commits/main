@@ -104,6 +104,10 @@ func reattach_attachment(connection_id: String, held_component_id: String, held_
 	var held_is_b := str(current["b_component"]) == held_component_id and str(current["b_port"]) == held_port_id
 	if not held_is_a and not held_is_b:
 		return _reject("held port is not part of the selected attachment")
+	var current_target_component := str(current["b_component"]) if held_is_a else str(current["a_component"])
+	var current_target_port := str(current["b_port"]) if held_is_a else str(current["a_port"])
+	if target_component_id == current_target_component and target_port_id == current_target_port:
+		return {"valid": true, "errors": [], "attachment": current.duplicate(true), "previous_attachment": current.duplicate(true), "revision": revision, "unchanged": true}
 	var target_ports: Dictionary = components[target_component_id]["ports"]
 	if not target_ports.has(target_port_id):
 		return _reject("unknown target port")
