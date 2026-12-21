@@ -750,3 +750,10 @@ Run #145 completed successfully and all returned job steps succeeded, but the co
 ## Session 61 — Phase-aware participant traces
 
 Recorder schema v3 adds explicit forward-only phase transitions. Event-local phase is historical; `phase_changed` is stamped with the phase being exited. Replay validates the transition sequence and final envelope phase before committing loaded state. V1/v2 remain readable and are normalized to v3 on export. Forecast outcomes cannot cross phase boundaries. The consent coordinator gates phase changes. This is measurement integrity work, not proof of spontaneous discovery. The participant UI still needs an unprompted mode and explicit phase boundary.
+
+
+## Session 62 — Unprompted-first UI
+
+`main.gd` now begins in `unprompted_exploration`, hides forecast controls, allows observation-only strikes and exposes forecasts only after an explicit player action into `forecast_trial`. The strike path does not compare empty/default forecasts during exploration. Scene-local traces include a phase field. The main-scene regression test covers initial visibility, exploration strike, empty forecast payload, explicit boundary, forecast gating and forecast-trial trace.
+
+The UI phase is not yet connected to `SessionRecordingSession`; there is no participant recording/persistence claim. Holdout Transfer is not implemented. The world remains a fixed small vibration fixture with limited player interventions. See [Session 62 devlog](../../devlog/2026-12-21-session-62.md). CI status must be taken from the decoded logs for Runs #158–#160; no success is inferred from queued/in-progress state.
