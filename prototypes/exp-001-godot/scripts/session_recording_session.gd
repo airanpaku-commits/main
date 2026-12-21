@@ -26,6 +26,11 @@ func record_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 		return {"valid": false, "errors": ["recording consent is not active"], "event": {}}
 	return _recorder.append_event(event_type, elapsed_ms, payload)
 
+func transition_phase(to_phase: String, elapsed_ms: int) -> Dictionary:
+	if not _active or _recorder == null:
+		return {"valid": false, "errors": ["recording consent is not active"], "event": {}}
+	return _recorder.transition_phase(to_phase, elapsed_ms)
+
 func finish() -> Dictionary:
 	if not _active or _recorder == null:
 		return {"ok": false, "error": "no active recording session"}
