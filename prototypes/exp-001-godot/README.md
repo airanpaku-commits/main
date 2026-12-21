@@ -350,3 +350,8 @@ SessionEventRecorder distinguishes probability from categorical forecasts. Categ
 ### Session 55 CI verification
 
 Run #140 exposed a schema-version normalization defect (271 passed / 10 failed, with downstream trace-store failures). The focused loader correction is verified by [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909): Godot 4.4.1, all steps successful, **289 passed / 0 failed**. The recorder supports categorical and probability forecast forms with schema-v1 loading; the scene is not yet connected to the recorder.
+
+
+## Session 56 — Forecast capture integration gate (2026-12-21)
+
+The live panel collects categorical forecasts but does not yet use SessionEventRecorder. Schema v2 and the consent coordinator are available; the next implementation must connect them without converting categories to probabilities or assuming confidence. Recording must be off by default, forecast events must precede the strike outcome, and save/export/delete remain separate explicit actions. The integration contract and test plan are in [Session 56 devlog](../../devlog/2026-12-21-session-56.md). No runtime integration or human evaluation is claimed yet.
