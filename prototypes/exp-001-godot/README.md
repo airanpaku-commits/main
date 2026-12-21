@@ -320,3 +320,8 @@ The current scene asks for categorical predictions but stores them only in its l
 ## Session 54 — Aggregate budget now preflights before reading
 
 list_traces() first sums eligible candidate sizes and rejects aggregate overflow before opening or parsing any candidate. A regression assertion verifies zero reads on overflow. The test fixture uses a valid JSON string at the 1 MiB per-file ceiling rather than a 1 MiB malformed raw string, preventing parser diagnostics from flooding CI logs. The 16 MiB limit is now an actual pre-read budget for the enumerated file sizes; size-check/read TOCTOU remains. Code/test commits: 98df3da, 89bde2c; CI pending. Runs #130/#131 remained in progress with no terminal summary when inspected. Details: [Session 54](../../devlog/2026-12-21-session-54.md).
+
+
+### Session 54 — verified aggregate-budget preflight
+
+[Run #133](https://github.com/airanpaku-commits/main/actions/runs/50714255450) verifies commit 89bde2c: Godot 4.4.1, all workflow steps successful, 283 passed / 0 failed. The decoded log includes the assertion that aggregate overflow is rejected before any candidate file is read. Run #132 verifies code commit 98df3da at 282 passed / 0 failed. Run #134, triggered by this documentation update, is pending at the time of writing. Session 54 details and remaining TOCTOU limitation are in the [devlog](../../devlog/2026-12-21-session-54.md).
