@@ -369,3 +369,8 @@ The recorder cannot yet represent the intended unprompted-exploration → foreca
 ### Session 61 — Recorder schema v3
 
 `SessionEventRecorder` now supports explicit forward-only phase transitions and schema-v3 replay. Historical event phases are preserved; v1/v2 traces remain loadable and are re-emitted as v3. `SessionRecordingSession.transition_phase()` requires an active consented session. Regression tests cover transition order, failed-transition atomicity, phase-local forecast outcomes, mixed-phase round-trip, invalid envelope rejection and legacy compatibility. The UI still presents forecasts immediately and remains a known protocol mismatch.
+
+
+## Session 62 — Unprompted-first exploration UI (2026-12-21)
+
+The vibration panel now opens in an observation-first phase. Forecast selectors are hidden, and the player can strike the metal source and inspect qualitative responses without making predictions. The player explicitly enters Forecast Trial to reveal the selectors; strikes there require deliberate selections for every target and then show prediction comparison. Scene-local entries are tagged with their phase. This is not yet connected to consented participant recording, and Holdout Transfer is not yet presented in the UI. The small graph, material parameters and available intervention remain authored; this is not evidence of open-ended discovery or player understanding. See [Session 62 devlog](../../devlog/2026-12-21-session-62.md).
