@@ -584,3 +584,12 @@ The forecast selectors previously defaulted to “反応なし”, so an untouch
 ## Session 53 — Forecast/recorder schema boundary
 
 The scene now elicits explicit categorical forecasts, but SessionEventRecorder's current forecast schema requires numeric probabilities. There is no defensible mapping from none/weak/medium/strong categories to probabilities, so the UI is not yet connected to the recorder. Session 53 also inspected the actual model: it is a maximum-path-amplitude graph heuristic with a target-node frequency-response multiplier, not a time-domain wave solver; observations are thresholded heuristic categories. Next: version the recorder schema to preserve categorical forecasts and optional self-reported ordinal confidence without pretending that confidence is calibrated probability. Run #130 for the Session 52 code remains in progress and its decoded log is unreadable; no test result is claimed. See [Session 53](../../devlog/2026-12-21-session-53.md).
+
+
+## Session 54 — Aggregate trace budget preflight
+
+The previous aggregate-budget implementation checked the cumulative byte ceiling while iterating and loading files. That meant up to 16 MiB of candidate content could be read and parsed before discovering the 17th MiB exceeded the budget. The regression fixture also used raw 1 MiB strings of invalid JSON; Godot's parser emitted the entire invalid line, producing multi-megabyte CI logs and obscuring useful test output.
+
+The fix is a two-pass scan: first validate candidate names and inspect file sizes, rejecting aggregate overflow before reading any candidate; only after successful preflight are files loaded and schema-validated. The aggregate regression fixture now uses a valid JSON string with exactly the per-file size limit, and asserts that overflow causes zero candidate reads. This improves the actual resource boundary rather than merely reducing log noise. The per-file size/read TOCTOU race remains: a file can change after size inspection and before reading.
+
+Run #131 (documentation commit f1ba614) and Run #130 (Session 52 code commit 522a0a1) were still in_progress when inspected. Their job logs contain the large malformed-fixture parser diagnostic and no terminal workflow result or TEST SUMMARY; no pass count is claimed. The new code/test commits are 98df3da and 89bde2c; their CI result is pending. See [Session 54 devlog](../../devlog/2026-12-21-session-54.md).
