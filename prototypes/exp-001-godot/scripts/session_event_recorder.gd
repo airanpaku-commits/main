@@ -180,9 +180,11 @@ func load_json(json_text: String) -> Dictionary:
 	if not events.is_empty():
 		return {"valid": false, "errors": ["load_json requires an empty recorder"]}
 	var parsed = JSON.parse_string(json_text)
-	if not parsed is Dictionary or not [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION].has(parsed.get("schema_version")):
+	if not parsed is Dictionary:
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
-	var serialized_version := int(parsed["schema_version"])
+	var serialized_version := int(parsed.get("schema_version", -1))
+	if not [LEGACY_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
+		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	if parsed.get("session_id") != session_id or parsed.get("phase") != phase or not parsed.get("events") is Array:
 		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
 	var candidate := SessionEventRecorder.new(session_id, phase)
