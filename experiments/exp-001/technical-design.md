@@ -938,3 +938,10 @@ Keep the existing Control scene intact while implementing a separate spatial-roo
 - Immediate full main-scene rewrite: deferred to avoid coupling unrelated UI changes with topology integration.
 
 No runtime code changed and no local Godot tests ran in Session 69. Run #179 remains the latest listed Actions run and verifies code/test commit 890e2d2: all eight job steps succeeded; decoded Godot 4.4.1 log reports 362 passed / 0 failed. It does not verify Session 69 documentation commits or any spatial scene. Next: implement the isolated room, test graph/controller/renderer/adapter revision agreement, then consider making it the default scene.
+
+
+## Session 70 — CI reconciliation and spatial integration gate (2026-12-22)
+
+Run #180 subsequently completed successfully for `ae0826658a5a64db05b7f2cb86081f6ec2ab4bf2`: job `test`, all eight steps, and decoded Godot 4.4.1 log **362 passed / 0 failed**. This corrects the queued-at-close note in Session 69. It does not cover later HEAD `a1bf179260a4267bd2f03038b0cd43c27059daf6`; commit-scoped lookup for that HEAD returned no run. Repository-wide latest-run ordering could not be established with the available connector action.
+
+The source audit confirms the current playable scene remains disconnected from `PortTopologyGraph` and `CableInteractionController`. `main.gd` uses the legacy `TopologyGraph`, while the port adapter requires exact physical-record coverage for each projected port. No runtime changes or local tests occurred in Session 70. Do not interpret the 362 passing tests as evidence of spatial interaction or player experience. Next: implement an isolated spatial-room scene, use one authoritative port graph for both rendering and vibration projection, explicitly declare port-level physical fixture records, and test that both consumers use the same graph revision. Official Godot archive lists 4.8 stable (2026-12-10); release policy marks 4.8 supported and 4.4 EOL: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
