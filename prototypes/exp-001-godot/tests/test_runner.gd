@@ -14,6 +14,7 @@ const CableInteractionController = preload("res://scripts/cable_interaction_cont
 const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
+const SpatialRoom = preload("res://scripts/spatial_room.gd")
 
 var passed := 0
 var failed := 0
@@ -109,6 +110,7 @@ func _run_tests() -> void:
 	_test_port_topology_owns_endpoint_identity_and_internal_transfer()
 	_test_cable_interaction_controller()
 	_test_port_vibration_adapter_preserves_component_transfer()
+	await _test_spatial_room_uses_one_authoritative_projection()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -118,6 +120,32 @@ func _run_tests() -> void:
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+
+func _test_spatial_room_uses_one_authoritative_projection() -> void:
+	var room := SpatialRoom.new()
+	root.add_child(room)
+	await process_frame
+	_check(room.graph is PortTopologyGraph and room.graph.attachments.size() == 2, "spatial room starts with one port graph and two physical cable attachments")
+	_check(room.vibration_input.get("valid", false), "spatial room builds vibration input from its graph projection")
+	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "spatial rendering and vibration adapter share the authoritative graph revision")
+	_check(room.render_projection.get("edges", []).size() == 3, "spatial room renders two attachments and the cable's internal transfer link")
+	var moved: Dictionary = room.move_endpoint("cable", "end_b", "panel", "contact")
+	_check(moved.get("valid", false), "spatial room moves a cable endpoint to a structurally separate panel")
+	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "successful spatial intervention refreshes both consumers to the same revision")
+	_check(room.render_projection == room.graph.topology_projection(), "rendered topology is the current authoritative graph projection")
+	var observation: Dictionary = room.strike()
+	var panel_id := JSON.stringify(["panel", "contact"])
+	var panel_detected := false
+	for item in observation.get("observations", []):
+		if str(item.get("node_id", "")) == panel_id and bool(item.get("detected", false)):
+			panel_detected = true
+	_check(observation.get("valid", false) and panel_detected, "vibration observation follows the player-created cable path to the panel")
+	var before_rejection: Dictionary = room.graph.snapshot()
+	var rejected: Dictionary = room.move_endpoint("cable", "end_b", "metal", "contact")
+	_check(not rejected.get("valid", true) and room.graph.snapshot() == before_rejection, "spatial room rejects a full target port without changing topology")
+	room.queue_free()
+	await process_frame
 
 func _test_cable_interaction_controller() -> void:
 	var graph := PortTopologyGraph.new()
