@@ -96,3 +96,8 @@ CI for the code/test commits was queued during this documentation update; exact 
 The live vibration panel now starts in `unprompted_exploration`: forecast title and selectors are hidden, and strikes are permitted without forecasts. Such strikes show observations only and store an empty predictions object, so no default selection is treated as player intent. The player explicitly advances to `forecast_trial`; only then are forecast controls revealed, and a strike requires complete forecasts before comparison. The phase label is stored in the scene-local experiment trace.
 
 This phase state is currently UI-local and is not connected to the consented `SessionRecordingSession`; no persistence is implied. Holdout Transfer remains absent from the UI. The sandbox still has authored nodes, physical parameters, source and a limited topology intervention. This is a protocol correction and playable step, not evidence of spontaneous causal discovery or a novel experience. See [Session 62 devlog](../../devlog/2026-12-21-session-62.md). CI for the UI/test changes was pending at the time of the devlog; no test count is claimed here until decoded logs confirm it.
+
+
+### Session 62 CI verification
+
+Run #159 failed because the new visibility test used nonexistent `HBoxContainer.is_hidden()`; the job correctly failed on the Godot script error even though the test summary itself showed 298/0. The assertion was corrected to inspect the `visible` property. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies commit `40e6ed2`: Godot 4.4.1, **312 passed / 0 failed**, all workflow steps successful. This verifies the scene-level unprompted-first and forecast-boundary tests. Later documentation-only commits are not covered by Run #160.
