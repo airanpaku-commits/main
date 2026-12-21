@@ -412,3 +412,14 @@ CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed
 ### Session 65 verified CI update
 
 [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648) verifies controller/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded; decoded Godot 4.4.1 log confirms **332 passed / 0 failed**, including the new cable interaction controller tests. The later documentation-only commits are not covered by this run. See `devlog/2026-12-21-session-65.md` for exact step results and limitations.
+
+
+## Session 66 — Live-scene integration gap (2026-12-22)
+
+The cable interaction controller and its tests are present, but the player-facing main scene does not use them. `scenes/main.tscn` remains a Control root; `scripts/main.gd` builds the existing panel UI, initializes the older `TopologyGraph`, and exposes a single cable/weight toggle. `CableInteractionController` operates on `PortTopologyGraph`. These are separate paths today. The prototype therefore does not yet offer spatial cable manipulation.
+
+Do not bolt the controller onto the current toggle as a cosmetic replacement. The next implementation should make a minimal 2D room and use `PortTopologyGraph` as the single topology source for rendered component ports, cable internal continuity, external attachments and the vibration adapter projection. Keep the existing observation/forecast UI as temporary evaluator instrumentation.
+
+A newly identified interaction requirement must be resolved before wiring pointer/touch input: moving an already-attached cable end must preserve the old attachment if the player cancels or releases on an incompatible target. Calling detach and then attach as two independent mutations is not atomic. Design and test a graph-level reattachment/move operation (or an equivalent staged transaction) before integrating connected-end dragging.
+
+Run #167 verifies controller/test commit `d82e9da`: Godot 4.4.1, all workflow steps successful, **332 passed / 0 failed** in the decoded log. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648). Later documentation commits are not covered. No runtime changes or local tests occurred in Session 66.
