@@ -33,6 +33,15 @@ func release_on(target_component_id: String, target_port_id: String, coupling: f
 	held_port_id = ""
 	return graph.attach_ports(source_component, source_port, target_component_id, target_port_id, coupling)
 
+func reattach_on(connection_id: String, target_component_id: String, target_port_id: String) -> Dictionary:
+	if graph == null or held_component_id == "":
+		return _reject("no endpoint is held")
+	var source_component := held_component_id
+	var source_port := held_port_id
+	held_component_id = ""
+	held_port_id = ""
+	return graph.reattach_attachment(connection_id, source_component, source_port, target_component_id, target_port_id)
+
 func cancel_hold() -> Dictionary:
 	if held_component_id == "":
 		return _reject("no endpoint is held")
