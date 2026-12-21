@@ -23,6 +23,7 @@ var events: Array[Dictionary] = []
 var _last_elapsed_ms := -1
 var _resolved_attempts: Dictionary = {}
 var _forecasts: Dictionary = {}
+var _forecast_phases: Dictionary = {}
 var _revealed_forecasts: Dictionary = {}
 
 func _init(p_session_id: String, p_phase: String = "unprompted_exploration") -> void:
@@ -162,6 +163,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("outcome must reference an earlier forecast")
 			elif _revealed_forecasts.has(forecast_sequence):
 				errors.append("forecast outcome already revealed")
+			elif _forecast_phases.get(forecast_sequence, "") != phase:
+				errors.append("forecast outcome must be revealed in the same phase as its forecast")
 			if not payload.has("outcomes") or not payload["outcomes"] is Dictionary:
 				errors.append("outcomes must be a dictionary")
 			elif _forecasts.has(forecast_sequence):
@@ -181,6 +184,7 @@ func _commit_event_index(event: Dictionary) -> void:
 			_resolved_attempts[int(payload["attempt_sequence"])] = true
 		"forecast_committed":
 			_forecasts[sequence] = _deep_copy(payload["forecasts"])
+			_forecast_phases[sequence] = str(event["phase"])
 		"outcome_revealed":
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
 
@@ -252,13 +256,14 @@ func load_json(json_text: String) -> Dictionary:
 		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), normalized_payload)
 		if not result.get("valid", false):
 			return {"valid": false, "errors": result.get("errors", [])}
+	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
+		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
 	events = candidate.events
 	_last_elapsed_ms = candidate._last_elapsed_ms
 	_resolved_attempts = candidate._resolved_attempts
 	_forecasts = candidate._forecasts
+	_forecast_phases = candidate._forecast_phases
 	_revealed_forecasts = candidate._revealed_forecasts
-	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
-		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
 	return {"valid": true, "errors": []}
 
 static func _deep_copy(value):
