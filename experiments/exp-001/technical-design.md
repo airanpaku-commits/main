@@ -689,3 +689,12 @@ Prediction accuracy requires a fixed target set and an explicit pre-outcome fore
 ## Session 53 — Forecast data integrity and model claim boundary
 
 The current UI records categorical player forecasts, while SessionEventRecorder v1 accepts only numeric probabilities. Do not map categories to arbitrary probabilities. Design a backward-compatible, versioned forecast representation with an explicit kind (categorical vs probability) and separately stored self-reported ordinal confidence; do not call ordinal confidence statistical calibration. The actual VibrationModel is a maximum-path-amplitude graph heuristic with a target-node frequency-response multiplier and no phase, interference or time-domain dynamics. Its output categories are thresholded heuristic observations, not calibrated physical measurements. Run #130 remains in progress; its job log retrieval is unreadable and no count is claimed. The recorder/UI integration and any human evidence remain absent.
+
+
+## Session 54 — Enforce aggregate budget before I/O
+
+list_traces() now performs a metadata-only preflight over eligible direct-child candidates: it validates names, obtains sizes, enforces the per-file limit, and totals candidate bytes. It returns aggregate overflow before calling load_trace() for any candidate. Only a fully preflighted set is read and parsed. The test filesystem records read calls; the aggregate-overflow regression asserts that the read count does not change. Its 1 MiB fixture is now a valid JSON string of exactly 1 MiB, avoiding giant parser diagnostics from raw invalid input.
+
+This closes a gap in the meaning of the 16 MiB budget: previously it limited the amount eventually accepted, but did not prevent the scan from reading/parsing up to the budget before rejection. It still does not prevent a file-size TOCTOU race or guarantee bounded allocation if a file grows after preflight; load_trace() retains its post-read size check, which occurs after allocation.
+
+CI at the time of the change: Runs #130 and #131 were still in progress, with unreadable/truncated logs after the aggregate fixture produced a huge JSON parse diagnostic. No test count or success is claimed for those runs. Commits 98df3da (preflight) and 89bde2c (regression assertion) trigger a fresh workflow; see Session 54 devlog.
