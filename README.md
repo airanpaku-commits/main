@@ -123,3 +123,12 @@ Session 69's final note said Run #180 was queued. A subsequent fetch confirms Ru
 A source recheck reconfirmed the integration gap: `main.gd` is still a Control UI and its vibration path initializes the legacy component-level `TopologyGraph`; `CableInteractionController` accepts `PortTopologyGraph`; `PortVibrationAdapter` requires an explicit physical record for every projected port. The prior Session 69 decision remains valid. No runtime change or local test was performed in Session 70. The session is a CI-evidence correction and source audit, not implementation progress.
 
 Current next step: create an isolated spatial-room scene with one authoritative `PortTopologyGraph`; derive both cable rendering and vibration adapter input from the same projection/revision; provide explicit port-level physical fixtures; test scene interaction and adapter revision agreement before making it the default scene. Godot 4.8 stable was released 2026-12-10 and is supported; 4.4 is EOL per official release policy. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+
+## Session 71 — Latest Actions and spatial integration audit (2026-12-22)
+
+The repository-wide Actions API returned 181 runs. Newest is [Run #181](https://github.com/airanpaku-commits/main/actions/runs/50891166668), completed successfully for SHA `990bc1e275d45f31d6c60ba1fabfa81ef9a6dd4e`. Its `test` job and all eight listed steps succeeded; decoded Godot log reports **362 passed / 0 failed**. This does not verify current main HEAD `75bc3f6c5fbcac00566f71197cd15bb0d6a89acc`, a later documentation commit.
+
+Session 71 re-inspected the actual scripts. The current Control-based `main.gd` still uses legacy component-level `TopologyGraph`; `CableInteractionController` uses `PortTopologyGraph`; `PortVibrationAdapter` requires explicit physical records for every projected port. Keep one authoritative port graph and derive rendering and vibration from the same projection/revision. No runtime code or local tests changed. See [Session 71 devlog](devlog/2026-12-22-session-71.md).
+
+The current Godot policy recommends newest stable Godot 4 and lists 4.8 supported. The displayed table omits 4.4, so do not infer a displayed EOL status for 4.4. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
