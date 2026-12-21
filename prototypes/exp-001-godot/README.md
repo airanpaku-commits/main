@@ -315,3 +315,8 @@ Trace discovery now caps aggregate candidate bytes at 16 MiB. It returns an expl
 ## Session 53 — Categorical forecast integration gate
 
 The current scene asks for categorical predictions but stores them only in its local in-memory trace. SessionEventRecorder v1 requires a numeric probability for each forecast, so direct integration would require inventing probabilities. This is rejected. Before wiring the scene to the recorder, add a versioned, backward-compatible categorical forecast form and a distinct self-reported ordinal confidence field; retain probability forecasts only for explicitly probabilistic tasks. The model itself is a deterministic graph heuristic, not a calibrated physical wave solver. Run #130 remains in progress with unreadable decoded logs; no test result is claimed. See [Session 53](../../devlog/2026-12-21-session-53.md).
+
+
+## Session 54 — Aggregate budget now preflights before reading
+
+list_traces() first sums eligible candidate sizes and rejects aggregate overflow before opening or parsing any candidate. A regression assertion verifies zero reads on overflow. The test fixture uses a valid JSON string at the 1 MiB per-file ceiling rather than a 1 MiB malformed raw string, preventing parser diagnostics from flooding CI logs. The 16 MiB limit is now an actual pre-read budget for the enumerated file sizes; size-check/read TOCTOU remains. Code/test commits: 98df3da, 89bde2c; CI pending. Runs #130/#131 remained in progress with no terminal summary when inspected. Details: [Session 54](../../devlog/2026-12-21-session-54.md).
