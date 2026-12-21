@@ -99,3 +99,8 @@ Run #173 verifies code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. Job
 ### Session 67 edge-case refinement and CI verification
 
 Same-target reattachment is now explicitly idempotent: it returns a valid unchanged result and does not advance revision. Tests also reject a held endpoint that does not belong to the selected connection and a destination port whose capacity is already occupied, preserving the entire prior snapshot in both cases. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267: job test and all steps succeeded; decoded Godot 4.4.1 log reports **348 passed / 0 failed**. New assertions appear as PASS lines. Later documentation commit is not covered.
+
+
+## Session 68 — Attachment orientation and multi-capacity invariants (2026-12-22)
+
+Added graph/controller regression cases for a connection stored in reverse endpoint order and for duplicate physical pairs on a destination port whose capacity exceeds one. The tests assert that a reverse-oriented reattachment replaces only the correct remote endpoint while preserving cable internal continuity; duplicate pairs are rejected even when spare capacity remains, without changing the full snapshot. The distinct second cable remains attachable to the multi-capacity hub. Code/test commit: [890e2d2](https://github.com/airanpaku-commits/main/commit/890e2d2fc74248c8da07116d4c32610156f2ad59). Actions Run #179 was queued at documentation time; no result or test count is claimed yet. The previous verified run #178 confirms 348/0 for earlier commit 1b83b32, not this test addition. See [Session 68 devlog](devlog/2026-12-22-session-68.md).
