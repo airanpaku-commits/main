@@ -137,3 +137,25 @@ This supersedes the earlier generic example that treated the cable as one node p
 Test pickup/cancel non-mutation; successful release creates one external attachment and increments revision once; incompatible and occupied release are atomic; reversed endpoint order cannot duplicate; a second independent target works through the same controller; detaching one connection preserves the cable's internal link and unrelated attachments; repeated event sequences yield identical snapshots. The interaction controller must be a thin adapter, not a second topology engine.
 
 No scene/controller implementation or human pilot was performed in Session 64. This is a design correction based on existing code and CI evidence, not a usability result.
+
+
+## Session 66 — Safe movement of an attached cable end (2026-12-22)
+
+The Session 65 controller covers holding a port, attaching to a new target, cancelling an unattached hold, and detaching by exact connection ID. It does not yet define a complete drag gesture for an already-attached cable end.
+
+A naive pointer-down implementation that immediately calls `detach_attachment` is rejected: if the player releases over an incompatible target or cancels, the previously valid connection has already been lost. A detach-then-attach sequence also exposes an intermediate topology and advances revision twice.
+
+### Required transactional contract before UI integration
+
+- Pointer-down on an attached cable end records the exact existing connection identity and the moving endpoint; topology remains unchanged while held.
+- Pointer-up on a compatible new target atomically replaces the selected attachment endpoint, validates capacity/compatibility/duplicate rules while excluding the attachment being moved, and advances graph revision once.
+- Pointer-up on the original target or explicit cancel leaves the graph snapshot and revision unchanged.
+- Pointer-up on an incompatible/occupied target rejects atomically and preserves the original attachment, identity counter and revision.
+- The identity policy must be explicit. Preferred initial rule: preserve the connection ID because the same physical cable-end attachment is being repositioned; record the old/new endpoint pair in the operation result for traceability.
+- Moving one cable end must preserve its component-owned internal transfer link and all unrelated external attachments.
+- The same contract must work for any component/port IDs; no display-name or goal-name branches.
+
+### Decision
+Add and test an atomic graph-level move/reattach operation (or equivalent staged transaction) before connecting pointer/touch input. The renderer should only translate pointer geometry into exact component/port identities. The graph remains the sole authority for topology invariants. This is an implementation prerequisite, not a claim that the spatial interaction exists.
+
+Session 66 made no runtime changes and ran no local tests. Run #167 remains the verified controller/test evidence: Godot 4.4.1, 332 passed / 0 failed. It does not test this new move contract.
