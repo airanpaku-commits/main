@@ -345,3 +345,8 @@ Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfull
 ## Session 55 — Forecast schema v2
 
 SessionEventRecorder distinguishes probability from categorical forecasts. Categorical values are none, weak, medium and strong; optional confidence is a self-reported ordinal integer from 1 to 5, not a probability or calibration score. Schema-v1 traces load and migrate to explicit v2 probability records. The player-facing scene is not yet wired to this recorder; no participant study or transfer result is claimed. CI pending.
+
+
+### Session 55 CI verification
+
+Run #140 exposed a schema-version normalization defect (271 passed / 10 failed, with downstream trace-store failures). The focused loader correction is verified by [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909): Godot 4.4.1, all steps successful, **289 passed / 0 failed**. The recorder supports categorical and probability forecast forms with schema-v1 loading; the scene is not yet connected to the recorder.
