@@ -86,6 +86,66 @@ func attach_ports(first_component_id: String, first_port_id: String, second_comp
 	revision += 1
 	return {"valid": true, "errors": [], "attachment": created.duplicate(true), "revision": revision}
 
+
+func reattach_attachment(connection_id: String, held_component_id: String, held_port_id: String, target_component_id: String, target_port_id: String) -> Dictionary:
+	var attachment_index := -1
+	for index in range(attachments.size()):
+		if str(attachments[index]["connection_id"]) == connection_id:
+			attachment_index = index
+			break
+	if attachment_index < 0:
+		return _reject("unknown connection ID")
+	if not components.has(held_component_id) or not components.has(target_component_id):
+		return _reject("unknown component")
+	if held_component_id == target_component_id:
+		return _reject("external attachment requires distinct components")
+	var current: Dictionary = attachments[attachment_index]
+	var held_is_a := str(current["a_component"]) == held_component_id and str(current["a_port"]) == held_port_id
+	var held_is_b := str(current["b_component"]) == held_component_id and str(current["b_port"]) == held_port_id
+	if not held_is_a and not held_is_b:
+		return _reject("held port is not part of the selected attachment")
+	var target_ports: Dictionary = components[target_component_id]["ports"]
+	if not target_ports.has(target_port_id):
+		return _reject("unknown target port")
+	var held_ports: Dictionary = components[held_component_id]["ports"]
+	if not held_ports.has(held_port_id):
+		return _reject("unknown held port")
+	var held_port: Dictionary = held_ports[held_port_id]
+	var target_port: Dictionary = target_ports[target_port_id]
+	if str(held_port["compatibility_class"]) != str(target_port["compatibility_class"]):
+		return _reject("incompatible ports")
+	var target_count := 0
+	for existing in attachments:
+		if str(existing["connection_id"]) == connection_id:
+			continue
+		var first_matches := str(existing["a_component"]) == target_component_id and str(existing["a_port"]) == target_port_id
+		var second_matches := str(existing["b_component"]) == target_component_id and str(existing["b_port"]) == target_port_id
+		if first_matches or second_matches:
+			target_count += 1
+	if target_count >= int(target_port["capacity"]):
+		return _reject("target port capacity exceeded")
+	for existing in attachments:
+		if str(existing["connection_id"]) == connection_id:
+			continue
+		var candidate_a_component := held_component_id if held_is_a else target_component_id
+		var candidate_a_port := held_port_id if held_is_a else target_port_id
+		var candidate_b_component := target_component_id if held_is_a else held_component_id
+		var candidate_b_port := target_port_id if held_is_a else held_port_id
+		var same_order := str(existing["a_component"]) == candidate_a_component and str(existing["a_port"]) == candidate_a_port and str(existing["b_component"]) == candidate_b_component and str(existing["b_port"]) == candidate_b_port
+		var reverse_order := str(existing["a_component"]) == candidate_b_component and str(existing["a_port"]) == candidate_b_port and str(existing["b_component"]) == candidate_a_component and str(existing["b_port"]) == candidate_a_port
+		if same_order or reverse_order:
+			return _reject("duplicate physical attachment")
+	var moved: Dictionary = current.duplicate(true)
+	if held_is_a:
+		moved["b_component"] = target_component_id
+		moved["b_port"] = target_port_id
+	else:
+		moved["a_component"] = target_component_id
+		moved["a_port"] = target_port_id
+	attachments[attachment_index] = moved
+	revision += 1
+	return {"valid": true, "errors": [], "attachment": moved.duplicate(true), "previous_attachment": current.duplicate(true), "revision": revision}
+
 func detach_attachment(connection_id: String) -> Dictionary:
 	for index in range(attachments.size()):
 		if str(attachments[index]["connection_id"]) == connection_id:
