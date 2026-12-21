@@ -27,6 +27,7 @@ var rendered_revision := -1
 var adapted_revision := -1
 var held_connection_id := ""
 var status_text := "ポートをドラッグして接続を組み替えます。Spaceで金属片を叩きます。"
+var observation_text := "観測：まだ叩いていません。"
 var last_observations: Array[Dictionary] = []
 
 var port_positions := {
@@ -96,6 +97,16 @@ func strike(frequency: float = 1.6) -> Dictionary:
 		vibration_input["nodes"], vibration_input["edges"], source_id, 1.0, frequency
 	)
 	last_observations = result.get("observations", []) if result.get("valid", false) else []
+	var lines: Array[String] = []
+	for item in last_observations:
+		var decoded: Variant = JSON.parse_string(str(item.get("node_id", "[]")))
+		var component_id := str(decoded[0]) if typeof(decoded) == TYPE_ARRAY and not decoded.is_empty() else ""
+		var label := str({"metal": "金属片", "cable": "ケーブル", "receiver": "受け側", "panel": "木製パネル"}.get(component_id, component_id))
+		var intensity := str(item.get("intensity", "none"))
+		var visible_intensity := {"none": "反応なし", "low": "弱い", "medium": "中程度", "strong": "強い"}
+		lines.append("%s：%s" % [label, str(visible_intensity.get(intensity, intensity))])
+	observation_text = "観測： " + " / ".join(lines) if not lines.is_empty() else "観測：反応なし"
+	queue_redraw()
 	return result
 
 func _connection_for_endpoint(component_id: String, port_id: String) -> String:
@@ -169,6 +180,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(28, 42), "因果構造の実験室", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 104), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 700, 14, Color("#9ed6ad"))
 	for edge in render_projection.get("edges", []):
 		var a := str(edge["a"])
 		var b := str(edge["b"])
