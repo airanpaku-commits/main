@@ -1,6 +1,6 @@
 # Phase-transition design for Experiment 001
 
-**Status:** design decision proposed; implementation not started  
+**Status:** schema-v3 recorder transition implemented; UI phase split remains unimplemented  
 **Date:** 2026-12-21
 
 ## Question
@@ -77,3 +77,16 @@ Do not implement a thin recorder hookup yet. Resolve the phase model and make th
 ## Session 60 implementation refinement
 
 Inspection of the current schema-v2 implementation found an additional migration constraint: the serialized envelope stores one `phase`, and `load_json` rejects any event whose `phase` differs from that envelope. Therefore a phase setter or `phase_changed` event added without changing serialization/replay would make a mixed-phase trace impossible to restore. The next implementation must use a new schema version, preserve the event-local phase, replay only the two allowed forward transitions, and validate the final active phase against the envelope. Existing v1/v2 traces must continue to load without rewriting their historical event labels. No implementation or tests were added in Session 60.
+
+
+## Session 61 implementation result
+
+The recorder now uses schema v3. Each event retains its historical phase. A `phase_changed` event is appended under the phase being exited, and the active phase advances only after the append validates. The only transitions are unprompted_exploration → forecast_trial → holdout_transfer.
+
+The loader accepts schema v1, v2 and v3. V1 probability forecasts are migrated as before; v1/v2 records are re-emitted as v3. For v3, loading replays events from the first event's phase, validates every event's phase against replay state, and checks the envelope's final phase before mutating the destination recorder. Forecast outcomes are restricted to the phase in which the corresponding forecast was committed.
+
+The consent coordinator exposes the transition only while recording consent is active. Tests now cover pre-transition forecast rejection, event phase attribution, forward-only transitions, atomic rejection/no sequence consumption, phase-scoped outcome validation, v1/v2 compatibility, v3 mixed-phase round-trip, invalid final-envelope atomicity, and consent gating.
+
+This implements the recorder contract only. The live UI still exposes forecast selectors immediately; the unprompted exploration mode and explicit player-facing phase boundary remain outstanding. No claim of spontaneous discovery or human benefit is made.
+
+CI for the code/test commits was queued during this documentation update; exact outcome and test count are to be added only after decoded job logs are available.
