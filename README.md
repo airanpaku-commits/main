@@ -471,3 +471,7 @@ Added a 16 MiB aggregate candidate-byte ceiling to validated trace discovery, wi
 
 ## Session 51 — CI remains blocked; prediction/transfer trial specified
 Run #128 for the aggregate trace-budget regression test remains in progress. Its job log endpoint returned unreadable repeated characters and no test summary; no pass/fail count is claimed. Run #127's 274/0 result predates that regression test. No runtime code changed. Trace Vault expansion is paused; the next research step is a no-AI, pre-outcome player prediction task followed by a structurally different hold-out topology. See [Session 51 devlog](devlog/2026-12-21-session-51.md).
+
+### Session 54 — Trace discovery budget preflight
+
+Trace discovery now checks the complete eligible candidate-size total before reading any files, rejecting aggregate overflow without parsing candidates. Added a zero-read regression assertion and replaced the oversized malformed test fixture with valid JSON to keep CI diagnostics bounded. Commits 98df3da and 89bde2c; CI pending. This improves research-data resource handling, not the player experience directly. See [Session 54 devlog](devlog/2026-12-21-session-54.md).
