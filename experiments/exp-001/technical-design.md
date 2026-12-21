@@ -727,3 +727,10 @@ The recorder writes schema v2. Each forecast must declare a kind: probability us
 ### Session 55 CI evidence
 
 Run #140 initially failed at 271 passed / 10 failed because the loader compared the JSON-parsed schema version without normalizing its numeric representation. Downstream trace persistence/export/discovery failures followed from recorder load failure. The focused correction normalizes schema_version before validating supported versions. [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909) verifies the corrected code: Godot 4.4.1, all workflow steps successful, **289 passed / 0 failed**. This confirms recorder validation and v1 migration tests, not participant-facing prediction, transfer or enjoyment.
+
+
+## Session 56 — Player forecast recorder integration contract (2026-12-21)
+
+The current panel's three categorical forecasts are validated before a strike but are retained only in scene-local memory. Recorder schema v2 now has an explicit categorical forecast kind, and SessionRecordingSession provides opt-in capture. The selected next step is a scene-level adapter with this event order: session_started; forecast_committed; action_attempted; action_resolved; outcome_revealed referencing the forecast sequence. Exact target coverage is mandatory. Confidence is omitted unless explicitly self-reported; no category-to-probability conversion is permitted. Recording consent, local-save consent, export consent and delete consent remain distinct. See [Session 56 devlog](../../devlog/2026-12-21-session-56.md). This is measurement plumbing, not evidence of causal understanding or a novel player experience.
+
+Run #143 verifies the preceding schema-v2 code/test tree at Godot 4.4.1, 289 passed / 0 failed. The current HEAD is later documentation; this run is not claimed to cover it.
