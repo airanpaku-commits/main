@@ -722,3 +722,8 @@ Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfull
 ## 2026-12-21 — Forecast recorder schema v2
 
 The recorder writes schema v2. Each forecast must declare a kind: probability uses a numeric probability in [0,1]; categorical uses none/weak/medium/strong plus optional self-reported ordinal confidence from 1 to 5. Ordinal confidence is not a calibrated probability. Schema-v1 sessions remain loadable and migrate to explicit probability records when read; re-export uses v2. UI integration remains separate and must not fabricate confidence or probabilities.
+
+
+### Session 55 CI evidence
+
+Run #140 initially failed at 271 passed / 10 failed because the loader compared the JSON-parsed schema version without normalizing its numeric representation. Downstream trace persistence/export/discovery failures followed from recorder load failure. The focused correction normalizes schema_version before validating supported versions. [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909) verifies the corrected code: Godot 4.4.1, all workflow steps successful, **289 passed / 0 failed**. This confirms recorder validation and v1 migration tests, not participant-facing prediction, transfer or enjoyment.
