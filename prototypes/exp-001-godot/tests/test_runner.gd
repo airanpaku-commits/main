@@ -854,6 +854,13 @@ func _test_session_event_recorder_integrity() -> void:
 	var v2_recorder = SessionEventRecorder.new("v2-session", "forecast_trial")
 	var v2_loaded: Dictionary = v2_recorder.load_json(JSON.stringify({"schema_version": 2, "session_id": "v2-session", "phase": "forecast_trial", "events": v2_events}))
 	_check(v2_loaded.get("valid", false) and v2_recorder.get_events().size() == 2, "schema v2 trace remains loadable under schema v3")
+	var legacy_transition_events := [
+		{"schema_version": 2, "session_id": "v2-transition", "sequence": 0, "elapsed_ms": 0, "phase": "forecast_trial", "event_type": "session_started", "payload": start_payload},
+		{"schema_version": 2, "session_id": "v2-transition", "sequence": 1, "elapsed_ms": 1, "phase": "forecast_trial", "event_type": "phase_changed", "payload": {"from_phase": "forecast_trial", "to_phase": "holdout_transfer"}}
+	]
+	var legacy_transition_recorder = SessionEventRecorder.new("v2-transition", "forecast_trial")
+	var legacy_transition_load: Dictionary = legacy_transition_recorder.load_json(JSON.stringify({"schema_version": 2, "session_id": "v2-transition", "phase": "forecast_trial", "events": legacy_transition_events}))
+	_check(not legacy_transition_load.get("valid", true) and legacy_transition_recorder.get_events().is_empty(), "legacy schema rejects phase transition events atomically")
 
 	var phased = SessionEventRecorder.new("phased-session")
 	_check(phased.append_event("session_started", 0, start_payload).get("valid", false), "phased session starts in unprompted exploration")
