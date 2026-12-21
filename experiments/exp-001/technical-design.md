@@ -739,3 +739,10 @@ Run #143 verifies the preceding schema-v2 code/test tree at Godot 4.4.1, 289 pas
 ## Session 57 — Revalidation of the recorder integration gate (2026-12-21)
 
 Run #144 completed successfully for code/test commit `0b6675a`; the decoded job log confirms Godot 4.4.1 and **289 passed / 0 failed**. This validates recorder schema-v2 and consent lifecycle infrastructure, not the scene adapter or participant understanding. Current scene inspection confirms forecasts are still only in `vibration_trace`; no visible recording-consent UI exists. Decision remains to implement opt-in in-memory scene capture first, with separate persistence/export/delete consent. No runtime changes were made in Session 57. See [devlog](../../devlog/2026-12-21-session-57.md) and [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988).
+
+
+## Session 59 — Phase-transition mismatch (2026-12-21)
+
+The recorder integration gate was re-evaluated against the live scene. The recorder phase is fixed at construction, forecasts are forbidden in `unprompted_exploration`, and the session coordinator has no phase transition operation. Meanwhile, the live vibration UI always shows forecast selectors and requires complete predictions before a strike. A direct recorder hookup would therefore fail to represent the protocol's unprompted-first sequence. Preferred design: append an explicit forward-only `phase_changed` event under the phase being exited, then advance active phase only after a successful append. Hide forecast controls during unprompted exploration and expose them only after an explicit phase boundary. See [phase-transition design](phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
+
+Run #145 completed successfully and all returned job steps succeeded, but the connector returned an empty job-log body; its exact test count and engine version are unverified. Run #144 remains the last decoded-log evidence: Godot 4.4.1, 289 passed / 0 failed for commit `0b6675a`. Neither run verifies current HEAD `d31bc7a`.
