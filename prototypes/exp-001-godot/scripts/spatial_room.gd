@@ -1,0 +1,187 @@
+class_name SpatialRoom
+extends Node2D
+
+const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
+const CableInteractionController = preload("res://scripts/cable_interaction_controller.gd")
+const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
+const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
+
+const SOURCE := "metal"
+const CABLE := "cable"
+const RECEIVER := "receiver"
+const PANEL := "panel"
+
+const PHYSICAL_NODES := {
+	"[\"metal\",\"contact\"]": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+	"[\"cable\",\"end_a\"]": {"mass": 0.7, "stiffness": 80.0, "damping": 0.12},
+	"[\"cable\",\"end_b\"]": {"mass": 0.7, "stiffness": 80.0, "damping": 0.12},
+	"[\"receiver\",\"contact\"]": {"mass": 1.0, "stiffness": 100.0, "damping": 0.1},
+	"[\"panel\",\"contact\"]": {"mass": 1.4, "stiffness": 45.0, "damping": 0.18}
+}
+
+var graph: PortTopologyGraph
+var controller: CableInteractionController
+var render_projection: Dictionary = {}
+var vibration_input: Dictionary = {}
+var rendered_revision := -1
+var adapted_revision := -1
+var held_connection_id := ""
+var status_text := "ポートをドラッグして接続を組み替えます。Spaceで金属片を叩きます。"
+var last_observations: Array[Dictionary] = []
+
+var port_positions := {
+	"[\"metal\",\"contact\"]": Vector2(130, 230),
+	"[\"cable\",\"end_a\"]": Vector2(300, 230),
+	"[\"cable\",\"end_b\"]": Vector2(450, 230),
+	"[\"receiver\",\"contact\"]": Vector2(620, 180),
+	"[\"panel\",\"contact\"]": Vector2(620, 390)
+}
+
+func _ready() -> void:
+	_initialize_topology()
+	_refresh_shared_state()
+	set_process_unhandled_input(true)
+
+func _initialize_topology() -> void:
+	graph = PortTopologyGraph.new()
+	var definitions := {
+		SOURCE: {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}},
+		CABLE: {
+			"ports": {
+				"end_a": {"compatibility_class": "vibration", "capacity": 1},
+				"end_b": {"compatibility_class": "vibration", "capacity": 1}
+			},
+			"internal_links": [{"a": "end_a", "b": "end_b", "coupling": 0.8}]
+		},
+		RECEIVER: {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}},
+		PANEL: {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}
+	}
+	for component_id in definitions:
+		var registered: Dictionary = graph.register_component(str(component_id), definitions[component_id])
+		if not registered.get("valid", false):
+			push_error("Spatial room component registration failed: %s" % registered.get("errors", []))
+	var first := graph.attach_ports(SOURCE, "contact", CABLE, "end_a", 0.8)
+	var second := graph.attach_ports(CABLE, "end_b", RECEIVER, "contact", 0.8)
+	if not first.get("valid", false) or not second.get("valid", false):
+		push_error("Spatial room initial attachment failed.")
+	controller = CableInteractionController.new(graph)
+
+func _refresh_shared_state() -> void:
+	# Both consumers receive this exact graph projection and revision.
+	render_projection = graph.topology_projection()
+	var adapted: Dictionary = PortVibrationAdapter.build(render_projection, PHYSICAL_NODES)
+	vibration_input = adapted
+	rendered_revision = int(render_projection.get("revision", -1))
+	adapted_revision = int(adapted.get("revision", -2)) if adapted.get("valid", false) else -1
+	queue_redraw()
+
+func move_endpoint(component_id: String, port_id: String, target_component_id: String, target_port_id: String) -> Dictionary:
+	var begun: Dictionary = controller.begin_hold(component_id, port_id)
+	if not begun.get("valid", false):
+		return begun
+	var connection_id := _connection_for_endpoint(component_id, port_id)
+	if connection_id.is_empty():
+		controller.cancel_hold()
+		return {"valid": false, "errors": ["endpoint is not attached"]}
+	var result: Dictionary = controller.reattach_on(connection_id, target_component_id, target_port_id)
+	if result.get("valid", false):
+		_refresh_shared_state()
+	return result
+
+func strike(frequency: float = 1.6) -> Dictionary:
+	if not vibration_input.get("valid", false):
+		return {"valid": false, "errors": vibration_input.get("errors", [])}
+	var source_id := _vertex_id(SOURCE, "contact")
+	var result: Dictionary = VibrationExperiment.perform_strike(
+		vibration_input["nodes"], vibration_input["edges"], source_id, 1.0, frequency
+	)
+	last_observations = result.get("observations", []) if result.get("valid", false) else []
+	return result
+
+func _connection_for_endpoint(component_id: String, port_id: String) -> String:
+	for attachment in graph.attachments:
+		var matches_a := str(attachment["a_component"]) == component_id and str(attachment["a_port"]) == port_id
+		var matches_b := str(attachment["b_component"]) == component_id and str(attachment["b_port"]) == port_id
+		if matches_a or matches_b:
+			return str(attachment["connection_id"])
+	return ""
+
+func _vertex_id(component_id: String, port_id: String) -> String:
+	return JSON.stringify([component_id, port_id])
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_SPACE:
+			var result := strike()
+			status_text = "観測を更新しました。" if result.get("valid", false) else "振動計算に失敗しました。"
+			queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode == KEY_ESCAPE and controller != null and controller.held_component_id != "":
+			controller.cancel_hold()
+			held_connection_id = ""
+			status_text = "操作をキャンセルしました。接続は変化していません。"
+			queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			var picked := _nearest_port(event.position, 28.0)
+			if picked.is_empty():
+				return
+			var begun: Dictionary = controller.begin_hold(str(picked["component_id"]), str(picked["port_id"]))
+			if begun.get("valid", false):
+				held_connection_id = _connection_for_endpoint(str(picked["component_id"]), str(picked["port_id"]))
+				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
+				get_viewport().set_input_as_handled()
+		else:
+			if controller.held_component_id == "":
+				return
+			var target := _nearest_port(event.position, 34.0)
+			var result: Dictionary
+			if target.is_empty():
+				result = controller.cancel_hold()
+			elif not held_connection_id.is_empty():
+				result = controller.reattach_on(held_connection_id, str(target["component_id"]), str(target["port_id"]))
+			else:
+				result = controller.release_on(str(target["component_id"]), str(target["port_id"]), 0.8)
+			held_connection_id = ""
+			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました：%s" % str(result.get("errors", []))
+			if result.get("valid", false):
+				_refresh_shared_state()
+			else:
+				queue_redraw()
+			get_viewport().set_input_as_handled()
+
+func _nearest_port(point: Vector2, radius: float) -> Dictionary:
+	var nearest := {}
+	var nearest_distance := radius
+	for vertex_id in render_projection.get("nodes", {}):
+		var node: Dictionary = render_projection["nodes"][vertex_id]
+		var position: Vector2 = port_positions.get(str(vertex_id), Vector2(-10000, -10000))
+		var distance := point.distance_to(position)
+		if distance <= nearest_distance:
+			nearest_distance = distance
+			nearest = {"component_id": str(node["component_id"]), "port_id": str(node["port_id"])}
+	return nearest
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(28, 42), "因果構造の実験室", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f0f3f7"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
+	for edge in render_projection.get("edges", []):
+		var a := str(edge["a"])
+		var b := str(edge["b"])
+		var from_position: Vector2 = port_positions.get(a, Vector2.ZERO)
+		var to_position: Vector2 = port_positions.get(b, Vector2.ZERO)
+		var color := Color("#55b7d5") if str(edge.get("kind", "")) == "internal" else Color("#e0a84f")
+		draw_line(from_position, to_position, color, 7.0, true)
+	for vertex_id in render_projection.get("nodes", {}):
+		var position: Vector2 = port_positions.get(str(vertex_id), Vector2.ZERO)
+		var node: Dictionary = render_projection["nodes"][vertex_id]
+		var component_id := str(node["component_id"])
+		var label := {"metal": "金属片", "cable": "ケーブル端", "receiver": "受け側", "panel": "木製パネル"}.get(component_id, component_id)
+		draw_circle(position, 15.0, Color("#f1f4f8"))
+		draw_circle(position, 8.0, Color("#263747"))
+		draw_string(ThemeDB.fallback_font, position + Vector2(-34, 34), label, HORIZONTAL_ALIGNMENT_LEFT, 100, 14, Color("#e8edf3"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 470), "Space：叩く   /   左ドラッグ：接続変更   /   Esc：キャンセル   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
