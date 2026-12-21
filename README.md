@@ -35,3 +35,8 @@ Recorder schema v3 now supports append-only forward phase transitions, preservin
 ## Latest research checkpoint — Session 62
 
 The vibration panel now starts with forecast controls hidden. Players can strike and inspect observations during `unprompted_exploration`; only an explicit phase-boundary action reveals forecasts and enables comparison in `forecast_trial`. The main-scene regression test covers this sequence. The UI phase is not yet connected to the consented recorder, Holdout Transfer is not implemented, and the world remains a constrained authored fixture. No human-experience claim is made. See [Session 62 devlog](devlog/2026-12-21-session-62.md). CI for the UI/test commits was pending at the time of recording; inspect decoded Actions logs before claiming success.
+
+
+### Session 62 verification
+
+The first scene-level UI regression run (#159) failed on an invalid test API call (`HBoxContainer.is_hidden()`); the decoded log confirmed a Godot SCRIPT ERROR. The test was corrected to use the `visible` property. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies code/test commit `40e6ed2`: Godot 4.4.1, **312 passed / 0 failed**, all workflow steps successful. The result covers the unprompted-first UI and forecast transition assertions, not human discovery or transfer.
