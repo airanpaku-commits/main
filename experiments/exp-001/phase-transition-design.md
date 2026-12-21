@@ -72,3 +72,8 @@ Do not implement a thin recorder hookup yet. Resolve the phase model and make th
 - [Session event trace contract](session-event-trace-contract.md)
 - [Nature (2026-07-15), People use fast and flat simulation to reason about new games](https://www.nature.com/articles/s41586-026-10722-1) — supports the importance of how people reason about unfamiliar games; does not validate this prototype.
 - [Microsoft Azure Architecture Center, Event Sourcing](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing) — ordered append-only event principles; we do not adopt full event sourcing.
+
+
+## Session 60 implementation refinement
+
+Inspection of the current schema-v2 implementation found an additional migration constraint: the serialized envelope stores one `phase`, and `load_json` rejects any event whose `phase` differs from that envelope. Therefore a phase setter or `phase_changed` event added without changing serialization/replay would make a mixed-phase trace impossible to restore. The next implementation must use a new schema version, preserve the event-local phase, replay only the two allowed forward transitions, and validate the final active phase against the envelope. Existing v1/v2 traces must continue to load without rewriting their historical event labels. No implementation or tests were added in Session 60.
