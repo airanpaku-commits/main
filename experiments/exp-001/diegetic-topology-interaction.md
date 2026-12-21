@@ -114,3 +114,26 @@ Required tests: pickup does not mutate graph/revision; valid release creates one
 A drag interaction alone is not novel. It is a necessary bridge from a developer-only toggle to player-authored topology. The experience-level question remains whether players can discover a reusable causal relation and then create a meaningful new goal with it. The first human pilot must therefore include an unannounced second arrangement, player explanation and voluntary goal creation—not only successful cable attachment.
 
 This is a revised design gate, not an implementation or playtest result. Keep the full physics simulation and AI deferred until evidence shows the current approximation prevents the intended inference.
+
+
+## Session 64 — Interaction adapter boundary correction (2026-12-21)
+
+The deterministic spatial controller must target `PortTopologyGraph`, not the simpler `TopologyGraph` node-edge API. A cable is a component with two distinct physical ports and a component-owned internal transfer link. Player attachment joins one exact cable port to one exact target port. Collapsing the cable into a single graph node loses endpoint identity and per-end capacity, and makes it unclear which end is being manipulated.
+
+Verified in `port_topology_graph.gd`: `attach_ports(first_component_id, first_port_id, second_component_id, second_port_id, coupling)` validates component/port existence, compatibility class, per-port capacity, duplicate attachments and coupling range. On success it allocates a stable `connection_id` and increments revision once; rejected operations return without mutating attachments, identity counter or revision. `detach_attachment(connection_id)` removes only that attachment. `topology_projection()` retains component-internal links and external attachments separately, and `PortVibrationAdapter` consumes that projection.
+
+### Corrected controller contract
+
+- `begin_hold(component_id, port_id)`: records the selected physical endpoint only; no topology mutation.
+- `release_on(target_component_id, target_port_id)`: delegates compatibility/capacity/duplicate validation to `PortTopologyGraph.attach_ports`; the controller must not duplicate those rules or branch on display names/goals.
+- `cancel_hold()`: clears transient input state without changing graph revision.
+- `detach(connection_id)`: calls `detach_attachment` with the exact identity selected from the visual attachment; never infer by proximity or endpoint order.
+- The rendered cable body joins the two cable-owned endpoints. An external attachment line is keyed by the graph-returned connection ID. The cable's internal transfer link is not a player-created edge and cannot be removed by detaching an external end.
+
+This supersedes the earlier generic example that treated the cable as one node passed to `TopologyGraph.connect_nodes`. The simpler graph remains useful for its isolated graph tests, but is not the authoritative representation for diegetic cable endpoints.
+
+### Next deterministic tests
+
+Test pickup/cancel non-mutation; successful release creates one external attachment and increments revision once; incompatible and occupied release are atomic; reversed endpoint order cannot duplicate; a second independent target works through the same controller; detaching one connection preserves the cable's internal link and unrelated attachments; repeated event sequences yield identical snapshots. The interaction controller must be a thin adapter, not a second topology engine.
+
+No scene/controller implementation or human pilot was performed in Session 64. This is a design correction based on existing code and CI evidence, not a usability result.

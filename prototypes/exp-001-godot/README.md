@@ -391,3 +391,10 @@ A fresh read of `main.gd`, `topology_graph.gd`, `vibration_model.gd`, and `vibra
 ### Session 63 CI verification
 
 [Run #163](https://github.com/airanpaku-commits/main/actions/runs/50811440807) confirms documentation commit `7abe4056a5894e323cd4c6cf494cf3c6f9a29db5`: Godot 4.4.1, job `test` and all steps successful, **312 passed / 0 failed** in the decoded log. No runtime changes were included.
+
+
+## Session 64 — Cable interaction boundary
+
+The next spatial interaction must use `PortTopologyGraph`, not `TopologyGraph.connect_nodes`, as its source of truth. A cable has two component-owned endpoints plus an internal transfer link; player attachments connect exact ports and receive stable graph-owned connection IDs. The controller should only map hold/release/cancel/detach input to `attach_ports` and `detach_attachment`; compatibility, capacity and duplicate checks stay in the graph. No spatial controller or scene has been implemented yet. See [diegetic interaction design](../../experiments/exp-001/diegetic-topology-interaction.md) and [Session 64 devlog](../../devlog/2026-12-21-session-64.md).
+
+Run #164 verifies current HEAD `dd52135` with Godot 4.4.1 and **312 passed / 0 failed**; all listed job steps succeeded. This is domain/regression coverage, not spatial-interaction or human-playtest evidence. [Run #164](https://github.com/airanpaku-commits/main/actions/runs/50811605189).

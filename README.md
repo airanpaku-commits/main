@@ -54,3 +54,8 @@ Comment watch: all-state issue and PR searches returned zero; repository metadat
 ### Session 63 CI verification
 
 [Run #163](https://github.com/airanpaku-commits/main/actions/runs/50811440807) verifies the Session 63 documentation commit `7abe4056a5894e323cd4c6cf494cf3c6f9a29db5`. Job `test` and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. This is documentation validation, not a runtime interaction test or human-experience evidence.
+
+
+### Session 64 — Cable endpoint implementation gate
+
+The next diegetic cable controller must use `PortTopologyGraph`: cable endpoints and the cable-owned internal transfer link are distinct; external attachments are identified and detached by graph-owned `connection_id`. Do not collapse a cable into one `TopologyGraph` node or duplicate compatibility rules in the controller. The controller and spatial scene remain unimplemented. See [diegetic interaction design](experiments/exp-001/diegetic-topology-interaction.md) and [Session 64](devlog/2026-12-21-session-64.md).

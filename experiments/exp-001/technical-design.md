@@ -792,3 +792,36 @@ No runtime changes or local test execution occurred in this session. The model r
 ### Session 63 CI verification
 
 [Run #163](https://github.com/airanpaku-commits/main/actions/runs/50811440807) verifies documentation commit `7abe4056a5894e323cd4c6cf494cf3c6f9a29db5`: job `test` and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. No runtime code changed in Session 63; this confirms the repository test suite still runs, not the proposed spatial interaction or a human experience.
+
+
+## Session 64 — Physical endpoint identity and controller boundary (2026-12-21)
+
+### Question
+Which graph abstraction should a diegetic cable-end controller call so that the rendered object, physical endpoints, internal cable continuity and removable external attachment remain the same entity model?
+
+### Verified facts
+- `PortTopologyGraph` stores component-owned ports and internal links separately from player-created external attachments.
+- Its `attach_ports` operation validates endpoint existence, compatibility class, each endpoint's capacity, duplicate attachment in either endpoint order, and coupling range. A successful attachment receives a stable `connection_id` and advances revision once. Rejected operations preserve the attachment list, next identity and revision.
+- `detach_attachment(connection_id)` removes exactly one external attachment. The topology projection retains internal and external links with distinct identities.
+- CI Run #164's decoded test log includes successful checks for two distinct goal structures using no goal-specific operation; physical cable endpoints; internal transfer continuity; per-end capacity; reciprocal propagation; exact-identity detach; and snapshot isolation.
+- The live `main.tscn` remains a single Control scene whose `main.gd` builds a text/control UI. No spatial room, contact-area scene, pointer/touch cable manipulation or interaction controller is present.
+
+### Hypothesis and alternatives
+A controller built on the simple `TopologyGraph.connect_nodes(cable_node, target_node)` would erase the distinction between the cable's two physical ends. It could not naturally express per-end compatibility/capacity while preserving the cable's internal link. Rejected: using the simple graph as the spatial cable authority. Selected: a thin controller over `PortTopologyGraph.attach_ports` and `detach_attachment`, with graph-owned validation and identity.
+
+### Decision
+The controller stores a held component/port identity, delegates release validation to the port graph, and detaches only by the exact returned `connection_id`. It must not inspect object display names, goal labels, or reproduce compatibility rules. Pickup, cancellation and rejected release must not mutate topology. The existing port graph remains the only source of truth; the vibration adapter consumes its projection.
+
+### Sources
+- Repository implementation: `prototypes/exp-001-godot/scripts/port_topology_graph.gd`, `port_vibration_adapter.gd`, `main.gd`, `scenes/main.tscn`, and `tests/test_runner.gd`.
+- [Godot 4.8 stable archive, released 2026-12-10](https://godotengine.org/download/archive/).
+- [Godot release support policy](https://docs.godotengine.org/en/stable/about/release_policy.html): Godot 4.4 is no longer supported; 4.8 is supported. CI remains pinned to 4.4.1 for now; engine upgrade is a separate compatibility task and was not attempted.
+
+### Exact work and results
+No runtime files changed and no local tests were run. Updated the diegetic interaction design, technical design, prototype README and root README; added this dated devlog. Latest repository Actions run at inspection was Run #164 for current HEAD `dd52135ce9daa2be38632943cb9034c904744810`. Job `test` and all listed steps succeeded. Decoded log: Godot 4.4.1, **312 passed / 0 failed**. It includes an expected JSON parse diagnostic from malformed-record test data and a Node.js 20 deprecation warning; neither failed the job. [Run #164](https://github.com/airanpaku-commits/main/actions/runs/50811605189).
+
+### Limitations and negative results
+The port graph has deterministic domain tests, but is not connected to spatial input or visuals. The two-goal test demonstrates model-level generic operations, not player-authored goals, player execution, causal explanation, transfer or enjoyment. The main scene remains a text/control demo. Godot 4.4.1 is now on an unsupported branch; pinning it is reproducible but creates maintenance risk. No human participant evidence exists.
+
+### Next step
+Implement the smallest deterministic cable-end interaction controller over `PortTopologyGraph`, with tests for hold/cancel non-mutation, valid/invalid release atomicity, exact-identity detach and replayable snapshots. Only then attach a minimal 2D scene. Separately plan a Godot 4.8 compatibility run rather than silently changing the engine pin.
