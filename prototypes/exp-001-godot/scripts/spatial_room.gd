@@ -180,7 +180,7 @@ func _draw() -> void:
 		var position: Vector2 = port_positions.get(str(vertex_id), Vector2.ZERO)
 		var node: Dictionary = render_projection["nodes"][vertex_id]
 		var component_id := str(node["component_id"])
-		var label := {"metal": "金属片", "cable": "ケーブル端", "receiver": "受け側", "panel": "木製パネル"}.get(component_id, component_id)
+		var label: String = str({"metal": "金属片", "cable": "ケーブル端", "receiver": "受け側", "panel": "木製パネル"}.get(component_id, component_id))
 		draw_circle(position, 15.0, Color("#f1f4f8"))
 		draw_circle(position, 8.0, Color("#263747"))
 		draw_string(ThemeDB.fallback_font, position + Vector2(-34, 34), label, HORIZONTAL_ALIGNMENT_LEFT, 100, 14, Color("#e8edf3"))
