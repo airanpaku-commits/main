@@ -844,8 +844,40 @@ func _test_session_event_recorder_integrity() -> void:
 	var legacy_recorder = SessionEventRecorder.new("legacy-session", "forecast_trial")
 	var legacy_loaded: Dictionary = legacy_recorder.load_json(legacy_json)
 	var migrated_forecast: Dictionary = legacy_recorder.get_events()[1]["payload"]["forecasts"]["weight"] if legacy_loaded.get("valid", false) else {}
-	_check(legacy_loaded.get("valid", false) and migrated_forecast == {"kind": "probability", "probability": 0.75}, "schema v1 traces migrate to explicit v2 probability forecasts")
-	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 2, "legacy trace re-exports using current schema version")
+	_check(legacy_loaded.get("valid", false) and migrated_forecast == {"kind": "probability", "probability": 0.75}, "schema v1 traces migrate to explicit v3 probability forecasts")
+	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 3, "legacy trace re-exports using current schema version")
+
+	var v2_events := [
+		{"schema_version": 2, "session_id": "v2-session", "sequence": 0, "elapsed_ms": 0, "phase": "forecast_trial", "event_type": "session_started", "payload": start_payload},
+		{"schema_version": 2, "session_id": "v2-session", "sequence": 1, "elapsed_ms": 1, "phase": "forecast_trial", "event_type": "forecast_committed", "payload": {"forecasts": {"weight": {"kind": "categorical", "category": "weak"}}}}
+	]
+	var v2_recorder = SessionEventRecorder.new("v2-session", "forecast_trial")
+	var v2_loaded: Dictionary = v2_recorder.load_json(JSON.stringify({"schema_version": 2, "session_id": "v2-session", "phase": "forecast_trial", "events": v2_events}))
+	_check(v2_loaded.get("valid", false) and v2_recorder.get_events().size() == 2, "schema v2 trace remains loadable under schema v3")
+
+	var phased = SessionEventRecorder.new("phased-session")
+	_check(phased.append_event("session_started", 0, start_payload).get("valid", false), "phased session starts in unprompted exploration")
+	_check(not phased.append_event("forecast_committed", 1, {"forecasts": {"weight": {"kind": "categorical", "category": "weak"}}}).get("valid", true), "forecast remains forbidden before explicit phase transition")
+	var to_forecast: Dictionary = phased.transition_phase("forecast_trial", 2)
+	_check(to_forecast.get("valid", false) and to_forecast.get("event", {}).get("phase") == "unprompted_exploration" and phased.phase == "forecast_trial", "phase transition is recorded under the phase being exited")
+	_check(not phased.transition_phase("unprompted_exploration", 3).get("valid", true), "phase transition rejects backward movement")
+	_check(not phased.transition_phase("holdout_transfer", 3).get("valid", true), "phase transition rejects skipped phases")
+	_check(phased.get_events().size() == 2 and phased.phase == "forecast_trial", "rejected transitions do not mutate phase or consume sequence")
+	var phased_forecast: Dictionary = phased.append_event("forecast_committed", 4, {"forecasts": {"weight": {"kind": "categorical", "category": "weak"}}})
+	_check(phased_forecast.get("valid", false), "forecast is accepted after entering forecast trial")
+	var to_holdout: Dictionary = phased.transition_phase("holdout_transfer", 5)
+	_check(to_holdout.get("valid", false) and to_holdout.get("event", {}).get("phase") == "forecast_trial" and phased.phase == "holdout_transfer", "second transition preserves forecast-trial event phase")
+	_check(not phased.append_event("outcome_revealed", 6, {"forecast_sequence": 2, "outcomes": {"weight": "weak"}}).get("valid", true), "outcome cannot cross phase boundary to reveal an earlier forecast")
+	var phased_events := phased.get_events()
+	var phased_json := phased.to_json()
+	var phased_restored = SessionEventRecorder.new("phased-session")
+	var phased_load: Dictionary = phased_restored.load_json(phased_json)
+	_check(phased_load.get("valid", false) and phased_restored.phase == "holdout_transfer" and phased_restored.get_events() == phased_events, "schema v3 round-trip preserves historical phases and final active phase")
+	var tampered_envelope = JSON.parse_string(phased_json)
+	tampered_envelope["phase"] = "forecast_trial"
+	var tampered_recorder = SessionEventRecorder.new("phased-session")
+	var tampered_load: Dictionary = tampered_recorder.load_json(JSON.stringify(tampered_envelope))
+	_check(not tampered_load.get("valid", true) and tampered_recorder.get_events().is_empty(), "invalid final phase envelope is rejected atomically")
 
 	var json_text: String = trial.to_json()
 	var restored = SessionEventRecorder.new("forecast-session", "forecast_trial")
