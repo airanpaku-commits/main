@@ -258,6 +258,7 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": result.get("errors", [])}
 	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
 		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
+	phase = candidate.phase
 	events = candidate.events
 	_last_elapsed_ms = candidate._last_elapsed_ms
 	_resolved_attempts = candidate._resolved_attempts
