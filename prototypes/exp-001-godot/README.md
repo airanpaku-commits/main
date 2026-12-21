@@ -423,3 +423,8 @@ Do not bolt the controller onto the current toggle as a cosmetic replacement. Th
 A newly identified interaction requirement must be resolved before wiring pointer/touch input: moving an already-attached cable end must preserve the old attachment if the player cancels or releases on an incompatible target. Calling detach and then attach as two independent mutations is not atomic. Design and test a graph-level reattachment/move operation (or an equivalent staged transaction) before integrating connected-end dragging.
 
 Run #167 verifies controller/test commit `d82e9da`: Godot 4.4.1, all workflow steps successful, **332 passed / 0 failed** in the decoded log. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648). Later documentation commits are not covered. No runtime changes or local tests occurred in Session 66.
+
+
+### Session 67 — Atomic attachment movement
+
+PortTopologyGraph.reattach_attachment validates a replacement endpoint while excluding the selected attachment from target-capacity and duplicate checks. It updates the existing attachment in place, preserves its connection_id and coupling, returns both previous and current attachment records, and increments revision once only after validation. CableInteractionController.reattach_on maps a held exact endpoint to this operation. Tests cover rejected incompatible moves preserving the full graph snapshot, retry, successful reattachment, stable identity, single revision increment, and preservation of the cable's internal link and unrelated attachment. No spatial input integration is claimed. CI for commit 78b2a01 was not returned by the commit-specific Actions lookup and no combined status was present; test result is unverified.
