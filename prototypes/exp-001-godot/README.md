@@ -310,3 +310,8 @@ The aggregate read budget is not yet capped (the theoretical per-call ceiling is
 ## Trace discovery aggregate byte budget — Session 49
 
 Trace discovery now caps aggregate candidate bytes at 16 MiB. It returns an explicit error with byte-limit metadata instead of a partial overview when the next candidate exceeds the ceiling. The 500-entry and 1 MiB per-file limits remain. A regression test covers 17 one-MiB candidates. This is not a security boundary; size-check/read races remain possible. CI verification is pending in Runs #127/#128. No Trace Vault UI or gameplay integration is implied. See [Session 49](../../devlog/2026-12-21-session-49.md).
+
+
+## Session 53 — Categorical forecast integration gate
+
+The current scene asks for categorical predictions but stores them only in its local in-memory trace. SessionEventRecorder v1 requires a numeric probability for each forecast, so direct integration would require inventing probabilities. This is rejected. Before wiring the scene to the recorder, add a versioned, backward-compatible categorical forecast form and a distinct self-reported ordinal confidence field; retain probability forecasts only for explicitly probabilistic tasks. The model itself is a deterministic graph heuristic, not a calibrated physical wave solver. Run #130 remains in progress with unreadable decoded logs; no test result is claimed. See [Session 53](../../devlog/2026-12-21-session-53.md).
