@@ -283,3 +283,8 @@ This verifies the code/test SHA, not the later documentation-only HEAD. The conn
 ## Session 86 — B trial event chronology (2026-12-22)
 
 Fixed a contradiction in the event recorder: B predictions are committed in `forecast_trial`, but their outcomes must be revealed only after the participant intervenes in `holdout_transfer`. The recorder now permits a later-phase reveal while retaining earlier-forecast reference, exact target matching, one-time reveal and ordered replay checks. The regression covers the cross-phase sequence and schema-v3 round-trip. This does not mean the B room is yet integrated with prediction capture or consented recording; recruitment remains closed. See [Session 86 devlog](devlog/2026-12-22-session-86.md). CI for the correction was pending at documentation time.
+
+
+### Session 86 verification update
+
+[Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies the recorder/test fix at **405 passed / 0 failed** on Godot 4.4.1; all eight job steps succeeded. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit with the same result. Runs #227 and #228 failed on the incomplete intermediate change (403/1 and 402/3 respectively); the final guard/index removal is what passed. See [Session 86](devlog/2026-12-22-session-86.md).
