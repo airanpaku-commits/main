@@ -552,3 +552,12 @@ No human transfer evidence exists. The room is mouse-only; touch, prediction cap
 The held-out room is playable and its alternate decoy/target route is covered by [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483): Godot 4.4.1, **404 passed / 0 failed**, all eight job steps successful. However, the room script is not yet wired to the prediction, consented recording, or trace-store classes. Isolated tests of those classes do not mean B collects a valid trial.
 
 Do not recruit or collect participant traces yet. The next implementation must require explicit recording consent, capture B forecasts before the first intervention, record phase/action/outcome events, and require separate consent for persistence and export. Audit participant-facing payloads and exported data to ensure evaluator-only target knowledge is absent. See [Session 84 audit](../../devlog/2026-12-22-session-84.md).
+
+
+## Session 85 — B trial readiness recheck (2026-12-22)
+
+Run #222 verifies the B room's alternate-route code/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight Actions steps succeeded and the decoded Godot 4.4.1 log reports **404 passed / 0 failed**. The log includes an expected malformed-JSON diagnostic from the negative trace-discovery fixture; the associated validation assertions pass. [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483). Current documentation HEAD `75703a0f822fe1bdd9cb0bc0de1aa9e9d968721b` has no matching commit-scoped run; do not attribute 404/0 to it.
+
+B is still an interaction prototype, not a valid transfer-trial implementation. `held_out_room.gd` does not call the prediction, recording-session, event-recorder or trace-store APIs. No forecast is locked before the first B intervention, and no B event trace is collected. The fixture still returns evaluator-oriented source/target/decoy IDs in the same dictionary used to construct the room; this is not a robust evaluator boundary.
+
+Next: add a separate consent-first trial coordinator. Require B forecasts before topology mutation, transition to the transfer phase only after forecast commitment, record participant-safe events, and finish before separately consented persistence/export. Verify the real exported JSON and all default-deny paths with synthetic sessions. No human transfer evidence exists; recruitment remains closed. See [Session 85 audit](../../devlog/2026-12-22-session-85.md).
