@@ -117,3 +117,8 @@ A task-validity review found the first B layout too constrained: the suspended t
 Run #218 verifies the first playable scene/menu version at 401 passed / 0 failed (Godot 4.4.1), but does not cover this alternate-route expansion. Run #221 failed before tests ran due to a duplicate local variable in the added regression function; commit `6f2c7b0` fixes that parse issue. The current expanded behavior remains unverified pending a matching Actions log.
 
 The room currently supports mouse only. Prediction capture, evaluator separation in the live scene, touch testing, usability dry run and human evidence remain outstanding. The decoy route is an authored game rule, not a physical claim.
+
+
+### Session 83 CI result
+
+[Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route implementation/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight steps succeeded; Godot 4.4.1 decoded log reports **404 passed / 0 failed**. The explicit assertions confirm the wrong junction route activates the decoy but not the target, then the same endpoint can be moved to the suspended target, which responds while the decoy stops. This is a deterministic authored-model test, not evidence of human unaided transfer. Later documentation commits are not covered.
