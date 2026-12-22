@@ -1073,3 +1073,16 @@ The proposed pilot uses topology A for neutral exploration and topology B as a s
 Run #204 verifies test SHA fb4cbef233c42a0b78f3b49a33fa7fe009534ae7: all eight job steps succeeded; decoded Godot 4.4.1 log reports 378 passed / 0 failed. Run: https://github.com/airanpaku-commits/main/actions/runs/50981075057. Current documentation HEAD is later and is not claimed CI-verified. No runtime changes or new tests in this session.
 
 See [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md) and [technical design](experiments/exp-001/technical-design.md). Next: inspect the full CHI paper and related causal-mechanic-learning and sandbox/construction literature; then implement a held-out topology with prediction capture.
+
+
+## Session 80 — Causal mechanic learning boundary (2026-12-22)
+
+The ICLR paper *Multiverse Mechanica* establishes a substantial adjacent line: formal game mechanics as causal graphs/counterfactual constraints, with a playable testbed that emits parallel-world contrasts for evaluating generative-model mechanic learning. Thus causal graphs, counterfactual mechanics, and playable causal-mechanic testbeds are not novel by themselves. The paper's stated target is model learning, not human discovery/transfer through spatial manipulation. This is a scope distinction, not evidence of no human precedent.
+
+Revised experience hypothesis: a person spatially intervenes on a causal network, observes consequences, and independently adapts the relation to a non-isomorphic held-out topology. Required measures: prediction before intervention, action sequence, first valid transfer, intervention count/time, and explanation specificity. Only collect traces with explicit consent; no collection has occurred.
+
+Source: https://openreview.net/pdf/d9b7c8ebcf5977d2594f046f8290013a319c9ef5.pdf (ICLR paper, sections 1–4). Code: https://github.com/ricardocannizzaro/multiverse-mechanica. Institutional metadata gives ICLR 2026 whereas the manuscript labels ICLR 2025; reconcile before formal publication.
+
+No runtime code changed in Session 80. Latest repository-wide run at inspection was #205 (ID 50990263698), verifying SHA 1cca2cd, all eight job steps successful, decoded Godot 4.4.1 log 378 passed / 0 failed. Current HEAD 8e6c73c is a later docs-only commit and is not covered. https://github.com/airanpaku-commits/main/actions/runs/50990263698
+
+Next: build a held-out, non-isomorphic topology with deterministic task-equivalence tests and pre-intervention prediction capture. Do not recruit participants until consent and storage flows are tested end-to-end.
