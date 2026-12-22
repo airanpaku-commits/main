@@ -47,3 +47,50 @@ Run #181, https://github.com/airanpaku-commits/main/actions/runs/50891166668, te
 
 ## Next step
 Implement an isolated spatial room using the port graph as the sole topology source. Add scene-level tests that compare graph revision, rendered attachment state and adapter projection. Then design a small holdout-transfer task and pilot it with people before making claims about novelty or value.
+
+## Session 79 — Narrowing the novelty claim and defining a transfer probe (2026-12-22)
+
+### New adjacent evidence
+Balcı, Iacovides and Kirman, *Player Discretion is Advised: Designing for Rule-Changing Play*, CHI 2026 (published 2026-04-17), studies a multiplayer game in which players invent personal play-practices by changing rules and parameters. Its design themes include opening digital rules/parameters, surfacing internal rules, and leaving room for internal goals. This directly overlaps with player authorship and rule-changing; those are not novelty claims for this project. The abstract does not establish whether the work studies player rewiring of a physical causal substrate or transfer to a held-out topology. DOI: https://doi.org/10.1145/3772318.3791736 ; manuscript: https://eprints.whiterose.ac.uk/id/eprint/239538/1/Player_Discretion_is_Advised_Balci_et_al._2026_.pdf
+
+### Comparative boundary (abstract-level; not a systematic review)
+| Dimension | Player Discretion is Advised | Experiment 001 target |
+|---|---|---|
+| Player authorship | Personal play-practices through rule/parameter changes | Directly changing causal connectivity through spatial endpoint actions |
+| Rule visibility | Internal rules/parameters surfaced as a design concern | Consequences observable; compatibility/capacity remain graph-authoritative |
+| Player goal | Space for self-defined play goals | Discover a causal affordance and reuse it in a held-out arrangement |
+| Transfer | Not established by the abstract reviewed here | Explicitly measured on a structurally different topology |
+| Claim status | Published adjacent precedent | Distinctiveness is a hypothesis requiring full-paper comparison and broader review |
+
+Do not claim novelty for rule-changing play, player authorship, emergent play, or games with changing rules. A narrower candidate is the conjunction of spatial manipulation of an explicit causal network, immediate observable propagation, and unaided transfer to an unshown topology. Even this conjunction is not proven unprecedented.
+
+### Decision
+Do not add AI generation or more mechanics. First test whether players infer and transfer a causal relation from one topology to another.
+
+### Proposed pilot protocol (design only; no participants yet)
+1. Give a participant neutral exploration of topology A. Do not explain compatibility rules or provide a goal recipe.
+2. Ask them to make a source influence a designated receiver using endpoint manipulation. Capture actions and explanation only with explicit consent.
+3. Present topology B with a different spatial layout and component identities but the same underlying relational affordance. Do not demonstrate the solution.
+4. Ask for a prediction before the first intervention, then allow attempts. Record transfer success, interventions to first valid transfer, time, and causal specificity of explanation.
+5. Ask whether they felt they changed system behavior or merely found a hidden intended solution; collect open-ended agency/frustration feedback.
+6. Debrief that compatibility, port capacity, coupling and fixture physics are authored prototype rules, not laws of nature.
+
+A suggested 5–8 person pilot is formative qualitative work only, not statistical proof. Report failures and divergent strategies. No participant data is collected in this session.
+
+### Falsification and controls
+- Repeating a memorized gesture without adapting to changed orientation/roles is not causal transfer.
+- Success only after explicit instruction does not support unaided discovery.
+- Inability to tell why a connection is rejected suggests inadequate legibility.
+- Describing the interaction as editing a puzzle's hidden answer weakens the agency hypothesis.
+- A follow-up should contrast an isomorphic held-out graph with a non-isomorphic graph; do not conflate generalization with visual relocation.
+
+### Exact work and verification
+Inspected current HEAD dddc2eba243355f22877584d822884e7b9f2efd7; its diff adds this adjacent-work note only. Run #204 verifies runtime/test SHA fb4cbef233c42a0b78f3b49a33fa7fe009534ae7: job 157389064538, all eight steps succeeded, decoded Godot 4.4.1 log 378 passed / 0 failed. Preview selection, clearing and Escape cancellation without graph mutation are explicit PASS lines. https://github.com/airanpaku-commits/main/actions/runs/50981075057
+
+Run #204 predates current documentation HEAD. No runtime code changed and no new tests ran in Session 79. Current HEAD is not claimed CI-verified.
+
+### Limitations and unresolved questions
+This is one directly adjacent paper, not a systematic review across sandbox, construction, immersive sim, programming games, tabletop and interactive art. The full paper must be reviewed for exact mechanics and transfer tasks. The proposed task is not implemented or validated for difficulty. No evidence supports novelty, agency, causal understanding, transfer or enjoyment.
+
+### Next step
+Read the full CHI paper and adjacent causal-discovery/mechanic-learning and sandbox/construction literature; then implement a held-out topology with pre-intervention prediction capture. Recruit a small voluntary pilot only after end-to-end task, consent and data handling are explicit.
