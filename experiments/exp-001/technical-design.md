@@ -1095,3 +1095,12 @@ The next experiment is not another generic graph-operation test. It is a transfe
 Decision: keep the evaluator's source/target IDs separate from participant-facing interaction and trace data. Do not let the resolver or UI receive the expected answer. Separate task completion from prediction accuracy and causal explanation. No participant data is collected before explicit consent; trace persistence/export remain separately consent-gated.
 
 This is a specification, not implementation. The B topology has not yet been built, its difficulty is unknown, and the existing vibration approximation remains a strongest-path heuristic. No novelty or transfer claim is supported.
+
+
+## 2026-12-22 — Held-out topology B model slice
+
+The held-out transfer task has advanced from specification to a model-only fixture. `HeldOutTransferFixture.build()` constructs B from data passed to `PortTopologyGraph.register_component` and `attach_ports`: source block, three-port junction, decoy resonator, second cable and suspended plate. The junction has one internal link from source contact to transfer contact; its decoy contact has no internal link. The cable's internal transfer remains component-owned. The target endpoint is initially free.
+
+The fixture returns a graph projection and separate physical-node parameters for the existing adapter. The test runner uses the same generic adapter and vibration experiment as A. It checks target/decoy silence before intervention, target response after attaching the free cable endpoint, decoy silence after the intervention, and reverse target-to-source propagation. B has eight port vertices and five initial edges; the intervention adds one edge. A is a four-vertex, three-edge chain, so the fixtures differ in graph size as well as junction degree.
+
+This does not yet implement the participant-blind evaluator. Evaluator IDs are currently fixture metadata used by tests; the next step must keep them outside any participant-facing scene/controller API and ensure traces do not expose the expected target. The room is not rendered, the trial sequence is not wired, and no human evidence exists. Physical parameters and the junction's isolated decoy contact are authored assumptions. Actions lookup for the implementation SHA returned no run; CI status and the new test count remain unverified.
