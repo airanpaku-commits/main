@@ -147,6 +147,12 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 	touch_start.position = room.port_positions[JSON.stringify(["cable", "end_b"])]
 	touch_start.pressed = true
 	room._unhandled_input(touch_start)
+	var preview_revision: int = room.graph.revision
+	room.update_drag_preview(room.port_positions[JSON.stringify(["receiver", "contact"])])
+	_check(room.drag_preview_target.get("component_id", "") == "receiver" and room.graph.revision == preview_revision, "drag preview highlights a candidate without mutating topology")
+	room.update_drag_preview(Vector2(-1000, -1000))
+	_check(room.drag_preview_target.is_empty() and room.graph.revision == preview_revision, "drag preview clears when pointer leaves every target without mutating topology")
+	room.update_drag_preview(room.port_positions[JSON.stringify(["receiver", "contact"])])
 	var touch_end := InputEventScreenTouch.new()
 	touch_end.index = 0
 	touch_end.position = room.port_positions[JSON.stringify(["receiver", "contact"])]
