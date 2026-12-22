@@ -1086,3 +1086,12 @@ Source: https://openreview.net/pdf/d9b7c8ebcf5977d2594f046f8290013a319c9ef5.pdf 
 No runtime code changed in Session 80. Latest repository-wide run at inspection was #205 (ID 50990263698), verifying SHA 1cca2cd, all eight job steps successful, decoded Godot 4.4.1 log 378 passed / 0 failed. Current HEAD 8e6c73c is a later docs-only commit and is not covered. https://github.com/airanpaku-commits/main/actions/runs/50990263698
 
 Next: build a held-out, non-isomorphic topology with deterministic task-equivalence tests and pre-intervention prediction capture. Do not recruit participants until consent and storage flows are tested end-to-end.
+
+
+## Session 81 — Held-out transfer task contract (2026-12-22)
+
+The next experiment is not another generic graph-operation test. It is a transfer probe across two different structures. Topology A teaches no explicit rule: the participant explores a source–cable–receiver chain. Topology B changes component identities and graph structure by introducing a three-contact junction, a decoy branch, a second cable and a suspended target. The candidate learned relation is reciprocal path continuity. The full trial sequence, measures, falsification criteria, negative control and engineering gates are in [`held-out-transfer-task.md`](held-out-transfer-task.md).
+
+Decision: keep the evaluator's source/target IDs separate from participant-facing interaction and trace data. Do not let the resolver or UI receive the expected answer. Separate task completion from prediction accuracy and causal explanation. No participant data is collected before explicit consent; trace persistence/export remain separately consent-gated.
+
+This is a specification, not implementation. The B topology has not yet been built, its difficulty is unknown, and the existing vibration approximation remains a strongest-path heuristic. No novelty or transfer claim is supported.
