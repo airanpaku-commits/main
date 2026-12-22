@@ -244,3 +244,10 @@ Reviewed *Multiverse Mechanica* (ICLR): causal DAGs, counterfactual mechanic for
 ## Session 81 — Held-out transfer task specification (2026-12-22)
 
 A concrete non-isomorphic transfer task is now specified in [`held-out-transfer-task.md`](experiments/exp-001/held-out-transfer-task.md). Topology A is a source–cable–receiver chain; B uses a three-contact junction, a decoy branch, a second cable and a suspended target. The transferable relation is reciprocal path continuity, not an object-pair recipe. This is a design artifact only: no held-out scene, evaluator, participant session or human result exists yet. The latest inspected decoded CI evidence remains Run #205 (378/0) for runtime/test SHA `1cca2cd`; it does not verify this documentation-only change or current HEAD. See `devlog/2026-12-22-session-81.md`.
+
+
+## Session 82 — Held-out topology B model slice (2026-12-22)
+
+A first model-only B fixture has been added: a three-contact junction, a decoy resonator on an isolated contact, a second cable with one free end, and a suspended target. Generic graph registration/attachment and the existing vibration adapter/model are reused; no component-name rule was added to the graph or vibration engine. The test runner now covers initial disconnection, target activation after a player-like attachment, reverse propagation, and a decoy negative control.
+
+The implementation is not a playable room and does not demonstrate human transfer. CI for the implementation commit is not yet discoverable through the commit-scoped Actions lookup; no pass count is claimed. See [Session 82 devlog](devlog/2026-12-22-session-82.md).
