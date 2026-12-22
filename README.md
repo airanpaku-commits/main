@@ -194,3 +194,8 @@ Repository-wide Actions enumeration via the GitHub REST endpoint now shows Run #
 The test commit itself is `635392ee6b6823b9ab15df51098d0a0e6084cf9b`; Run #194 (ID 50944492321), job `157268474935`, independently verifies that exact code/test SHA with all eight steps successful and **373 passed / 0 failed**. Run #195 (ID 50944510490) verifies the intervening spatial-return script commit `2997043a86a19874ce539d74f4fdccf05b4dc5dd`, all eight steps successful, **372 passed / 0 failed**. These logs use Godot 4.4.1.
 
 No Session 74 code/test failure was found. The deliberately malformed JSON trace fixture emits an expected parser diagnostic; its validation assertions pass, and the workflow's script-error guard does not fail. The Node.js 20 deprecation warning remains in cleanup for actions/checkout@v4; it does not fail the run.
+
+
+## Session 75 — Touch input parity
+
+The spatial experiment accepts first-finger touchscreen press/release through the same cable interaction controller as mouse input. Touch uses larger hit radii; synthetic regression coverage was added. Device-level usability remains unverified. See [Session 75 devlog](devlog/2026-12-22-session-75.md).
