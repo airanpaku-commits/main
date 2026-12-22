@@ -113,6 +113,7 @@ func _run_tests() -> void:
 	_test_cable_interaction_controller()
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
+	_test_held_out_participant_definition_boundary()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
@@ -125,6 +126,24 @@ func _run_tests() -> void:
 	quit(0 if failed == 0 else 1)
 
 
+
+
+func _test_held_out_participant_definition_boundary() -> void:
+	var definition: Dictionary = HeldOutTransferFixture.build_participant_definition()
+	_check(definition.get("valid", false), "participant-only B definition builds")
+	_check(definition.has("graph") and definition.has("physical_nodes") and definition.has("source_vertex"), "participant definition exposes only required runtime inputs")
+	_check(not definition.has("target_component") and not definition.has("target_port") and not definition.has("decoy_vertex") and not definition.has("free_cable_component"), "participant definition omits evaluator-role and fixture-construction metadata")
+	var room_scene := load("res://scenes/held_out_room.tscn") as PackedScene
+	if room_scene == null:
+		_check(false, "participant room scene loads for boundary regression")
+		return
+	var room := room_scene.instantiate() as HeldOutRoom
+	root.add_child(room)
+	await process_frame
+	_check(room.fixture_source_vertex == str(definition["source_vertex"]), "held-out room obtains strike source through participant definition")
+	_check(room.strike().get("valid", false), "participant-defined room remains playable")
+	room.queue_free()
+	await process_frame
 
 func _test_held_out_transfer_topology() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build()
