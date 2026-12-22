@@ -1180,3 +1180,10 @@ Can the current B room be used as a valid held-out transfer trial, or does it on
 Build and test the coordinator/state machine with synthetic sessions first: declined consent must create no recorder; forecast must precede all interventions; first intervention must lock forecasts; action attempt/resolution and observation events must be ordered; finish must close capture; persistence and export must each be independently denied by default. Inspect the actual exported JSON for evaluator identifiers before any usability dry run or recruitment.
 
 No paid AI APIs, external costs, public posts/issues/discussions, replies or reactions were used.
+
+
+## Session 86 — Forecast outcome chronology (2026-12-22)
+
+The recorder previously required `outcome_revealed` to occur in the same phase as its `forecast_committed` event. That contradicted the held-out B protocol: commit the forecast in `forecast_trial`, transition to `holdout_transfer`, intervene, then reveal the outcome. The restriction has been removed. A reveal must still reference an earlier forecast, match its complete target set, and may occur only once. The event retains the phase active at reveal time; sequence and phase replay remain append-only. The regression now verifies a forecast in `forecast_trial` followed by a reveal in `holdout_transfer`, including schema-v3 round-trip.
+
+This is a recorder contract correction only. It does not integrate B's UI, consent lifecycle, participant-safe identifiers, persistence or export. See [Session 86](../../devlog/2026-12-22-session-86.md). CI for the final correction was pending when recorded; do not claim a test count until the decoded matching run is inspected.
