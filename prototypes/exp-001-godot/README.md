@@ -602,3 +602,13 @@ The first run, [#233](https://github.com/airanpaku-commits/main/actions/runs/511
 - [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job `158055634903`, verifies awaited-test SHA `f7ca64c`: all eight steps succeeded; decoded 56,737-character log reports Godot 4.4.1, **410 passed / 0 failed**, no script parse/runtime errors.
 
 The two successful runs verify the runtime/test changes. Later documentation-only commits are not covered by these runs. This regression proves reduced dictionary keys and continued room playability, not semantic-ID neutralization, event allowlisting, evaluator secrecy or a human transfer effect.
+
+
+
+## Session 95 — Boundary audit and verified CI (2026-12-23)
+
+The Session 94 participant API is a minimized Dictionary interface, not a separately anonymized world. The method calls the full fixture builder and returns the same graph, physical-node data and semantic source vertex; only target/decoy/free-cable metadata keys are omitted. The room still contains semantic IDs in its position and label maps. The recorder constrains event keys and chronology, but arbitrary observation content can still be serialized; export validation is structural, not semantic. No runtime changes were made in this audit.
+
+[Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316) verifies SHA `f7ca64c`: Godot 4.4.1, all eight steps successful, **410 passed / 0 failed** in the decoded 56,737-character log. Run #232 was a real parse failure (missing participant-definition method); its printed 393/0 is not counted. Current documentation HEAD `b2825f4` has no commit-scoped push run.
+
+Next implementation: construct an opaque participant graph independently of the evaluator fixture; connect the B room to the existing explicit-consent recording lifecycle; emit only opaque action categories and player-visible observation content; then inspect parsed JSON for an evaluator-only sentinel. Opaque IDs reduce semantic cues but do not make public ground truth secret.
