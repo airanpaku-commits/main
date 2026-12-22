@@ -288,3 +288,8 @@ Fixed a contradiction in the event recorder: B predictions are committed in `for
 ### Session 86 verification update
 
 [Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies the recorder/test fix at **405 passed / 0 failed** on Godot 4.4.1; all eight job steps succeeded. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit with the same result. Runs #227 and #228 failed on the incomplete intermediate change (403/1 and 402/3 respectively); the final guard/index removal is what passed. See [Session 86](devlog/2026-12-22-session-86.md).
+
+
+### Latest Session 86 Actions check
+
+[Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623) is the newest repository-wide run inspected: Godot 4.4.1, all eight steps successful, **405 passed / 0 failed** on `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current documentation HEAD is later and is not claimed CI-verified. See [Session 86](devlog/2026-12-22-session-86.md).
