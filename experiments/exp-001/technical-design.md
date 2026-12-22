@@ -1192,3 +1192,14 @@ This is a recorder contract correction only. It does not integrate B's UI, conse
 ### Session 86 verified CI
 
 [Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies final recorder/test commit `922d52f4cf070dcf614e0c476a4dca3cc30ac450`: all eight job steps succeeded, decoded Godot 4.4.1 log **405 passed / 0 failed**. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit `9a97910f81ea5dccacc682d6477bfd94498bfc20`, also **405/0** with all eight steps successful. The two intermediate runs are preserved as failures: #227 (403/1) because the forecast-phase index was removed before its guard, and #228 (402/3) because the incomplete replacement still rejected outcomes across phases. The final fix removes both the obsolete index and guard. The regression now passes. These results validate the recorder contract only, not B UI integration or participant outcomes.
+
+
+## Session 88 — B room participant/evaluator boundary audit (2026-12-23)
+
+A source audit found that `HeldOutRoom` still constructs `HeldOutTransferFixture` directly, stores its graph/physical data, uses semantic component/port IDs in the room interaction path, and hardcodes the strike source as `source_block/contact`. The fixture result also carries evaluator-oriented source/target/decoy identifiers. This means the Session 87 three-part architecture remains a design contract, not an implemented boundary. Adding a coordinator around this room now would not make the participant/evaluator separation robust.
+
+Decision: split fixture output before coordinator integration. The room should receive only neutral participant object/port identifiers, graph data, physical parameters, and a neutral strike-source identifier. The evaluator key must be retained separately and supplied only to post-trial scoring. Test the actual room API, participant events and exported JSON with a sentinel evaluator-only value. This remains an application boundary, not a same-process security sandbox.
+
+Actions recheck: [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job `test` ID `157685673420`; all eight steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed**. It tests SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`, not current HEAD. Current HEAD's commit-scoped push lookup returned no run; no global latest-run enumeration was available in this connector session. No runtime changes or new tests were made in Session 88.
+
+See [Session 88 devlog](../../devlog/2026-12-23-session-88.md). No human transfer or novelty evidence exists; recruitment remains closed.
