@@ -1133,3 +1133,50 @@ The B room currently owns graph construction, drag/reattach, rendering, vibratio
 The next slice is a consent-first lifecycle: explicit recording consent; unprompted B exploration; forecast committed before the first intervention; intervention and outcome events; completion; optional local persistence under separate consent; optional export under its own consent. Evaluator-only target knowledge must remain outside room/controller/trace data. The existing `MatchedTrialRunner.run_blind` is not a sandbox because a Callable may capture external state. Add tests that inspect actual participant-facing payloads and exported JSON, not only method signatures.
 
 Run #222 verifies the current room/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b` on Godot 4.4.1 with 404/0 and all eight steps successful. This audit changes documentation only; it adds no runtime or test evidence. See [Session 84](../../devlog/2026-12-22-session-84.md).
+
+
+## Session 85 — Revalidating the B trial boundary (2026-12-22)
+
+### Question and hypothesis
+Can the current B room be used as a valid held-out transfer trial, or does it only demonstrate a deterministic graph intervention? Hypothesis: the room is a playable interaction substrate, but without a pre-intervention B forecast, an explicit recording-consent lifecycle and participant/evaluator separation, its interaction cannot be interpreted as evidence of unaided transfer.
+
+### Verified repository and Actions state
+- Default branch: `main`. Current HEAD at inspection: `75703a0f822fe1bdd9cb0bc0de1aa9e9d968721b` (documentation-only, “Record current Godot support status in Session 84”).
+- Commit-scoped push lookup for that HEAD returned no workflow runs.
+- The latest directly retrievable relevant run is [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483), for test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. Job `test` (`157565947522`) completed successfully. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log identifies Godot 4.4.1 and explicitly ends `TEST SUMMARY: 404 passed, 0 failed`.
+- The log contains an expected JSON parse diagnostic from the deliberately malformed trace-discovery fixture; subsequent assertions for mixed directory contents, deterministic ordering and invalid-record reporting pass. Checkout also emits a non-fatal Node.js 20 deprecation warning for actions/checkout@v4.
+- Run #222 verifies the code/test SHA above, not current documentation HEAD. The connected Actions surface provides commit-scoped run lookup but no repository-wide run-list action in this session; #222 is therefore the latest directly verified relevant run found, not a proven repository-wide newest run.
+
+### Source audit and findings
+- `prototypes/exp-001-godot/scripts/held_out_room.gd` constructs the fixture, graph controller and vibration adapter; it supports mouse hold/drag/release, neutral proximity preview, Space strike and Backspace return. Its `strike()` method returns model observations for display, but does not record them.
+- The room does not instantiate `PredictionTrial`, `SessionRecordingSession`, `SessionEventRecorder` or `SessionTraceStore`. No B forecast is committed before the first intervention, and there is no recording-consent UI or B event trace.
+- The fixture's returned dictionary includes source, target and decoy identifiers. The room currently consumes only graph and physical-node data, but this is not a robust evaluator boundary: fixture and participant-facing scene share a code path. `MatchedTrialRunner.run_blind` remains a callable-based API boundary, not a sandbox against captured external state.
+- Existing isolated tests establish recorder phase rules, explicit recording consent, separate persistence/export consent, and participant-safe export. They do not establish end-to-end integration in B.
+
+### Alternatives and decision
+- Add more topology mechanics: rejected; the next validity risk is trial instrumentation and information leakage, not graph expressiveness.
+- Persist every interaction automatically: rejected; conflicts with explicit recording and separate persistence consent.
+- Add only a prediction widget: rejected; without phase ordering and a trace contract it could accept predictions after the first intervention or leak evaluator labels.
+- Decision: implement the next slice as a dedicated B trial coordinator/state machine, leaving `HeldOutRoom` responsible only for public interaction and observation. Start a B-specific consented recording in `forecast_trial`; require a complete forecast for the visible response targets before allowing any graph mutation; then transition to `holdout_transfer`. Record attempts and outcomes using participant-visible identifiers only. Keep evaluator target scoring in a separate test/evaluation object that is not passed to the room, controller or recorder. Finish the session before offering optional persistence and optional export, each behind its own consent.
+
+### Exact work and results
+- Re-read the B room, transfer fixture, prediction validator, recording-session wrapper, event recorder, trace store, test runner and held-out task specification.
+- No source code or tests changed in this session. No local Godot execution was performed.
+- Actions evidence remains Run #222: **404 passed / 0 failed**, Godot 4.4.1, all eight steps successful, on `6f2c7b0`. This does not verify current HEAD or the proposed coordinator.
+
+### Comment watch
+- Since checkpoint `2026-12-21T23:28:00Z`, open issue search returned 0, closed issue search returned 0, and all-state PR search returned 0. No new issue/PR comments, reviews or inline review comments were available; no external stable IDs were observed.
+- Repository metadata returned by the connector does not expose the Discussions capability flag, and no Discussions listing action was available. Discussions could not be independently checked; do not infer disabled status.
+- No replies or reactions were made.
+
+### Limitations and unresolved questions
+- No participant has used B; no unaided transfer, causal explanation, agency, novelty or enjoyment evidence exists.
+- B remains mouse-oriented; the current synthetic touch tests in A do not establish B touch usability.
+- No pre-intervention B prediction, integrated action/outcome trace, or participant/evaluator boundary exists.
+- Physical parameters remain authored fixtures; the strongest-path model is not calibrated wave physics.
+- The B task's difficulty and visual ambiguity remain untested. The visible decoy route may still encourage answer-seeking rather than causal exploration.
+
+### Next step
+Build and test the coordinator/state machine with synthetic sessions first: declined consent must create no recorder; forecast must precede all interventions; first intervention must lock forecasts; action attempt/resolution and observation events must be ordered; finish must close capture; persistence and export must each be independently denied by default. Inspect the actual exported JSON for evaluator identifiers before any usability dry run or recruitment.
+
+No paid AI APIs, external costs, public posts/issues/discussions, replies or reactions were used.
