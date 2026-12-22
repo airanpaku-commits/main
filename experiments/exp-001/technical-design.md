@@ -1203,3 +1203,14 @@ Decision: split fixture output before coordinator integration. The room should r
 Actions recheck: [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job `test` ID `157685673420`; all eight steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed**. It tests SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`, not current HEAD. Current HEAD's commit-scoped push lookup returned no run; no global latest-run enumeration was available in this connector session. No runtime changes or new tests were made in Session 88.
 
 See [Session 88 devlog](../../devlog/2026-12-23-session-88.md). No human transfer or novelty evidence exists; recruitment remains closed.
+
+
+## Session 89 — B participant/evaluator construction boundary (2026-12-23)
+
+Source inspection confirms a concrete gap between the Session 87 design contract and implementation: HeldOutRoom._ready() consumes HeldOutTransferFixture.build() as a single dictionary; that dictionary includes graph/physical data and semantic source_vertex, target_component, target_port, and decoy_vertex metadata. HeldOutRoom.strike() hardcodes source_block/contact, and its rendering/input helpers use semantic component IDs. Existing fixture tests and the generic evaluator_secret export test do not prove separation through the actual B room path.
+
+Decision: before adding coordinator orchestration, change fixture construction to expose separate participant-room and evaluator-key outputs. The participant output should contain only graph, physical values, neutral stable IDs, public strike-source ID, and display labels; evaluator role mappings/expected relation stay in a separate value never passed to room/controller/recorder/coordinator. Neutral identifiers are only an application-level hygiene measure, not a same-process security sandbox.
+
+Required regression: inject a unique evaluator-only sentinel through evaluator fixture metadata, instantiate the participant room from only the public definition, record a representative forecast/action/observation trace, export it through the actual trace store, parse the exported JSON, and assert that the sentinel and evaluator key are absent. Also assert that room/controller/coordinator constructors receive no evaluator object and no raw fixture dictionary. Keep existing graph topology and observation behavior unchanged.
+
+Evidence: Run #231 job 157685673420 was rechecked; all eight steps succeeded and decoded Godot 4.4.1 log reports 405/0 for SHA 6f8e8ee2c4fcca640c635c9ebb3258326d4b25df. It does not cover current HEAD. Session 89 changed documentation only; no code, local test, or new CI result is claimed. See devlog/2026-12-23-session-89.md.
