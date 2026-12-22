@@ -217,8 +217,8 @@ func _test_held_out_room_uses_shared_projection() -> void:
 		if str(item.get("node_id", "")) == decoy_id:
 			alternate_decoy = bool(item.get("detected", false))
 	_check(alternate.get("valid", false) and not alternate_target and alternate_decoy, "alternate junction route activates the decoy while the held-out target stays silent")
-	var attached := room.connect_transfer_endpoint("suspended_plate", "contact")
-	_check(attached.get("valid", false), "the same cable endpoint can be moved from the decoy route to the held-out target")
+	var target_attachment := room.connect_transfer_endpoint("suspended_plate", "contact")
+	_check(target_attachment.get("valid", false), "the same cable endpoint can be moved from the decoy route to the held-out target")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "re-attachment refreshes both graph consumers")
 	var after := room.strike()
 	var target_detected := false
