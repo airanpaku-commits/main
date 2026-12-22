@@ -84,3 +84,14 @@ Do not treat a test that only checks method signatures as proof of information s
 - No claim that the vibration model represents calibrated physical wave propagation.
 - No claim of novelty, unaided transfer, causal understanding, agency, or enjoyment before human evidence.
 - No participant recruitment in this session.
+
+
+## Session 89 source-audit correction
+
+The separation above is still a target contract, not the current implementation. The current HeldOutRoom calls HeldOutTransferFixture.build() and consumes a combined result containing graph/physical values and semantic source_vertex, target_component, target_port, and decoy_vertex fields. It also hardcodes source_block/contact as the strike source and uses semantic component IDs in rendering and input helpers. Therefore the coordinator must not yet be integrated.
+
+Before coordinator work, implement a builder API with two distinct outputs: (a) a participant-room definition containing graph/physical data, neutral stable object/port IDs, public strike-source ID and display labels; (b) an evaluator key containing source/target/decoy roles and expected relation. Pass only (a) into the room. Keep (b) outside the room/controller/recorder/coordinator call graph. This is not a same-process security sandbox.
+
+Add an end-to-end negative test that injects a unique evaluator-only sentinel into evaluator metadata, constructs and runs the participant room using only (a), records representative participant events, exports via the actual trace store, parses the exported JSON and proves the sentinel/key are absent. The existing generic export sentinel test is insufficient because it does not traverse the B fixture/room path.
+
+Session 89 made no runtime changes and added no tests. Run #231 remains the last directly rechecked Actions evidence: all eight steps succeeded, Godot 4.4.1, 405 passed / 0 failed on SHA 6f8e8ee2c4fcca640c635c9ebb3258326d4b25df; it does not verify current HEAD. See devlog/2026-12-23-session-89.md.
