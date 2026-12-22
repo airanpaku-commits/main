@@ -1016,3 +1016,10 @@ No Session 74 code/test failure was found. The deliberately malformed JSON trace
 ### Touch interaction boundary (Session 75)
 
 Touch index 0 maps to the existing cable endpoint hold/release controller with larger hit radii. No separate topology path is introduced. Synthetic InputEventScreenTouch coverage does not validate device coordinates, gesture cancellation, preview feedback or multi-touch. See [Session 75 devlog](../../devlog/2026-12-22-session-75.md).
+
+
+## Session 76 — Touch feedback audit
+
+Run #199 verifies Session 75 test commit `efa81e0d3ff9bf9cf9ae1f52ca4c065c2ede203f`: all eight job steps succeeded and decoded Godot 4.4.1 logs report **374 passed / 0 failed**. The synthetic touch-release test passes. A malformed-JSON diagnostic is expected from the trace-discovery negative fixture; its assertions pass and the job succeeds. Current documentation HEAD `7561f4d` is not covered by that run.
+
+Source audit of `spatial_room.gd` confirms touch-down begins a graph-controller hold and touch-up resolves a target and reattaches through the same graph authority as mouse input. There is no live drag preview or prospective-target highlight. This is an interaction-feedback gap, not evidence that release-based touch movement fails. No runtime changes, local tests or device tests occurred in Session 76. Next: introduce a presentation-only candidate state updated by pointer/touch motion; mutate topology only on release, and test preview clearing, cancellation and unchanged revision before release. No human evidence of discoverability or transfer exists. See [Session 76 devlog](../../devlog/2026-12-22-session-76.md).
