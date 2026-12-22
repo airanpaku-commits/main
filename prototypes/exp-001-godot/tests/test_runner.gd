@@ -113,7 +113,7 @@ func _run_tests() -> void:
 	_test_cable_interaction_controller()
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
-	_test_held_out_participant_definition_boundary()
+	await _test_held_out_participant_definition_boundary()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
