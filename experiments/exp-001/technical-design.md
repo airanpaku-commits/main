@@ -1214,3 +1214,12 @@ Decision: before adding coordinator orchestration, change fixture construction t
 Required regression: inject a unique evaluator-only sentinel through evaluator fixture metadata, instantiate the participant room from only the public definition, record a representative forecast/action/observation trace, export it through the actual trace store, parse the exported JSON, and assert that the sentinel and evaluator key are absent. Also assert that room/controller/coordinator constructors receive no evaluator object and no raw fixture dictionary. Keep existing graph topology and observation behavior unchanged.
 
 Evidence: Run #231 job 157685673420 was rechecked; all eight steps succeeded and decoded Godot 4.4.1 log reports 405/0 for SHA 6f8e8ee2c4fcca640c635c9ebb3258326d4b25df. It does not cover current HEAD. Session 89 changed documentation only; no code, local test, or new CI result is claimed. See devlog/2026-12-23-session-89.md.
+
+
+## Session 90 — Revalidated B boundary and Actions evidence (2026-12-23)
+
+The Session 89 construction gap remains in runtime code: HeldOutTransferFixture.build() returns a combined dictionary with graph/physical data and evaluator-role identifiers; HeldOutRoom consumes it and hardcodes the semantic strike source. B has no forecast/consent/recording coordinator integration. Do not layer the coordinator on top of this API.
+
+Decision: split participant-only room definition from a separate evaluator key, replace participant-facing component/port IDs with neutral stable IDs, and test the actual room/event/export path using a unique evaluator sentinel before coordinator work. This is an application boundary, not a security sandbox.
+
+[Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job 157685673420, was rechecked: all eight steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current HEAD `f9bd5d7c5dd4f24e06d6c9cba3750b21e9189f2d` has no commit-scoped run. No repository-wide latest-run enumeration is available through the connected Actions surface. Session 90 made no runtime changes, ran no local tests and triggered no CI. See [Session 90 devlog](../../devlog/2026-12-23-session-90.md).
