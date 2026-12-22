@@ -95,3 +95,12 @@ Before coordinator work, implement a builder API with two distinct outputs: (a) 
 Add an end-to-end negative test that injects a unique evaluator-only sentinel into evaluator metadata, constructs and runs the participant room using only (a), records representative participant events, exports via the actual trace store, parses the exported JSON and proves the sentinel/key are absent. The existing generic export sentinel test is insufficient because it does not traverse the B fixture/room path.
 
 Session 89 made no runtime changes and added no tests. Run #231 remains the last directly rechecked Actions evidence: all eight steps succeeded, Godot 4.4.1, 405 passed / 0 failed on SHA 6f8e8ee2c4fcca640c635c9ebb3258326d4b25df; it does not verify current HEAD. See devlog/2026-12-23-session-89.md.
+
+
+## Public-repository constraint — Session 91
+
+The repository is public. Evaluator ground truth committed in this repository or bundled into the participant client is not secret, even if placed in a separate class/resource or represented by opaque IDs. The room/coordinator API split prevents accidental application-level access; it does not prevent source inspection.
+
+For a blind human trial, keep evaluator mappings outside both the public repository and participant distribution, and score completed exported traces with a separately controlled offline evaluator. Public fixtures and expected results remain useful for regression tests but must be labelled public/non-blind. If separate custody cannot be maintained, do not call the task a blind benchmark.
+
+This is a deployment constraint added after the Session 89/90 source audits; the runtime split and end-to-end sentinel test are still outstanding. See [Session 91 devlog](../../devlog/2026-12-23-session-91.md).
