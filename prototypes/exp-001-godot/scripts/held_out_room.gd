@@ -7,14 +7,14 @@ const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 
 const PORT_POSITIONS := {
-	"[\\"source_block\\",\\"contact\\"]": Vector2(105, 250),
-	"[\\"junction\\",\\"source_contact\\"]": Vector2(330, 250),
-	"[\\"junction\\",\\"transfer_contact\\"]": Vector2(330, 385),
-	"[\\"junction\\",\\"decoy_contact\\"]": Vector2(330, 115),
-	"[\\"decoy_resonator\\",\\"contact\\"]": Vector2(555, 115),
-	"[\\"transfer_cable\\",\\"end_a\\"]": Vector2(490, 385),
-	"[\\"transfer_cable\\",\\"end_b\\"]": Vector2(650, 385),
-	"[\\"suspended_plate\\",\\"contact\\"]": Vector2(805, 385)
+	"[\"source_block\",\"contact\"]": Vector2(105, 250),
+	"[\"junction\",\"source_contact\"]": Vector2(330, 250),
+	"[\"junction\",\"transfer_contact\"]": Vector2(330, 385),
+	"[\"junction\",\"decoy_contact\"]": Vector2(330, 115),
+	"[\"decoy_resonator\",\"contact\"]": Vector2(555, 115),
+	"[\"transfer_cable\",\"end_a\"]": Vector2(490, 385),
+	"[\"transfer_cable\",\"end_b\"]": Vector2(650, 385),
+	"[\"suspended_plate\",\"contact\"]": Vector2(805, 385)
 }
 const LABELS := {
 	"source_block": "振動源",
