@@ -25,6 +25,7 @@ const LABELS := {
 }
 
 var graph
+var fixture_source_vertex := ""
 var physical_nodes: Dictionary = {}
 var controller: CableInteractionController
 var render_projection: Dictionary = {}
@@ -40,12 +41,13 @@ var held_port := ""
 var drag_origin := Vector2.ZERO
 
 func _ready() -> void:
-	var fixture: Dictionary = HeldOutTransferFixture.build()
+	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
 	if not fixture.get("valid", false):
 		push_error("Held-out room fixture failed: %s" % fixture.get("errors", []))
 		return
 	graph = fixture["graph"]
 	physical_nodes = fixture["physical_nodes"]
+	fixture_source_vertex = str(fixture["source_vertex"])
 	controller = CableInteractionController.new(graph)
 	_refresh_shared_state()
 	set_process_unhandled_input(true)
@@ -84,7 +86,7 @@ func strike() -> Dictionary:
 		return {"valid": false, "errors": vibration_input.get("errors", [])}
 	var result: Dictionary = VibrationExperiment.perform_strike(
 		vibration_input["nodes"], vibration_input["edges"],
-		JSON.stringify(["source_block", "contact"]), 1.0, 1.6
+		fixture_source_vertex, 1.0, 1.6
 	)
 	var lines: Array[String] = []
 	if result.get("valid", false):
