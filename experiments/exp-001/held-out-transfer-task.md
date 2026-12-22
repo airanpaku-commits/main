@@ -102,3 +102,8 @@ This specification has not been validated for difficulty, visual ambiguity, or p
 A first data-driven Topology B fixture now exists in `prototypes/exp-001-godot/scripts/held_out_transfer_fixture.gd`. It registers a source, three-contact junction, attached decoy resonator, second cable with one free endpoint, and suspended target using the generic `PortTopologyGraph` API. The junction's authored internal link connects only the source and transfer contacts; the decoy contact is deliberately isolated. The fixture supplies illustrative physical parameters separately to the existing adapter.
 
 The test runner now checks graph size/degree, generic adapter compatibility, silence of the unconnected target and decoy, source-to-target response after generic attachment, continued decoy silence, and reverse propagation. This is model-level engineering only: there is no rendered B scene, participant-blind evaluator, prediction capture, or human evidence. The code commit's Actions lookup returned no runs and combined commit status returned no checks at the time of this update; test results are therefore pending/unverified. Do not treat the existing Run #205 result (378/0 on an earlier SHA) as evidence for this change.
+
+
+### Model fixture verification — 2026-12-22
+
+The first model-only B fixture and regression assertions are verified by [Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364), testing code/test commit `56db791257d8e6958bae9ea83df127fee3129514`. Godot 4.4.1; all eight workflow steps succeeded; decoded log: **390 passed / 0 failed**. This verifies the graph/adapter behavior and decoy negative control. It does not satisfy the rendered-scene, evaluator-isolation, prediction-capture, dry-run or participant gates above.
