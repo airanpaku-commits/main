@@ -147,3 +147,8 @@ No runtime or test changes and no local test execution occurred in Session 85. N
 ### Recorder chronology correction — 2026-12-22
 
 B forecasts are committed during `forecast_trial`. The participant then enters `holdout_transfer`, makes interventions, and only afterward receives the outcome. The recorder's previous same-phase outcome restriction made this sequence impossible to represent. It is now permitted for `outcome_revealed` to reference an earlier forecast from a prior phase; sequence ordering, exact target-set matching, and one-time reveal remain enforced. The reveal event is labeled with the active transfer phase. This does not yet implement the B coordinator or satisfy the consent/evaluator boundary gates. See [Session 86](../../devlog/2026-12-22-session-86.md).
+
+
+### Session 86 verification
+
+The recorder chronology correction is verified by [Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) on `922d52f4cf070dcf614e0c476a4dca3cc30ac450`: all eight steps succeeded, Godot 4.4.1, **405 passed / 0 failed**. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit with the same result. Intermediate failures #227 (403/1) and #228 (402/3) were caused by the partially removed same-phase guard; they are retained in [Session 86](../../devlog/2026-12-22-session-86.md). This does not close the coordinator, consent, evaluator-boundary or human-pilot gates.
