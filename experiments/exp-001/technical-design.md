@@ -1223,3 +1223,19 @@ The Session 89 construction gap remains in runtime code: HeldOutTransferFixture.
 Decision: split participant-only room definition from a separate evaluator key, replace participant-facing component/port IDs with neutral stable IDs, and test the actual room/event/export path using a unique evaluator sentinel before coordinator work. This is an application boundary, not a security sandbox.
 
 [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job 157685673420, was rechecked: all eight steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current HEAD `f9bd5d7c5dd4f24e06d6c9cba3750b21e9189f2d` has no commit-scoped run. No repository-wide latest-run enumeration is available through the connected Actions surface. Session 90 made no runtime changes, ran no local tests and triggered no CI. See [Session 90 devlog](../../devlog/2026-12-23-session-90.md).
+
+
+## Session 91 — Public repository and evaluator ground-truth boundary (2026-12-23)
+
+The repository is public, so a committed evaluator key is not secret. Moving source/target/decoy mappings into a separate file, resource, class, or dictionary does not create a blind evaluation boundary: participants can inspect the repository or distributed client. Neutral IDs are useful only to reduce accidental semantic cues in the participant UI and traces.
+
+Decision: participant runtime must not receive evaluator role mappings or expected path. The public repository may contain public regression fixtures and expected results, but these must be labelled non-blind. For a genuinely blind human trial, ground truth must be held in a separately controlled offline evaluator that is not included in the public repository or participant package. The evaluator receives a completed participant trace after the session and scores it against separately controlled ground truth. This avoids a paid service or hosted server at the current prototype stage, but requires documented custody/versioning of evaluator data. If this separation cannot be maintained, report the task as a public transfer exercise rather than a blind benchmark.
+
+This decision supersedes any implication that a separate GDScript object alone can hide evaluator information. It does not replace the need to split the current combined fixture output, neutralize participant-facing IDs, and test the actual room/event/export path with a test-only sentinel.
+
+Adjacent work checked in Session 91:
+- *Player Discretion is Advised: Designing for Rule-Changing Play* (CHI 2026), DOI 10.1145/3772318.3791736: player-authored rule changing is already an active design topic; it is not itself our novelty claim.
+- *People use fast and flat simulation to reason about new games* (Nature, 2026-07-15): evidence about novice reasoning in unfamiliar games, not evidence about this prototype.
+- *From Gameplay Traces to Game Mechanics: Causal Induction with Large Language Models* (ICLR 2026): useful distinction between trace, inferred mechanism and ground-truth scoring; not evidence of human learning or enjoyment.
+
+[Session 91 devlog](../../devlog/2026-12-23-session-91.md) records source facts, alternatives, limitations and test status. Session 91 changed documentation only; no local tests or CI were run.
