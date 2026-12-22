@@ -107,3 +107,13 @@ The test runner now checks graph size/degree, generic adapter compatibility, sil
 ### Model fixture verification — 2026-12-22
 
 The first model-only B fixture and regression assertions are verified by [Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364), testing code/test commit `56db791257d8e6958bae9ea83df127fee3129514`. Godot 4.4.1; all eight workflow steps succeeded; decoded log: **390 passed / 0 failed**. This verifies the graph/adapter behavior and decoy negative control. It does not satisfy the rendered-scene, evaluator-isolation, prediction-capture, dry-run or participant gates above.
+
+## Session 83 implementation update — playable room and alternate route
+
+Topology B is now a separate playable room linked from the experiment menu. It reuses the same generic port graph/controller/adapter contract as A. The free endpoint can be dragged and the source can be struck to inspect qualitative observations.
+
+A task-validity review found the first B layout too constrained: the suspended target was the only free compatible destination. To avoid a forced answer, the junction's decoy contact now has capacity two. The player can attach the free cable end to that alternate route; this should activate the decoy while leaving the suspended target silent. The same endpoint can then be reattached to the target, after which the target should respond and the decoy should stop. This tests recovery and causal discrimination more meaningfully than a single available destination.
+
+Run #218 verifies the first playable scene/menu version at 401 passed / 0 failed (Godot 4.4.1), but does not cover this alternate-route expansion. Run #221 failed before tests ran due to a duplicate local variable in the added regression function; commit `6f2c7b0` fixes that parse issue. The current expanded behavior remains unverified pending a matching Actions log.
+
+The room currently supports mouse only. Prediction capture, evaluator separation in the live scene, touch testing, usability dry run and human evidence remain outstanding. The decoy route is an authored game rule, not a physical claim.
