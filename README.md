@@ -214,3 +214,8 @@ Current main HEAD at inspection was `3c57b031cb2be11b777716a74f65e17142a61d65`; 
 The spatial room now updates a presentation-only candidate port during mouse motion and first-finger touch drag. A tether line follows the pointer and a nearby candidate receives a ring highlight. The held endpoint itself is excluded. Leaving all target radii clears the candidate. The preview does not mutate graph state or decide compatibility; attach/reattach still occurs only on release through `CableInteractionController` and `PortTopologyGraph`.
 
 Commits: `178ad04` (preview state/input/render), `1f9adfe` (candidate/clear/revision assertions), `5bc89f5` (draw-order correction). Run #202 was still in progress at documentation time and checked out `1f9adfe`, not the later draw-order correction. No test count is claimed. No local Godot run or human/device test occurred. See [Session 78 devlog](devlog/2026-12-22-session-78.md).
+
+
+### Session 78 CI result and boundary
+
+[Run #202](https://github.com/airanpaku-commits/main/actions/runs/50980947732) verifies test commit `1f9adfe40d0c6870fdfda4fdb8b1d1e3e9ba6785`: job `test` ID `157388642999`, all eight steps successful, decoded Godot 4.4.1 log **376 passed / 0 failed**. The two preview assertions explicitly pass: candidate highlight without graph mutation, and clearing when outside all candidate radii without graph mutation. This run predates draw-order correction `5bc89f5` and Escape-cancellation test commit `fb4cbef`; neither later change is covered. The malformed-JSON trace fixture diagnostic is expected and followed by passing validation assertions. Current final HEAD is not CI-verified. The connector exposes commit-scoped runs only, so repository-wide newest-run ordering is unavailable.
