@@ -1,6 +1,6 @@
 # Held-out transfer task — Experiment 001
 
-Status: task specification only. No runtime evaluator, participant session, or human result is claimed.
+Status: partial model implementation. The B fixture and model-level tests exist; no rendered scene, evaluator, participant session, or human result is claimed.
 
 ## Research question
 
@@ -95,3 +95,10 @@ Implement and test the held-out topology and evaluator boundary before adding AI
 ## Limitations
 
 This specification has not been validated for difficulty, visual ambiguity, or physical plausibility. A degree-three junction may make the target path too easy or create arbitrary capacity bottlenecks. The vibration model is a strongest-path heuristic, not a time-domain wave simulation. The task tests transfer of one authored relation, not open-ended causal invention.
+
+
+## Implementation progress — 2026-12-22
+
+A first data-driven Topology B fixture now exists in `prototypes/exp-001-godot/scripts/held_out_transfer_fixture.gd`. It registers a source, three-contact junction, attached decoy resonator, second cable with one free endpoint, and suspended target using the generic `PortTopologyGraph` API. The junction's authored internal link connects only the source and transfer contacts; the decoy contact is deliberately isolated. The fixture supplies illustrative physical parameters separately to the existing adapter.
+
+The test runner now checks graph size/degree, generic adapter compatibility, silence of the unconnected target and decoy, source-to-target response after generic attachment, continued decoy silence, and reverse propagation. This is model-level engineering only: there is no rendered B scene, participant-blind evaluator, prediction capture, or human evidence. The code commit's Actions lookup returned no runs and combined commit status returned no checks at the time of this update; test results are therefore pending/unverified. Do not treat the existing Run #205 result (378/0 on an earlier SHA) as evidence for this change.
