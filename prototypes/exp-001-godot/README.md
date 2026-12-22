@@ -525,3 +525,8 @@ The proposed second-stage task is specified in [`../../experiments/exp-001/held-
 Added `scripts/held_out_transfer_fixture.gd`, a data-defined topology B using the existing `PortTopologyGraph` and `PortVibrationAdapter`. The fixture has eight port vertices, five initial links, a degree-three junction, an isolated decoy contact, and one free endpoint on the second cable. The test runner checks that generic attachment adds one link, the target becomes detectable from the source, the decoy remains silent, and propagation is reciprocal. The fixture's physical parameters are illustrative and are not measurements.
 
 This is not yet a scene or an evaluator. The participant-facing scene still does not load B, and no prediction-before-intervention capture or human test exists. The new code/test commit has no verified Actions run in this session; no new test count is claimed.
+
+
+### Session 82 verified CI
+
+[Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies the fixture and test-runner commit `56db791257d8e6958bae9ea83df127fee3129514` on Godot 4.4.1 with **390 passed / 0 failed**; all eight job steps succeeded. This confirms the model-level held-out topology and decoy-control assertions, not a rendered room, evaluator isolation in a live session, or human transfer. See [Session 82 devlog](../../devlog/2026-12-22-session-82.md).
