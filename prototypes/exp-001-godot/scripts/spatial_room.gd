@@ -141,6 +141,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
+	if event is InputEventScreenTouch and event.index == 0:
+		if event.pressed:
+			var touch_pick := _nearest_port(event.position, 42.0)
+			if touch_pick.is_empty():
+				return
+			var touch_begin: Dictionary = controller.begin_hold(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
+			if touch_begin.get("valid", false):
+				held_connection_id = _connection_for_endpoint(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
+				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
+				get_viewport().set_input_as_handled()
+		else:
+			if controller.held_component_id == "":
+				return
+			var touch_target := _nearest_port(event.position, 46.0)
+			var touch_result: Dictionary
+			if touch_target.is_empty():
+				touch_result = controller.cancel_hold()
+			elif not held_connection_id.is_empty():
+				touch_result = controller.reattach_on(held_connection_id, str(touch_target["component_id"]), str(touch_target["port_id"]))
+			else:
+				touch_result = controller.release_on(str(touch_target["component_id"]), str(touch_target["port_id"]), 0.8)
+			held_connection_id = ""
+			status_text = "接続を更新しました。" if touch_result.get("valid", false) else "接続を維持しました：%s" % str(touch_result.get("errors", []))
+			if touch_result.get("valid", false):
+				_refresh_shared_state()
+			else:
+				queue_redraw()
+			get_viewport().set_input_as_handled()
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			var picked := _nearest_port(event.position, 28.0)
