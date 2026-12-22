@@ -219,3 +219,12 @@ Commits: `178ad04` (preview state/input/render), `1f9adfe` (candidate/clear/revi
 ### Session 78 CI result and boundary
 
 [Run #202](https://github.com/airanpaku-commits/main/actions/runs/50980947732) verifies test commit `1f9adfe40d0c6870fdfda4fdb8b1d1e3e9ba6785`: job `test` ID `157388642999`, all eight steps successful, decoded Godot 4.4.1 log **376 passed / 0 failed**. The two preview assertions explicitly pass: candidate highlight without graph mutation, and clearing when outside all candidate radii without graph mutation. This run predates draw-order correction `5bc89f5` and Escape-cancellation test commit `fb4cbef`; neither later change is covered. The malformed-JSON trace fixture diagnostic is expected and followed by passing validation assertions. Current final HEAD is not CI-verified. The connector exposes commit-scoped runs only, so repository-wide newest-run ordering is unavailable.
+
+
+## Final preview regression verification — Run #204
+
+Run #204 (ID `50981075057`) verifies test commit `fb4cbef233c42a0b78f3b49a33fa7fe009534ae7`, whose parent includes the rendering-order correction `5bc89f5`. Job `test` ID `157389064538` completed success. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Decoded log identifies Godot 4.4.1 and **378 passed / 0 failed**. Explicit PASS lines cover candidate highlight without topology mutation, candidate clearing outside all target radii without topology mutation, and Escape clearing both preview and held state without topology mutation. URL: https://github.com/airanpaku-commits/main/actions/runs/50981075057.
+
+Run #202 remains useful evidence for the initial preview tests at 376/0, but #204 supersedes it for the complete preview/cancel behavior. The intentional malformed-JSON trace fixture diagnostic and checkout Node.js 20 deprecation warning are non-fatal; the workflow completed successfully. No failure remains in the preview test path.
+
+Boundary: #204 verifies the runtime/test SHA `fb4cbef`. Documentation commits after it are not covered by this run. The GitHub connector has no repository-wide Actions-list action in this session; the newest repository-wide run cannot be independently enumerated. Current documentation HEAD is therefore not claimed CI-verified, though no runtime code changed after the tested SHA.
