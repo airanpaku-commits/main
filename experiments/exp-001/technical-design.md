@@ -1044,3 +1044,8 @@ The regression assertions verify candidate selection, invalid-target clearing, a
 Design trade-off: the candidate ring communicates proximity, not validity. Showing compatible/incompatible states could reduce frustration but may reveal the causal rule and reduce discovery. Keep the preview neutral until a human pilot tests both legibility and inference.
 
 Next: verify CI for the final preview implementation; then evaluate pointer-cancel behavior and a structurally different transfer arrangement. No novelty, agency, causal-understanding, or enjoyment claim is justified yet.
+
+
+### Session 78 CI result and boundary
+
+[Run #202](https://github.com/airanpaku-commits/main/actions/runs/50980947732) verifies test commit `1f9adfe40d0c6870fdfda4fdb8b1d1e3e9ba6785`: job `test` ID `157388642999`, all eight steps successful, decoded Godot 4.4.1 log **376 passed / 0 failed**. The two preview assertions explicitly pass: candidate highlight without graph mutation, and clearing when outside all candidate radii without graph mutation. This run predates draw-order correction `5bc89f5` and Escape-cancellation test commit `fb4cbef`; neither later change is covered. The malformed-JSON trace fixture diagnostic is expected and followed by passing validation assertions. Current final HEAD is not CI-verified. The connector exposes commit-scoped runs only, so repository-wide newest-run ordering is unavailable.
