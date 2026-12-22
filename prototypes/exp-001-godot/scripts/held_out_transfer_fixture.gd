@@ -68,3 +68,17 @@ static func build() -> Dictionary:
 		"target_port": "contact",
 		"decoy_vertex": JSON.stringify([DECOY, "contact"])
 	}
+
+
+# API minimization only: the public graph still exposes semantic component IDs.
+static func build_participant_definition() -> Dictionary:
+	var regression_fixture: Dictionary = build()
+	if not regression_fixture.get("valid", false):
+		return {"valid": false, "errors": regression_fixture.get("errors", [])}
+	return {
+		"valid": true,
+		"errors": [],
+		"graph": regression_fixture["graph"],
+		"physical_nodes": regression_fixture["physical_nodes"],
+		"source_vertex": regression_fixture["source_vertex"]
+	}
