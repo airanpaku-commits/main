@@ -6,6 +6,7 @@ var action_input: LineEdit
 var output: RichTextLabel
 var state_view: RichTextLabel
 var history_view: RichTextLabel
+var spatial_room_button: Button
 var strike_frequency: SpinBox
 var vibration_output: RichTextLabel
 var vibration_trace_view: RichTextLabel
@@ -42,6 +43,11 @@ func _ready() -> void:
 	_build_ui()
 	_refresh()
 
+func _on_open_spatial_room() -> void:
+	var result := get_tree().change_scene_to_file("res://scenes/spatial_room.tscn")
+	if result != OK:
+		push_error("Spatial room could not be opened: %s" % error_string(result))
+
 func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -64,6 +70,11 @@ func _build_ui() -> void:
 	intro.text = "オブジェクトの組み合わせを試し、ゲーム世界の状態変化を観察するプロトタイプ"
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(intro)
+
+	spatial_room_button = Button.new()
+	spatial_room_button.text = "空間実験を開く — ケーブルをつなぎ替えて振動を観測"
+	spatial_room_button.pressed.connect(_on_open_spatial_room)
+	layout.add_child(spatial_room_button)
 
 	var mode := Label.new()
 	mode.text = "現在の解釈器：ローカルデモルール（AI未接続）"
