@@ -159,6 +159,14 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 	touch_end.pressed = false
 	room._unhandled_input(touch_end)
 	_check(room.controller.held_component_id == "" and room.graph.attachments.size() == 2, "touch release completes a cable endpoint interaction")
+	var cancel_revision: int = room.graph.revision
+	_check(room.controller.begin_hold("cable", "end_b").get("valid", false), "preview cancellation fixture holds the cable endpoint")
+	room.update_drag_preview(room.port_positions[JSON.stringify(["panel", "contact"])])
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	room._unhandled_input(escape)
+	_check(room.controller.held_component_id == "" and room.drag_preview_target.is_empty() and room.graph.revision == cancel_revision, "Escape clears drag preview and hold without mutating topology")
 	var before_rejection: Dictionary = room.graph.snapshot()
 	var rejected: Dictionary = room.move_endpoint("cable", "end_b", "metal", "contact")
 	_check(not rejected.get("valid", true) and room.graph.snapshot() == before_rejection, "spatial room rejects a full target port without changing topology")
