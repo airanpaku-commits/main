@@ -1119,3 +1119,8 @@ A design audit found that the original B fixture offered only one free compatibl
 Failure history: Runs #215/#216 exposed over-escaped port-position keys (parse error at line 10); commit `5e15e31` corrected them. Run #218 verified that first playable version at **401/0** on Godot 4.4.1. Run #221 then failed before test execution because the added alternate-route test redeclared local `attached`; commit `6f2c7b0` renamed the target attachment variable. No passing CI result is claimed for that correction yet.
 
 Current boundary: no participant-blind evaluator is wired into the room, no prediction is captured before B's first intervention, no touch support/device test exists, and no human transfer evidence exists. Fixture physical parameters are illustrative; the strongest-path vibration heuristic is not calibrated wave physics. Do not infer learning or novelty from the model tests.
+
+
+### Session 83 CI verification
+
+[Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route implementation/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. Godot 4.4.1; job `test` and all eight listed steps succeeded; decoded log: **404 passed / 0 failed**. The new scene assertions pass for the decoy-only alternate route and the subsequent target route using the same cable endpoint. This is model/scene test evidence only. The later documentation commits are not covered by this run.
