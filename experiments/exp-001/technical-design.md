@@ -1239,3 +1239,10 @@ Adjacent work checked in Session 91:
 - *From Gameplay Traces to Game Mechanics: Causal Induction with Large Language Models* (ICLR 2026): useful distinction between trace, inferred mechanism and ground-truth scoring; not evidence of human learning or enjoyment.
 
 [Session 91 devlog](../../devlog/2026-12-23-session-91.md) records source facts, alternatives, limitations and test status. Session 91 changed documentation only; no local tests or CI were run.
+
+
+## Session 92 — B participant boundary remains unimplemented (2026-12-23)
+
+Revalidated the actual source after Session 91. `HeldOutTransferFixture.build()` still returns a combined graph/physics/evaluator-role Dictionary; `HeldOutRoom._ready()` consumes it directly and `strike()` hardcodes the semantic source. Existing tests verify topology and recording components separately, not an end-to-end participant-only room → event → trace export boundary. Do not add coordinator orchestration until this boundary is split and a unique evaluator-only sentinel is proven absent from the actual room and exported JSON.
+
+Decision: keep true evaluator ground truth outside this public repository and participant package. Public expected answers may remain only as explicitly labelled non-blind regression fixtures. This session made no runtime/test changes and ran no local tests. Latest repository-wide Actions result inspected is [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623): all eight steps succeeded, decoded Godot 4.4.1 log **405 passed / 0 failed** for SHA `6f8e8ee...`; current HEAD is not covered. See [Session 92 devlog](../../devlog/2026-12-23-session-92.md).
