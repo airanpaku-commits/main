@@ -7,6 +7,7 @@ var output: RichTextLabel
 var state_view: RichTextLabel
 var history_view: RichTextLabel
 var spatial_room_button: Button
+var held_out_room_button: Button
 var strike_frequency: SpinBox
 var vibration_output: RichTextLabel
 var vibration_trace_view: RichTextLabel
@@ -48,6 +49,11 @@ func _on_open_spatial_room() -> void:
 	if result != OK:
 		push_error("Spatial room could not be opened: %s" % error_string(result))
 
+func _on_open_held_out_room() -> void:
+	var result := get_tree().change_scene_to_file("res://scenes/held_out_room.tscn")
+	if result != OK:
+		push_error("Held-out room could not be opened: %s" % error_string(result))
+
 func _build_ui() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -75,6 +81,11 @@ func _build_ui() -> void:
 	spatial_room_button.text = "空間実験を開く — ケーブルをつなぎ替えて振動を観測"
 	spatial_room_button.pressed.connect(_on_open_spatial_room)
 	layout.add_child(spatial_room_button)
+
+	held_out_room_button = Button.new()
+	held_out_room_button.text = "転移実験 B を開く — 三接点とデコイを含む未提示の構造"
+	held_out_room_button.pressed.connect(_on_open_held_out_room)
+	layout.add_child(held_out_room_button)
 
 	var mode := Label.new()
 	mode.text = "現在の解釈器：ローカルデモルール（AI未接続）"
