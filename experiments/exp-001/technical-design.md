@@ -1109,3 +1109,13 @@ This does not yet implement the participant-blind evaluator. Evaluator IDs are c
 ### Session 82 — held-out topology B model verification
 
 The model-only B fixture reuses the generic port graph and vibration adapter. Run #209 verifies implementation/test commit `56db791257d8e6958bae9ea83df127fee3129514`: Godot 4.4.1, all eight workflow steps successful, **390 passed / 0 failed**. The added tests establish that the target and isolated decoy are silent before intervention, generic attachment enables target response, the decoy remains silent, and the path propagates in reverse. This does not validate the scene, evaluator boundary, physical realism or human transfer. See [Session 82](../../devlog/2026-12-22-session-82.md).
+
+## Session 83 — Rendered held-out room and meaningful alternative
+
+The held-out topology is now available as a separate player-facing room. It reuses `HeldOutTransferFixture`, `PortTopologyGraph`, `CableInteractionController`, and `PortVibrationAdapter`; the room's rendered projection and adapter revision are refreshed together after successful attachment/reattachment. The main menu exposes a separate entry and does not replace topology A.
+
+A design audit found that the original B fixture offered only one free compatible destination, so a player could succeed by choosing the only available port rather than transferring a causal relation. The junction's decoy contact was changed to capacity two. The free cable endpoint can now attach to the already-occupied decoy contact or to the suspended target. The decoy route should produce a decoy response while the target remains silent; reattaching the same cable endpoint to the target should make the target respond and the decoy fall silent. This is a stronger choice/feedback probe, but the expanded test is not yet verified.
+
+Failure history: Runs #215/#216 exposed over-escaped port-position keys (parse error at line 10); commit `5e15e31` corrected them. Run #218 verified that first playable version at **401/0** on Godot 4.4.1. Run #221 then failed before test execution because the added alternate-route test redeclared local `attached`; commit `6f2c7b0` renamed the target attachment variable. No passing CI result is claimed for that correction yet.
+
+Current boundary: no participant-blind evaluator is wired into the room, no prediction is captured before B's first intervention, no touch support/device test exists, and no human transfer evidence exists. Fixture physical parameters are illustrative; the strongest-path vibration heuristic is not calibrated wave physics. Do not infer learning or novelty from the model tests.
