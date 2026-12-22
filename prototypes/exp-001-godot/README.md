@@ -518,3 +518,10 @@ The project now distinguishes authored rule/parameter editing from player-create
 ## Held-out transfer task (2026-12-22)
 
 The proposed second-stage task is specified in [`../../experiments/exp-001/held-out-transfer-task.md`](../../experiments/exp-001/held-out-transfer-task.md). It uses a degree-three junction and decoy branch to distinguish transfer of the path-continuity relation from repetition of the initial chain gesture. The scene/evaluator are not implemented; this is not playable or human-tested.
+
+
+## Session 82 — Held-out topology B model fixture
+
+Added `scripts/held_out_transfer_fixture.gd`, a data-defined topology B using the existing `PortTopologyGraph` and `PortVibrationAdapter`. The fixture has eight port vertices, five initial links, a degree-three junction, an isolated decoy contact, and one free endpoint on the second cable. The test runner checks that generic attachment adds one link, the target becomes detectable from the source, the decoy remains silent, and propagation is reciprocal. The fixture's physical parameters are illustrative and are not measurements.
+
+This is not yet a scene or an evaluator. The participant-facing scene still does not load B, and no prediction-before-intervention capture or human test exists. The new code/test commit has no verified Actions run in this session; no new test count is claimed.
