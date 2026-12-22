@@ -300,3 +300,10 @@ Fixed a contradiction in the event recorder: B predictions are committed in `for
 The B room remains a playable graph-intervention scene, not a measured transfer trial. Added a three-part design boundary: participant room (public interaction/observations only), coordinator (consent, phase order, forecast lock and event chronology), and evaluator (hidden target key scored only after completion). The boundary is architectural, not a same-process security sandbox. Recording remains default-deny; local persistence and export require separate affirmative choices. The detailed state machine, event payloads, synthetic test matrix and integration sequence are in [the B trial coordinator contract](experiments/exp-001/b-trial-coordinator-contract.md) and [Session 87 devlog](devlog/2026-12-22-session-87.md).
 
 Session 87 changed documentation only; no coordinator code or tests were added. Run #231 remains the latest repository-wide Actions run documented and rechecked at Session 87 inspection: Godot 4.4.1, 405 passed / 0 failed on SHA `6f8e8ee`; it does not verify Session 87 documents or current HEAD. The Actions connector did not provide a repository-wide run-list action in this run. Recruitment remains closed.
+
+
+## Session 88 — B room boundary audit (2026-12-23)
+
+The Session 87 coordinator remains a design contract only. Source inspection found that `HeldOutRoom` still builds the fixture directly, uses semantic component IDs, and hardcodes the strike source; evaluator-oriented source/target/decoy metadata is still coupled to fixture construction. The next step is therefore to split participant-safe room data from the evaluator key before adding orchestration. A coordinator built on the current room would not establish the intended boundary. See [Session 88 devlog](devlog/2026-12-23-session-88.md).
+
+Run #231 was rechecked: all eight job steps succeeded and the decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA `6f8e8ee`. Current HEAD is later and is not CI-verified; commit-scoped lookup returned no run. No runtime changes or new tests were made in Session 88. Recruitment remains closed.
