@@ -1,0 +1,97 @@
+# Held-out transfer task — Experiment 001
+
+Status: task specification only. No runtime evaluator, participant session, or human result is claimed.
+
+## Research question
+
+After discovering that a continuous passive cable path carries a strike in topology A, can a player independently construct the same causal relation in a structurally different topology B, without a recipe or demonstration?
+
+## Learning target
+
+The intended transferable relation is deliberately narrow:
+
+> A strike can influence a target only when a continuous, reciprocal physical path connects the source to that target.
+
+This is a rule of this prototype's authored model, not a claim about real-world vibration. Port compatibility, capacity, coupling, mass, stiffness, damping, and qualitative thresholds remain authored assumptions.
+
+## Topology A — discovery
+
+- One source component has one contact.
+- One cable has two endpoints and one internal reciprocal transfer link.
+- One receiver has one contact.
+- The cable is attached between source and receiver.
+- The player may inspect, strike, detach, and reattach endpoints.
+- The player is not told the transfer rule or the target recipe.
+
+The initial scene is a simple chain. The player can observe the response before and after a connection intervention.
+
+## Topology B — held-out transfer
+
+Use different component identities and a different graph shape:
+
+- A source block is attached to a central junction component.
+- The junction has three compatible contacts.
+- One branch is already connected to a decoy resonator.
+- A second cable is attached to the junction on one end; its other end is free.
+- The designated target is a suspended plate on a separate branch, not adjacent to the source in the layout.
+- The player must decide whether and where to connect the free cable end so the source can influence the target.
+
+This is non-isomorphic to the simple source–cable–receiver chain: the held-out scene contains a degree-three junction and a decoy branch. Object identities and screen positions differ. The causal relation under test remains path continuity.
+
+Do not implement object-name-specific rules. The evaluator may know the designated source and target IDs, but those IDs and the expected outcome must not be passed to the interaction resolver or shown as an answer cue.
+
+## Trial sequence
+
+1. **Unprompted A:** neutral exploration; no explanation of compatibility or path continuity.
+2. **A prediction:** before each strike, allow the participant to predict which visible objects will respond. Prediction capture is separate from action input.
+3. **A intervention:** permit endpoint manipulation and observation.
+4. **Transition:** replace the room with B without showing the solution. Do not carry over a highlighted target path.
+5. **B prediction:** require a prediction before the first intervention.
+6. **B transfer:** permit the same interaction vocabulary. Record first valid target-reaching topology and all failed attempts.
+7. **Explanation:** ask what made the target respond, without suggesting the path-continuity answer.
+8. **Agency check:** ask whether the participant felt they changed the system or discovered a hidden intended solution.
+9. **Debrief:** disclose all authored compatibility, capacity, coupling, and physics assumptions.
+
+## Measures
+
+Keep separate:
+- unaided transfer success (binary);
+- interventions until first valid target path;
+- time to first valid target path;
+- prediction accuracy before first B intervention;
+- whether the explanation identifies a continuous path rather than object names or a memorized gesture;
+- recovery after rejected attachment;
+- subjective agency, curiosity, frustration, and enjoyment.
+
+Do not collapse these into one score. Completion without a causal explanation is task success, not evidence of causal understanding. An explanation without successful intervention is partial evidence only.
+
+## Falsification and controls
+
+- A participant repeats the same gesture despite the changed branch structure: no transfer evidence.
+- Success follows explicit hint or demonstration: report assisted, not unaided, transfer.
+- Participant selects the target because it is visually highlighted: invalid trial design.
+- Rejection feedback reveals the correct target or compatibility category: information leakage.
+- B is solved by a single obvious adjacency cue: redesign the layout before recruiting.
+- If participants describe the task as finding the designer's hidden answer, the agency hypothesis is weakened.
+- Include a negative-control target that is visually plausible but remains disconnected; verify it does not respond until a continuous path exists.
+
+## Engineering gates before recruitment
+
+1. Implement B as data-driven component/port definitions; no component-name conditionals.
+2. Verify B's graph is non-isomorphic to A and document a canonical graph signature.
+3. Verify the same generic attach/detach operations work in A and B.
+4. Verify path response in both directions for a connected passive path.
+5. Verify the decoy branch remains silent when disconnected from the source.
+6. Verify target scoring is evaluator-only and not included in participant-facing traces.
+7. Add pre-intervention prediction capture for B.
+8. Add scene-level input tests for mouse and touch, including rejection and cancellation.
+9. Run a dry-run usability inspection before recruiting.
+10. Obtain explicit recording consent; no trace persistence or export without separate consent.
+
+## Decision
+
+Implement and test the held-out topology and evaluator boundary before adding AI, more mechanics, or a participant-facing goal editor. A formative pilot of 5–8 people may identify legibility failures but cannot establish statistical generality or historical novelty.
+
+## Limitations
+
+This specification has not been validated for difficulty, visual ambiguity, or physical plausibility. A degree-three junction may make the target path too easy or create arbitrary capacity bottlenecks. The vibration model is a strongest-path heuristic, not a time-domain wave simulation. The task tests transfer of one authored relation, not open-ended causal invention.
