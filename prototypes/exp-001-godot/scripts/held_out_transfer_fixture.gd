@@ -21,7 +21,7 @@ static func build() -> Dictionary:
 			"ports": {
 				"source_contact": vibration_port.duplicate(true),
 				"transfer_contact": vibration_port.duplicate(true),
-				"decoy_contact": vibration_port.duplicate(true)
+				"decoy_contact": {"compatibility_class": "vibration", "capacity": 2}
 			},
 			"internal_links": [
 				{"a": "source_contact", "b": "transfer_contact", "coupling": 0.8}
