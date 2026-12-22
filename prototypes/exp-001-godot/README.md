@@ -593,3 +593,12 @@ Next: verify push-triggered Actions for the latest code/test SHA. If CI passes, 
 ### Session 94 CI failure/correction status
 
 The first implementation/test push produced [Run #233](https://github.com/airanpaku-commits/main/actions/runs/51175235750), job `158055182201`. All setup/import/smoke steps succeeded, but domain tests failed during GDScript parsing because `build_participant_definition()` was missing: the first edit did not append the method. This was corrected in `c7ef71b`. A subsequent source review found the async regression needed to be awaited; corrected in `f7ca64c`. Push-run lookups for those correction SHAs returned no runs at documentation time. No passing count is claimed; the last verified 405/0 is older Run #231 on SHA `6f8e8ee` only.
+
+
+### Session 94 final CI verification
+
+The first run, [#233](https://github.com/airanpaku-commits/main/actions/runs/51175235750), failed during GDScript parse because the participant method had not actually been appended. The decoded log proved this was a compile failure; the job's domain-test step exited 1, so its printed/no test summary is not counted. Correction commits added the method and awaited the async regression. Both subsequent runs succeeded:
+- [Run #235](https://github.com/airanpaku-commits/main/actions/runs/51175345697), job `158055560205`, verifies method-fix SHA `c7ef71b`: all eight steps succeeded; decoded log reports Godot 4.4.1, **410 passed / 0 failed**.
+- [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job `158055634903`, verifies awaited-test SHA `f7ca64c`: all eight steps succeeded; decoded 56,737-character log reports Godot 4.4.1, **410 passed / 0 failed**, no script parse/runtime errors.
+
+The two successful runs verify the runtime/test changes. Later documentation-only commits are not covered by these runs. This regression proves reduced dictionary keys and continued room playability, not semantic-ID neutralization, event allowlisting, evaluator secrecy or a human transfer effect.
