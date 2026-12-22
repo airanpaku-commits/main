@@ -1288,3 +1288,25 @@ The first run, [#233](https://github.com/airanpaku-commits/main/actions/runs/511
 - [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job `158055634903`, verifies awaited-test SHA `f7ca64c`: all eight steps succeeded; decoded 56,737-character log reports Godot 4.4.1, **410 passed / 0 failed**, no script parse/runtime errors.
 
 The two successful runs verify the runtime/test changes. Later documentation-only commits are not covered by these runs. This regression proves reduced dictionary keys and continued room playability, not semantic-ID neutralization, event allowlisting, evaluator secrecy or a human transfer effect.
+
+
+
+### Session 95 — Participant boundary source audit (2026-12-23)
+
+**Question.** Does the Session 94 participant definition prevent evaluator information from entering the participant runtime and exported trace?
+
+**Verified source facts.** `HeldOutTransferFixture.build_participant_definition()` calls `build()`, then returns the original graph object, physical-node dictionary and semantic source vertex. It omits the target component/port, decoy vertex and free-cable component/port keys from the returned Dictionary, but it does not remap graph component IDs or port IDs. `HeldOutRoom` retains semantic IDs in `PORT_POSITIONS`, `LABELS`, and the source vertex. `SessionEventRecorder.EVENT_PAYLOAD_KEYS` constrains payload field names; however, `observation_exposed.content` is only checked for presence, not restricted to a participant-visible value or even a String. `SessionTraceStore.export_trace()` validates recorder structure and round-trip consistency, not semantic leakage in arbitrary content.
+
+**Hypothesis.** A true participant/evaluator boundary requires two independent constructions: an opaque participant graph and a separate evaluator fixture. It also requires producer-side event projection; a schema allowlist alone cannot decide whether free-form text contains evaluator cues.
+
+**Alternatives.** (1) Rename semantic IDs while reusing the same graph — insufficient because topology metadata and code still expose the mapping. (2) Hide keys from the participant Dictionary while sharing the evaluator graph — current Session 94 approach; useful API minimization but not a secrecy boundary. (3) Build a new graph from an explicit participant-safe component/port mapping and keep expected target/decoy answers only in a separate evaluator fixture — selected for next implementation.
+
+**Decision/rationale.** Do not claim evaluator secrecy. The repository is public and the B-room ground truth is currently embedded in public fixture/source code; no code-only refactor can make public ground truth secret. Treat opaque IDs as reducing semantic cues and coupling, not as cryptographic confidentiality. Real evaluator answers must remain outside the public repository and participant build for a blind study.
+
+**CI evidence.** [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job `158055634903`, verifies code/test SHA `f7ca64c357784f06db50ed29f9c9fa718cee6fb6`: all eight steps succeeded; decoded Godot 4.4.1 log length 56,737 characters; **410 passed / 0 failed**. One JSON parse diagnostic belongs to the deliberate malformed-file trace-discovery fixture. No GDScript `SCRIPT ERROR` occurred in the domain-test output. Run #236 does not verify documentation HEAD `b2825f4`. Earlier Run #232 on `2a2a5bb` failed because the room referenced a static method not yet present; its printed 393/0 is invalid as a pass because script-error detection failed the job.
+
+**Changes/steps.** Source and workflow audit only; no runtime/test files changed. Current HEAD confirmed as `b2825f43f69da3f9f3f4e6addddc2f7ba6dd5884`; its push-run lookup returned no Actions run.
+
+**Negative result/limitations.** Current recorder accepts arbitrary observation content and can therefore serialize evaluator cues if a producer supplies them. Existing export structural validation does not mitigate that. Current B-room still bypasses the consented recording lifecycle. No human evidence of transfer, causal understanding, novelty or enjoyment.
+
+**Next step.** Implement a separately constructed opaque participant graph and a B-room → consent-gated producer → recorder → JSON export path. Use an evaluator-only sentinel in tests, parse the exported JSON and assert the sentinel is absent while participant-visible observation text and ordered action outcomes remain present. Keep real answer keys external to this public repository.
