@@ -993,3 +993,12 @@ A further usability audit found a critical gap: Space computed observations and 
 The first implementation run #185 failed on the strict-typing parse error and was corrected in 0258375; #187 verified that correction at 371/0. A further inspection found observations were computed but not displayed; the visible observation UI and assertion were added before #190. The earlier #185 printed 362/0 count is explicitly not accepted as a successful result because script errors caused the job to fail.
 
 The latest documentation commits follow the tested SHA and have no matching CI result claimed. No default-scene replacement or human pilot occurred.
+
+
+## Session 74 — Application entry and return path
+
+The spatial port-topology experiment is now reachable from the normal main UI through an explicit button; the main scene remains the default launch scene. The spatial scene returns to the main UI on Backspace, while Escape continues to cancel an active cable hold. This keeps the legacy experiment and the new spatial experiment separately accessible.
+
+The button existence/label is covered by a new scene-level regression assertion. The actual scene-switch and return path are not yet exercised by an automated end-to-end test. Run #190 (372/0 on Godot 4.4.1) predates these changes. Commit-scoped lookup for the Session 74 test commit returned no matching push run; current changes remain unverified by CI. Do not infer a pass from Run #190.
+
+Next verification gate: confirm the new code/test SHA in Actions, inspect all job steps and decoded logs, and add an end-to-end scene-navigation assertion before treating the integration as complete. Touch input and human discoverability remain untested.
