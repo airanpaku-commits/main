@@ -1124,3 +1124,12 @@ Current boundary: no participant-blind evaluator is wired into the room, no pred
 ### Session 83 CI verification
 
 [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route implementation/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. Godot 4.4.1; job `test` and all eight listed steps succeeded; decoded log: **404 passed / 0 failed**. The new scene assertions pass for the decoy-only alternate route and the subsequent target route using the same cable endpoint. This is model/scene test evidence only. The later documentation commits are not covered by this run.
+
+
+## Session 84 — B trial integration gap (2026-12-22)
+
+The B room currently owns graph construction, drag/reattach, rendering, vibration adaptation and strike display only. It does not call the existing `PredictionTrial`, `SessionRecordingSession`, `SessionEventRecorder` or `SessionTraceStore` APIs. Therefore the repository's tested forecast/consent/storage components do not yet establish a valid participant measurement in B.
+
+The next slice is a consent-first lifecycle: explicit recording consent; unprompted B exploration; forecast committed before the first intervention; intervention and outcome events; completion; optional local persistence under separate consent; optional export under its own consent. Evaluator-only target knowledge must remain outside room/controller/trace data. The existing `MatchedTrialRunner.run_blind` is not a sandbox because a Callable may capture external state. Add tests that inspect actual participant-facing payloads and exported JSON, not only method signatures.
+
+Run #222 verifies the current room/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b` on Godot 4.4.1 with 404/0 and all eight steps successful. This audit changes documentation only; it adds no runtime or test evidence. See [Session 84](../../devlog/2026-12-22-session-84.md).
