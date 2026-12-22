@@ -1274,3 +1274,8 @@ Changes: `38458e9` adds the participant definition; `2a2a5bb` makes HeldOutRoom 
 External feedback scan: open issues 0, closed issues 0, all-state PRs 0; no issue/PR targets, comments or reviews were returned. Discussions capability and listing remain unavailable/unverified. No replies or reactions.
 
 Next: verify push-triggered Actions for the latest code/test SHA. If CI passes, add the consented B lifecycle and producer-side participant event allowlist, then exercise the real room → recorder → export path with a unique evaluator-only sentinel and inspect parsed JSON. Neutralize semantic IDs only as a usability cue reduction; keep true evaluator ground truth outside the public repository and participant build.
+
+
+### Session 94 CI failure/correction status
+
+The first implementation/test push produced [Run #233](https://github.com/airanpaku-commits/main/actions/runs/51175235750), job `158055182201`. All setup/import/smoke steps succeeded, but domain tests failed during GDScript parsing because `build_participant_definition()` was missing: the first edit did not append the method. This was corrected in `c7ef71b`. A subsequent source review found the async regression needed to be awaited; corrected in `f7ca64c`. Push-run lookups for those correction SHAs returned no runs at documentation time. No passing count is claimed; the last verified 405/0 is older Run #231 on SHA `6f8e8ee` only.
