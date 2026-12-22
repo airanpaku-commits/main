@@ -561,3 +561,8 @@ Run #222 verifies the B room's alternate-route code/test SHA `6f2c7b0e2b150fb992
 B is still an interaction prototype, not a valid transfer-trial implementation. `held_out_room.gd` does not call the prediction, recording-session, event-recorder or trace-store APIs. No forecast is locked before the first B intervention, and no B event trace is collected. The fixture still returns evaluator-oriented source/target/decoy IDs in the same dictionary used to construct the room; this is not a robust evaluator boundary.
 
 Next: add a separate consent-first trial coordinator. Require B forecasts before topology mutation, transition to the transfer phase only after forecast commitment, record participant-safe events, and finish before separately consented persistence/export. Verify the real exported JSON and all default-deny paths with synthetic sessions. No human transfer evidence exists; recruitment remains closed. See [Session 85 audit](../../devlog/2026-12-22-session-85.md).
+
+
+## Cross-phase forecast outcome reveal — Session 86
+
+The event recorder now supports the actual held-out trial chronology: commit a forecast in `forecast_trial`, transition to `holdout_transfer`, perform the intervention, and reveal the outcome in the transfer phase. A reveal still must reference an earlier forecast, match the forecast's target set exactly, and cannot be repeated. Mixed-phase schema-v3 replay preserves each event's historical phase. This is a data-contract fix; the B room is not yet wired to the recorder or consent lifecycle. See [Session 86](../../devlog/2026-12-22-session-86.md). CI result for this correction was pending at the time of this note.
