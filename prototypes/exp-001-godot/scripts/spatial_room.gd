@@ -26,6 +26,9 @@ var vibration_input: Dictionary = {}
 var rendered_revision := -1
 var adapted_revision := -1
 var held_connection_id := ""
+var drag_origin_position := Vector2.ZERO
+var drag_preview_position := Vector2.ZERO
+var drag_preview_target: Dictionary = {}
 var status_text := "ポートをドラッグして接続を組み替えます。Spaceで金属片を叩きます。"
 var observation_text := "観測：まだ叩いていません。"
 var last_observations: Array[Dictionary] = []
@@ -109,6 +112,19 @@ func strike(frequency: float = 1.6) -> Dictionary:
 	queue_redraw()
 	return result
 
+func update_drag_preview(point: Vector2) -> void:
+	drag_preview_position = point
+	drag_preview_target = _nearest_port(point, 52.0) if controller != null and controller.held_component_id != "" else {}
+	if not drag_preview_target.is_empty() and str(drag_preview_target.get("component_id", "")) == controller.held_component_id and str(drag_preview_target.get("port_id", "")) == controller.held_port_id:
+		drag_preview_target = {}
+	queue_redraw()
+
+func _clear_drag_preview() -> void:
+	drag_preview_target = {}
+	drag_preview_position = Vector2.ZERO
+	drag_origin_position = Vector2.ZERO
+	queue_redraw()
+
 func _connection_for_endpoint(component_id: String, port_id: String) -> String:
 	for attachment in graph.attachments:
 		var matches_a := str(attachment["a_component"]) == component_id and str(attachment["a_port"]) == port_id
@@ -137,10 +153,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and controller != null and controller.held_component_id != "":
 			controller.cancel_hold()
 			held_connection_id = ""
+			_clear_drag_preview()
 			status_text = "操作をキャンセルしました。接続は変化していません。"
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
+	if event is InputEventScreenDrag and event.index == 0:
+		if controller != null and controller.held_component_id != "":
+			update_drag_preview(event.position)
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion and controller != null and controller.held_component_id != "":
+		update_drag_preview(event.position)
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch and event.index == 0:
 		if event.pressed:
 			var touch_pick := _nearest_port(event.position, 42.0)
@@ -149,6 +175,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var touch_begin: Dictionary = controller.begin_hold(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
 			if touch_begin.get("valid", false):
 				held_connection_id = _connection_for_endpoint(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
+				drag_origin_position = port_positions.get(_vertex_id(str(touch_pick["component_id"]), str(touch_pick["port_id"])), Vector2.ZERO)
 				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
 				get_viewport().set_input_as_handled()
 		else:
@@ -163,6 +190,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				touch_result = controller.release_on(str(touch_target["component_id"]), str(touch_target["port_id"]), 0.8)
 			held_connection_id = ""
+			_clear_drag_preview()
 			status_text = "接続を更新しました。" if touch_result.get("valid", false) else "接続を維持しました：%s" % str(touch_result.get("errors", []))
 			if touch_result.get("valid", false):
 				_refresh_shared_state()
@@ -177,6 +205,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var begun: Dictionary = controller.begin_hold(str(picked["component_id"]), str(picked["port_id"]))
 			if begun.get("valid", false):
 				held_connection_id = _connection_for_endpoint(str(picked["component_id"]), str(picked["port_id"]))
+				drag_origin_position = port_positions.get(_vertex_id(str(picked["component_id"]), str(picked["port_id"])), Vector2.ZERO)
 				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
 				get_viewport().set_input_as_handled()
 		else:
@@ -191,6 +220,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				result = controller.release_on(str(target["component_id"]), str(target["port_id"]), 0.8)
 			held_connection_id = ""
+			_clear_drag_preview()
 			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました：%s" % str(result.get("errors", []))
 			if result.get("valid", false):
 				_refresh_shared_state()
@@ -211,6 +241,13 @@ func _nearest_port(point: Vector2, radius: float) -> Dictionary:
 	return nearest
 
 func _draw() -> void:
+	if controller != null and controller.held_component_id != "":
+		draw_line(drag_origin_position, drag_preview_position, Color("#a7d8f0"), 3.0, true)
+		if not drag_preview_target.is_empty():
+			var preview_id := _vertex_id(str(drag_preview_target["component_id"]), str(drag_preview_target["port_id"]))
+			var preview_point: Vector2 = port_positions.get(preview_id, drag_preview_position)
+			draw_circle(preview_point, 25.0, Color(0.45, 0.85, 0.65, 0.22))
+			draw_arc(preview_point, 25.0, 0.0, TAU, 48, Color("#8ce0b5"), 3.0, true)
 	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(28, 42), "因果構造の実験室", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
