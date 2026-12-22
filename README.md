@@ -256,3 +256,18 @@ The implementation is not a playable room and does not demonstrate human transfe
 ### Session 82 CI verification
 
 [Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies held-out topology fixture/test commit `56db791257d8e6958bae9ea83df127fee3129514`: Godot 4.4.1, all eight workflow steps succeeded, and decoded log reports **390 passed / 0 failed**. The 12 added assertions cover B construction, graph shape, decoy/target isolation, generic attachment, target response and reverse propagation. This is model-level evidence only; B is not yet a playable scene and no participant transfer is claimed. See [Session 82](devlog/2026-12-22-session-82.md).
+
+## Session 83 — Playable held-out topology B (2026-12-22)
+
+Topology B is now exposed from the experiment menu as a separate room. It reuses the data-defined held-out fixture, the same port graph/controller and vibration adapter as topology A, and derives rendered and vibration state from one graph projection/revision. The first room version exposed a triviality: the only free compatible endpoint was the target, so the player had no meaningful alternative. The junction's decoy contact now has capacity two, allowing a cable to be attached there as a plausible wrong route; the decoy responds while the suspended target remains silent. Reattaching the same cable endpoint to the target is intended to reverse that observation. This design change is not yet CI-verified.
+
+Commits: `7591af9` (room script), `2c068a4` (scene), `946f8eb` (menu entry), `3bf939e` (scene regression tests), `c990ded` (fixture parameter reuse), `5e15e31` (port-position string correction), `d3bfe3d` (alternate port capacity), `e3495fe` (endpoint reattachment helper), `23f5828` (alternate-route tests), `6f2c7b0` (duplicate test-local variable correction).
+
+CI evidence:
+- Run #215 (ID 51033785089) and #216 (ID 51033790857) both failed during domain-test script loading because the first room script had over-escaped JSON port-position keys. The decoded #215 log identifies `held_out_room.gd:10`; the dependent test-runner parse errors were cascading. No test count is valid for those runs.
+- Run #218 (ID 51033909055) verifies the corrected first room version through commit `5e15e31`: all eight steps succeeded; decoded Godot 4.4.1 log reports **401 passed / 0 failed**. It does not cover the later alternate-route capacity/helper/test changes.
+- Run #221 (ID 51034136046), for the alternate-route test commit `23f5828`, failed before executing tests because `test_runner.gd:220` declared `attached` twice in the same function. Focused correction is `6f2c7b0`. No passing result is claimed for the current HEAD; a matching run has not yet been returned.
+
+Limitations: B is mouse-only in this implementation; no touch-device check, prediction-before-intervention capture, participant-blind evaluator in the live room, or human study exists. Physical values remain authored fixtures and vibration remains a qualitative strongest-path heuristic. No novelty, unaided transfer, or user-experience claim is supported.
+
+Next: verify CI for `6f2c7b0`; fix any further failures; add touch parity and prediction capture without exposing evaluator IDs; conduct a dry-run usability inspection before recruiting. No paid AI API, external cost, public post, issue, PR, Discussion, reply, or reaction was used.
