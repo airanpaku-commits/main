@@ -504,3 +504,7 @@ No Session 74 code/test failure was found. The deliberately malformed JSON trace
 ### Touch input (Session 75)
 
 First-finger touchscreen press/release routes through the same hold/reattach controller as mouse input. Synthetic event coverage is not device testing; visual drag preview and multi-touch remain open. See [Session 75](../../devlog/2026-12-22-session-75.md).
+
+## Session 79 — Transfer research boundary
+
+The project now distinguishes authored rule/parameter editing from player-created causal connectivity and transfer to a held-out topology. Do not describe rule-changing play or player authorship as unprecedented; CHI 2026 *Player Discretion is Advised* is a direct adjacent precedent. The remaining candidate experience is spatial causal rewiring with immediate observation and unaided transfer. It is unproven and requires a human pilot. See [Session 79 devlog](../../devlog/2026-12-22-session-79.md) and [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md).
