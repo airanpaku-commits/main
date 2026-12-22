@@ -490,3 +490,12 @@ The latest documentation commits follow the tested SHA and have no matching CI r
 The default main UI now includes **空間実験を開く**, which opens `scenes/spatial_room.tscn` without replacing the existing main experiment. In the spatial room, **Backspace** returns to the main UI; **Escape** still cancels a held cable endpoint. A regression assertion checks that the main scene exposes the entry button.
 
 The navigation implementation is in commits `8697078`, `2997043` and `635392e`. Run #190 (372 passed / 0 failed on Godot 4.4.1) predates these changes. No matching Actions run was returned for the Session 74 test commit at documentation time; no test pass is claimed. The current test checks the entry affordance only, not a real scene transition. Mouse-only interaction and human usability remain limitations.
+
+
+### Final Session 74 CI verification
+
+Repository-wide Actions enumeration via the GitHub REST endpoint now shows Run #196 as newest at the final check; it verifies documentation HEAD `80bca32c00fd1fe7f50e4413a401461cba59e441`. Run #196 (ID 50944583405), job `test` ID `157268779229`, completed successfully. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Decoded log identifies Godot 4.4.1 and reports **373 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/50944583405.
+
+The test commit itself is `635392ee6b6823b9ab15df51098d0a0e6084cf9b`; Run #194 (ID 50944492321), job `157268474935`, independently verifies that exact code/test SHA with all eight steps successful and **373 passed / 0 failed**. Run #195 (ID 50944510490) verifies the intervening spatial-return script commit `2997043a86a19874ce539d74f4fdccf05b4dc5dd`, all eight steps successful, **372 passed / 0 failed**. These logs use Godot 4.4.1.
+
+No Session 74 code/test failure was found. The deliberately malformed JSON trace fixture emits an expected parser diagnostic; its validation assertions pass, and the workflow's script-error guard does not fail. The Node.js 20 deprecation warning remains in cleanup for actions/checkout@v4; it does not fail the run.
