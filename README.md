@@ -251,3 +251,8 @@ A concrete non-isomorphic transfer task is now specified in [`held-out-transfer-
 A first model-only B fixture has been added: a three-contact junction, a decoy resonator on an isolated contact, a second cable with one free end, and a suspended target. Generic graph registration/attachment and the existing vibration adapter/model are reused; no component-name rule was added to the graph or vibration engine. The test runner now covers initial disconnection, target activation after a player-like attachment, reverse propagation, and a decoy negative control.
 
 The implementation is not a playable room and does not demonstrate human transfer. CI for the implementation commit is not yet discoverable through the commit-scoped Actions lookup; no pass count is claimed. See [Session 82 devlog](devlog/2026-12-22-session-82.md).
+
+
+### Session 82 CI verification
+
+[Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies held-out topology fixture/test commit `56db791257d8e6958bae9ea83df127fee3129514`: Godot 4.4.1, all eight workflow steps succeeded, and decoded log reports **390 passed / 0 failed**. The 12 added assertions cover B construction, graph shape, decoy/target isolation, generic attachment, target response and reverse propagation. This is model-level evidence only; B is not yet a playable scene and no participant transfer is claimed. See [Session 82](devlog/2026-12-22-session-82.md).
