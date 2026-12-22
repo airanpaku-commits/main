@@ -205,9 +205,21 @@ func _test_held_out_room_uses_shared_projection() -> void:
 		if str(item.get("node_id", "")) == decoy_id:
 			initial_decoy = bool(item.get("detected", false))
 	_check(initial.get("valid", false) and not initial_target and not initial_decoy, "target and decoy are initially silent")
-	var attached := room.connect_free_endpoint("suspended_plate", "contact")
-	_check(attached.get("valid", false), "same generic controller attaches the free cable endpoint to the held-out target")
+	var attached := room.connect_transfer_endpoint("junction", "decoy_contact")
+	_check(attached.get("valid", false), "generic controller accepts an alternate connection at the multi-capacity junction contact")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "held-out intervention refreshes both graph consumers")
+	var alternate := room.strike()
+	var alternate_target := false
+	var alternate_decoy := false
+	for item in alternate.get("observations", []):
+		if str(item.get("node_id", "")) == target_id:
+			alternate_target = bool(item.get("detected", false))
+		if str(item.get("node_id", "")) == decoy_id:
+			alternate_decoy = bool(item.get("detected", false))
+	_check(alternate.get("valid", false) and not alternate_target and alternate_decoy, "alternate junction route activates the decoy while the held-out target stays silent")
+	var attached := room.connect_transfer_endpoint("suspended_plate", "contact")
+	_check(attached.get("valid", false), "the same cable endpoint can be moved from the decoy route to the held-out target")
+	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "re-attachment refreshes both graph consumers")
 	var after := room.strike()
 	var target_detected := false
 	var decoy_after := false
@@ -216,8 +228,8 @@ func _test_held_out_room_uses_shared_projection() -> void:
 			target_detected = bool(item.get("detected", false))
 		if str(item.get("node_id", "")) == decoy_id:
 			decoy_after = bool(item.get("detected", false))
-	_check(after.get("valid", false) and target_detected, "held-out room models target response after connection")
-	_check(not decoy_after, "visually plausible isolated decoy remains silent after transfer")
+	_check(after.get("valid", false) and target_detected, "held-out room models target response after transfer")
+	_check(not decoy_after, "decoy stops responding after the cable is moved to the held-out target")
 	room.queue_free()
 	await process_frame
 
