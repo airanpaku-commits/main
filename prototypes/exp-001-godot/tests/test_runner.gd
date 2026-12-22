@@ -360,6 +360,8 @@ func _test_main_scene_starts() -> void:
 	root.add_child(instance)
 	await process_frame
 	_check(instance.get_child_count() > 0, "main scene initializes its UI")
+	var spatial_button: Button = instance.get("spatial_room_button")
+	_check(spatial_button != null and spatial_button.text.contains("空間実験を開く"), "main scene exposes the spatial experiment entry point")
 	_check(instance.get("active_phase") == "unprompted_exploration", "main scene starts in unprompted exploration")
 	var prediction_row: HBoxContainer = instance.get("prediction_row")
 	var prediction_title: Label = instance.get("prediction_title")
