@@ -1063,3 +1063,13 @@ Boundary: #204 verifies the runtime/test SHA `fb4cbef`. Documentation commits af
 ## Adjacent-work check — rule-changing play
 
 A fresh literature search found the CHI 2026 paper “Player Discretion is Advised: Designing for Rule-Changing Play” (Doruk Balcı, Jo Iacovides, Ben Kirman). Its abstract describes a multiplayer game study centered on players inventing personal play-practices through changing rules and parameters, and identifies opening up digital rules/parameters, surfacing internal rules, and leaving room for internal goals as design themes. This is materially adjacent to the project's player-authored causal-topology hypothesis. It does not establish that the current cable-topology interaction is already covered, but it rules out broad claims that player-authored rule-changing play itself is unprecedented. A systematic comparison should now distinguish (a) authored rule/parameter editing, (b) player-created causal connectivity, (c) emergent mechanics, and (d) transfer of discovered causal relations to a held-out structure. Source: https://hcirxiv.org/2026.chi.1426/ (CHI 2026; DOI 10.1145/3772318.3791736).
+
+## Session 79 — Experience hypothesis and transfer pilot design (2026-12-22)
+
+A current adjacent-work scan found the CHI 2026 paper *Player Discretion is Advised: Designing for Rule-Changing Play* (Balcı, Iacovides & Kirman; published 2026-04-17). It studies player-created play-practices through rule/parameter changes. Player authorship and rule-changing are established design territory, not novelty claims. The narrower hypothesis is spatial causal-network rewiring plus immediate observation and unaided transfer to a held-out topology. This remains unproven.
+
+The proposed pilot uses topology A for neutral exploration and topology B as a structurally different held-out transfer task. Capture a prediction before the first intervention, action sequence, valid transfer, intervention count/time, causal explanation, perceived authorship and frustration. A 5–8 person pilot is formative qualitative work only. No participants or data were collected in Session 79.
+
+Run #204 verifies test SHA fb4cbef233c42a0b78f3b49a33fa7fe009534ae7: all eight job steps succeeded; decoded Godot 4.4.1 log reports 378 passed / 0 failed. Run: https://github.com/airanpaku-commits/main/actions/runs/50981075057. Current documentation HEAD is later and is not claimed CI-verified. No runtime changes or new tests in this session.
+
+See [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md) and [technical design](experiments/exp-001/technical-design.md). Next: inspect the full CHI paper and related causal-mechanic-learning and sandbox/construction literature; then implement a held-out topology with prediction capture.
