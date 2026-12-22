@@ -293,3 +293,10 @@ Fixed a contradiction in the event recorder: B predictions are committed in `for
 ### Latest Session 86 Actions check
 
 [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623) is the newest repository-wide run inspected: Godot 4.4.1, all eight steps successful, **405 passed / 0 failed** on `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current documentation HEAD is later and is not claimed CI-verified. See [Session 86](devlog/2026-12-22-session-86.md).
+
+
+## Session 87 — B trial coordinator boundary (2026-12-22)
+
+The B room remains a playable graph-intervention scene, not a measured transfer trial. Added a three-part design boundary: participant room (public interaction/observations only), coordinator (consent, phase order, forecast lock and event chronology), and evaluator (hidden target key scored only after completion). The boundary is architectural, not a same-process security sandbox. Recording remains default-deny; local persistence and export require separate affirmative choices. The detailed state machine, event payloads, synthetic test matrix and integration sequence are in [the B trial coordinator contract](experiments/exp-001/b-trial-coordinator-contract.md) and [Session 87 devlog](devlog/2026-12-22-session-87.md).
+
+Session 87 changed documentation only; no coordinator code or tests were added. Run #231 remains the latest repository-wide Actions run documented and rechecked at Session 87 inspection: Godot 4.4.1, 405 passed / 0 failed on SHA `6f8e8ee`; it does not verify Session 87 documents or current HEAD. The Actions connector did not provide a repository-wide run-list action in this run. Recruitment remains closed.
