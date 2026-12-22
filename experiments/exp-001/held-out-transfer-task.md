@@ -161,3 +161,19 @@ The held-out B room is still not a measured trial. Its current scene constructs 
 The B recorder starts in `forecast_trial`; a complete forecast over neutral participant-visible target IDs must be committed before any graph mutation. The participant then enters `holdout_transfer`; attempts, resolutions, and observations are recorded in chronological order. Outcome reveal may reference the earlier forecast across phases, as verified by Session 86. Recording consent is default-deny; local persistence and export each require separate affirmative consent. See [B trial coordinator contract](b-trial-coordinator-contract.md) for the complete event schema, forbidden data, test matrix, and integration sequence, and [Session 87 devlog](../../devlog/2026-12-22-session-87.md).
 
 No coordinator code, tests, participant sessions, or human data were added in Session 87. Recruitment remains closed. Run #231 verifies the previous Session 86 test state at 405/0; it does not cover these Session 87 documents.
+
+
+## Public repository constraint — Session 91 (2026-12-23)
+
+This repository is public. Any evaluator mapping or expected answer committed here, or packaged into the participant client, is inspectable and must not be described as private ground truth. The existing B fixture's source/target/decoy metadata is therefore public regression data, not a blind hold-out.
+
+For a genuinely blind participant trial:
+- participant runtime receives only the room definition, neutral display identifiers and public interaction affordances;
+- evaluator role mappings and expected relations are stored outside this repository and outside the participant package;
+- a separately controlled offline evaluator scores the completed exported trace after the session;
+- the evaluator artifact/version and custody procedure are documented without exposing its contents;
+- if these controls cannot be maintained, report the task as a public transfer exercise, not a blind benchmark.
+
+Neutral identifiers reduce semantic cue leakage but do not provide secrecy against source inspection. The participant/evaluator split is an application and deployment boundary, not a security sandbox.
+
+Session 91 did not implement this separation or run new tests. See [Session 91 devlog](../../devlog/2026-12-23-session-91.md).
