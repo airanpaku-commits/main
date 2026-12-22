@@ -57,14 +57,27 @@ func _refresh_shared_state() -> void:
 	adapted_revision = int(vibration_input.get("revision", -2)) if vibration_input.get("valid", false) else -1
 	queue_redraw()
 
-func connect_free_endpoint(target_component: String, target_port: String) -> Dictionary:
+func connect_transfer_endpoint(target_component: String, target_port: String) -> Dictionary:
 	var begun: Dictionary = controller.begin_hold("transfer_cable", "end_b")
 	if not begun.get("valid", false):
 		return begun
-	var result: Dictionary = controller.release_on(target_component, target_port, 0.8)
+	var connection_id := _connection_for_transfer_endpoint()
+	var result: Dictionary
+	if connection_id.is_empty():
+		result = controller.release_on(target_component, target_port, 0.8)
+	else:
+		result = controller.reattach_on(connection_id, target_component, target_port)
 	if result.get("valid", false):
 		_refresh_shared_state()
 	return result
+
+func _connection_for_transfer_endpoint() -> String:
+	for attachment in graph.attachments:
+		var matches_a := str(attachment.get("a_component", "")) == "transfer_cable" and str(attachment.get("a_port", "")) == "end_b"
+		var matches_b := str(attachment.get("b_component", "")) == "transfer_cable" and str(attachment.get("b_port", "")) == "end_b"
+		if matches_a or matches_b:
+			return str(attachment.get("connection_id", ""))
+	return ""
 
 func strike() -> Dictionary:
 	if not vibration_input.get("valid", false):
