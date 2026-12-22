@@ -209,3 +209,8 @@ Run #199 verifies Session 75 test commit `efa81e0d3ff9bf9cf9ae1f52ca4c065c2ede20
 ## Session 77 — Verification checkpoint (2026-12-22)
 
 Current main HEAD at inspection was `3c57b031cb2be11b777716a74f65e17142a61d65`; commit-scoped push lookup returned no run for it. Run #199 verifies the preceding Session 75 test SHA `efa81e0d3ff9bf9cf9ae1f52ca4c065c2ede203f`: all eight job steps succeeded and decoded Godot 4.4.1 logs report **374 passed / 0 failed**. This does not verify later documentation commits. The GitHub connector did not expose repository-wide Actions enumeration, so no claim is made that #199 is newest overall. Current task remains a presentation-only drag candidate preview with graph mutation on release. No device-level or human transfer evidence exists. See [Session 77 verification record](devlog/2026-12-22-session-76.md).
+## Session 78 — Live drag candidate preview (2026-12-22)
+
+The spatial room now updates a presentation-only candidate port during mouse motion and first-finger touch drag. A tether line follows the pointer and a nearby candidate receives a ring highlight. The held endpoint itself is excluded. Leaving all target radii clears the candidate. The preview does not mutate graph state or decide compatibility; attach/reattach still occurs only on release through `CableInteractionController` and `PortTopologyGraph`.
+
+Commits: `178ad04` (preview state/input/render), `1f9adfe` (candidate/clear/revision assertions), `5bc89f5` (draw-order correction). Run #202 was still in progress at documentation time and checked out `1f9adfe`, not the later draw-order correction. No test count is claimed. No local Godot run or human/device test occurred. See [Session 78 devlog](devlog/2026-12-22-session-78.md).
