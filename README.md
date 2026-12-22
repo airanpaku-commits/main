@@ -234,3 +234,8 @@ Boundary: #204 verifies the runtime/test SHA `fb4cbef`. Documentation commits af
 The adjacent-work review now includes CHI 2026 *Player Discretion is Advised*. The project does not claim novelty for player authorship or rule-changing play. Its narrower hypothesis is spatial causal-network rewiring with immediate observation and unaided transfer to a held-out topology. This remains unproven. A formative pilot protocol and falsification criteria are documented in [the adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md). No participants or runtime tests were run in Session 79.
 
 Run #204 verifies test SHA fb4cbef with 378 passed / 0 failed on Godot 4.4.1; it predates the current documentation-only HEAD. See [Session 79 devlog](devlog/2026-12-22-session-79.md).
+
+
+## Session 80 — Causal mechanic learning boundary (2026-12-22)
+
+Reviewed *Multiverse Mechanica* (ICLR): causal DAGs, counterfactual mechanic formalization and a playable testbed for model mechanic-learning are established. The remaining human-facing hypothesis is spatial causal intervention, immediate observation and unaided transfer to a non-isomorphic held-out topology. This is unproven, not a novelty claim. No runtime code or participant study in this session. Latest repository-wide Run #205: all eight steps successful; decoded Godot 4.4.1 log 378 passed / 0 failed on SHA 1cca2cd; current documentation HEAD is later and not covered. [Run #205](https://github.com/airanpaku-commits/main/actions/runs/50990263698). See [Session 80](devlog/2026-12-22-session-80.md) and [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md).
