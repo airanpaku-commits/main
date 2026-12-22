@@ -566,3 +566,8 @@ Next: add a separate consent-first trial coordinator. Require B forecasts before
 ## Cross-phase forecast outcome reveal — Session 86
 
 The event recorder now supports the actual held-out trial chronology: commit a forecast in `forecast_trial`, transition to `holdout_transfer`, perform the intervention, and reveal the outcome in the transfer phase. A reveal still must reference an earlier forecast, match the forecast's target set exactly, and cannot be repeated. Mixed-phase schema-v3 replay preserves each event's historical phase. This is a data-contract fix; the B room is not yet wired to the recorder or consent lifecycle. See [Session 86](../../devlog/2026-12-22-session-86.md). CI result for this correction was pending at the time of this note.
+
+
+### Session 86 CI verification
+
+[Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies the final recorder/test change: Godot 4.4.1, all eight job steps successful, **405 passed / 0 failed**. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) also verifies the subsequent documentation commit at **405/0**. Intermediate failures #227 and #228 exposed an incomplete removal of the same-phase restriction and are preserved in the Session 86 devlog.
