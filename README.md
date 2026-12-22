@@ -239,3 +239,8 @@ Run #204 verifies test SHA fb4cbef with 378 passed / 0 failed on Godot 4.4.1; it
 ## Session 80 — Causal mechanic learning boundary (2026-12-22)
 
 Reviewed *Multiverse Mechanica* (ICLR): causal DAGs, counterfactual mechanic formalization and a playable testbed for model mechanic-learning are established. The remaining human-facing hypothesis is spatial causal intervention, immediate observation and unaided transfer to a non-isomorphic held-out topology. This is unproven, not a novelty claim. No runtime code or participant study in this session. Latest repository-wide Run #205: all eight steps successful; decoded Godot 4.4.1 log 378 passed / 0 failed on SHA 1cca2cd; current documentation HEAD is later and not covered. [Run #205](https://github.com/airanpaku-commits/main/actions/runs/50990263698). See [Session 80](devlog/2026-12-22-session-80.md) and [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md).
+
+
+## Session 81 — Held-out transfer task specification (2026-12-22)
+
+A concrete non-isomorphic transfer task is now specified in [`held-out-transfer-task.md`](experiments/exp-001/held-out-transfer-task.md). Topology A is a source–cable–receiver chain; B uses a three-contact junction, a decoy branch, a second cable and a suspended target. The transferable relation is reciprocal path continuity, not an object-pair recipe. This is a design artifact only: no held-out scene, evaluator, participant session or human result exists yet. The latest inspected decoded CI evidence remains Run #205 (378/0) for runtime/test SHA `1cca2cd`; it does not verify this documentation-only change or current HEAD. See `devlog/2026-12-22-session-81.md`.
