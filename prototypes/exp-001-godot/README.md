@@ -530,3 +530,13 @@ This is not yet a scene or an evaluator. The participant-facing scene still does
 ### Session 82 verified CI
 
 [Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies the fixture and test-runner commit `56db791257d8e6958bae9ea83df127fee3129514` on Godot 4.4.1 with **390 passed / 0 failed**; all eight job steps succeeded. This confirms the model-level held-out topology and decoy-control assertions, not a rendered room, evaluator isolation in a live session, or human transfer. See [Session 82 devlog](../../devlog/2026-12-22-session-82.md).
+
+## Session 83 — Playable held-out topology B
+
+Added `scripts/held_out_room.gd` and `scenes/held_out_room.tscn`, with a visible entry from the main experiment menu. The room builds the existing `HeldOutTransferFixture`, creates a `CableInteractionController`, and refreshes both drawing and vibration adapter from the same graph projection. Space strikes the source; mouse drag attaches the free cable endpoint; Escape cancels; Backspace returns to topology A.
+
+The initial scene version had only one free compatible destination (the target), making the task effectively forced. The junction's decoy contact now has capacity two, so the free cable endpoint can be attached either to the decoy route or the suspended target. The intended contrast is: the decoy route activates the decoy but not the target; moving the same endpoint to the target activates the target and disconnects the decoy. This makes wrong choices observable and recoverable rather than relying on a hidden rejection message.
+
+Run #218 verifies the first playable room and its scene/menu regression tests: Godot 4.4.1, all eight steps successful, **401 passed / 0 failed**. It predates the alternate-route expansion. Run #221 failed on a duplicate local variable in the new test function before tests executed; fixed in commit `6f2c7b0`, whose CI result is pending/unverified. See [Session 83 devlog](../../devlog/2026-12-22-session-83.md).
+
+No human transfer evidence exists. The room is mouse-only; touch, prediction capture, evaluator isolation, physical calibration and usability remain open.
