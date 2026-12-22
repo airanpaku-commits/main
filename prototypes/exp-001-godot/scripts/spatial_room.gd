@@ -241,6 +241,7 @@ func _nearest_port(point: Vector2, radius: float) -> Dictionary:
 	return nearest
 
 func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
 	if controller != null and controller.held_component_id != "":
 		draw_line(drag_origin_position, drag_preview_position, Color("#a7d8f0"), 3.0, true)
 		if not drag_preview_target.is_empty():
@@ -248,7 +249,6 @@ func _draw() -> void:
 			var preview_point: Vector2 = port_positions.get(preview_id, drag_preview_position)
 			draw_circle(preview_point, 25.0, Color(0.45, 0.85, 0.65, 0.22))
 			draw_arc(preview_point, 25.0, 0.0, TAU, 48, Color("#8ce0b5"), 3.0, true)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(28, 42), "因果構造の実験室", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 104), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 700, 14, Color("#9ed6ad"))
