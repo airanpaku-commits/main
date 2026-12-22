@@ -228,3 +228,9 @@ Run #204 (ID `50981075057`) verifies test commit `fb4cbef233c42a0b78f3b49a33fa7f
 Run #202 remains useful evidence for the initial preview tests at 376/0, but #204 supersedes it for the complete preview/cancel behavior. The intentional malformed-JSON trace fixture diagnostic and checkout Node.js 20 deprecation warning are non-fatal; the workflow completed successfully. No failure remains in the preview test path.
 
 Boundary: #204 verifies the runtime/test SHA `fb4cbef`. Documentation commits after it are not covered by this run. The GitHub connector has no repository-wide Actions-list action in this session; the newest repository-wide run cannot be independently enumerated. Current documentation HEAD is therefore not claimed CI-verified, though no runtime code changed after the tested SHA.
+
+## Session 79 — Research boundary update (2026-12-22)
+
+The adjacent-work review now includes CHI 2026 *Player Discretion is Advised*. The project does not claim novelty for player authorship or rule-changing play. Its narrower hypothesis is spatial causal-network rewiring with immediate observation and unaided transfer to a held-out topology. This remains unproven. A formative pilot protocol and falsification criteria are documented in [the adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md). No participants or runtime tests were run in Session 79.
+
+Run #204 verifies test SHA fb4cbef with 378 passed / 0 failed on Godot 4.4.1; it predates the current documentation-only HEAD. See [Session 79 devlog](devlog/2026-12-22-session-79.md).
