@@ -483,3 +483,10 @@ A further usability audit found a critical gap: Space computed observations and 
 The first implementation run #185 failed on the strict-typing parse error and was corrected in 0258375; #187 verified that correction at 371/0. A further inspection found observations were computed but not displayed; the visible observation UI and assertion were added before #190. The earlier #185 printed 362/0 count is explicitly not accepted as a successful result because script errors caused the job to fail.
 
 The latest documentation commits follow the tested SHA and have no matching CI result claimed. No default-scene replacement or human pilot occurred.
+
+
+## Spatial experiment entry (2026-12-22)
+
+The default main UI now includes **空間実験を開く**, which opens `scenes/spatial_room.tscn` without replacing the existing main experiment. In the spatial room, **Backspace** returns to the main UI; **Escape** still cancels a held cable endpoint. A regression assertion checks that the main scene exposes the entry button.
+
+The navigation implementation is in commits `8697078`, `2997043` and `635392e`. Run #190 (372 passed / 0 failed on Godot 4.4.1) predates these changes. No matching Actions run was returned for the Session 74 test commit at documentation time; no test pass is claimed. The current test checks the entry affordance only, not a real scene transition. Mouse-only interaction and human usability remain limitations.
