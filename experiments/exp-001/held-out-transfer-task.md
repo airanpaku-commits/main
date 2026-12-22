@@ -142,3 +142,8 @@ Source recheck confirms B is playable but not a measured trial: `held_out_room.g
 **Implementation decision:** create a dedicated trial coordinator. B-specific forecasts must be committed in `forecast_trial` before any topology mutation; only then transition to `holdout_transfer`. Keep the room/controller unaware of the evaluator's designated target. Record only participant-visible identifiers and actions. Finish capture before presenting separately consented persistence/export. Use synthetic sessions to prove all default-deny paths before any dry run.
 
 No runtime or test changes and no local test execution occurred in Session 85. No participants or traces were collected. Recruitment remains closed.
+
+
+### Recorder chronology correction — 2026-12-22
+
+B forecasts are committed during `forecast_trial`. The participant then enters `holdout_transfer`, makes interventions, and only afterward receives the outcome. The recorder's previous same-phase outcome restriction made this sequence impossible to represent. It is now permitted for `outcome_revealed` to reference an earlier forecast from a prior phase; sequence ordering, exact target-set matching, and one-time reveal remain enforced. The reveal event is labeled with the active transfer phase. This does not yet implement the B coordinator or satisfy the consent/evaluator boundary gates. See [Session 86](../../devlog/2026-12-22-session-86.md).
