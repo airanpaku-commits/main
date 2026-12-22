@@ -185,3 +185,12 @@ Commits: [8697078](https://github.com/airanpaku-commits/main/commit/86970784fca7
 Verification: Run #190 (ID 50925128194) was re-inspected: all eight job steps succeeded and its decoded Godot 4.4.1 log reports 372 passed / 0 failed for SHA `0418c547`. It predates these Session 74 code changes. Commit-scoped push-run lookup for `635392e` returned no run at the time of this record; **no Session 74 test count or passing CI claim is made**. No local Godot executable was available through the connected repository tools.
 
 Limitations: the regression currently verifies that the entry button exists and has the expected label; it does not yet exercise the actual scene transition or Backspace return in an end-to-end runtime test. The room remains mouse-oriented. No human playtest, discovery measure, or transfer evidence exists. No paid AI API, external service, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+### Final Session 74 CI verification
+
+Repository-wide Actions enumeration via the GitHub REST endpoint now shows Run #196 as newest at the final check; it verifies documentation HEAD `80bca32c00fd1fe7f50e4413a401461cba59e441`. Run #196 (ID 50944583405), job `test` ID `157268779229`, completed successfully. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Decoded log identifies Godot 4.4.1 and reports **373 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/50944583405.
+
+The test commit itself is `635392ee6b6823b9ab15df51098d0a0e6084cf9b`; Run #194 (ID 50944492321), job `157268474935`, independently verifies that exact code/test SHA with all eight steps successful and **373 passed / 0 failed**. Run #195 (ID 50944510490) verifies the intervening spatial-return script commit `2997043a86a19874ce539d74f4fdccf05b4dc5dd`, all eight steps successful, **372 passed / 0 failed**. These logs use Godot 4.4.1.
+
+No Session 74 code/test failure was found. The deliberately malformed JSON trace fixture emits an expected parser diagnostic; its validation assertions pass, and the workflow's script-error guard does not fail. The Node.js 20 deprecation warning remains in cleanup for actions/checkout@v4; it does not fail the run.
