@@ -612,3 +612,48 @@ The Session 94 participant API is a minimized Dictionary interface, not a separa
 [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316) verifies SHA `f7ca64c`: Godot 4.4.1, all eight steps successful, **410 passed / 0 failed** in the decoded 56,737-character log. Run #232 was a real parse failure (missing participant-definition method); its printed 393/0 is not counted. Current documentation HEAD `b2825f4` has no commit-scoped push run.
 
 Next implementation: construct an opaque participant graph independently of the evaluator fixture; connect the B room to the existing explicit-consent recording lifecycle; emit only opaque action categories and player-visible observation content; then inspect parsed JSON for an evaluator-only sentinel. Opaque IDs reduce semantic cues but do not make public ground truth secret.
+
+## Session 96 — End-to-end boundary audit (2026-12-23)
+
+### Question
+Does the public participant definition, B room, recorder and exporter together enforce an evaluator-safe participant trace?
+
+### Verified current repository and Actions state
+- Default branch is main; repository visibility is public. Current HEAD is 04d1e811ba32edab88855090535f79ee50825c72 (Session 95 devlog).
+- Commit-scoped Actions lookups for current HEAD returned no push or schedule runs. Current HEAD has no verified CI result in this inspection.
+- Re-fetched [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job test ID 158055634903, for code/test SHA f7ca64c357784f06db50ed29f9c9fa718cee6fb6. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length 56,737 characters; Godot 4.4.1; final summary **410 passed / 0 failed**. The log contains the text SCRIPT ERROR only in the workflow shell guard's grep expression; no actual SCRIPT ERROR: diagnostic was found in the captured job log. This run does not verify current HEAD.
+- GitHub repository scan: open issues 0, closed issues 0, all-state PRs 0. No targets exist for fetching new conversation comments, reviews or inline comments. Discussions capability/access remains unverified because repository metadata does not expose it and no Discussions listing action was available. No replies or reactions.
+
+### Source facts verified at current HEAD
+- HeldOutTransferFixture.build_participant_definition() calls the combined public build(), then returns the same graph object, physical-node dictionary and semantic source_vertex. It is explicitly API-field minimization, not a separate anonymous participant graph.
+- HeldOutRoom consumes that definition, but its source still contains semantic component/port IDs in PORT_POSITIONS, semantic labels in LABELS, and uses the fixture's semantic source vertex when striking. The rendered observation text is derived from those semantic labels.
+- SessionEventRecorder._validate_payload() rejects unknown payload keys. For observation_exposed, it checks that observation_id is a String and that content exists; it does not constrain the type, vocabulary, length, or participant visibility of content. Other free-text fields are similarly producer-controlled.
+- SessionTraceStore.export_trace() serializes the recorder and validates structural round-trip equality. It does not sanitize semantic content or know evaluator-only values.
+- The existing export sentinel assertion uses a manually constructed recorder trace and checks that evaluator_secret is absent. It does not pass a sentinel through B fixture construction, actual room interactions, a consented recording lifecycle, and the actual exported JSON. It is not an end-to-end B leakage test.
+- The B room's current strike() and cable reattachment methods are not connected to SessionRecordingSession; consent/forecast gating and real action/observation capture remain outside this scene.
+
+### Hypothesis and alternatives
+Hypothesis: the smallest useful next boundary is a participant-facing event producer that accepts typed, already-visible observation records and opaque participant IDs, rather than letting room code pass arbitrary strings and fixture-derived identifiers into the recorder.
+
+Alternatives:
+1. Tighten recorder schema alone — rejected as insufficient: a structurally valid string can still carry evaluator cues, and the recorder cannot infer what the participant actually saw.
+2. Search/replace semantic IDs — rejected: source and public fixture remain inspectable, and labels can leak roles.
+3. Introduce the coordinator immediately — rejected: the live room does not yet emit a trustworthy participant event stream.
+4. First define a room event interface and producer-side allowlist; then integrate consent/forecast lifecycle and inspect actual exported JSON — selected.
+
+### Changes and test results
+- No runtime code changed and no tests were added or run in this session. This is a source and CI audit, not an implementation session.
+- No test count is claimed for current HEAD. The 410/0 result belongs only to the earlier code/test SHA named above.
+- No CI failure required a fix. The previous failure history remains unchanged.
+
+### Limitations and unresolved questions
+- The public repository and client cannot contain a secret blind evaluator key. Real ground truth for any blind pilot must be separately controlled outside this repository and participant package.
+- An allowlist can prevent accidental field/content leakage only if the producer is the sole path into the recorder; direct recorder access remains a bypass unless ownership is constrained.
+- A same-process GDScript boundary is not a security sandbox against source inspection, globals or captured references.
+- The room is still mouse-oriented; touch behavior, target sizing and discoverability have not been tested.
+- No participant data, unaided transfer, causal understanding, agency, novelty or enjoyment evidence exists. Recruitment remains closed.
+
+### Next step
+Implement a small typed participant-event producer with explicit event variants: action attempt, action resolution and observation shown. It should accept only neutral room object IDs and the exact display text/value actually shown; no fixture Dictionary, evaluator object, target/decoy role, or arbitrary metadata. Connect B room actions to this producer behind the existing explicit-consent session lifecycle. Add an end-to-end test that injects a unique evaluator sentinel into evaluator-only fixture metadata, performs both decoy and target interactions through the actual room path, exports and parses the JSON, then proves (a) the sentinel and semantic role keys are absent, (b) event order and revisions are preserved, and (c) denied consent produces no trace. Keep real blind ground truth outside the public repository.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
