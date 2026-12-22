@@ -1246,3 +1246,14 @@ Adjacent work checked in Session 91:
 Revalidated the actual source after Session 91. `HeldOutTransferFixture.build()` still returns a combined graph/physics/evaluator-role Dictionary; `HeldOutRoom._ready()` consumes it directly and `strike()` hardcodes the semantic source. Existing tests verify topology and recording components separately, not an end-to-end participant-only room → event → trace export boundary. Do not add coordinator orchestration until this boundary is split and a unique evaluator-only sentinel is proven absent from the actual room and exported JSON.
 
 Decision: keep true evaluator ground truth outside this public repository and participant package. Public expected answers may remain only as explicitly labelled non-blind regression fixtures. This session made no runtime/test changes and ran no local tests. Latest repository-wide Actions result inspected is [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623): all eight steps succeeded, decoded Godot 4.4.1 log **405 passed / 0 failed** for SHA `6f8e8ee...`; current HEAD is not covered. See [Session 92 devlog](../../devlog/2026-12-23-session-92.md).
+
+
+## Session 93 — Precise participant construction and trace-content boundary (2026-12-23)
+
+Source audit refinement: `HeldOutRoom._ready()` receives the combined fixture Dictionary only as a local variable and retains only `graph` and `physical_nodes`; it does not retain target/decoy/source metadata fields. Therefore the room-object retention claim in earlier summaries was too broad. The real remaining issues are that the public fixture API returns participant and evaluator-oriented values together, the room script uses semantic component/port identifiers and hardcodes the source vertex, and there is no actual B room → event recorder → trace export integration test.
+
+The event recorder's strict payload-key validation does not prevent evaluator cues inside permitted string fields such as observation `content`. Trace export revalidates serialization and chronology but does not semantically redact content. The participant event producer must use an allowlist and participant-visible identifiers; do not rely on the serializer to remove secrets.
+
+Decision: introduce a participant-only room definition and have HeldOutRoom consume only that value. Keep the combined fixture solely as explicitly public, non-blind regression data. True blind evaluator ground truth remains outside this public repository and participant build. A test-only sentinel should be introduced at the evaluator/test harness boundary, then the actual room/recording/export path should prove it is absent from room state, event payloads, and parsed exported JSON.
+
+Session 93 changed documentation only. No local tests or CI were run. Run #231 remains the latest directly rechecked relevant Actions run: 405/0 on SHA 6f8e8ee, not current HEAD 96b6dc1. See [Session 93 devlog](../../devlog/2026-12-23-session-93.md).
