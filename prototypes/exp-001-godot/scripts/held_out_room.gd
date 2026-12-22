@@ -25,6 +25,7 @@ const LABELS := {
 }
 
 var graph
+var physical_nodes: Dictionary = {}
 var controller: CableInteractionController
 var render_projection: Dictionary = {}
 var vibration_input: Dictionary = {}
@@ -44,13 +45,14 @@ func _ready() -> void:
 		push_error("Held-out room fixture failed: %s" % fixture.get("errors", []))
 		return
 	graph = fixture["graph"]
+	physical_nodes = fixture["physical_nodes"]
 	controller = CableInteractionController.new(graph)
 	_refresh_shared_state()
 	set_process_unhandled_input(true)
 
 func _refresh_shared_state() -> void:
 	render_projection = graph.topology_projection()
-	vibration_input = PortVibrationAdapter.build(render_projection, HeldOutTransferFixture.build()["physical_nodes"])
+	vibration_input = PortVibrationAdapter.build(render_projection, physical_nodes)
 	rendered_revision = int(render_projection.get("revision", -1))
 	adapted_revision = int(vibration_input.get("revision", -2)) if vibration_input.get("valid", false) else -1
 	queue_redraw()
