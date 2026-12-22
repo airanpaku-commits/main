@@ -152,3 +152,12 @@ B forecasts are committed during `forecast_trial`. The participant then enters `
 ### Session 86 verification
 
 The recorder chronology correction is verified by [Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) on `922d52f4cf070dcf614e0c476a4dca3cc30ac450`: all eight steps succeeded, Godot 4.4.1, **405 passed / 0 failed**. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit with the same result. Intermediate failures #227 (403/1) and #228 (402/3) were caused by the partially removed same-phase guard; they are retained in [Session 86](../../devlog/2026-12-22-session-86.md). This does not close the coordinator, consent, evaluator-boundary or human-pilot gates.
+
+
+## Session 87 — Coordinator boundary (2026-12-22)
+
+The held-out B room is still not a measured trial. Its current scene constructs the fixture and consumes evaluator-oriented source/target/decoy metadata in the same application path; it does not integrate prediction capture, consented recording, or a participant/evaluator separation. A dedicated coordinator contract now defines a participant room API, a coordinator state machine, and an evaluator-only post-trial scoring boundary. This is an application boundary, not a security sandbox against same-process globals or captured state.
+
+The B recorder starts in `forecast_trial`; a complete forecast over neutral participant-visible target IDs must be committed before any graph mutation. The participant then enters `holdout_transfer`; attempts, resolutions, and observations are recorded in chronological order. Outcome reveal may reference the earlier forecast across phases, as verified by Session 86. Recording consent is default-deny; local persistence and export each require separate affirmative consent. See [B trial coordinator contract](b-trial-coordinator-contract.md) for the complete event schema, forbidden data, test matrix, and integration sequence, and [Session 87 devlog](../../devlog/2026-12-22-session-87.md).
+
+No coordinator code, tests, participant sessions, or human data were added in Session 87. Recruitment remains closed. Run #231 verifies the previous Session 86 test state at 405/0; it does not cover these Session 87 documents.
