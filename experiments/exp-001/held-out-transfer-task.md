@@ -122,3 +122,12 @@ The room currently supports mouse only. Prediction capture, evaluator separation
 ### Session 83 CI result
 
 [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route implementation/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight steps succeeded; Godot 4.4.1 decoded log reports **404 passed / 0 failed**. The explicit assertions confirm the wrong junction route activates the decoy but not the target, then the same endpoint can be moved to the suspended target, which responds while the decoy stops. This is a deterministic authored-model test, not evidence of human unaided transfer. Later documentation commits are not covered.
+
+
+## Session 84 readiness audit — 2026-12-22
+
+The rendered B room and alternate decoy route are implemented and verified by [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483): Godot 4.4.1, all eight job steps successful, decoded log **404 passed / 0 failed** on test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. The run includes isolated tests for forecast validation, phased recording, recording consent, separate persistence/export consent, and participant-safe export.
+
+A source audit found these systems are not integrated into `held_out_room.gd`: B has no pre-intervention forecast gate, consent UI/session lifecycle, or participant event trace. The live room also has not established an evaluator boundary that keeps fixture target/source/decoy identifiers and answer knowledge out of participant-facing interfaces and exports. `MatchedTrialRunner.run_blind` is only an API boundary; a Callable can still capture hidden state and it is not a security sandbox.
+
+**Recruitment gate remains closed.** Next implementation must connect explicit recording consent, a B prediction committed before the first intervention, action/outcome phase events, and separate consent for local persistence and export. Test synthetic sessions end-to-end and prove that no data is written or exported without the corresponding consent. No participant data has been collected. See [Session 84 audit](../../devlog/2026-12-22-session-84.md).
