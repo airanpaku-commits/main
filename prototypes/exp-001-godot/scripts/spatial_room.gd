@@ -128,6 +128,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 			get_viewport().set_input_as_handled()
 			return
+		if event.keycode == KEY_BACKSPACE:
+			var navigation_result := get_tree().change_scene_to_file("res://scenes/main.tscn")
+			if navigation_result != OK:
+				push_error("Main scene could not be opened: %s" % error_string(navigation_result))
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_ESCAPE and controller != null and controller.held_component_id != "":
 			controller.cancel_hold()
 			held_connection_id = ""
@@ -196,4 +202,4 @@ func _draw() -> void:
 		draw_circle(position, 15.0, Color("#f1f4f8"))
 		draw_circle(position, 8.0, Color("#263747"))
 		draw_string(ThemeDB.fallback_font, position + Vector2(-34, 34), label, HORIZONTAL_ALIGNMENT_LEFT, 100, 14, Color("#e8edf3"))
-	draw_string(ThemeDB.fallback_font, Vector2(28, 470), "Space：叩く   /   左ドラッグ：接続変更   /   Esc：キャンセル   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 470), "Space：叩く   /   左ドラッグ：接続変更   /   Esc：キャンセル   /   Backspace：戻る   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
