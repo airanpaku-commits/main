@@ -15,6 +15,7 @@ const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
+const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
 
 var passed := 0
 var failed := 0
@@ -111,6 +112,7 @@ func _run_tests() -> void:
 	_test_cable_interaction_controller()
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
+	_test_held_out_transfer_topology()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -120,6 +122,61 @@ func _run_tests() -> void:
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+
+func _test_held_out_transfer_topology() -> void:
+	var fixture: Dictionary = HeldOutTransferFixture.build()
+	_check(fixture.get("valid", false), "held-out topology B builds from component and port data")
+	if not fixture.get("valid", false):
+		return
+	var graph = fixture["graph"]
+	var projection: Dictionary = graph.topology_projection()
+	_check(projection.get("nodes", {}).size() == 8 and projection.get("edges", []).size() == 5, "held-out B has a distinct eight-port, five-link structure rather than A's four-port chain")
+	_check(graph.components["junction"]["ports"].size() == 3, "held-out B includes a degree-three junction")
+	_check(graph.attachments.size() == 3, "held-out B starts with source, decoy and second-cable attachments")
+	var adapter: Dictionary = PortVibrationAdapter.build(projection, fixture["physical_nodes"])
+	_check(adapter.get("valid", false), "held-out B converts through the same generic vibration adapter")
+	if not adapter.get("valid", false):
+		return
+	var source_vertex := str(fixture["source_vertex"])
+	var target_vertex := JSON.stringify([str(fixture["target_component"]), str(fixture["target_port"])])
+	var decoy_vertex := str(fixture["decoy_vertex"])
+	var before: Dictionary = VibrationExperiment.perform_strike(adapter["nodes"], adapter["edges"], source_vertex, 1.0, 1.6)
+	var target_before := false
+	var decoy_before := false
+	for item in before.get("observations", []):
+		if str(item.get("node_id", "")) == target_vertex:
+			target_before = bool(item.get("detected", false))
+		if str(item.get("node_id", "")) == decoy_vertex:
+			decoy_before = bool(item.get("detected", false))
+	_check(before.get("valid", false) and not target_before and not decoy_before, "unconnected target and visually plausible decoy both remain silent")
+	var attached: Dictionary = graph.attach_ports(
+		str(fixture["free_cable_component"]), str(fixture["free_cable_port"]),
+		str(fixture["target_component"]), str(fixture["target_port"]), 0.8
+	)
+	_check(attached.get("valid", false), "generic port attachment completes the held-out target path")
+	var after_projection: Dictionary = graph.topology_projection()
+	var after_adapter: Dictionary = PortVibrationAdapter.build(after_projection, fixture["physical_nodes"])
+	_check(after_adapter.get("valid", false), "same adapter accepts the changed held-out topology")
+	if not after_adapter.get("valid", false):
+		return
+	var forward: Dictionary = VibrationExperiment.perform_strike(after_adapter["nodes"], after_adapter["edges"], source_vertex, 1.0, 1.6)
+	var forward_target := false
+	var forward_decoy := false
+	for item in forward.get("observations", []):
+		if str(item.get("node_id", "")) == target_vertex:
+			forward_target = bool(item.get("detected", false))
+		if str(item.get("node_id", "")) == decoy_vertex:
+			forward_decoy = bool(item.get("detected", false))
+	_check(forward.get("valid", false) and forward_target, "source-to-target response follows the player-created held-out path")
+	_check(not forward_decoy, "isolated decoy remains silent after target path is completed")
+	var reverse: Dictionary = VibrationExperiment.perform_strike(after_adapter["nodes"], after_adapter["edges"], target_vertex, 1.0, 1.6)
+	var reverse_source := false
+	for item in reverse.get("observations", []):
+		if str(item.get("node_id", "")) == source_vertex:
+			reverse_source = bool(item.get("detected", false))
+	_check(reverse.get("valid", false) and reverse_source, "the held-out passive path also propagates in reverse")
+	_check(projection.get("edges", []).size() == 5 and after_projection.get("edges", []).size() == 6, "the intervention adds exactly one external edge without changing component definitions")
 
 
 func _test_spatial_room_uses_one_authoritative_projection() -> void:
