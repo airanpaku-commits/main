@@ -131,3 +131,14 @@ The rendered B room and alternate decoy route are implemented and verified by [R
 A source audit found these systems are not integrated into `held_out_room.gd`: B has no pre-intervention forecast gate, consent UI/session lifecycle, or participant event trace. The live room also has not established an evaluator boundary that keeps fixture target/source/decoy identifiers and answer knowledge out of participant-facing interfaces and exports. `MatchedTrialRunner.run_blind` is only an API boundary; a Callable can still capture hidden state and it is not a security sandbox.
 
 **Recruitment gate remains closed.** Next implementation must connect explicit recording consent, a B prediction committed before the first intervention, action/outcome phase events, and separate consent for local persistence and export. Test synthetic sessions end-to-end and prove that no data is written or exported without the corresponding consent. No participant data has been collected. See [Session 84 audit](../../devlog/2026-12-22-session-84.md).
+
+
+## Session 85 readiness recheck — 2026-12-22
+
+The latest directly verified relevant Actions run remains [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483), testing `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight steps succeeded; decoded Godot 4.4.1 log reports **404 passed / 0 failed**. Current documentation HEAD `75703a0f822fe1bdd9cb0bc0de1aa9e9d968721b` has no commit-scoped push run. No repository-wide newest-run claim is made.
+
+Source recheck confirms B is playable but not a measured trial: `held_out_room.gd` has no B prediction gate, consent UI/session wrapper, or event recording. The fixture dictionary includes evaluator-oriented source/target/decoy identifiers, so keeping them out of the visible UI today is not sufficient to establish evaluator isolation. Existing consent, prediction and trace tests are isolated unit/model tests, not proof of B integration.
+
+**Implementation decision:** create a dedicated trial coordinator. B-specific forecasts must be committed in `forecast_trial` before any topology mutation; only then transition to `holdout_transfer`. Keep the room/controller unaware of the evaluator's designated target. Record only participant-visible identifiers and actions. Finish capture before presenting separately consented persistence/export. Use synthetic sessions to prove all default-deny paths before any dry run.
+
+No runtime or test changes and no local test execution occurred in Session 85. No participants or traces were collected. Recruitment remains closed.
