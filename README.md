@@ -167,3 +167,21 @@ A further usability audit found a critical gap: Space computed observations and 
 The first implementation run #185 failed on the strict-typing parse error and was corrected in 0258375; #187 verified that correction at 371/0. A further inspection found observations were computed but not displayed; the visible observation UI and assertion were added before #190. The earlier #185 printed 362/0 count is explicitly not accepted as a successful result because script errors caused the job to fail.
 
 The latest documentation commits follow the tested SHA and have no matching CI result claimed. No default-scene replacement or human pilot occurred.
+
+
+## Session 74 — Connect the spatial experiment to the application (2026-12-22)
+
+Question: can the new port-topology room be reached from the normal launch path without replacing the existing Experiment 001 UI?
+
+Decision: preserve the existing main scene and add a visible entry button that switches to `res://scenes/spatial_room.tscn`. Add Backspace navigation from the spatial room to `res://scenes/main.tscn`; Escape remains reserved for cancelling a held cable endpoint. This is a low-risk integration seam rather than a default-scene replacement.
+
+Changes:
+- `prototypes/exp-001-godot/scripts/main.gd`: adds the spatial-room entry button and scene transition.
+- `prototypes/exp-001-godot/scripts/spatial_room.gd`: adds Backspace return navigation and documents it in the on-screen controls.
+- `prototypes/exp-001-godot/tests/test_runner.gd`: asserts that the main scene exposes the spatial experiment entry point.
+
+Commits: [8697078](https://github.com/airanpaku-commits/main/commit/86970784fca722ddbbdbbb33ae4c3929c614f7d4), [2997043](https://github.com/airanpaku-commits/main/commit/2997043a86a19874ce539d74f4fdccf05b4dc5dd), [635392e](https://github.com/airanpaku-commits/main/commit/635392ee6b6823b9ab15df51098d0a0e6084cf9b).
+
+Verification: Run #190 (ID 50925128194) was re-inspected: all eight job steps succeeded and its decoded Godot 4.4.1 log reports 372 passed / 0 failed for SHA `0418c547`. It predates these Session 74 code changes. Commit-scoped push-run lookup for `635392e` returned no run at the time of this record; **no Session 74 test count or passing CI claim is made**. No local Godot executable was available through the connected repository tools.
+
+Limitations: the regression currently verifies that the entry button exists and has the expected label; it does not yet exercise the actual scene transition or Backspace return in an end-to-end runtime test. The room remains mouse-oriented. No human playtest, discovery measure, or transfer evidence exists. No paid AI API, external service, public post, issue, PR, Discussion, reply or reaction was used.
