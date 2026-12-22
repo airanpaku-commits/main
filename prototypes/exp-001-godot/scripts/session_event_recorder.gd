@@ -23,7 +23,6 @@ var events: Array[Dictionary] = []
 var _last_elapsed_ms := -1
 var _resolved_attempts: Dictionary = {}
 var _forecasts: Dictionary = {}
-var _forecast_phases: Dictionary = {}
 var _revealed_forecasts: Dictionary = {}
 
 func _init(p_session_id: String, p_phase: String = "unprompted_exploration") -> void:
@@ -163,8 +162,6 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("outcome must reference an earlier forecast")
 			elif _revealed_forecasts.has(forecast_sequence):
 				errors.append("forecast outcome already revealed")
-			elif _forecast_phases.get(forecast_sequence, "") != phase:
-				errors.append("forecast outcome must be revealed in the same phase as its forecast")
 			if not payload.has("outcomes") or not payload["outcomes"] is Dictionary:
 				errors.append("outcomes must be a dictionary")
 			elif _forecasts.has(forecast_sequence):
