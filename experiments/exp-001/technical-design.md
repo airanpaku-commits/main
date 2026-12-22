@@ -1033,3 +1033,14 @@ Current main HEAD is `3c57b031cb2be11b777716a74f65e17142a61d65`; commit-scoped p
 All-state issue/PR searches returned zero open issues, zero closed issues, and zero PRs; therefore no new issue/PR comments or reviews were available to inspect since 2026-12-21T23:28:00Z. Discussions capability/access remains unverified. No replies or reactions were made.
 
 No code or tests changed in Session 77. Next: implement presentation-only drag candidate feedback, keep topology mutation on release, and add deterministic preview/cancel/revision tests before a human transfer pilot.
+
+
+## Session 78 — Presentation-only drag candidate preview
+
+The spatial interaction now maintains transient drag presentation state separately from topology. Pointer/touch motion resolves a nearby candidate port and draws a tether from the held endpoint plus a candidate ring. The currently held endpoint is not a candidate. Moving outside all candidate radii clears the highlight. Release remains the only point that calls graph-backed attach/reattach; Escape/cancel and release clear preview state. The preview deliberately does not predict compatibility or capacity, which remain graph-authoritative.
+
+The regression assertions verify candidate selection, invalid-target clearing, and unchanged graph revision during preview. Commits: `178ad04`, `1f9adfe`, `5bc89f5`. Run #202 for test SHA `1f9adfe40d0c6870fdfda4fdb8b1d1e3e9ba6785` was still in progress at the time of recording and predates the rendering-order correction `5bc89f5`; no passing test count is claimed. The final current HEAD remains CI-unverified until a matching run is inspected. No local Godot test, device test, or human study occurred.
+
+Design trade-off: the candidate ring communicates proximity, not validity. Showing compatible/incompatible states could reduce frustration but may reveal the causal rule and reduce discovery. Keep the preview neutral until a human pilot tests both legibility and inference.
+
+Next: verify CI for the final preview implementation; then evaluate pointer-cancel behavior and a structurally different transfer arrangement. No novelty, agency, causal-understanding, or enjoyment claim is justified yet.
