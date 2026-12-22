@@ -81,7 +81,7 @@ func strike() -> Dictionary:
 				continue
 			var component_id := str(decoded[0])
 			var intensity := str(item.get("intensity", "none"))
-			var visible := {"none": "反応なし", "low": "弱い", "medium": "中程度", "strong": "強い"}.get(intensity, intensity)
+			var visible: String = str({"none": "反応なし", "low": "弱い", "medium": "中程度", "strong": "強い"}.get(intensity, intensity))
 			lines.append("%s：%s" % [str(LABELS.get(component_id, component_id)), str(visible)])
 	observation_text = "観測： " + " / ".join(lines) if not lines.is_empty() else "観測：反応なし"
 	queue_redraw()
