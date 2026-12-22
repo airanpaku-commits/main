@@ -184,7 +184,6 @@ func _commit_event_index(event: Dictionary) -> void:
 			_resolved_attempts[int(payload["attempt_sequence"])] = true
 		"forecast_committed":
 			_forecasts[sequence] = _deep_copy(payload["forecasts"])
-			_forecast_phases[sequence] = str(event["phase"])
 		"outcome_revealed":
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
 
@@ -265,7 +264,6 @@ func load_json(json_text: String) -> Dictionary:
 	_last_elapsed_ms = candidate._last_elapsed_ms
 	_resolved_attempts = candidate._resolved_attempts
 	_forecasts = candidate._forecasts
-	_forecast_phases = candidate._forecast_phases
 	_revealed_forecasts = candidate._revealed_forecasts
 	return {"valid": true, "errors": []}
 
