@@ -271,3 +271,10 @@ CI evidence:
 Limitations: B is mouse-only in this implementation; no touch-device check, prediction-before-intervention capture, participant-blind evaluator in the live room, or human study exists. Physical values remain authored fixtures and vibration remains a qualitative strongest-path heuristic. No novelty, unaided transfer, or user-experience claim is supported.
 
 Next: verify CI for `6f2c7b0`; fix any further failures; add touch parity and prediction capture without exposing evaluator IDs; conduct a dry-run usability inspection before recruiting. No paid AI API, external cost, public post, issue, PR, Discussion, reply, or reaction was used.
+
+
+### Session 83 final CI verification
+
+[Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route code/test commit `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. Job `test` ID `157565947522` completed successfully; all eight listed steps succeeded. The decoded Godot 4.4.1 log reports **404 passed / 0 failed**. Explicit PASS lines cover the B scene loading, eight-port/five-link initial topology, generic adapter, decoy route activating the decoy while the target stays silent, reattaching the same endpoint to the target, target response, and decoy silence after transfer. The intentionally malformed JSON trace fixture still emits its expected parser diagnostic; its validation tests pass and the workflow's script-error guard does not fail.
+
+This verifies the code/test SHA, not the later documentation-only HEAD. The connected Actions surface only offers commit-scoped run lookup in this session, so repository-wide newest-run ordering is not independently established.
