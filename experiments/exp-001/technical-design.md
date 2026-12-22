@@ -1257,3 +1257,20 @@ The event recorder's strict payload-key validation does not prevent evaluator cu
 Decision: introduce a participant-only room definition and have HeldOutRoom consume only that value. Keep the combined fixture solely as explicitly public, non-blind regression data. True blind evaluator ground truth remains outside this public repository and participant build. A test-only sentinel should be introduced at the evaluator/test harness boundary, then the actual room/recording/export path should prove it is absent from room state, event payloads, and parsed exported JSON.
 
 Session 93 changed documentation only. No local tests or CI were run. Run #231 remains the latest directly rechecked relevant Actions run: 405/0 on SHA 6f8e8ee, not current HEAD 96b6dc1. See [Session 93 devlog](../../devlog/2026-12-23-session-93.md).
+
+
+## Session 94 — Participant-definition API slice (2026-12-23)
+
+The first implementation slice now gives the B room a reduced construction contract. `HeldOutTransferFixture.build_participant_definition()` returns only validity/errors, the graph, physical-node parameters and strike-source vertex. The legacy `build()` remains the explicitly public non-blind regression fixture because topology tests still need target/decoy roles. `HeldOutRoom` now consumes the reduced method and reads its strike source from that definition rather than hardcoding it in `strike()`.
+
+A regression test checks that target/decoy/free-cable role fields are absent from the participant Dictionary, instantiates the real held-out scene, and verifies the room's strike source came through the participant definition and remains playable.
+
+This is deliberately described as API minimization, **not** a blind or security boundary. The graph object itself still exposes semantic component/port identifiers, and the public source code remains inspectable. No participant event recording, consent lifecycle, producer-side event allowlist, or actual trace export integration was added. The test-only evaluator sentinel/export test remains outstanding.
+
+CI inspection before changes: latest repository commit was `77bdfee2448805895205e0592edce54107c763e7`; its commit-scoped push lookup returned no runs. The latest directly retrievable Actions run remained [#231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job `test` ID `157685673420`; all eight steps succeeded and the decoded 56,601-character log reports Godot 4.4.1, **405 passed / 0 failed**. It tests SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`, not this session's commits. No current-HEAD CI result is claimed.
+
+Changes: `38458e9` adds the participant definition; `2a2a5bb` makes HeldOutRoom consume it; `6621bbc` adds the regression test. No local Godot executable was available through the connected GitHub tools, so local tests were not run. CI was not manually dispatched; push-triggered execution is being checked separately.
+
+External feedback scan: open issues 0, closed issues 0, all-state PRs 0; no issue/PR targets, comments or reviews were returned. Discussions capability and listing remain unavailable/unverified. No replies or reactions.
+
+Next: verify push-triggered Actions for the latest code/test SHA. If CI passes, add the consented B lifecycle and producer-side participant event allowlist, then exercise the real room → recorder → export path with a unique evaluator-only sentinel and inspect parsed JSON. Neutralize semantic IDs only as a usability cue reduction; keep true evaluator ground truth outside the public repository and participant build.
