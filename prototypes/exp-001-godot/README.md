@@ -545,3 +545,10 @@ No human transfer evidence exists. The room is mouse-only; touch, prediction cap
 ### Session 83 final CI verification
 
 [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies test commit `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight job steps succeeded; decoded Godot 4.4.1 log reports **404 passed / 0 failed**. Explicit PASS lines confirm that the alternate junction route activates the decoy while the target remains silent, and reattaching the same endpoint to the suspended target activates the target and silences the decoy. This is deterministic scene/model regression evidence, not human transfer evidence. The intentional malformed-JSON trace fixture diagnostic is expected and non-fatal. Documentation commits after the tested SHA are not covered.
+
+
+## Session 84 — B trial readiness boundary (2026-12-22)
+
+The held-out room is playable and its alternate decoy/target route is covered by [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483): Godot 4.4.1, **404 passed / 0 failed**, all eight job steps successful. However, the room script is not yet wired to the prediction, consented recording, or trace-store classes. Isolated tests of those classes do not mean B collects a valid trial.
+
+Do not recruit or collect participant traces yet. The next implementation must require explicit recording consent, capture B forecasts before the first intervention, record phase/action/outcome events, and require separate consent for persistence and export. Audit participant-facing payloads and exported data to ensure evaluator-only target knowledge is absent. See [Session 84 audit](../../devlog/2026-12-22-session-84.md).
