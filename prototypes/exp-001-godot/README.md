@@ -508,3 +508,8 @@ First-finger touchscreen press/release routes through the same hold/reattach con
 ## Session 79 — Transfer research boundary
 
 The project now distinguishes authored rule/parameter editing from player-created causal connectivity and transfer to a held-out topology. Do not describe rule-changing play or player authorship as unprecedented; CHI 2026 *Player Discretion is Advised* is a direct adjacent precedent. The remaining candidate experience is spatial causal rewiring with immediate observation and unaided transfer. It is unproven and requires a human pilot. See [Session 79 devlog](../../devlog/2026-12-22-session-79.md) and [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md).
+
+
+## Session 80 — Research boundary (2026-12-22)
+
+*Multiverse Mechanica* demonstrates that causal DAGs, counterfactual game mechanics and playable mechanic-learning testbeds already exist. Experiment 001 does not claim novelty for causal modeling itself. Its untested candidate is a human spatial intervention → perceptible consequence → unaided transfer to a non-isomorphic held-out topology. No runtime code changed and no participants were tested. Run #205 verifies SHA 1cca2cd with 378 passed / 0 failed on Godot 4.4.1; current documentation HEAD is later and not covered. [Session 80 devlog](../../devlog/2026-12-22-session-80.md).
