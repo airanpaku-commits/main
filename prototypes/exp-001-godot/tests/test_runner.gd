@@ -142,6 +142,17 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 			panel_detected = true
 	_check(observation.get("valid", false) and panel_detected, "vibration observation follows the player-created cable path to the panel")
 	_check(room.observation_text.contains("木製パネル"), "spatial room presents the observed panel response visibly")
+	var touch_start := InputEventScreenTouch.new()
+	touch_start.index = 0
+	touch_start.position = room.port_positions[JSON.stringify(["cable", "end_b"])]
+	touch_start.pressed = true
+	room._unhandled_input(touch_start)
+	var touch_end := InputEventScreenTouch.new()
+	touch_end.index = 0
+	touch_end.position = room.port_positions[JSON.stringify(["receiver", "contact"])]
+	touch_end.pressed = false
+	room._unhandled_input(touch_end)
+	_check(room.controller.held_component_id == "" and room.graph.attachments.size() == 2, "touch release completes a cable endpoint interaction")
 	var before_rejection: Dictionary = room.graph.snapshot()
 	var rejected: Dictionary = room.move_endpoint("cable", "end_b", "metal", "contact")
 	_check(not rejected.get("valid", true) and room.graph.snapshot() == before_rejection, "spatial room rejects a full target port without changing topology")
