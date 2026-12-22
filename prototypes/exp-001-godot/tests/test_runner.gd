@@ -16,6 +16,7 @@ const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
+const HeldOutRoom = preload("res://scripts/held_out_room.gd")
 
 var passed := 0
 var failed := 0
@@ -113,6 +114,7 @@ func _run_tests() -> void:
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
 	_test_held_out_transfer_topology()
+	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -177,6 +179,47 @@ func _test_held_out_transfer_topology() -> void:
 			reverse_source = bool(item.get("detected", false))
 	_check(reverse.get("valid", false) and reverse_source, "the held-out passive path also propagates in reverse")
 	_check(projection.get("edges", []).size() == 5 and after_projection.get("edges", []).size() == 6, "the intervention adds exactly one external edge without changing component definitions")
+
+
+
+func _test_held_out_room_uses_shared_projection() -> void:
+	var packed := load("res://scenes/held_out_room.tscn") as PackedScene
+	_check(packed != null, "held-out room scene resource loads")
+	if packed == null:
+		return
+	var room := packed.instantiate() as HeldOutRoom
+	root.add_child(room)
+	await process_frame
+	_check(room.graph != null and room.render_projection.get("nodes", {}).size() == 8, "held-out room renders the data-defined eight-port topology")
+	_check(room.render_projection.get("edges", []).size() == 5, "held-out room starts with five internal/attached links")
+	_check(room.vibration_input.get("valid", false), "held-out room builds the generic vibration adapter")
+	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "held-out rendering and vibration share one graph revision")
+	var initial := room.strike()
+	var target_id := JSON.stringify(["suspended_plate", "contact"])
+	var decoy_id := JSON.stringify(["decoy_resonator", "contact"])
+	var initial_target := false
+	var initial_decoy := false
+	for item in initial.get("observations", []):
+		if str(item.get("node_id", "")) == target_id:
+			initial_target = bool(item.get("detected", false))
+		if str(item.get("node_id", "")) == decoy_id:
+			initial_decoy = bool(item.get("detected", false))
+	_check(initial.get("valid", false) and not initial_target and not initial_decoy, "target and decoy are initially silent")
+	var attached := room.connect_free_endpoint("suspended_plate", "contact")
+	_check(attached.get("valid", false), "same generic controller attaches the free cable endpoint to the held-out target")
+	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "held-out intervention refreshes both graph consumers")
+	var after := room.strike()
+	var target_detected := false
+	var decoy_after := false
+	for item in after.get("observations", []):
+		if str(item.get("node_id", "")) == target_id:
+			target_detected = bool(item.get("detected", false))
+		if str(item.get("node_id", "")) == decoy_id:
+			decoy_after = bool(item.get("detected", false))
+	_check(after.get("valid", false) and target_detected, "held-out room models target response after connection")
+	_check(not decoy_after, "visually plausible isolated decoy remains silent after transfer")
+	room.queue_free()
+	await process_frame
 
 
 func _test_spatial_room_uses_one_authoritative_projection() -> void:
@@ -444,6 +487,8 @@ func _test_main_scene_starts() -> void:
 	_check(instance.get_child_count() > 0, "main scene initializes its UI")
 	var spatial_button: Button = instance.get("spatial_room_button")
 	_check(spatial_button != null and spatial_button.text.contains("空間実験を開く"), "main scene exposes the spatial experiment entry point")
+	var held_out_button: Button = instance.get("held_out_room_button")
+	_check(held_out_button != null and held_out_button.text.contains("転移実験 B"), "main scene exposes the held-out topology B entry point")
 	_check(instance.get("active_phase") == "unprompted_exploration", "main scene starts in unprompted exploration")
 	var prediction_row: HBoxContainer = instance.get("prediction_row")
 	var prediction_title: Label = instance.get("prediction_title")
