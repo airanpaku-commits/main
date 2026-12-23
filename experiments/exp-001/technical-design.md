@@ -1452,3 +1452,12 @@ A fresh source inspection confirms the live HeldOutRoom still does not connect i
 No runtime code or tests changed in Session 103. This is an honest no-implementation-progress checkpoint. Next: introduce one participant-safe projection as the shared source for rendering and event production; wire consent, drag attempt/resolution, displayed observation and explicit export; add a scene-level JSON round-trip test with an evaluator-only sentinel absent. Do not add a detached DTO that the renderer does not consume.
 
 Current engine maintenance fact checked 2026-12-23: Godot 4.8 stable was released 2026-12-10 and is supported; official policy marks 4.4 no longer supported. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html. CI remains pinned to 4.4.1 pending an explicit compatibility run; no migration was made.
+
+
+## Session 104 — Participant projection integration decision (2026-12-23)
+
+The latest repository-wide Actions result is [Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879), testing parent SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`. Its job completed all eight steps; decoded Godot 4.4.1 log: **435 passed / 0 failed**. Current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6` is not the tested SHA.
+
+The remaining participant trace integration is not a recorder/storage problem. `ParticipantEventProducer`, `SessionRecordingSession`, `SessionEventRecorder` and `SessionTraceStore` already exist. The live `HeldOutRoom` does not use them. Introduce a single participant-safe projection that both `_draw()` and the event producer consume. Keep it limited to neutral object IDs, participant-visible labels/geometry, typed action outcomes and the exact qualitative observations shown. Never pass raw evaluator fixtures, semantic roles or arbitrary text into the producer. Recording requires explicit consent; export requires separate explicit consent. This is an application boundary, not a security sandbox.
+
+No runtime or test changes were made in Session 104. Next verification must exercise a real room reattachment and strike through the consented producer, export and parse the JSON, compare recorded observations with the displayed projection, and assert an evaluator-only sentinel is absent. Include denied-consent, cancellation and rejected-reattachment negative cases. No human experience claim is supported yet. See [Session 104](../../devlog/2026-12-23-session-104.md).
