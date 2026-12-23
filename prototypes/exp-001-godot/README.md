@@ -638,3 +638,8 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 
 ## Session 115 — CI and live recording boundary checkpoint (2026-12-24)
 Current documentation HEAD `c3c908c` has no matching push workflow run. Run #274 for exact code/test SHA `451187a4b487fbf34734d5647a508ed121240343` was re-fetched: all eight steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. This is not a verification of current documentation HEAD. The live room still does not instantiate `SessionRecordingSession` or `ParticipantEventProducer`; drag/strike events are not captured. Session 115 made no runtime/test changes. The next increment is a deterministic participant-projection-only fingerprint and room-owned adapter, followed by actual opt-in and separate export-consent controls. See [Session 115 devlog](../../devlog/2026-12-24-session-115.md).
+
+
+## Participant projection fingerprint (2026-12-24)
+
+`ParticipantProjectionFingerprint.build()` creates a versioned SHA-256 digest from the participant-facing projection only. It canonicalizes nodes by sorted neutral vertex key and edges by sorted canonical tuple; includes visible labels/positions and projection revision; and ignores outer evaluator-only fields. It does not accept the evaluator graph or raw fixture as input. This is intended as a stable session-start topology identifier, not a privacy guarantee or proof of causal equivalence. Tests were added for deterministic ordering, revision sensitivity and invalid input. Runtime/test commits: `d21af9d`, `7e8291e`. Exact-SHA CI is pending; no pass count is claimed.
