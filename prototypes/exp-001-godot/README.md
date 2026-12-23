@@ -773,3 +773,14 @@ The four new checks validate one corresponding capacity-rejection case, not ever
 ## Participant recording integration audit (2026-12-23)
 
 Consent lifecycle, participant event producer, append-only recorder and local JSON trace store/export already exist and have unit-level tests. They are not yet wired to the live HeldOutRoom drag/strike/render handlers. Do not treat JSON export primitives as missing; the outstanding task is a scene-level consent → live action → visible observation → producer/recorder → parsed JSON export integration. Next design gate: introduce a neutral participant projection used by both renderer and event producer, then test that the trace matches exposed observations and excludes evaluator-only data. See [Session 102 audit](../../devlog/2026-12-23-session-102.md).
+
+
+## Session 103 — live room integration audit (2026-12-23)
+
+Verified starting HEAD `560f485902a889d757bc5d27b2d392ed7e8809cb` with [Run #262](https://github.com/airanpaku-commits/main/actions/runs/51275802872): job `158391248750`, all eight steps successful, decoded Godot 4.4.1 log 59,552 characters, **435 passed / 0 failed**.
+
+Inspection of `HeldOutRoom` confirms that graph projection and vibration input are refreshed together, rendering reads the graph projection, and strike builds the visible qualitative observation text. However, the live drag and strike handlers do not call `ParticipantEventProducer` and do not require a consented `SessionRecordingSession`. The producer/session/trace-store/export infrastructure already exists and has unit tests; it must be integrated, not rebuilt.
+
+The CI log's malformed-JSON diagnostic comes from the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. The Node.js 20 deprecation warning in checkout cleanup is non-fatal in Run #262.
+
+No runtime code or tests were changed in Session 103. Next: make one participant-safe projection the shared source for both `_draw()` and event production, then test consent → actual drag → strike → exposed observation → explicit JSON export/parse. Verify that evaluator-only sentinel data never enters the projection or trace. See [Session 103 audit](../../devlog/2026-12-23-session-103.md).
