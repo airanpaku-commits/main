@@ -695,3 +695,10 @@ Before integration, build an independent participant graph from neutral declarat
 [Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642) verifies producer/test SHA `7150ff24da2b832bc9548609b3dbf12ab34c771d`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. This does not verify B-room integration or documentation HEAD. See [Session 98 devlog](../../devlog/2026-12-23-session-98.md).
 
 No runtime change or new test was made in Session 98. Next: implement the separate participant graph and test behavior/revision equivalence, neutral rendered IDs and exact display-to-event observation binding before lifecycle integration.
+
+
+## Session 99 — Separate participant topology
+
+The B participant definition now builds an independent graph using neutral object/port identifiers; it no longer reuses the evaluator fixture's graph instance. HeldOutRoom's layout, labels and cable endpoint selection consume those neutral identifiers. Regression assertions check graph-instance independence and absence of evaluator-semantic component IDs, while evaluator regression topology remains readable and unchanged. This reduces accidental semantic cues; it does not conceal public source or provide a security boundary.
+
+Commits: `d98467e`, `bcec561`, `3e0de7b`. [Session 99 devlog](../../devlog/2026-12-23-session-99.md). CI for the Session 99 code/test SHA was pending at documentation time; the prior #246 420/0 result does not cover these changes. The graph declarations are duplicated and equivalence is not yet automatically verified. Live room events are still not connected to the consented recorder/export path.
