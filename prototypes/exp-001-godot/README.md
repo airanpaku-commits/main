@@ -486,3 +486,10 @@ Run #264 verifies `6a24c15` on Godot 4.4.1 with 435 passed / 0 failed; all eight
 ## Participant-safe rendering projection (2026-12-23)
 
 `ParticipantProjection.build()` creates a fresh allowlisted DTO from the held-out graph projection. The room renderer, drag preview and port hit-testing consume this DTO; the full graph projection remains available to the vibration adapter. Participant nodes contain neutral IDs, visible labels and positions; participant edges contain only endpoints and edge kind. Coupling, edge IDs, capacity, compatibility and arbitrary evaluator-only fields are not copied. Tests include an injected evaluator-only sentinel. This is an application boundary, not a security sandbox. The event producer and consented recording lifecycle are not yet wired to this projection; no live trace parity or human transfer claim is made.
+
+
+## Session 107 — Session 106 CI verification (2026-12-23)
+
+Run #266 verifies exact HEAD `9ab14c5a163fd1791d9b9fb5e67ed4638f5e1b6b` on Godot 4.4.1. Job `test` (ID `158542032550`) completed successfully; all eight steps succeeded: setup, checkout, Godot install, project import, main-scene smoke test, domain tests, checkout cleanup and job completion. The decoded 60,264-character log confirms **441 passed / 0 failed**. Six new participant-projection assertions passed, including eight-port coverage, revision agreement, field allowlisting and evaluator-sentinel stripping. The log contains an expected malformed-JSON parser error from a negative trace-discovery test; the test then passes and the workflow's script-error guard does not fail. Run: https://github.com/airanpaku-commits/main/actions/runs/51320454890.
+
+This closes the verification gap recorded in Session 106. It does not verify later documentation commits or demonstrate human usability, discoverability, transfer or novelty. The next engineering step remains wiring consented participant event production to committed room actions and displayed qualitative observations; avoid recording pointer-motion streams by default.
