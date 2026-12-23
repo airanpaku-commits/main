@@ -1684,3 +1684,36 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 
 ## Session 115 — CI and live recording boundary checkpoint (2026-12-24)
 Re-fetched Run #274 for exact code/test SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight steps succeeded and decoded Godot 4.4.1 log reports **446 passed / 0 failed**. Current documentation HEAD `c3c908c` has no matching push run; repository-wide latest Actions enumeration is unavailable through the connected tools. Source audit confirms that `HeldOutRoom` still does not instantiate the consented recording session or event producer. Participant projection, producer allowlist and recording lifecycle are separately tested primitives; live drag/strike capture, UI consent and end-to-end trace reload remain absent. No runtime/test change was made. Next: canonical, versioned fingerprint over participant projection only plus a room-owned adapter preserving attempt identity, typed terminal outcomes and a shared displayed-observation projection. Full audit: [Session 115 devlog](../../devlog/2026-12-24-session-115.md).
+
+
+## Session 116 — canonical participant fingerprint (2026-12-24)
+
+### Question and hypothesis
+Can session metadata identify the visible participant world deterministically without hashing evaluator-only fixture data? A canonical projection-only digest should remain stable under dictionary insertion-order changes and change when the visible revision changes.
+
+### Verified facts and decision
+The participant projection is an allowlisted DTO containing neutral node/port IDs, visible labels and positions, edge endpoints/kinds, and revision. Implemented a versioned SHA-256 digest over this DTO only. Nodes are sorted by neutral vertex key; edges are sorted by canonical tuple. The digest includes revision and visible geometry/labels. Outer evaluator-only fields are ignored because they are not part of the function's input contract. This does not provide anonymity, cryptographic authenticity, or causal-equivalence proof.
+
+### Alternatives
+- Hash the evaluator graph or full fixture: rejected because it risks leaking hidden semantics/physics metadata.
+- Hash only edge topology: rejected because the participant-visible arrangement and labels are part of the presented world.
+- Use unversioned JSON hash: rejected because future canonicalization changes need an explicit contract version.
+
+### Exact changes
+- Added `scripts/participant_projection_fingerprint.gd` with `participant-projection-v1` SHA-256 output.
+- Added four tests: valid build, insertion-order/evaluator-field invariance, revision sensitivity, and invalid projection rejection.
+- Runtime commit `d21af9defe8bc260046369ecc1088e0a36b42114`; test commit `7e8291eb126852996de275bc66a087467866f8d5`.
+
+### Test/CI results
+No local Godot runtime is available through this GitHub connector. Exact test-SHA CI lookup and decoded log verification are pending. Do not claim tests passed yet.
+
+### Limitations and unresolved questions
+- Fingerprint is not yet wired into `SessionRecordingSession.start` or `HeldOutRoom`.
+- No room-owned event adapter, consent UI, export UI or live event capture exists.
+- Float serialization stability across engine versions/platforms has not been established; version v1 is scoped to the current Godot JSON serialization contract.
+- No human pilot; discoverability, causal understanding, transfer, novelty and enjoyment remain untested.
+
+### Next step
+Inspect CI for exact test SHA `7e8291eb126852996de275bc66a087467866f8d5`. If it passes, connect the fingerprint to a narrow room-owned adapter with one monotonic clock and typed drag terminal outcomes; keep consent UI and export as explicit, separate gates.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
