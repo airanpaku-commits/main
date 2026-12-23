@@ -1406,3 +1406,22 @@ Added a deterministic behavioral comparison after the structural mapping test. T
 Session 100's earlier test commit 91ed05c failed Runs #252/#253 because GDScript could not infer two boolean variables; no tests were counted for those parse-failing commits. Explicit bool annotations in a749f5b were verified by Run #254 and subsequent documentation runs #255/#256 at **427/0**. Run #257 verifies the new behavioral comparison. Node.js 20 deprecation warning remains in workflow cleanup; malformed-JSON diagnostic is emitted by an expected negative trace-store fixture.
 
 Next: compare a rejected/wrong-port intervention and snapshot invariance across mapped graphs, then connect the participant room to the consented event producer and real JSON export path. Human transfer evidence remains absent.
+
+
+## Session 101 — negative intervention equivalence (2026-12-23)
+
+**Question:** Does the independent participant fixture reject the same invalid intervention as the evaluator fixture, without mutating either topology?
+
+**Hypothesis:** Mapping-equivalent full-port attempts should be rejected in both graphs with the same rejection diagnostic, while complete snapshots and revisions remain unchanged.
+
+**Verified basis:** The graph implementation checks target-port capacity before mutating the attachment array. The evaluator fixture's junction source contact and participant fixture's mapped port_01 each have capacity one and are already occupied by their source attachment. The corresponding free cable ends are otherwise valid vibration ports.
+
+**Decision and change:** Added _test_held_out_topology_negative_intervention_equivalence() to prototypes/exp-001-godot/tests/test_runner.gd and registered it in the test runner. It attempts transfer_cable/end_b → junction/source_contact and the mapped object_04/port_02 → object_02/port_01. Four assertions check rejection in both fixtures, identical rejection diagnostics, unchanged full snapshots, and unchanged revisions. Code commit: 57a7b68eab63da43ed299ce12d58dd9df5bb65c9.
+
+**Alternatives:** Test an unknown port or incompatible class. Rejected those as weaker mapping probes because the fixture's existing full-port condition tests a real, semantically corresponding capacity constraint while exercising the normal attachment validation path.
+
+**CI status at documentation time:** The commit-scoped push-run lookup returned no run yet. No test count is claimed for this change until the job steps and decoded log are inspected. Previous baseline Run #258 verifies the prior HEAD only: 431 passed / 0 failed.
+
+**Limitations:** This is one negative intervention class, not exhaustive validation of every rejection branch. Identical error strings are implementation diagnostics, not participant-facing feedback. No live room recording, consented event producer integration, JSON export E2E, or human participant study was added. Fixture parameters remain illustrative and the vibration model remains heuristic.
+
+**Next:** Verify the push run for 57a7b68. If it passes, prioritize a single ParticipantProjection used by both rendering and event production, then connect the actual HeldOutRoom interaction lifecycle to consent-gated recording and parsed JSON export with an evaluator-only sentinel. Avoid further equivalence tests unless they close a concrete validation gap.
