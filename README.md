@@ -398,3 +398,21 @@ Alternatives:
 Implement a small typed participant-event producer with explicit event variants: action attempt, action resolution and observation shown. It should accept only neutral room object IDs and the exact display text/value actually shown; no fixture Dictionary, evaluator object, target/decoy role, or arbitrary metadata. Connect B room actions to this producer behind the existing explicit-consent session lifecycle. Add an end-to-end test that injects a unique evaluator sentinel into evaluator-only fixture metadata, performs both decoy and target interactions through the actual room path, exports and parses the JSON, then proves (a) the sentinel and semantic role keys are absent, (b) event order and revisions are preserved, and (c) denied consent produces no trace. Keep real blind ground truth outside the public repository.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 97 — Typed participant event vocabulary (2026-12-23)
+
+A first narrow producer boundary was added after the Session 96 audit. `ParticipantEventProducer` accepts only two action intents (`reattach_cable`, `strike`), neutral participant IDs (`object_01`–`object_08`), fixed rejection categories, and qualitative intensity tokens. It maps these typed values into the existing `SessionRecordingSession`; arbitrary room text, fixture dictionaries, semantic component names and evaluator roles are not accepted by this API.
+
+This is deliberately a vocabulary/accidental-leakage boundary, not a security boundary. The room is not yet wired to this producer, the recorder remains independently callable, and same-process source remains inspectable. It does not yet prove that a recorded observation was actually displayed to the participant. The producer is therefore not yet the sole path into recording.
+
+The regression test exercises accepted action/resolve/observation events, rejects semantic intent/IDs and free-form observation values, checks rejected input does not append events, and checks that a session without recording consent cannot capture events. The test uses a synthetic recorder session in the transfer phase; it is not a full B-room forecast/consent lifecycle test.
+
+Implementation commits:
+- `b7a42992b515345d777a3ced5c1fd48d781c1a30` — add producer.
+- `54c8078e5870840049fac58cfadcd8357d175cfc` — add producer regression tests.
+- `7150ff24da2b832bc9548609b3dbf12ab34c771d` — explicit integer typing in test.
+
+At documentation time, commit-scoped push lookup for the latest test commit returned no Actions run. No new test count or CI success is claimed. The last verified run remains #240: 410 passed / 0 failed on SHA `8888b74e6531fb487ca83a1040de603643b019bf`, all eight job steps successful. The new producer tests are not covered by that run.
+
+Next: verify CI for this change; then connect the producer to actual B-room interactions through the forecast-first recording lifecycle. Add an end-to-end test through actual room construction, both alternate routes, recorder, JSON export and parsed sentinel checks. The current producer is only an incremental boundary, not completion of that requirement.
