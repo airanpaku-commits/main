@@ -1730,3 +1730,8 @@ TopologyGraph defines each physical attachment as an undirected edge. Participan
 
 
 Run [#286](https://github.com/airanpaku-commits/main/actions/runs/51441544734) verifies exact test SHA `7134c787773aa23ef28e589e38458be685adaaeb`: all 8 job steps succeeded, decoded log 61,475 characters, endpoint-reversal assertion explicit PASS, **451 passed / 0 failed**. This does not cover subsequent documentation-only commits. See [Session 117](../devlog/2026-12-24-session-117.md).
+
+
+### Engine compatibility watch — 2026-12-24
+
+The official Godot site published **Godot 4.9 dev 1 on 2026-12-23**; it is a pre-release snapshot, not a stable migration target. Godot 4.8 remains the latest stable release (2026-12-10), and the current release policy lists 4.4 as end-of-life. Sources: [4.9 dev 1](https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/), [release archive](https://godotengine.org/download/archive/), [release policy](https://docs.godotengine.org/en/stable/about/release_policy.html). Decision: retain CI on 4.4.1 for reproducibility during this focused change; schedule a separate 4.8 compatibility branch/test before changing the baseline. Do not migrate to 4.9 dev snapshots.
