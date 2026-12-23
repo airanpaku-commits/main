@@ -455,3 +455,10 @@ The corrected test commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` now has [Ru
 The independent participant topology now has a regression that checks one actual deterministic intervention, not only matching declarations. It connects the mapped free cable endpoint to the mapped target, runs the shared vibration adapter/model in both graphs, and compares each mapped port's detection and qualitative intensity.
 
 [Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies commit d4c7dff8d7b86d4276ac680c8698ecf31ac1f107: all eight steps succeeded; decoded Godot 4.4.1 log reports **431 passed / 0 failed**. This is a narrow deterministic equivalence case, not proof of general equivalence or human learning. No participant study has been run.
+
+
+### Session 101 CI verification (2026-12-23 06:32Z)
+
+[Run #259](https://github.com/airanpaku-commits/main/actions/runs/51266582850) verifies code/test commit 57a7b68eab63da43ed299ce12d58dd9df5bb65c9. Job test ID 158361057313 completed successfully. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded Godot 4.4.1 log length: 59,473 characters. The four new assertions are present as PASS lines: both mapped full-port interventions reject, diagnostics match, both complete snapshots remain unchanged, and neither revision advances. Final summary: **435 passed / 0 failed**. No actual GDScript parse/runtime error was found; the literal SCRIPT ERROR string occurs only in the workflow guard command. The malformed-JSON diagnostic is from the existing negative trace-store fixture.
+
+The four new checks validate one corresponding capacity-rejection case, not every rejection path or general physical equivalence. No runtime feature was added. Current live HeldOutRoom still does not connect its drag/strike handlers to ParticipantEventProducer or SessionRecordingSession; actual participant-room recording and JSON export remain unimplemented. No human study was performed.
