@@ -170,6 +170,11 @@ func _test_held_out_participant_definition_boundary() -> void:
 	_check(definition.get("valid", false), "participant-only B definition builds")
 	_check(definition.has("graph") and definition.has("physical_nodes") and definition.has("source_vertex"), "participant definition exposes only required runtime inputs")
 	_check(not definition.has("target_component") and not definition.has("target_port") and not definition.has("decoy_vertex") and not definition.has("free_cable_component"), "participant definition omits evaluator-role and fixture-construction metadata")
+	var evaluator_fixture: Dictionary = HeldOutTransferFixture.build()
+	_check(evaluator_fixture.get("valid", false) and definition.get("graph") != evaluator_fixture.get("graph"), "participant graph is a separately constructed instance, not the evaluator graph")
+	var participant_graph = definition.get("graph")
+	_check(participant_graph.components.has("object_01") and participant_graph.components.has("object_05"), "participant graph uses neutral object identifiers")
+	_check(not participant_graph.components.has("source_block") and not participant_graph.components.has("suspended_plate") and not participant_graph.components.has("decoy_resonator"), "participant graph contains no evaluator-semantic component identifiers")
 	var room_scene := load("res://scenes/held_out_room.tscn") as PackedScene
 	if room_scene == null:
 		_check(false, "participant room scene loads for boundary regression")
@@ -251,8 +256,8 @@ func _test_held_out_room_uses_shared_projection() -> void:
 	_check(room.vibration_input.get("valid", false), "held-out room builds the generic vibration adapter")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "held-out rendering and vibration share one graph revision")
 	var initial := room.strike()
-	var target_id := JSON.stringify(["suspended_plate", "contact"])
-	var decoy_id := JSON.stringify(["decoy_resonator", "contact"])
+	var target_id := JSON.stringify(["object_05", "contact"])
+	var decoy_id := JSON.stringify(["object_03", "contact"])
 	var initial_target := false
 	var initial_decoy := false
 	for item in initial.get("observations", []):
@@ -261,7 +266,7 @@ func _test_held_out_room_uses_shared_projection() -> void:
 		if str(item.get("node_id", "")) == decoy_id:
 			initial_decoy = bool(item.get("detected", false))
 	_check(initial.get("valid", false) and not initial_target and not initial_decoy, "target and decoy are initially silent")
-	var attached := room.connect_transfer_endpoint("junction", "decoy_contact")
+	var attached := room.connect_transfer_endpoint("object_02", "port_03")
 	_check(attached.get("valid", false), "generic controller accepts an alternate connection at the multi-capacity junction contact")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "held-out intervention refreshes both graph consumers")
 	var alternate := room.strike()
@@ -273,7 +278,7 @@ func _test_held_out_room_uses_shared_projection() -> void:
 		if str(item.get("node_id", "")) == decoy_id:
 			alternate_decoy = bool(item.get("detected", false))
 	_check(alternate.get("valid", false) and not alternate_target and alternate_decoy, "alternate junction route activates the decoy while the held-out target stays silent")
-	var target_attachment := room.connect_transfer_endpoint("suspended_plate", "contact")
+	var target_attachment := room.connect_transfer_endpoint("object_05", "contact")
 	_check(target_attachment.get("valid", false), "the same cable endpoint can be moved from the decoy route to the held-out target")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "re-attachment refreshes both graph consumers")
 	var after := room.strike()
