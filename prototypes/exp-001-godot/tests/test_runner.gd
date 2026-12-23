@@ -116,6 +116,7 @@ func _run_tests() -> void:
 	await _test_spatial_room_uses_one_authoritative_projection()
 	await _test_held_out_participant_definition_boundary()
 	_test_held_out_topology_equivalence()
+	_test_held_out_topology_behavior_equivalence()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
@@ -252,6 +253,57 @@ func _test_held_out_topology_equivalence() -> void:
 	_check(attachments_equivalent, "participant external attachments preserve evaluator endpoints and coupling under the explicit ID mapping")
 	_check(evaluator_graph.topology_projection()["edges"].size() == participant_graph.topology_projection()["edges"].size(), "participant and evaluator projections preserve the same edge count")
 	_check(evaluator["physical_nodes"].size() == participant["physical_nodes"].size(), "participant and evaluator fixtures expose equal physical-node coverage")
+
+func _test_held_out_topology_behavior_equivalence() -> void:
+	var evaluator: Dictionary = HeldOutTransferFixture.build()
+	var participant: Dictionary = HeldOutTransferFixture.build_participant_definition()
+	if not evaluator.get("valid", false) or not participant.get("valid", false):
+		_check(false, "both fixtures build for behavioral equivalence")
+		return
+	var evaluator_graph = evaluator["graph"]
+	var participant_graph = participant["graph"]
+	var evaluator_attach: Dictionary = evaluator_graph.attach_ports("transfer_cable", "end_b", "suspended_plate", "contact", 0.8)
+	var participant_attach: Dictionary = participant_graph.attach_ports("object_04", "port_02", "object_05", "contact", 0.8)
+	_check(evaluator_attach.get("valid", false) and participant_attach.get("valid", false), "mapped target intervention is accepted by both graphs")
+	if not evaluator_attach.get("valid", false) or not participant_attach.get("valid", false):
+		return
+	var evaluator_input: Dictionary = PortVibrationAdapter.build(evaluator_graph.topology_projection(), evaluator["physical_nodes"])
+	var participant_input: Dictionary = PortVibrationAdapter.build(participant_graph.topology_projection(), participant["physical_nodes"])
+	_check(evaluator_input.get("valid", false) and participant_input.get("valid", false), "both intervened graphs adapt to the same vibration model")
+	if not evaluator_input.get("valid", false) or not participant_input.get("valid", false):
+		return
+	var evaluator_result: Dictionary = VibrationExperiment.perform_strike(evaluator_input["nodes"], evaluator_input["edges"], JSON.stringify(["source_block", "contact"]), 1.0, 1.6)
+	var participant_result: Dictionary = VibrationExperiment.perform_strike(participant_input["nodes"], participant_input["edges"], JSON.stringify(["object_01", "contact"]), 1.0, 1.6)
+	_check(evaluator_result.get("valid", false) and participant_result.get("valid", false), "both mapped interventions produce valid deterministic strike results")
+	if not evaluator_result.get("valid", false) or not participant_result.get("valid", false):
+		return
+	var participant_observations: Dictionary = {}
+	for item in participant_result.get("observations", []):
+		var observation: Dictionary = item
+		participant_observations[str(observation.get("node_id", ""))] = observation
+	var component_map := {"source_block": "object_01", "junction": "object_02", "decoy_resonator": "object_03", "transfer_cable": "object_04", "suspended_plate": "object_05"}
+	var port_maps := {
+		"source_block": {"contact": "contact"},
+		"junction": {"source_contact": "port_01", "transfer_contact": "port_02", "decoy_contact": "port_03"},
+		"decoy_resonator": {"contact": "contact"},
+		"transfer_cable": {"end_a": "port_01", "end_b": "port_02"},
+		"suspended_plate": {"contact": "contact"}
+	}
+	var equivalent: bool = evaluator_result.get("observations", []).size() == participant_observations.size()
+	for item in evaluator_result.get("observations", []):
+		var evaluator_observation: Dictionary = item
+		var decoded: Variant = JSON.parse_string(str(evaluator_observation.get("node_id", "[]")))
+		if typeof(decoded) != TYPE_ARRAY or decoded.size() != 2:
+			equivalent = false
+			continue
+		var mapped_component: String = component_map.get(str(decoded[0]), "")
+		var mapped_port: String = port_maps.get(str(decoded[0]), {}).get(str(decoded[1]), "")
+		var mapped_id := JSON.stringify([mapped_component, mapped_port])
+		var participant_observation: Dictionary = participant_observations.get(mapped_id, {})
+		if participant_observation.is_empty() or bool(participant_observation.get("detected", false)) != bool(evaluator_observation.get("detected", false)) or str(participant_observation.get("intensity", "")) != str(evaluator_observation.get("intensity", "")):
+			equivalent = false
+	_check(equivalent, "mapped evaluator and participant fixtures produce identical per-port strike observations after the same intervention")
+
 
 func _test_held_out_transfer_topology() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build()
