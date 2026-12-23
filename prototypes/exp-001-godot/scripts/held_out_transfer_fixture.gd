@@ -70,15 +70,56 @@ static func build() -> Dictionary:
 	}
 
 
-# API minimization only: the public graph still exposes semantic component IDs.
+# Build an independent participant graph. Do not reuse evaluator component IDs,
+# evaluator graph objects, or evaluator role metadata from build().
 static func build_participant_definition() -> Dictionary:
-	var regression_fixture: Dictionary = build()
-	if not regression_fixture.get("valid", false):
-		return {"valid": false, "errors": regression_fixture.get("errors", [])}
+	var graph = PortTopologyGraph.new()
+	var vibration_port := {"compatibility_class": "vibration", "capacity": 1}
+	var definitions := {
+		"object_01": {"ports": {"contact": vibration_port.duplicate(true)}},
+		"object_02": {
+			"ports": {
+				"port_01": vibration_port.duplicate(true),
+				"port_02": vibration_port.duplicate(true),
+				"port_03": {"compatibility_class": "vibration", "capacity": 2}
+			},
+			"internal_links": [
+				{"a": "port_01", "b": "port_02", "coupling": 0.8}
+			]
+		},
+		"object_03": {"ports": {"contact": vibration_port.duplicate(true)}},
+		"object_04": {
+			"ports": {
+				"port_01": vibration_port.duplicate(true),
+				"port_02": vibration_port.duplicate(true)
+			},
+			"internal_links": [
+				{"a": "port_01", "b": "port_02", "coupling": 0.8}
+			]
+		},
+		"object_05": {"ports": {"contact": vibration_port.duplicate(true)}}
+	}
+	for component_id in definitions:
+		var registered: Dictionary = graph.register_component(str(component_id), definitions[component_id])
+		if not registered.get("valid", false):
+			return {"valid": false, "errors": registered.get("errors", [])}
+	var initial_attachments := [
+		["object_01", "contact", "object_02", "port_01"],
+		["object_03", "contact", "object_02", "port_03"],
+		["object_04", "port_01", "object_02", "port_02"]
+	]
+	for item in initial_attachments:
+		var attached: Dictionary = graph.attach_ports(str(item[0]), str(item[1]), str(item[2]), str(item[3]), 0.8)
+		if not attached.get("valid", false):
+			return {"valid": false, "errors": attached.get("errors", [])}
+	var projection: Dictionary = graph.topology_projection()
+	var physical_nodes: Dictionary = {}
+	for vertex_id in projection.get("nodes", {}):
+		physical_nodes[str(vertex_id)] = {"mass": 1.0, "stiffness": 100.0, "damping": 0.1}
 	return {
 		"valid": true,
 		"errors": [],
-		"graph": regression_fixture["graph"],
-		"physical_nodes": regression_fixture["physical_nodes"],
-		"source_vertex": regression_fixture["source_vertex"]
+		"graph": graph,
+		"physical_nodes": physical_nodes,
+		"source_vertex": JSON.stringify(["object_01", "contact"])
 	}
