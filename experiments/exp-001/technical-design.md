@@ -1336,3 +1336,14 @@ Next: verify CI for this change; then connect the producer to actual B-room inte
 The new producer assertions appear as PASS lines, including rejection of semantic intent, semantic object identifiers, unrecognized observation content, and capture without consent. The log also contains the expected malformed-JSON diagnostic from the trace-discovery negative fixture; it is followed by successful validation assertions. The apparent `SCRIPT ERROR` text is only in the workflow shell guard expression; no actual `SCRIPT ERROR:` diagnostic or GDScript parse error was found.
 
 This verifies the producer and its isolated allowlist tests on the stated SHA. It does not verify B-room integration, forecast gating, actual rendered observation capture, JSON export from the live room, or evaluator sentinel absence end to end.
+
+
+## Session 98 — B-room integration boundary audit (2026-12-23)
+
+Source inspection found that `HeldOutTransferFixture.build_participant_definition()` calls evaluator-oriented `build()` and returns its graph and physical-node map unchanged. The graph still contains semantic IDs (`source_block`, `junction`, `decoy_resonator`, `transfer_cable`, `suspended_plate`); `HeldOutRoom` uses these for labels, layout and drawing. The room does not instantiate `SessionRecordingSession` or `ParticipantEventProducer`; drag and strike actions do not emit participant events. The producer's caller-supplied neutral ID/intensity does not prove that the exact value was rendered.
+
+**Decision:** do not wire the producer to the current room yet. Independently construct a participant graph from neutral declarations and an explicit internal-vertex → participant-ID projection. Keep evaluator graph and expected outcomes separate. Rendering and event capture must consume the same participant projection. This reduces semantic cues, not source-level secrecy; blind answers must remain outside the public repository and participant package.
+
+Required invariants: independent graph objects; rendered and emitted IDs all allowlisted; graph behavior/revisions preserved; observation events derived from the exact display model; explicit ordering for accepted/rejected/cancelled actions; decoy/target labels absent from participant stream.
+
+[Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642) verifies code/test SHA `7150ff24da2b832bc9548609b3dbf12ab34c771d`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. The malformed-JSON diagnostic is expected from a negative fixture; no actual GDScript parse/runtime script error was observed. A Node.js 20 deprecation warning appeared during cleanup. Documentation HEAD has no returned push run. No runtime integration or new test was added in Session 98. See [Session 98 devlog](../../devlog/2026-12-23-session-98.md).
