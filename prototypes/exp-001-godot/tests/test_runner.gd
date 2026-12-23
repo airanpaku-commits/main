@@ -211,7 +211,7 @@ func _test_held_out_topology_equivalence() -> void:
 		"transfer_cable": {"end_a": "port_01", "end_b": "port_02"},
 		"suspended_plate": {"contact": "contact"}
 	}
-	var components_equivalent := evaluator_graph.components.size() == participant_graph.components.size()
+	var components_equivalent: bool = evaluator_graph.components.size() == participant_graph.components.size()
 	for evaluator_id in component_map:
 		var participant_id: String = component_map[evaluator_id]
 		var evaluator_component: Dictionary = evaluator_graph.components[evaluator_id]
@@ -238,7 +238,7 @@ func _test_held_out_topology_equivalence() -> void:
 					if participant_link.get("a") != mapped_a or participant_link.get("b") != mapped_b or not is_equal_approx(float(participant_link.get("coupling", -1.0)), float(evaluator_link["coupling"])):
 						components_equivalent = false
 	_check(components_equivalent, "participant component ports and internal links preserve evaluator topology under the explicit ID mapping")
-	var attachments_equivalent := evaluator_graph.attachments.size() == participant_graph.attachments.size()
+	var attachments_equivalent: bool = evaluator_graph.attachments.size() == participant_graph.attachments.size()
 	if attachments_equivalent:
 		for index in range(evaluator_graph.attachments.size()):
 			var source: Dictionary = evaluator_graph.attachments[index]
