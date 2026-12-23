@@ -801,3 +801,10 @@ The participant event producer, consented recording session, schema-v3 recorder 
 ## Session 106 — participant-safe rendering boundary
 
 The held-out room now draws and hit-tests against a narrow participant projection instead of the full graph topology projection. The projection builder copies only neutral object/port IDs, participant-visible labels and geometry, edge endpoints/kind, and graph revision. It omits coupling, edge IDs, capacities, compatibility classes and arbitrary evaluator fields. This is an application-level allowlist, not a security sandbox. See [Session 106](devlog/2026-12-23-session-106.md).
+
+
+## Session 107 — Session 106 verification
+
+Run #266 verifies runtime commit `9ab14c5` on Godot 4.4.1: all eight workflow steps succeeded and the decoded log confirms **441 passed / 0 failed**. The six participant-projection assertions passed. The log includes an expected malformed-JSON error emitted by a negative-path trace test, followed by its PASS assertions; no script-load error or workflow failure occurred. [Run #266](https://github.com/airanpaku-commits/main/actions/runs/51320454890).
+
+The renderer and hit testing now use the allowlisted participant DTO, but the live room still does not record committed drag/strike actions. This is not evidence of a completed participant-study pipeline or novel player experience. Next: consent-gated event producer integration and display/trace parity tests.
