@@ -14,6 +14,7 @@ const CableInteractionController = preload("res://scripts/cable_interaction_cont
 const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
+const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
 const HeldOutRoom = preload("res://scripts/held_out_room.gd")
@@ -122,9 +123,45 @@ func _run_tests() -> void:
 	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_trace_store_aggregate_scan_budget()
 	_test_session_recording_consent_gate()
+	_test_participant_event_producer_allowlist()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+
+func _test_participant_event_producer_allowlist() -> void:
+	var session := SessionRecordingSession.new()
+	var started: Dictionary = session.start(true, "producer-test", "holdout_transfer", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
+	})
+	_check(started.get("ok", false), "participant event producer test starts a consented session")
+	if not started.get("ok", false):
+		return
+	var producer := ParticipantEventProducer.new(session)
+	var attempt: Dictionary = producer.record_action_attempt("reattach_cable", ["object_07", "object_03"], 1)
+	_check(attempt.get("valid", false), "producer accepts an allowlisted action with neutral object ids")
+	var attempt_sequence := int(attempt.get("event", {}).get("sequence", -1))
+	var resolved: Dictionary = producer.record_action_resolution(attempt_sequence, true, "none", 1, 2)
+	_check(resolved.get("valid", false), "producer records an accepted action resolution")
+	var observation: Dictionary = producer.record_observation_shown("object_03", "medium", 3)
+	_check(observation.get("valid", false), "producer records an allowlisted qualitative observation")
+	var count_before := session.finish().get("recorder").get_events().size()
+	_check(count_before == 4, "producer emits only session start, attempt, resolution and observation")
+	var invalid_session := SessionRecordingSession.new()
+	invalid_session.start(true, "producer-invalid", "holdout_transfer", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
+	})
+	var invalid_producer := ParticipantEventProducer.new(invalid_session)
+	_check(not invalid_producer.record_action_attempt("reveal_target", ["object_03"], 1).get("valid", true), "producer rejects evaluator-semantic intent")
+	_check(not invalid_producer.record_action_attempt("reattach_cable", ["suspended_plate"], 1).get("valid", true), "producer rejects semantic object identifiers")
+	_check(not invalid_producer.record_observation_shown("object_03", "target_reached", 1).get("valid", true), "producer rejects unrecognized observation content")
+	_check(invalid_session.finish().get("recorder").get_events().size() == 1, "rejected producer inputs do not append participant events")
+	var denied_session := SessionRecordingSession.new()
+	denied_session.start(false, "producer-denied", "holdout_transfer", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
+	})
+	var denied_producer := ParticipantEventProducer.new(denied_session)
+	_check(not denied_producer.record_action_attempt("strike", ["object_01"], 1).get("valid", true), "producer refuses capture without recording consent")
 
 
 
