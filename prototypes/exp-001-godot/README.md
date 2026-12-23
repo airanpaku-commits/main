@@ -684,3 +684,14 @@ Next: verify CI for this change; then connect the producer to actual B-room inte
 The new producer assertions appear as PASS lines, including rejection of semantic intent, semantic object identifiers, unrecognized observation content, and capture without consent. The log also contains the expected malformed-JSON diagnostic from the trace-discovery negative fixture; it is followed by successful validation assertions. The apparent `SCRIPT ERROR` text is only in the workflow shell guard expression; no actual `SCRIPT ERROR:` diagnostic or GDScript parse error was found.
 
 This verifies the producer and its isolated allowlist tests on the stated SHA. It does not verify B-room integration, forecast gating, actual rendered observation capture, JSON export from the live room, or evaluator sentinel absence end to end.
+
+
+## Session 98 — B-room integration boundary audit (2026-12-23)
+
+The Session 97 producer is not connected to `HeldOutRoom`. The current `build_participant_definition()` reuses the evaluator fixture graph and physical-node map; semantic component IDs still drive labels and layout. The room does not record drag attempts, resolutions or displayed observations through the consented producer lifecycle. This is a verified negative result, not a completed participant boundary.
+
+Before integration, build an independent participant graph from neutral declarations and an internal-to-participant ID projection. Rendering and event capture must share the same participant-visible projection. Neutral IDs do not make public source or evaluator answers secret.
+
+[Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642) verifies producer/test SHA `7150ff24da2b832bc9548609b3dbf12ab34c771d`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. This does not verify B-room integration or documentation HEAD. See [Session 98 devlog](../../devlog/2026-12-23-session-98.md).
+
+No runtime change or new test was made in Session 98. Next: implement the separate participant graph and test behavior/revision equivalence, neutral rendered IDs and exact display-to-event observation binding before lifecycle integration.
