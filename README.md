@@ -975,3 +975,8 @@ Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) v
 ## Session 117 — undirected fingerprint canonicalization (2026-12-24)
 
 The participant fingerprint now canonicalizes each undirected edge endpoint pair before sorting edges. This prevents endpoint serialization order from changing the digest for the same physical attachment. Runtime commit: `65257fd`; regression-test commit: `7134c78`. Exact-SHA CI is pending; no new test count is claimed. See [Session 117](devlog/2026-12-24-session-117.md).
+
+
+### Session 117 CI — verified
+
+[Run #286](https://github.com/airanpaku-commits/main/actions/runs/51441544734) verifies runtime/test SHA `7134c787773aa23ef28e589e38458be685adaaeb`: 8/8 steps succeeded; decoded log 61,475 characters; **451 passed / 0 failed**. The reversed-endpoint regression assertion is explicitly PASS. Documentation commits after this SHA are not covered. See [Session 117](devlog/2026-12-24-session-117.md).
