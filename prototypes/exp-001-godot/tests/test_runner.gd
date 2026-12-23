@@ -145,7 +145,7 @@ func _test_participant_event_producer_allowlist() -> void:
 	_check(resolved.get("valid", false), "producer records an accepted action resolution")
 	var observation: Dictionary = producer.record_observation_shown("object_03", "medium", 3)
 	_check(observation.get("valid", false), "producer records an allowlisted qualitative observation")
-	var count_before := session.finish().get("recorder").get_events().size()
+	var count_before: int = int(session.finish().get("recorder").get_events().size())
 	_check(count_before == 4, "producer emits only session start, attempt, resolution and observation")
 	var invalid_session := SessionRecordingSession.new()
 	invalid_session.start(true, "producer-invalid", "holdout_transfer", {
