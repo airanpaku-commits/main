@@ -1612,3 +1612,18 @@ Run #274 (ID `51381600340`) verifies exact test commit `451187a4b487fbf34734d564
 ## Session 112 — consent integration audit (2026-12-24)
 
 Session 112 performed a source/CI audit and made no runtime change. HeldOutRoom currently uses direct Node2D drawing and handles mouse drag, Escape/outside cancellation and Space strike, but does not instantiate SessionRecordingSession or ParticipantEventProducer. Existing lifecycle/producer/trace-store primitives already enforce consent and separate export consent and have unit coverage. The missing work is a complete scene integration: visible opt-in/decline before recorder creation; attempt plus accepted/rejected/cancelled resolution capture on every terminal path; recording only qualitative categories actually displayed; and a separate export-consent action. A disconnected consent widget or automatic recording was rejected as insufficient. No tests were run in this session. The last verified code test remains Run #274 for exact SHA 451187a: all eight steps succeeded and decoded Godot 4.4.1 log reports 446 passed / 0 failed. The intentional malformed-JSON fixture emits its expected parser diagnostic; checkout Node.js warning is non-fatal. Run: https://github.com/airanpaku-commits/main/actions/runs/51381600340. See [Session 112 devlog](../devlog/2026-12-24-session-112.md) (root README path: devlog/2026-12-24-session-112.md).
+
+
+## Session 113 — live recording contract audit (2026-12-24)
+
+The source audit identified ordering and minimization constraints that the room integration must preserve:
+
+- `SessionRecordingSession.start` requires explicit true consent and a `session_started` payload with `build`, `initial_world_revision`, and `topology_fingerprint`.
+- `record_action_attempt` returns the event; its global `sequence` is the only safe reference for the later resolution. Resolution must point to an earlier unresolved attempt.
+- Event elapsed time is monotonic across the complete session, including start, actions and observations. Use one session-relative monotonic clock.
+- `strike()` currently returns raw model output while the participant sees only Japanese qualitative labels. Build a separate allowlisted observation list from the same mapping used for rendering, and record only after assigning the visible text. Never serialize raw result/fixture dictionaries.
+- `cancelled` is accepted by the producer but is still not emitted by HeldOutRoom.
+
+No runtime or test change was made. The last verified CI remains Run #274 for exact SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. Run #274 does not cover current documentation HEAD. Full evidence and next-step contract: [Session 113 devlog](../../devlog/2026-12-24-session-113.md).
+
+Fingerprint design remains unresolved. Do not hash the full evaluator graph projection by default; define deterministic canonical serialization over the approved participant projection only. No human evidence exists for discovery or transfer.
