@@ -1370,3 +1370,17 @@ Two intermediate push runs are retained as real failures, not hidden:
 - Updating the room regression expectations in `3e0de7b` produced Run #249 at **423/0**. No production behavior was reverted; the failures exposed staged cross-file compatibility during the three sequential pushes.
 
 Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
+
+## 2026-12-23 — Session 100: participant/evaluator topology equivalence
+
+The participant fixture is independently constructed with neutral component and port IDs. Independence avoids sharing the evaluator graph but introduces a drift risk because both declarations are manually maintained. Added a test-only explicit mapping and regression assertions for:
+- component/port count and port compatibility/capacity data;
+- mapped internal-link endpoints and coupling values;
+- mapped external-attachment endpoints and coupling values;
+- projected edge count and physical-node coverage.
+
+This is a structural fixture-equivalence check, not a proof of equal response under all interventions and not a confidentiality boundary. It deliberately keeps evaluator identifiers out of the participant graph.
+
+Commit: `91ed05ca82c7929cdfde1712c8acb39d542a4cba`. Run #252 was queued at documentation time; no result is claimed. The latest previously decoded baseline, Run #251, reports **423 passed / 0 failed** on an earlier SHA. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
+
+Next validation: compare deterministic strike/reattachment observations across mapped fixtures. After structural/behavioral equivalence is established, use a single participant projection for rendering and event production, then exercise consented live-room recording and parsed JSON export with an evaluator-only sentinel.
