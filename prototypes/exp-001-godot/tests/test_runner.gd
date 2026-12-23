@@ -143,7 +143,7 @@ func _test_participant_event_producer_allowlist() -> void:
 	if not started.get("ok", false):
 		return
 	var producer := ParticipantEventProducer.new(session)
-	var attempt: Dictionary = producer.record_action_attempt("reattach_cable", ["object_07", "object_03"], 1)
+	var attempt: Dictionary = producer.record_action_attempt("reattach_cable", ["object_04", "object_03"], 1)
 	_check(attempt.get("valid", false), "producer accepts an allowlisted action with neutral object ids")
 	var attempt_sequence := int(attempt.get("event", {}).get("sequence", -1))
 	var resolved: Dictionary = producer.record_action_resolution(attempt_sequence, true, "none", 1, 2)
@@ -159,6 +159,8 @@ func _test_participant_event_producer_allowlist() -> void:
 	var invalid_producer := ParticipantEventProducer.new(invalid_session)
 	_check(not invalid_producer.record_action_attempt("reveal_target", ["object_03"], 1).get("valid", true), "producer rejects evaluator-semantic intent")
 	_check(not invalid_producer.record_action_attempt("reattach_cable", ["suspended_plate"], 1).get("valid", true), "producer rejects semantic object identifiers")
+	for object_id in ["object_06", "object_07", "object_08"]:
+		_check(not invalid_producer.record_action_attempt("reattach_cable", [object_id], 1).get("valid", true), "producer rejects ids outside the participant projection vocabulary: " + object_id)
 	_check(not invalid_producer.record_observation_shown("object_03", "target_reached", 1).get("valid", true), "producer rejects unrecognized observation content")
 	_check(invalid_session.finish().get("recorder").get_events().size() == 1, "rejected producer inputs do not append participant events")
 	var denied_session := SessionRecordingSession.new()
