@@ -815,3 +815,49 @@ The renderer and hit testing now use the allowlisted participant DTO, but the li
 [Run #266](https://github.com/airanpaku-commits/main/actions/runs/51320454890) verifies runtime SHA `9ab14c5a163fd1791d9b9fb5e67ed4638f5e1b6b`: all eight job steps succeeded; decoded Godot 4.4.1 log confirms **441 passed / 0 failed**. The current documentation HEAD `c71e456` has no commit-scoped push/schedule run; documentation-only changes do not match the workflow path filters.
 
 Source audit confirms the live room now renders and hit-tests through `ParticipantProjection`, but still does not instantiate `SessionRecordingSession` or `ParticipantEventProducer`. Existing producer, consent lifecycle, schema-v3 recorder and trace store are separately implemented and tested. Live drag/release and Space strike are not recorded; the room has no consent/export UI. `strike()` returns raw model observations as well as deriving visible categories, so a future participant-facing controller should return only the shown qualitative observation. Projection IDs allow object_01–05 while producer IDs allow object_01–08; reconcile this vocabulary before integration. No runtime changes or human study were made in Session 108. Next: implement an explicit visible consent/export lifecycle and test actual committed drag/strike → participant-safe trace → export/reload parity. See [Session 108 audit](devlog/2026-12-23-session-108.md).
+
+
+## Session 109 — participant vocabulary boundary correction (2026-12-23)
+
+### Question and hypothesis
+Does the event producer accept only neutral object IDs that the current participant projection can actually emit? A mismatch here could allow trace events to reference objects that are not part of the participant-facing world, weakening trace validation and making later replay ambiguous.
+
+### Verified facts
+- Starting documentation HEAD at the previous checkpoint: `4bfed3611003abd20ea6c7041966207088dd3393`.
+- `ParticipantProjection.ALLOWED_OBJECT_IDS` is exactly `object_01` through `object_05`.
+- `ParticipantEventProducer.ALLOWED_OBJECT_IDS` previously allowed `object_01` through `object_08`.
+- Existing producer test positively used `object_07`, so it encoded the broader vocabulary rather than the current held-out participant projection.
+- `HeldOutRoom` uses the participant projection for visible nodes and hit testing. The event producer is still not connected to live room input.
+- Repository-wide Actions enumeration is not exposed by the connected GitHub action set. Commit-scoped push/schedule lookup for the new test commit returned no run at first inspection; this is not evidence that CI passed or failed.
+- All-state GitHub issue search returned zero open and zero closed issues. PR search returned zero open and zero closed PRs. There are no issue/PR targets to fetch comments/reviews for. Repository metadata did not expose a Discussions-enabled flag.
+
+### Decision and rationale
+Align the producer allowlist to the projection's current neutral ID vocabulary (01–05), rather than broadening the projection to IDs that do not exist in this held-out room. This is the narrowest correction and avoids accepting impossible participant references. Future generated worlds must introduce an explicit versioned vocabulary contract instead of silently widening either list.
+
+### Exact changes
+- Updated `scripts/participant_event_producer.gd`: removed `object_06` through `object_08` from `ALLOWED_OBJECT_IDS`.
+- Updated `tests/test_runner.gd`: changed the valid producer fixture from `object_07` to the existing participant object `object_04`; added three negative assertions proving IDs 06, 07 and 08 are rejected.
+- Runtime commit: `306c4ad7be8572b7d25d90f8899bdf3d1b0b42c6`.
+- Test commit: `506fe5c59c3c7dd29ffb3d2c253aa62f8f9c3bad`.
+
+### Test/CI results
+- No local Godot execution was available in this session.
+- No CI result is yet verified for `506fe5c`. Do not count the three new assertions as passing until the job steps and decoded Godot log are inspected.
+- Prior baseline remains Run #266 on SHA `9ab14c5`: 441 passed / 0 failed; it does not cover these changes.
+
+### Alternatives considered
+- Expand ParticipantProjection to 01–08: rejected because those objects are not present in the current room fixture and visible topology.
+- Keep the mismatch and rely on current call sites: rejected because the producer's contract should enforce the actual participant vocabulary.
+- Replace fixed allowlists with a dynamic registry immediately: deferred; that requires a versioned, validated schema and is not needed for this fixed held-out room.
+
+### Limitations and unresolved questions
+- The producer is still not called by HeldOutRoom's drag/release or strike handlers.
+- Recording consent UI and separate export consent UI are still absent from the room.
+- No trace/display parity E2E or human participant test has been run.
+- The allowlist remains static; generated participant worlds need a versioned vocabulary contract.
+- The latest repository-wide Actions run cannot be enumerated through the currently exposed connector actions. Commit-scoped lookup is available but may return empty when the workflow does not trigger for a given event/path.
+
+### Next step
+Build the smallest room-level integration that starts a session only after visible explicit consent, records committed action attempts/resolutions and the exact qualitative observations displayed, and exposes a separate explicit export action. Add room-level tests for denied consent, accepted/rejected/cancelled drag, strike/display parity, JSON reload, and evaluator-only sentinel exclusion. Trigger and verify CI on the exact runtime/test commit.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
