@@ -5,8 +5,7 @@ extends RefCounted
 # boundary, not a sandbox: callers with direct recorder access can bypass it.
 const ALLOWED_INTENTS := ["reattach_cable", "strike"]
 const ALLOWED_OBJECT_IDS := [
-	"object_01", "object_02", "object_03", "object_04",
-	"object_05", "object_06", "object_07", "object_08"
+	"object_01", "object_02", "object_03", "object_04", "object_05"
 ]
 const ALLOWED_REJECTIONS := ["none", "capacity", "incompatible", "occupied", "invalid_target"]
 const ALLOWED_INTENSITIES := ["none", "low", "medium", "strong"]
