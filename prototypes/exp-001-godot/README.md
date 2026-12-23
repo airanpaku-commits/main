@@ -653,3 +653,8 @@ Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) v
 ## Undirected fingerprint edge canonicalization (2026-12-24)
 
 Fingerprint v1 now sorts the two neutral endpoints within each undirected edge before sorting the edge list. A regression assertion covers reversed endpoint order. Runtime/test commits: `65257fd`, `7134c78`. Exact-SHA CI is pending; no new pass count is claimed. See [Session 117 devlog](../../devlog/2026-12-24-session-117.md).
+
+
+### Session 117 CI — verified
+
+Run [#286](https://github.com/airanpaku-commits/main/actions/runs/51441544734) verifies exact runtime/test SHA `7134c787773aa23ef28e589e38458be685adaaeb`: all 8 job steps succeeded; decoded log 61,475 characters; endpoint-reversal assertion explicitly PASS; **451 passed / 0 failed**. Documentation-only commits after this SHA are not covered. See [Session 117 devlog](../../devlog/2026-12-24-session-117.md).
