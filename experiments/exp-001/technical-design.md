@@ -1384,3 +1384,9 @@ This is a structural fixture-equivalence check, not a proof of equal response un
 Commit: `91ed05ca82c7929cdfde1712c8acb39d542a4cba`. Run #252 was queued at documentation time; no result is claimed. The latest previously decoded baseline, Run #251, reports **423 passed / 0 failed** on an earlier SHA. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
 
 Next validation: compare deterministic strike/reattachment observations across mapped fixtures. After structural/behavioral equivalence is established, use a single participant projection for rendering and event production, then exercise consented live-room recording and parsed JSON export with an evaluator-only sentinel.
+
+### Session 100 CI failure and focused correction
+
+Run #252 [failed](https://github.com/airanpaku-commits/main/actions/runs/51246667877), job `test` ID `158295798398`, on test commit `91ed05ca82c7929cdfde1712c8acb39d542a4cba`. All setup/import/smoke steps succeeded; the domain-test step failed during script loading. Decoded 22,788-character log identifies two strict-typing parse errors: Godot could not infer the types of `components_equivalent` and `attachments_equivalent`. The job's exit code was 1; **no test summary was produced and zero tests are counted as passing for this commit**. This was a test-code typing defect, not a failed topology assertion.
+
+Focused correction commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` explicitly annotates both variables as `bool`. Its commit-scoped push lookup had not returned a run at the time of this update. The correction is therefore **not yet CI-verified**. The earlier 423/0 baseline remains unrelated to this test addition.
