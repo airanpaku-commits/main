@@ -648,3 +648,8 @@ Current documentation HEAD `c3c908c` has no matching push workflow run. Run #274
 ### CI result — verified 2026-12-24
 
 Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) verifies exact test SHA `7e8291eb126852996de275bc66a087467866f8d5`. Job `test` ID `158923633126` completed successfully; all eight steps succeeded (setup, checkout, Godot install, import verification, main-scene smoke test, domain tests, checkout cleanup, completion). Decoded log length: 61,376 characters; Godot 4.4.1 summary: **450 passed / 0 failed**. All four fingerprint assertions are explicit PASS lines. The `SCRIPT ERROR:` text occurs in the workflow's grep command, not as a Godot diagnostic. The known malformed-JSON trace-discovery fixture emits its expected parser diagnostic; subsequent discovery assertions pass. Checkout Node.js 20 deprecation warning is non-fatal. This run verifies the exact runtime/test SHA, not later documentation-only commits.
+
+
+## Undirected fingerprint edge canonicalization (2026-12-24)
+
+Fingerprint v1 now sorts the two neutral endpoints within each undirected edge before sorting the edge list. A regression assertion covers reversed endpoint order. Runtime/test commits: `65257fd`, `7134c78`. Exact-SHA CI is pending; no new pass count is claimed. See [Session 117 devlog](../../devlog/2026-12-24-session-117.md).
