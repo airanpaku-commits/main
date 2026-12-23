@@ -643,3 +643,8 @@ Current documentation HEAD `c3c908c` has no matching push workflow run. Run #274
 ## Participant projection fingerprint (2026-12-24)
 
 `ParticipantProjectionFingerprint.build()` creates a versioned SHA-256 digest from the participant-facing projection only. It canonicalizes nodes by sorted neutral vertex key and edges by sorted canonical tuple; includes visible labels/positions and projection revision; and ignores outer evaluator-only fields. It does not accept the evaluator graph or raw fixture as input. This is intended as a stable session-start topology identifier, not a privacy guarantee or proof of causal equivalence. Tests were added for deterministic ordering, revision sensitivity and invalid input. Runtime/test commits: `d21af9d`, `7e8291e`. Exact-SHA CI is pending; no pass count is claimed.
+
+
+### CI result — verified 2026-12-24
+
+Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) verifies exact test SHA `7e8291eb126852996de275bc66a087467866f8d5`. Job `test` ID `158923633126` completed successfully; all eight steps succeeded (setup, checkout, Godot install, import verification, main-scene smoke test, domain tests, checkout cleanup, completion). Decoded log length: 61,376 characters; Godot 4.4.1 summary: **450 passed / 0 failed**. All four fingerprint assertions are explicit PASS lines. The `SCRIPT ERROR:` text occurs in the workflow's grep command, not as a Godot diagnostic. The known malformed-JSON trace-discovery fixture emits its expected parser diagnostic; subsequent discovery assertions pass. Checkout Node.js 20 deprecation warning is non-fatal. This run verifies the exact runtime/test SHA, not later documentation-only commits.
