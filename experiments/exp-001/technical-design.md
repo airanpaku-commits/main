@@ -1511,3 +1511,10 @@ Connect event production to committed participant actions and displayed observat
 Godot 4.8 is currently stable (released 2026-12-10) and the official release policy marks 4.8/4.7 supported; 4.4 is no longer supported. CI remains pinned to 4.4.1; no engine migration was made. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## 2026-12-23 — Session 107: Session 106 verification
+
+[Run #266](https://github.com/airanpaku-commits/main/actions/runs/51320454890) verifies exact runtime commit `9ab14c5a163fd1791d9b9fb5e67ed4638f5e1b6b`. Job `test` (ID `158542032550`) completed successfully. All eight steps succeeded: setup, checkout, Godot installation, project import, main-scene smoke test, domain tests, post-checkout cleanup and job completion. The decoded 60,264-character Godot 4.4.1 log reports **441 passed / 0 failed**. The six new ParticipantProjection assertions passed. An `ERROR: Parse JSON failed` line is expected from a malformed-input negative-path test; subsequent assertions confirm safe discovery behavior, and the workflow script-error guard did not trigger.
+
+The successful run closes Session 106's pending CI check. It verifies application-level participant DTO construction and renderer/hit-test consumption, not a security sandbox. Evaluator fixtures remain in the public repository. The live HeldOutRoom still does not call ParticipantEventProducer for committed drag/strike actions; recording consent and export are not integrated into that scene. No human usability, transfer, novelty or enjoyment evidence exists. Next: wire consent-gated committed actions and qualitative observations to the existing producer, then test trace/display parity and JSON export/reload.
