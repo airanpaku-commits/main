@@ -564,3 +564,8 @@ Next: visible consent before recorder creation; record committed drag attempts/r
 ## Session 111 — cancellation semantics (2026-12-24)
 
 ParticipantEventProducer now accepts a distinct `cancelled` action-resolution category. This avoids misclassifying an explicit Escape/outside-release cancellation as `invalid_target`. Two new assertions cover the attempt/resolution pair and retained category. Runtime commit `3733247`; test commit `451187a`. Run #274 was queued for the exact test SHA when recorded; no result is claimed pending job-step and decoded-log inspection. Existing consent and export APIs already have unit coverage; the remaining gap is visible consent UI and live HeldOutRoom → producer → recorder wiring. See [Session 111](../../devlog/2026-12-24-session-111.md).
+
+
+### Session 111 CI verification
+
+[Run #274](https://github.com/airanpaku-commits/main/actions/runs/51381600340) tests exact SHA `451187a4b487fbf34734d5647a508ed121240343`. All eight steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. The two cancellation-specific assertions both PASS. The malformed-JSON diagnostic is the expected negative fixture, not a failing test. Later documentation commits are not covered. See [Session 111](../../devlog/2026-12-24-session-111.md).
