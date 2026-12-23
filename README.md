@@ -433,3 +433,7 @@ Two intermediate push runs are retained as real failures, not hidden:
 - Updating the room regression expectations in `3e0de7b` produced Run #249 at **423/0**. No production behavior was reverted; the failures exposed staged cross-file compatibility during the three sequential pushes.
 
 Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
+
+### Session 100 — Participant topology equivalence
+
+Added a mapping-based regression between the independently constructed evaluator and participant graphs. It checks mapped port constraints, internal and external connectivity/couplings, edge count and physical-node coverage. This detects declaration drift but is not a complete behavioral-equivalence proof. Test commit `91ed05c` triggered Run #252, which was queued at documentation time; no passing count is claimed. Latest prior verified baseline: Run #251, **423 passed / 0 failed** on an earlier SHA. See [Session 100 devlog](devlog/2026-12-23-session-100.md).
