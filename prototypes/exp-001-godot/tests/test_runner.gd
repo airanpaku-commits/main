@@ -117,6 +117,7 @@ func _run_tests() -> void:
 	await _test_held_out_participant_definition_boundary()
 	_test_held_out_topology_equivalence()
 	_test_held_out_topology_behavior_equivalence()
+	_test_held_out_topology_negative_intervention_equivalence()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
@@ -303,6 +304,30 @@ func _test_held_out_topology_behavior_equivalence() -> void:
 		if participant_observation.is_empty() or bool(participant_observation.get("detected", false)) != bool(evaluator_observation.get("detected", false)) or str(participant_observation.get("intensity", "")) != str(evaluator_observation.get("intensity", "")):
 			equivalent = false
 	_check(equivalent, "mapped evaluator and participant fixtures produce identical per-port strike observations after the same intervention")
+
+
+func _test_held_out_topology_negative_intervention_equivalence() -> void:
+	var evaluator: Dictionary = HeldOutTransferFixture.build()
+	var participant: Dictionary = HeldOutTransferFixture.build_participant_definition()
+	if not evaluator.get("valid", false) or not participant.get("valid", false):
+		_check(false, "both fixtures build for negative intervention equivalence")
+		return
+	var evaluator_graph = evaluator["graph"]
+	var participant_graph = participant["graph"]
+	var evaluator_before: Dictionary = evaluator_graph.snapshot()
+	var participant_before: Dictionary = participant_graph.snapshot()
+	# Both mapped source ports are already at capacity. The attempted attachment
+	# must fail atomically and preserve each graph's full snapshot and revision.
+	var evaluator_rejected: Dictionary = evaluator_graph.attach_ports(
+		"transfer_cable", "end_b", "junction", "source_contact", 0.8
+	)
+	var participant_rejected: Dictionary = participant_graph.attach_ports(
+		"object_04", "port_02", "object_02", "port_01", 0.8
+	)
+	_check(not evaluator_rejected.get("valid", true) and not participant_rejected.get("valid", true), "mapped full-port intervention is rejected by both fixtures")
+	_check(evaluator_rejected.get("errors", []) == participant_rejected.get("errors", []), "mapped full-port intervention produces the same rejection category and diagnostic")
+	_check(evaluator_graph.snapshot() == evaluator_before and participant_graph.snapshot() == participant_before, "rejected mapped interventions preserve both complete topology snapshots")
+	_check(evaluator_graph.revision == int(evaluator_before.get("revision", -1)) and participant_graph.revision == int(participant_before.get("revision", -1)), "rejected mapped interventions do not advance either graph revision")
 
 
 func _test_held_out_transfer_topology() -> void:
