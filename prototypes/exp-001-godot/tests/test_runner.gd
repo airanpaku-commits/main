@@ -19,6 +19,7 @@ const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
 const HeldOutRoom = preload("res://scripts/held_out_room.gd")
 const ParticipantProjection = preload("res://scripts/participant_projection.gd")
+const ParticipantProjectionFingerprint = preload("res://scripts/participant_projection_fingerprint.gd")
 
 var passed := 0
 var failed := 0
@@ -122,6 +123,7 @@ func _run_tests() -> void:
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	await _test_participant_projection_is_allowlisted()
+	_test_participant_projection_fingerprint_is_canonical()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -132,6 +134,37 @@ func _run_tests() -> void:
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+
+func _test_participant_projection_fingerprint_is_canonical() -> void:
+	var projection := {
+		"valid": true,
+		"revision": 3,
+		"nodes": {
+			"b": {"object_id": "object_02", "port_id": "port_01", "label": "B", "position": Vector2(2, 3)},
+			"a": {"object_id": "object_01", "port_id": "contact", "label": "A", "position": Vector2(1, 2)}
+		},
+		"edges": [{"a": "a", "b": "b", "kind": "external"}]
+	}
+	var first: Dictionary = ParticipantProjectionFingerprint.build(projection)
+	_check(first.get("valid", false), "participant projection fingerprint builds")
+	var reordered := {
+		"valid": true,
+		"revision": 3,
+		"nodes": {
+			"a": projection["nodes"]["a"],
+			"b": projection["nodes"]["b"]
+		},
+		"edges": [{"kind": "external", "b": "b", "a": "a"}],
+		"evaluator_only_sentinel": "must-not-affect-participant-fingerprint"
+	}
+	var second: Dictionary = ParticipantProjectionFingerprint.build(reordered)
+	_check(second.get("fingerprint", "") == first.get("fingerprint", ""), "fingerprint is independent of dictionary insertion order and evaluator-only outer fields")
+	reordered["revision"] = 4
+	var changed: Dictionary = ParticipantProjectionFingerprint.build(reordered)
+	_check(changed.get("fingerprint", "") != first.get("fingerprint", ""), "fingerprint changes when participant revision changes")
+	var invalid: Dictionary = ParticipantProjectionFingerprint.build({"valid": false})
+	_check(not invalid.get("valid", true), "fingerprint rejects an invalid participant projection")
 
 
 func _test_participant_event_producer_allowlist() -> void:
