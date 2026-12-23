@@ -421,3 +421,15 @@ Next: verify CI for this change; then connect the producer to actual B-room inte
 ### Session 99 — Independent participant topology
 
 The B room now constructs an independent participant graph with neutral IDs instead of reusing the evaluator graph. Room labels/layout and endpoint selection use those IDs, and regression tests check object-instance independence and absence of evaluator-semantic component IDs. This is cue minimization only, not secrecy. Topology equivalence automation and live room → producer → consented recorder → JSON export remain outstanding. See [Session 99 devlog](devlog/2026-12-23-session-99.md). CI for the new code/test SHA was pending; the previous 420/0 result does not verify this change.
+
+
+### Session 99 CI follow-up — verified code/test result
+
+[Run #249](https://github.com/airanpaku-commits/main/actions/runs/51237254052), job `test` ID `158264795849`, verifies test commit `3e0de7b40882d84c33d22ecaad6fde3542f7c1d3`. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length: 58,208 characters. Godot 4.4.1. Final summary: **423 passed / 0 failed**. New assertions for participant-only definition, neutral identifiers and absence of evaluator-semantic IDs appear as PASS lines. No actual GDScript parse/runtime error was found; the only SCRIPT ERROR string is in the workflow shell guard's grep expression. The malformed-JSON diagnostic remains an expected negative trace-discovery fixture and its validation tests pass.
+
+Two intermediate push runs are retained as real failures, not hidden:
+- [Run #247](https://github.com/airanpaku-commits/main/actions/runs/51237212339), testing the fixture-only commit, reached domain tests and reported **416 passed / 4 failed** because the evaluator-facing room/tests still addressed semantic IDs after the participant builder had switched to opaque IDs.
+- [Run #248](https://github.com/airanpaku-commits/main/actions/runs/51237233231), testing the room update before the test update, had the same four stale test expectations (**416/4**).
+- Updating the room regression expectations in `3e0de7b` produced Run #249 at **423/0**. No production behavior was reverted; the failures exposed staged cross-file compatibility during the three sequential pushes.
+
+Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
