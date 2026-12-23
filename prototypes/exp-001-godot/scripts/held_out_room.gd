@@ -7,21 +7,21 @@ const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 
 const PORT_POSITIONS := {
-	"[\"source_block\",\"contact\"]": Vector2(105, 250),
-	"[\"junction\",\"source_contact\"]": Vector2(330, 250),
-	"[\"junction\",\"transfer_contact\"]": Vector2(330, 385),
-	"[\"junction\",\"decoy_contact\"]": Vector2(330, 115),
-	"[\"decoy_resonator\",\"contact\"]": Vector2(555, 115),
-	"[\"transfer_cable\",\"end_a\"]": Vector2(490, 385),
-	"[\"transfer_cable\",\"end_b\"]": Vector2(650, 385),
-	"[\"suspended_plate\",\"contact\"]": Vector2(805, 385)
+	"[\"object_01\",\"contact\"]": Vector2(105, 250),
+	"[\"object_02\",\"port_01\"]": Vector2(330, 250),
+	"[\"object_02\",\"port_02\"]": Vector2(330, 385),
+	"[\"object_02\",\"port_03\"]": Vector2(330, 115),
+	"[\"object_03\",\"contact\"]": Vector2(555, 115),
+	"[\"object_04\",\"port_01\"]": Vector2(490, 385),
+	"[\"object_04\",\"port_02\"]": Vector2(650, 385),
+	"[\"object_05\",\"contact\"]": Vector2(805, 385)
 }
 const LABELS := {
-	"source_block": "振動源",
-	"junction": "三接点ジャンクション",
-	"decoy_resonator": "共鳴器",
-	"transfer_cable": "ケーブル端",
-	"suspended_plate": "吊り板"
+	"object_01": "部品A",
+	"object_02": "部品B",
+	"object_03": "部品C",
+	"object_04": "部品D",
+	"object_05": "部品E"
 }
 
 var graph
@@ -60,7 +60,7 @@ func _refresh_shared_state() -> void:
 	queue_redraw()
 
 func connect_transfer_endpoint(target_component: String, target_port: String) -> Dictionary:
-	var begun: Dictionary = controller.begin_hold("transfer_cable", "end_b")
+	var begun: Dictionary = controller.begin_hold("object_04", "port_02")
 	if not begun.get("valid", false):
 		return begun
 	var connection_id := _connection_for_transfer_endpoint()
@@ -75,8 +75,8 @@ func connect_transfer_endpoint(target_component: String, target_port: String) ->
 
 func _connection_for_transfer_endpoint() -> String:
 	for attachment in graph.attachments:
-		var matches_a := str(attachment.get("a_component", "")) == "transfer_cable" and str(attachment.get("a_port", "")) == "end_b"
-		var matches_b := str(attachment.get("b_component", "")) == "transfer_cable" and str(attachment.get("b_port", "")) == "end_b"
+		var matches_a := str(attachment.get("a_component", "")) == "object_04" and str(attachment.get("a_port", "")) == "port_02"
+		var matches_b := str(attachment.get("b_component", "")) == "object_04" and str(attachment.get("b_port", "")) == "port_02"
 		if matches_a or matches_b:
 			return str(attachment.get("connection_id", ""))
 	return ""
