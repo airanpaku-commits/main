@@ -784,3 +784,10 @@ Inspection of `HeldOutRoom` confirms that graph projection and vibration input a
 The CI log's malformed-JSON diagnostic comes from the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. The Node.js 20 deprecation warning in checkout cleanup is non-fatal in Run #262.
 
 No runtime code or tests were changed in Session 103. Next: make one participant-safe projection the shared source for both `_draw()` and event production, then test consent → actual drag → strike → exposed observation → explicit JSON export/parse. Verify that evaluator-only sentinel data never enters the projection or trace. See [Session 103 audit](../../devlog/2026-12-23-session-103.md).
+
+
+## Session 104 — CI and participant integration gate (2026-12-23)
+
+[Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879) verifies SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`, the parent of current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6`. Job `158429175640`: all eight steps succeeded; decoded Godot 4.4.1 log reports **435 passed / 0 failed**. The malformed-JSON line is expected from the corrupt-file fixture; its handling assertions pass. Checkout has a non-fatal Node.js 20 deprecation warning.
+
+The B room still draws from `render_projection`, while no live drag/strike handler calls `ParticipantEventProducer` or uses `SessionRecordingSession`. Do not rebuild the existing recorder/store. Next: a participant-safe projection shared by `_draw()` and event production, then explicit-consent room interaction and JSON export round-trip tests. No runtime change or human study was made in Session 104. See [Session 104 devlog](../../devlog/2026-12-23-session-104.md).
