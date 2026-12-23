@@ -34,9 +34,15 @@ static func build(projection: Dictionary) -> Dictionary:
 	for edge in edges:
 		if typeof(edge) != TYPE_DICTIONARY:
 			return {"valid": false, "errors": ["participant edge is invalid"]}
+		var endpoint_a := str(edge.get("a", ""))
+		var endpoint_b := str(edge.get("b", ""))
+		# Participant topology edges are undirected; endpoint order is not semantic.
+		if endpoint_b < endpoint_a:
+			var swap := endpoint_a
+			endpoint_a = endpoint_b
+			endpoint_b = swap
 		canonical_edges.append([
-			str(edge.get("a", "")), str(edge.get("b", "")),
-			str(edge.get("kind", ""))
+			endpoint_a, endpoint_b, str(edge.get("kind", ""))
 		])
 	canonical_edges.sort_custom(func(a: Array, b: Array) -> bool:
 		return JSON.stringify(a) < JSON.stringify(b)
