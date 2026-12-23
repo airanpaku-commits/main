@@ -886,3 +886,8 @@ Next: visible consent before recorder creation; record committed drag attempts/r
 ## Session 111 — explicit cancellation semantics (2026-12-24)
 
 Added a distinct `cancelled` resolution category to ParticipantEventProducer rather than conflating participant cancellation with `invalid_target`. Added two producer assertions for an attempt resolved as cancelled and preservation of that category in the trace. Runtime commit: `3733247`; test commit: `451187a`. Push Run #274 (ID `51381600340`) was queued for the exact test SHA at documentation time; no job steps, decoded logs or test count are yet verified. No local Godot run was performed. The live HeldOutRoom still does not connect its mouse/Strike handlers to the consented recorder. Existing unit tests already cover recording-consent denial and separate export consent, so the next work should connect those primitives through visible UI rather than duplicate their APIs. See [Session 111 devlog](devlog/2026-12-24-session-111.md).
+
+
+### Session 111 CI verification — Run #274
+
+[Run #274](https://github.com/airanpaku-commits/main/actions/runs/51381600340) verifies exact test SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight job steps succeeded and the decoded Godot 4.4.1 log reports **446 passed / 0 failed**. Both new cancellation assertions appear as PASS. The malformed-JSON diagnostic is the expected trace-store negative fixture; the checkout Node.js deprecation warning is non-fatal. This does not verify later documentation-only commits. See [Session 111 devlog](devlog/2026-12-24-session-111.md).
