@@ -965,3 +965,8 @@ Current documentation HEAD `c3c908c` has no matching push workflow run. Re-fetch
 ## Session 116 — participant projection fingerprint (2026-12-24)
 
 Added a versioned SHA-256 fingerprint over the participant projection only. Canonical node order uses sorted neutral vertex keys; edges are sorted by canonical JSON tuple. The input includes visible IDs, labels, geometry, edge endpoints/kinds and participant revision. Evaluator fixture data is not accepted as an input. Four tests cover construction, insertion-order independence, revision sensitivity and invalid-projection rejection. Runtime commit: `d21af9d`; test commit: `7e8291e`. CI has not yet been inspected for the exact test SHA; no test count is claimed. This is a fingerprint primitive only, not live recording integration. Human discovery/transfer remain untested. See [Session 116](devlog/2026-12-24-session-116.md).
+
+
+### CI result — verified 2026-12-24
+
+Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) verifies exact test SHA `7e8291eb126852996de275bc66a087467866f8d5`. Job `test` ID `158923633126` completed successfully; all eight steps succeeded (setup, checkout, Godot install, import verification, main-scene smoke test, domain tests, checkout cleanup, completion). Decoded log length: 61,376 characters; Godot 4.4.1 summary: **450 passed / 0 failed**. All four fingerprint assertions are explicit PASS lines. The `SCRIPT ERROR:` text occurs in the workflow's grep command, not as a Godot diagnostic. The known malformed-JSON trace-discovery fixture emits its expected parser diagnostic; subsequent discovery assertions pass. Checkout Node.js 20 deprecation warning is non-fatal. This run verifies the exact runtime/test SHA, not later documentation-only commits.
