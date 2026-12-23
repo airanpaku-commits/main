@@ -1627,3 +1627,56 @@ The source audit identified ordering and minimization constraints that the room 
 No runtime or test change was made. The last verified CI remains Run #274 for exact SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. Run #274 does not cover current documentation HEAD. Full evidence and next-step contract: [Session 113 devlog](../../devlog/2026-12-24-session-113.md).
 
 Fingerprint design remains unresolved. Do not hash the full evaluator graph projection by default; define deterministic canonical serialization over the approved participant projection only. No human evidence exists for discovery or transfer.
+
+
+
+## Session 114 — live integration boundary re-audit (2026-12-24)
+
+### Question
+Can the consent-gated recorder be connected to the current HeldOutRoom event handlers without losing terminal outcomes, leaking evaluator data, or misrepresenting CI?
+
+### Verified repository and CI state
+- Default branch main; repository is public, not archived, and connected permissions include push/admin.
+- Latest commit search result: 4efa861b23bd69421a9fd4a3d5fe99d5f7679084 (Session 113 documentation). Commit-scoped push lookup for this exact HEAD returned zero workflow runs. This is neither a CI failure nor a success.
+- Re-fetched Run #274 (ID 51381600340) for exact runtime/test SHA 451187a4b487fbf34734d5647a508ed121240343. Job test ID 158752518837 completed success. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length 60,790 characters; final summary 446 passed / 0 failed on Godot 4.4.1.
+- The log explicitly shows PASS for consent denial, producer allowlist, accepted resolution, qualitative observation, cancelled resolution and no-consent capture rejection. The Parse JSON failed diagnostic is emitted by the deliberate malformed-JSON trace-discovery fixture; following discovery assertions pass. Checkout emits a non-fatal Node.js 20 deprecation warning.
+- Run #274 does not cover documentation HEAD 4efa861. Repository-wide latest-run enumeration is unavailable through the connected Actions functions; exact-HEAD commit-scoped lookup is available.
+
+### Live source audit
+- HeldOutRoom has no recording-session or producer fields and does not instantiate either recording class.
+- A successful begin_hold is followed by release_on/reattach_on, Escape cancellation or outside-port cancellation. Current handlers do not emit participant events.
+- CableInteractionController.release_on/reattach_on clear transient held state before returning the graph operation result. The room adapter must capture source identity and attempt sequence before calling release; it cannot recover these from the controller afterwards.
+- Graph rejection details currently arrive as free-form error strings. Do not infer rejection categories from arbitrary text. A stable machine-readable rejection code should be returned by the topology API or a narrow adapter mapping must be exhaustively tested.
+- strike() returns raw model observations and independently builds Japanese display lines. Recording should use one allowlisted object/category list that drives both display text and producer calls; raw model dictionaries must remain outside the recorder.
+- ParticipantProjection contains neutral IDs, port IDs, labels, Vector2 positions, edge endpoints/kinds and revision. Canonicalize these into sorted arrays before hashing; relying on dictionary iteration order or serializing the full graph is rejected.
+- SessionRecordingSession, ParticipantEventProducer and SessionTraceStore already implement tested primitives. The missing part is room lifecycle/UI and an end-to-end path.
+
+### Decision and alternatives
+No runtime change was made in this audit. A full consent UI plus event wiring in one large edit would combine UI state, controller state, topology failure classification, timing and privacy boundaries without a scene-level baseline. A disconnected consent panel would also be misleading. Next implementation should first introduce a small room-owned recording adapter with deterministic projection fingerprinting, one monotonic session clock, pending attempt sequence/source identity, stable resolution categories, and one shared qualitative observation projection. Then add visible explicit opt-in/decline and a separate export action around that adapter.
+
+### Exact changes and test results
+- Re-fetched repository metadata, latest commit list, exact-HEAD workflow lookup, Run #274 jobs, steps and decoded log.
+- Re-read HeldOutRoom, CableInteractionController, ParticipantProjection, ParticipantEventProducer, SessionRecordingSession, SessionEventRecorder, SessionTraceStore, test runner and technical design.
+- No runtime or test code changed; no new test run. 446/0 is the verified Run #274 result for SHA 451187a only, not current HEAD.
+- Updated this devlog, root README, prototype README and technical design with this audit and next implementation contract.
+
+### External feedback scan
+Compared against checkpoint 2026-12-23T14:28:00Z. All-state repository issue searches: open issues 0, closed issues 0, open PRs 0, closed PRs 0. No targets exist for conversation comments, reviews or inline review comments; no new external stable IDs/timestamps observed. Repository metadata does not expose a Discussions-enabled field, so Discussions state/access is unverified. No replies or reactions were made.
+
+### Public engine facts checked
+On 2026-12-24, official Godot documentation lists 4.8 stable (released 2026-12-10) and 4.7 as supported, 4.6 as partial, and 4.5/4.4 as end-of-life. The policy recommends the newest stable Godot 4 for new projects and testing migration regressions. CI remains pinned to 4.4.1; migration is a separate task and was not attempted.
+- https://godotengine.org/download/archive/
+- https://docs.godotengine.org/en/stable/about/release_policy.html
+
+### Limitations and unresolved questions
+- No live recording consent UI or export-consent UI in HeldOutRoom.
+- No live drag/strike events; cancellation vocabulary is supported only at producer level.
+- Graph failure categories are not yet a stable typed contract.
+- Fingerprint canonicalization/versioning remains to be implemented.
+- No human pilot; discoverability, causal understanding, transfer, novelty and enjoyment remain untested.
+- Current engine CI uses an unsupported Godot branch; migration validation is outstanding.
+
+### Next step
+Implement the room-owned adapter and deterministic participant-projection fingerprint with tests first. Then connect successful begin/release/cancel terminal paths to attempt/resolution events, route display categories and observation events through one shared allowlisted projection, add visible opt-in/decline and separate export consent, and test full scene → trace → JSON reload → evaluator-sentinel exclusion. Inspect exact commit-scoped Actions and decoded logs before reporting counts.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
