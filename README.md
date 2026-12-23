@@ -956,3 +956,7 @@ On 2026-12-24, official Godot documentation lists 4.8 stable (released 2026-12-1
 Implement the room-owned adapter and deterministic participant-projection fingerprint with tests first. Then connect successful begin/release/cancel terminal paths to attempt/resolution events, route display categories and observation events through one shared allowlisted projection, add visible opt-in/decline and separate export consent, and test full scene → trace → JSON reload → evaluator-sentinel exclusion. Inspect exact commit-scoped Actions and decoded logs before reporting counts.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 115 — CI and live recording boundary checkpoint (2026-12-24)
+Current documentation HEAD `c3c908c` has no matching push workflow run. Re-fetched Run #274 for exact code/test SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight job steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. This does not verify current documentation HEAD. Latest-run enumeration is unavailable through the connected Actions tools. Session 115 re-audited the live room and recording primitives but made no runtime/test change. The room still does not instantiate the recording session or event producer. Next: build and test canonical participant-projection fingerprinting plus a room-owned adapter before adding visible recording consent and separate export consent. Full evidence: [Session 115 devlog](devlog/2026-12-24-session-115.md).
