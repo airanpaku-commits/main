@@ -1466,3 +1466,48 @@ No runtime or test changes were made in Session 104. Next verification must exer
 ## 2026-12-23 — Participant projection integration gate
 
 Source audit confirms the participant-safe projection is not yet implemented. `HeldOutRoom.render_projection` is the graph's topology projection and remains the direct input to drawing; it is not a privacy-constrained DTO. `ParticipantEventProducer`, `SessionRecordingSession`, schema-v3 recorder and `SessionTraceStore` exist, but the held-out room neither starts a consented session nor records committed drag/strike events. The next implementation must make a typed allowlisted projection the shared source for rendering and recording. It must exclude raw model amplitudes, fixture dictionaries, evaluator-only IDs/labels and unshown rejection reasons. Record committed actions and observations, not pointer-motion streams by default. Consent to recording and consent to export remain separate. A same-process projection is an application boundary, not a sandbox. See [Session 105](../../devlog/2026-12-23-session-105.md).
+
+
+# Session 106 — participant-safe projection as the renderer source (2026-12-23)
+
+## Question and hypothesis
+Can the held-out room render from a deliberately narrow participant DTO rather than directly from the graph topology projection? If rendering consumes only that DTO, the application has an explicit field allowlist and a concrete boundary to share later with event production.
+
+Hypothesis: a projection containing neutral object/port IDs, visible labels, positions, edge endpoints/kind, and graph revision is sufficient for current rendering and hit testing. Graph capacities, compatibility classes, coupling, edge IDs, physical parameters, evaluator labels and arbitrary fixture fields are unnecessary for participant presentation.
+
+## Verified starting facts
+- Repository HEAD before this change: `c9ab08d7aec45bde7cf3b1a133636a783f3bbe6e`.
+- Run #265 tests that exact SHA. Job `test` ID `158505839163`, all eight job steps completed successfully. Decoded log length 59,479 characters; Godot 4.4.1; **435 passed / 0 failed**.
+- Existing `HeldOutRoom._draw()` and `_nearest_port()` read `render_projection` directly. The graph projection contains component/port identities and edges with coupling and edge IDs.
+- Existing `ParticipantEventProducer` allowlists neutral action/object vocabulary but is not connected to the live room.
+- Repository metadata confirms Issues=0, PRs=0, Discussions disabled.
+
+## Decision and alternatives
+Implemented a small typed-by-contract allowlist builder, `ParticipantProjection`, and changed the held-out room's drawing and port hit-testing to consume it. Kept the full graph projection for the vibration adapter and model operations; it is not passed to participant rendering.
+Rejected a detached DTO that was not consumed by the renderer. Also rejected copying all graph fields and then deleting selected keys: the builder constructs fresh dictionaries with only approved fields.
+
+## Exact changes
+- Added `scripts/participant_projection.gd`.
+- Projection validates neutral object IDs, allowed port IDs, canonical JSON vertex keys, visible label/Vector2 geometry, edge endpoints/kinds, and non-negative graph revision.
+- Output nodes contain only `object_id`, `port_id`, `label`, `position`.
+- Output edges contain only `a`, `b`, `kind`; coupling and graph-owned edge IDs are omitted.
+- `HeldOutRoom._draw()`, preview targeting and `_nearest_port()` now read the participant projection.
+- Added tests for eight-port coverage, revision agreement, absence of capacity/compatibility/coupling/edge identity fields, and removal of an injected evaluator-only sentinel.
+
+## Test and CI results
+The pre-change baseline is Run #265: **435 passed / 0 failed**. No post-change Actions run has been observed at the time this entry is authored. The new assertions are not claimed as passed until the new job steps and decoded log are inspected.
+
+## Limitations and unresolved questions
+- This is an application-level projection boundary, not a sandbox against arbitrary code in the same process or repository.
+- The participant and evaluator fixtures remain in the public repository; this does not conceal the evaluator answer key from a determined reader.
+- Event production still does not consume this projection. Consent UI, elapsed-time source, committed drag/strike event lifecycle, and live JSON export round-trip remain unintegrated.
+- A strike's raw model result still exists in the room method return value for tests; the UI only renders qualitative categories. A future UI/controller boundary must avoid exposing raw results to participant-facing code.
+- The fixed participant ID/port allowlists will need an explicit versioning strategy if the participant world becomes data-generated.
+
+## Next step
+Connect event production to committed participant actions and displayed observations, deriving event fields from the same neutral identities and qualitative categories held by the projection. Then add consent-gated room-level JSON export/reload with an evaluator-only sentinel. Do not claim human discoverability or transfer until a pilot is run.
+
+## External facts
+Godot 4.8 is currently stable (released 2026-12-10) and the official release policy marks 4.8/4.7 supported; 4.4 is no longer supported. CI remains pinned to 4.4.1; no engine migration was made. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.

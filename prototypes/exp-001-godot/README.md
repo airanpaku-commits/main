@@ -1,403 +1,64 @@
-# Experiment 001 — Godot Prototype
 
-## 実行方法
-1. Godot 4.4.1以降でこのディレクトリをImportする。
-2. プロジェクトを実行する。
 
-## 試せる操作
-- 水を金属板にかける
-- 電池を金属板につなぐ
-- ロープを木材に結ぶ
+## Session 58 — CI access recheck (2026-12-21)
 
-## 実装範囲と制約
-- オブジェクト状態の保持
-- 操作入力と結果表示
-- バージョン付き状態変更提案プロトコル
-- 提案構造・対象参照・重複変更・古いrevisionの検証
-- 型・値域・変更可能プロパティの検証
-- 一括検証後の原子的な状態適用
-- revisionと操作履歴
-- ローカルデモ解釈器
+The latest commit found was `5a3586c`. The last fully verified workflow remains [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988), confirming Godot 4.4.1 and **289 passed / 0 failed** for code/test commit `0b6675a`; it does not cover current HEAD. The available GitHub connector did not expose repository-wide workflow-run enumeration, and the Actions page/API could not be read through the web reader. Therefore any run after #144, including its job state and test count, remains unverified. No new runtime code or tests were changed in Session 58.
 
-**AI APIは未接続。** 相互作用の結果はMockInteractionResolverに記述したデモルールで決まる。現段階はAIによる未定義相互作用の検証前に、解釈器とゲーム状態管理の境界を検証するためのもの。
+Open/closed issue searches and all-state PR search each returned zero; no issue/PR comments, reviews or inline review comments were available. Discussions status could not be independently refreshed. The main scene still keeps forecasts in scene-local memory; the next implementation gate remains explicit opt-in in-memory recorder integration, with local persistence kept separate. See [Session 58 devlog](devlog/2026-12-21-session-58.md).
 
-## 提案プロトコル
-InteractionResolverは次の形式を返す。schema_versionは形式の互換性、base_revisionは提案が参照した世界状態のrevisionを表す。
 
-    {
-      "schema_version": 1,
-      "base_revision": 0,
-      "action": "水を金属板にかける",
-      "explanation": "水が金属板にかかり、金属板が濡れた。",
-      "changes": [
-        {"object_id": "water", "property": "amount", "value": 2},
-        {"object_id": "metal_plate", "property": "wet", "value": true}
-      ]
-    }
+## Session 59 — Correcting the experiment phase model (2026-12-21)
 
-- InteractionProposal：必須フィールド、未知フィールド、型、対象参照、重複変更、revisionの整合性を検証する。
-- WorldState：プロパティ固有の型・値域を検証し、全変更を検証してから一括適用する。
-- base_revisionが現在の世界と異なる提案は拒否する。古い提案の再適用による二重消費を防ぐ。
-- changesが空の提案は有効なno-opとして扱い、操作履歴には残すが世界revisionは進めない。
+The latest Actions run found was [Run #145](https://github.com/airanpaku-commits/main/actions/runs/50735114637): workflow/job and all returned steps succeeded, but the connector returned an empty job-log body, so the exact test count is not verified. The last decoded-log result remains [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988), 289 passed / 0 failed for an earlier code/test commit. Current HEAD is not covered. A code review found that the recorder's phase is fixed and the current UI shows forecasts immediately, conflicting with the intended unprompted-first protocol. The recorder hookup is deferred until an explicit phase-transition event and genuinely unprompted UI phase are designed. See [Session 59](devlog/2026-12-21-session-59.md).
 
-## 自動テスト
-GitHub ActionsでGodot 4.4.1のheadless実行を行う。テストは提案形式、原子的適用、資源消費、履歴、古い提案の拒否、同一入力に対する決定論的テストダブルの再現性を確認する。
 
-## AI接続について
-AIは将来InteractionResolverの実装として接続する。AIは提案を返すだけで、ゲーム状態の正本を直接変更しない。APIキーはソースコードに含めない。
+## Session 60 — Recorder phase-transition implementation gate (2026-12-21)
 
+- Rechecked repository main: latest commit at inspection was `4be289e` (documentation-only; “Record final Session 59 Actions result”).
+- Latest Actions run that could be enumerated from the prior checkpoint remains [Run #146](https://github.com/airanpaku-commits/main/actions/runs/50751132312), for commit `e2660eb`. Job `test` completed successfully; Checkout, Install Godot, Verify project import, Smoke test main scene and Run domain tests all completed successfully.
+- Retrieved and decoded job `156608104879` log. It explicitly reports Godot 4.4.1 and **289 passed / 0 failed**. The log also contains one expected JSON parser error from the deliberately corrupt trace-discovery fixture; the related validation assertions pass and the job exits successfully. This is not a test failure.
+- Run #146 tests `e2660eb`, not current HEAD `4be289e`. Commit-specific push-run lookup for current HEAD returned no run. Therefore current HEAD is not CI-verified. No newer repository-wide run listing is available through the connected GitHub actions surface; do not claim #146 is definitively the latest run beyond the available evidence.
+- Re-read `session_event_recorder.gd`, `session_recording_session.gd`, `main.gd`, `tests/test_runner.gd` and the phase-transition design. Confirmed the recorder stamps a single mutable phase on all appended events; serialization stores the current phase in the envelope; loading requires every historical event phase to equal that envelope phase. A correct transition therefore needs a schema-aware replay/migration design, not just a setter or one additional event key.
+- The live main scene still shows forecast selectors immediately and requires completed forecasts before striking. It is not an unprompted first-contact UI. No runtime code or tests were changed in this session; no local test execution was performed.
+- Decision: do not add a superficial phase setter or connect the recorder to the current UI. First design a v3 trace format that preserves each event's historical phase, derives active phase by replaying valid forward-only `phase_changed` events, and migrates v1/v2 traces without relabeling historical events. Then add recorder/session tests before the UI mode split.
+- Negative/limiting finding: the existing recorder tests verify static phase behavior and v1→v2 forecast migration, but no phase transition, transition atomicity, historical phase preservation, or mixed-phase JSON round-trip. Engineering CI success does not validate spontaneous discovery or user experience.
+- Comment watch: open issue search 0, closed issue search 0, all-state PR search 0. No new issue/PR conversation comments, reviews or inline comments found; no external comment IDs observed. Discussions were last confirmed disabled in Session 59, but this run's repository metadata response did not expose the Discussions flag, so it was not independently re-verified. No interaction with commenters.
+- No AI API, paid service, external cost, issue, PR, discussion or public post used.
 
-## Replayable vibration experiment adapter
+**Next step:** implement and test the schema-v3 phase transition/replay contract in isolation; keep the player UI and recorder hookup deferred until an actual unprompted exploration mode exists.
 
-`VibrationExperiment.perform_strike()` accepts a strike source, amplitude, frequency and observation threshold; it calls the deterministic `VibrationModel`, then emits an ordered two-event trace (action followed by qualitative observations). The trace includes the underlying model result for experiment inspection. This adapter is not connected to `main.tscn`, has no audio/visual feedback, and does not persist traces to disk. Qualitative intensity thresholds are authored instrumentation, not discovered physical laws.
+## Latest research checkpoint — Session 61
 
+Recorder schema v3 now supports append-only forward phase transitions, preserving historical phase labels and validating mixed-phase replay. Schema v1/v2 remain loadable; v1/v2 records normalize to v3 on export. Phase transitions are consent-gated, and forecast outcomes cannot cross phase boundaries. The current UI still exposes forecast controls at first contact, so the intended unprompted exploration phase is not yet realized. See `experiments/exp-001/phase-transition-design.md` and `devlog/2026-12-21-session-61.md`. Run #154 verifies code/test commit `cf3b5d3` on Godot 4.4.1 with 304 passed / 0 failed; it does not cover later documentation commits or the pending UI phase split. See `devlog/2026-12-21-session-61.md`.
 
-## Playable vibration experiment controls (2026-12-19)
 
-The main scene now contains a small player-facing vibration panel. Press **金属片を叩く** to perform a strike through `VibrationExperiment.perform_strike()`. Change the input frequency (0.5–4.0 in the model's frequency units) and compare the qualitative responses of the metal source, connected cable, hanging weight, and disconnected wooden panel.
+## Latest research checkpoint — Session 62
 
-The UI intentionally displays qualitative categories rather than received amplitudes. Each strike appends its action/observation trace to an in-memory session list. **The list is not persisted to disk and there is no replay control yet.** The underlying model result remains available to the adapter for evaluator-side inspection.
+The vibration panel now starts with forecast controls hidden. Players can strike and inspect observations during `unprompted_exploration`; only an explicit phase-boundary action reveals forecasts and enables comparison in `forecast_trial`. The main-scene regression test covers this sequence. The UI phase is not yet connected to the consented recorder, Holdout Transfer is not implemented, and the world remains a constrained authored fixture. No human-experience claim is made. See [Session 62 devlog](devlog/2026-12-21-session-62.md). CI for the UI/test commits was pending at the time of recording; inspect decoded Actions logs before claiming success.
 
-This is a first playable input path, not a human-tested discovery experience. The current graph, object properties, coupling, source, strike amplitude and observation threshold are authored constants. The frequency control varies one input, but the player cannot yet alter connections or object properties. The Godot smoke test verifies scene startup only; it does not verify visual layout, interaction quality, audio, or player understanding.
 
+### Session 62 verification
 
-## Prediction and topology intervention (2026-12-19)
+The first scene-level UI regression run (#159) failed on an invalid test API call (`HBoxContainer.is_hidden()`); the decoded log confirmed a Godot SCRIPT ERROR. The test was corrected to use the `visible` property. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) verifies code/test commit `40e6ed2`: Godot 4.4.1, **312 passed / 0 failed**, all workflow steps successful. The result covers the unprompted-first UI and forecast transition assertions, not human discovery or transfer.
 
-The panel now collects qualitative forecasts for the cable, hanging weight and isolated panel before a strike. It compares these forecasts with the observed categories and records forecasts, comparison rows and the topology state in the session trace. A single cable-to-weight edge can be toggled and reset to baseline.
 
-This measures forecast agreement only. It does not establish causal understanding: a player can guess or memorize the one known graph, and the absent-node-as-no-response convention is an evaluator choice. The edge toggle is a constrained authored intervention, not free construction. A hold-out topology and human playtest are still required.
+## Session 63 — Revalidating the playable affordance boundary (2026-12-21)
 
+Repository-wide Actions enumeration is now available through the GitHub REST workflow-runs endpoint. It returns 162 runs; the newest is [Run #162](https://github.com/airanpaku-commits/main/actions/runs/50780926304), created 2026-12-21T10:31:01Z for documentation commit `daa9fc3`. Its sole `test` job and every step succeeded; the decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. The current HEAD `06c0290` is a later README-only commit (parent `daa9fc3`), so current HEAD is not the tested SHA. Repository-wide latest-run status is now verified; no later run exists in the returned first page because the API reports 162 total and #162 is newest.
 
-## Capability audit (2026-12-19)
+A source-level affordance audit found that the live vibration scene still exposes one strike source, a frequency control, and one cable/weight toggle. `TopologyGraph` accepts only exact-equal port types and caps each node at two connections. `VibrationModel` computes a deterministic strongest-path amplitude using a heuristic frequency response; it does not model phase, time-domain wave propagation, interference, or calibrated material behavior. Therefore a player-authored goal picker now would mostly score a fixed toy configuration, not demonstrate open-ended goal creation. The next gate remains the already documented minimal 2D spatial slice and generic cable-end interaction, with current instrumentation retained only as needed. A goal contract should follow only after players can create materially different topologies and those counterfactuals are legible.
 
-The current action vocabulary was audited against multiple candidate goals. The one cable-to-weight toggle supports only the same binary path and its inverse; arbitrary target selection and reusable multi-path construction are unavailable. No source code changed in this audit. See [current capability audit](../../experiments/exp-001/current-capability-audit.md). The prototype remains a constrained signal puzzle substrate, not evidence of player-authored affordance expansion.
-
-
-## Proposed generic topology operation (2026-12-20)
-
-The next candidate is specified in [generic topology operation specification](../../experiments/exp-001/generic-topology-operation-spec.md). The current prototype still has only its authored edge toggle. Generic connect/disconnect, stable edge IDs, capacity validation, and the two-goal capability tests are not implemented.
-
-## Generic topology graph (2026-12-20)
-
-`scripts/topology_graph.gd` now provides a generic directed graph API for compatible nodes. It supports `connect_nodes(source, target)` and `disconnect_edge(edge_id)`, with stable graph-owned edge IDs, uniform incoming/outgoing capacity 2, exact port-type compatibility, and atomic rejection of invalid operations. The coupling used by the vibration model remains internal and fixed; topology operations cannot tune physical response parameters.
-
-Automated tests now exercise two distinct graph structures against the same vibration propagation model, plus invalid operations, negative controls and prerequisite-removal counterfactuals. The graph is not yet connected to player input or the main scene. [Run #49](https://github.com/airanpaku-commits/main/actions/runs/50510965814) confirms the code/test commit completed successfully with 160 passed / 0 failed in the decoded log. Subsequent documentation-only commits were not covered.
-
-
-## Diegetic topology interaction — design only (2026-12-20)
-
-The next player-facing direction is a spatial cable-end attachment interaction, not a node/edge graph editor. A player would pick up a loose cable end and attach it to an in-world contact surface; the controller would translate that physical action into the existing generic `TopologyGraph` connect/disconnect API.
-
-No such interaction is implemented. The current scene remains a Control-based panel with the authored cable/weight toggle; the generic graph is isolated and only used by scripted tests. The interaction proposal and its anti-recipe checks are documented in [diegetic topology interaction](../../experiments/exp-001/diegetic-topology-interaction.md).
-
-
-
-## Physical cable reciprocity audit (2026-12-20)
-
-Before connecting the diegetic cable-end interaction, a modeling mismatch was identified: the current topology graph and vibration propagation are directed, but the proposed cable has no modeled one-way mechanism. The current graph therefore represents directed signal routing, not an ordinary passive cable. See [reciprocity audit](../../experiments/exp-001/reciprocity-audit.md).
-
-The player-facing cable interaction is blocked on a topology correction: one physical attachment should have one stable edge identity and allow propagation from either endpoint under the first passive-cable model. No runtime code or reverse-source test has been added yet.
-
-
-## Passive physical topology correction (2026-12-20)
-
-The isolated topology now represents one ordinary physical attachment as one undirected edge with endpoints `a` and `b`. Reversing endpoint order is a duplicate, not a second connection. Capacity is counted per physical endpoint. The vibration model traverses physical edges from either endpoint. Legacy `from/to` directed input remains supported for older routing fixtures only.
-
-Reverse-source, duplicate endpoint-order, endpoint-capacity and disconnect-both-directions regression assertions have been added. Run #56 was in progress at the time of this update; no CI result is claimed yet. The graph remains disconnected from player input. No cable-end controller or human playtest is implemented.
-
-
-### CI correction status
-Run #56 failed (137 passed / 7 failed) due to the GDScript inferred-boolean parse error and an incorrect capacity-boundary assertion. Fixes are in `9fd703e` and `cb3dfd1`. Run #59 is queued; no successful result is claimed yet.
-
-## Runtime topology integration — 2026-12-20
-
-The Listening Span runtime now constructs its cable network through `TopologyGraph` rather than hard-coded directed `from/to` edge dictionaries. The metal–cable and cable–weight attachments are represented as undirected physical edges with graph-owned identities. The existing connect/disconnect UI action removes and recreates the cable–weight edge through the graph API, and `VibrationModel` receives the graph snapshot. This removes the previous mismatch where the game scene taught one-way transmission despite the physical cable design.
-
-The scene-start test now exercises the actual main scene instance: it checks the two physical edges, verifies that the runtime edge data is undirected, toggles the cable off/on, and verifies that reconnection receives a fresh edge identity. This remains a button-driven prototype, not diegetic cable-end manipulation or a human-tested experience. The physical model is still a deterministic signal approximation, not a full mechanical solver.
-
-
-### Coupling compatibility
-The live scene passes the previous 0.8 coupling explicitly to `TopologyGraph.connect_nodes()`. The graph validates coupling in [0,1]; its default remains 1.0 for callers that do not specify a value. This avoids accidentally changing the Listening Span's prior attenuation while migrating from directed literals to physical graph edges.
-
-
-
-### Runtime integration CI result — 2026-12-20
-- Run #65, commit `d4a6a3b`, verified the scene integration with **173 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
-- Run #69, commit `5a3e3ad`, verified explicit coupling compatibility and the scene assertion with **174 passed / 0 failed** (Godot 4.4.1; all workflow steps succeeded).
-- Run #70 targets a later documentation commit and was still running at the latest check. Do not infer its outcome from #69.
-
-
-## Runtime coupling regression (2026-12-20)
-
-The initial physical edges used coupling 0.8, but reconnect and reset accidentally used the graph default 1.0. The scene now uses one named 0.8 constant for all creation paths. The main-scene test checks coupling after reconnect and after reset-to-baseline. Commits: `12c4bdf`, `5a74a52`. Runs #72 and #73 were in progress when this was recorded; no result is claimed yet. See [Session 30](../../devlog/2026-12-20-session-30.md).
-
-
-### CI correction record — 2026-12-20
-Runs #72 and #73 failed (**167 passed / 2 failed**) because the previous edit accidentally removed the opening brace from the `NODE_LABELS` dictionary in `main.gd`. This caused a script parse error and two downstream scene-test failures. Corrected in commit `d86e400`. Run #75 was still executing Domain Tests at the latest check; no success is claimed yet. Run #74 targets the preceding malformed revision.
-
-
-### Coupling transition regression — verified (2026-12-20)
-The initial edge coupling is 0.8 and is now preserved after reconnect and reset. The first edit had a missing opening brace in `NODE_LABELS`, so Runs #72–#74 failed with **167 passed / 2 failed** due to a GDScript parse error and two downstream scene assertions. Corrected in `d86e400`. Run #75 completed successfully with Godot 4.4.1 and **176 passed / 0 failed**; Checkout, Install Godot, Project Import, Main Scene Smoke Test and Domain Tests all succeeded. Run #76 is a later documentation run, queued at the latest check.
-
-
-## Port identity audit (2026-12-20)
-
-The current graph connects whole nodes, not individual ports. The planned spatial interaction selects a particular cable end, so a controller-side occupancy map would duplicate graph constraints. Port-level topology and cable-internal transmission must be specified before drag/drop implementation. See [Session 31](../../devlog/2026-12-20-session-31.md). No spatial interaction code or tests have been added.
-
-## Port-level topology design gate (2026-12-20)
-
-[Port-level topology contract](../../experiments/exp-001/port-level-topology-contract.md) separates component-owned ports, external attachments and internal component transfer. This resolves the identity mismatch between a physical cable end and the current whole-node graph API at the design level only. No port-level runtime API, projection adapter, spatial scene or controller has been implemented. The existing 176-test CI result is Run #77 for commit dfd62a4, not current HEAD. See [Session 32](../../devlog/2026-12-20-session-32.md).
-
-
-## Port topology implementation spike (2026-12-20)
-
-Added `scripts/port_topology_graph.gd` as an isolated model. Components own named ports and passive internal links; external attachments join exact ports and receive graph-owned connection IDs. Capacity is enforced per port, compatibility is symmetric exact-class equality, and rejected operations leave revision and next identity unchanged. `topology_projection()` emits stable port vertices and internal/external edges, but is not yet a physics-ready `VibrationModel` input: physical node parameters and a separately tested adapter are still required.
-
-Regression assertions were added for port identity, independent ends, capacity, incompatibility, duplicate endpoint order, atomic rejection, detach/internal-link persistence and deep snapshots. They have not yet been confirmed in a completed Actions run. Run #82 targets an earlier source commit, so its result must not be used to claim these tests passed. See [Session 33](../../devlog/2026-12-20-session-33.md).
-
-
-### CI failure diagnosis and correction — Session 33 (2026-12-20)
-- Run #82 (ID 50565449515) failed: **193 passed / 2 failed**. Decoded log showed the projection-key assertion still expected delimiter-based IDs after the implementation changed to JSON-encoded component/port pairs; the detach test also expected 2 projected edges although the fixture correctly retained one internal link plus two external attachments after removing only the source attachment (3 edges total).
-- Run #83 (ID 50565455303) included the collision-safe vertex-key expectation and failed **194 passed / 1 failed**. Its only remaining failure was the incorrect edge-count expectation.
-- Corrected the assertion to 3 in commit `14d06a7`. Run #85 (ID 50565522797) was queued and then observed in progress at Verify project import; no result or count is claimed yet.
-- The failures were test-expectation errors, not evidence that the graph operation itself failed. The corrected run must confirm this; inspect its job and decoded log before treating the spike as validated.
-
-
-### Port topology CI correction — verified (2026-12-20)
-- Run #85 (ID 50565522797), associated with test correction commit `14d06a7`, completed successfully. Job `test` and all steps (Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup) completed successfully.
-- Decoded job log confirms Godot 4.4.1 and **195 passed / 0 failed**. The log contains the port-level regression suite and the corrected edge-count assertion. [Run #85](https://github.com/airanpaku-commits/main/actions/runs/50565522797).
-- This verifies the port graph and tests as of `14d06a7`. Subsequent documentation-only commits are not covered by Run #85. No claim is made that the current documentation HEAD has a separate CI run.
-
-
-## Port-to-vibration adapter spike (2026-12-20)
-
-Added scripts/port_vibration_adapter.gd to convert PortTopologyGraph.topology_projection() into the explicit node/edge input expected by VibrationModel. Physical parameters are supplied separately and must cover every projected port; the adapter rejects missing or invalid records instead of assuming material values.
-
-The new tests exercise source-to-receiver propagation through both ends of a cable and its internal link, reverse propagation, preserved 0.8 coupling, and independent detach counterfactuals. Commit 464cd6b contains the test addition; CI is pending verification. No player-facing scene or spatial interaction has been migrated.
-
-## CI verification — 2026-12-20
-
-- [GitHub Actions Run #89](https://github.com/airanpaku-commits/main/actions/runs/50570102154), for test commit 464cd6b9c5f9fba7f8bc2738973b61df67162983, completed successfully.
-- Job test and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all completed successfully.
-- Decoded job log confirms Godot 4.4.1 and **210 passed / 0 failed**. This includes the adapter integration/counterfactual tests.
-- Run #90 for a later prototype README documentation commit was queued at the time of inspection; it is not needed to validate the adapter code and must not be described as complete.
-
-Session 35 finite-input correction verified by [Run #94](https://github.com/airanpaku-commits/main/actions/runs/50575566815): Godot 4.4.1, **216 passed / 0 failed**, including NaN/infinity regressions. This covers code/test commit a5a48dd, not subsequent documentation commits. The current vibration equation remains a heuristic, not a calibrated SDOF response.
-
-## Vibration model identifiability limitation (2026-12-20)
-
-The deterministic model is a heuristic signal score, not a parameter-identifying physical solver. Distinct mass/stiffness and coupling/damping combinations can produce identical outputs; source-node physical parameters are not used for the first-hop response. A regression test for these invariances was added in `ed9a2c8`; CI is pending. See the [identifiability audit](../../experiments/exp-001/vibration-parameter-identifiability-audit.md). Do not interpret qualitative observations as unique material measurements.
-
-
-
-## Parameter identifiability and next evaluation gate (2026-12-20)
-
-The current vibration model does not support unique inference of all authored physical parameters. The regression suite for these equivalences is verified by [Run #97](https://github.com/airanpaku-commits/main/actions/runs/50581421603): Godot 4.4.1, **220 passed / 0 failed**, all workflow steps successful. Run #97 covers test commit `ed9a2c8`, not later documentation commits.
-
-The next candidate is a replayable player-forecast trial: capture receiver-level qualitative probabilities and confidence before a strike, compare matched intervention outcomes, include a negative control and hold-out topology, and score forecasts separately from player-experience outcomes. This harness is not implemented; the existing model remains a deterministic heuristic, not a calibrated mechanical solver.
-
-
-## Passive session event recorder (2026-12-20)
-
-`scripts/session_event_recorder.gd` provides a scene-independent, append-only trace envelope with sequence validation, payload isolation, distinct action-attempt/action-resolution events, phase-gated forecasts, forecast-before-outcome validation, and JSON round-trip support. It is not yet connected to gameplay or disk persistence. Tests are in `tests/test_runner.gd`; the current implementation awaits CI verification. This instrumentation does not itself create a novel player experience.
-
-
-## Session event recorder — CI verified (2026-12-20)
-
-- [GitHub Actions Run #105](https://github.com/airanpaku-commits/main/actions/runs/50601762580), code/test commit `954a064f9673c7c650e419aeda7ba5eaaecc1f4f`, completed successfully.
-- Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, and Run domain tests all succeeded.
-- Decoded job log confirms Godot 4.4.1 and **236 passed / 0 failed**, including session trace JSON round-trip and passive-recording non-mutation.
-- This verifies the isolated recorder and test suite only. It is not connected to the scene and has no persistent storage, export/deletion or consent workflow.
-
-
-## Session trace persistence gate (2026-12-20)
-
-The recorder is verified as an in-memory component, not a persistence system. Before scene integration, implement a separate opt-in local store with staged save/validation, explicit export and deletion, injected failure tests, and strict evaluator-data exclusion. The design is in [Session Trace Storage Contract](../../experiments/exp-001/session-trace-storage-contract.md). No storage implementation, consent UI, export/delete flow or human study exists yet.
-
-Run #106 verifies the previous documentation commit at 236 passed / 0 failed; it does not verify this new documentation commit or any storage behavior.
-
-
-## Session 41 — local trace storage
-
-Added scripts/session_trace_store.gd and scripts/local_trace_file_system.gd. Persistence is explicit and separate from event recording; staged JSON is restored into a fresh recorder before replacement. Failure-injection tests cover consent, round-trip, replacement recovery, write failure and path traversal. Run #110 (https://github.com/airanpaku-commits/main/actions/runs/50618887485): Godot 4.4.1, **246 passed / 0 failed**. No gameplay scene integration, export/delete UI or cross-platform crash-safety claim.
-
-
-## Session 44 — explicit participant export and verified deletion (2026-12-20)
-
-### Question and decision
-Can the local trace lifecycle be completed without coupling it to a platform file picker or claiming secure erasure? Add two narrow store operations: export returns a validated participant-only JSON payload after separate export consent; delete attempts the final, temporary and backup paths and returns success only after confirming all are absent. The caller remains responsible for choosing a destination; no upload or sharing occurs.
-
-### Exact changes
-- Added `export_trace(recorder, consent_granted)`: validates recorder type, session ID, size and JSON round-trip before returning content, filename and MIME type. It does not write a file or mutate the recorder.
-- Added `delete_trace(session_id, consent_granted)`: attempts all three known paths, then independently checks existence. Repeated deletion of an already absent trace is successful; any remaining file is a failure.
-- Extended the injected filesystem test double with a targeted delete failure and added tests for separate export/delete consent, participant-only export, source immutability, removal of final/temp/backup, idempotence, and failure reporting/recovery.
-- No platform picker, browser download, secure overwrite, or evaluator-data store was added.
-
-### Alternatives
-- Platform-specific export UI now: deferred; this API should remain testable and portable.
-- Secure deletion claim: rejected; filesystem layers, backups and snapshots prevent such a guarantee.
-- Delete only the final JSON: rejected because interrupted replacement may leave temp/backup files.
-
-### Results and limitations
-- CI status at implementation time: pending; do not infer success from Run #113 (254 passed / 0 failed), which predates this change.
-- The adapter only knows the final, `.tmp`, and `.bak` names for a supplied session ID; it cannot discover arbitrary orphan files.
-- Export is a returned string, not a destination write. Browser download and desktop file picker remain unimplemented.
-- Consent UI, revocation semantics, retention policy, platform filesystem behavior, and human comprehension testing remain open.
-
-### Next step
-Run CI and inspect the decoded log. If verified, design the smallest explicit consent/export/delete UI separately, with clear no-upload wording and no gameplay coupling.
-
-
-## Session 45 — Session 44 CI verification and consent-surface gate (2026-12-21)
-
-### Question and decision
-Does Session 44's trace export/deletion API now have direct CI evidence, and what is the next meaningful boundary? Run #114 verifies the implementation. The next step is a separate, explicit Trace Vault UI contract/prototype; do not attach persistence to ordinary gameplay or imply that export uploads data.
-
-### Verified facts and sources
-- Repository HEAD: `0533f137132d597b3b5dccec8152952e65a27c0e` (main); latest push 2026-12-20T14:25:18Z.
-- [GitHub Actions Run #114](https://github.com/airanpaku-commits/main/actions/runs/50637191871), workflow `Godot headless tests`, completed success for the current HEAD. Job `test` and Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, cleanup all completed successfully.
-- Decoded job log: Godot 4.4.1; `TEST SUMMARY: 263 passed, 0 failed`. The log contains 263 PASS lines and no FAIL lines. This run directly includes Session 44 export/delete tests.
-- Repository is public, unarchived, default branch `main`, and `has_discussions=false`.
-- Comment scan from checkpoint `2026-12-20T02:22:55Z`: open and closed issue searches returned zero; all-state PR search returned zero; issue-comment and inline-review-comment REST collections since the checkpoint both returned empty arrays. Discussions are disabled. No new external comments/reviews found; no replies or reactions made. New successful scan checkpoint: `2026-12-21T00:27:56+09:00`.
-- GitHub Actions workflow-run/job-log API references: https://docs.github.com/en/rest/actions/workflow-runs and https://docs.github.com/en/rest/actions/workflow-jobs.
-
-### Hypothesis and alternatives
-Hypothesis: completing the data API is not sufficient for trustworthy participant use; the next risk is whether consent, destination, retention and deletion semantics are understandable before any trace is written or exported.
-- Build platform-specific download/picker directly into SessionTraceStore: rejected; it would mix storage with platform UI.
-- Auto-save or auto-export after gameplay: rejected; it contradicts explicit consent boundaries.
-- Add AI analysis of traces: deferred; it adds no evidence of a novel player experience and increases data sensitivity.
-- Selected: specify and implement a separate Trace Vault surface with distinct recording, local-save, export and delete actions; state explicitly that export returns a file payload for a user-selected destination and does not upload.
-
-### Exact changes / experiment steps
-- No runtime code changed in this verification session.
-- Re-inspected current HEAD, latest Actions run, job step summaries and decoded job log.
-- Audited SessionTraceStore and SessionRecordingSession boundaries against the run's tests.
-- Updated the project status notes and this devlog with verified evidence and the next gate.
-
-### Results, negative findings and limitations
-- Run #114 verifies the API and tests, not a participant-facing consent UI or platform download flow.
-- Export returns validated participant JSON; no browser download/desktop picker is invoked.
-- Delete verifies absence of the known final, `.tmp` and `.bak` paths only; it is not secure erasure and cannot discover arbitrary orphan files.
-- Recording consent, persistence consent, export consent and deletion consent still have no user-facing comprehension test.
-- This is research infrastructure. No claim of novel player experience, player agency, or user benefit is supported yet.
-- Workflow still pins Godot 4.4.1; this session does not change the engine version.
-
-### Next step
-Write a concise Trace Vault interaction contract covering independent consent, no-upload wording, destination selection, failure states, revocation/retention disclosure and confirmation before deletion. Then implement it as a standalone panel with tests; keep it outside the game-world simulation and run a human comprehension test only after explicit study approval.
-
-
-## Session 46 — Trace Vault UI contract (2026-12-21)
-
-Defined [Trace Vault UI Contract](../../experiments/exp-001/trace-vault-ui-contract.md): recording, local save, export and deletion remain independent actions with distinct confirmations and failure states. Export is explicitly no-upload and requires a platform destination adapter; retention is not promised until implemented; deletion is not secure erasure. This session adds no runtime UI or human-study evidence. See [Session 46 devlog](../../devlog/2026-12-21-session-46.md).
-
-
-## Trace Vault implementation gate — Session 47 (2026-12-21)
-
-The UI remains deferred because the current trace store can load only by a caller-supplied session ID and the filesystem adapter cannot enumerate directory entries. A participant-facing overview and record selection would therefore be incomplete. The next prerequisite is an injected, bounded directory listing plus strict filename and recorder-schema validation; only participant-safe summaries may be exposed. See [Trace Vault UI contract](../../experiments/exp-001/trace-vault-ui-contract.md) and [Session 47 devlog](../../devlog/2026-12-21-session-47.md). No runtime code changed in Session 47.
-
-
-## Trace discovery API — Session 48
-
-SessionTraceStore.list_traces() now enumerates direct-child JSON candidates through the injected filesystem adapter. It validates filenames, caps the directory at 500 file entries, limits each record to 1 MiB, and validates the complete recorder schema. Results are deterministic participant-safe summaries containing only session_id, phase, event_count, and duration_ms. Malformed, oversized and unreadable valid-name candidates are returned as diagnostics. Temporary/backup, nested and invalid-name entries are excluded.
-
-The aggregate read budget is not yet capped (the theoretical per-call ceiling is about 500 MiB), and size-check/read races remain possible. This is not a security boundary. Trace Vault UI and platform destination adapters remain unimplemented. CI for Session 48 code is pending verification.
-
-
-### Trace discovery CI verification (Session 48)
-[Run #125](https://github.com/airanpaku-commits/main/actions/runs/50669649638) verifies commit c96b7a5: Godot 4.4.1, all workflow steps successful, 274 passed / 0 failed in decoded job log. Runs #121–#124 failed due to a test-script type-inference parse error; the test variable was explicitly typed and Run #125 passed. The UI, platform destination adapter and participant comprehension test remain unimplemented.
-
-
-## Trace discovery aggregate byte budget — Session 49
-
-Trace discovery now caps aggregate candidate bytes at 16 MiB. It returns an explicit error with byte-limit metadata instead of a partial overview when the next candidate exceeds the ceiling. The 500-entry and 1 MiB per-file limits remain. A regression test covers 17 one-MiB candidates. This is not a security boundary; size-check/read races remain possible. CI verification is pending in Runs #127/#128. No Trace Vault UI or gameplay integration is implied. See [Session 49](../../devlog/2026-12-21-session-49.md).
-
-
-## Session 53 — Categorical forecast integration gate
-
-The current scene asks for categorical predictions but stores them only in its local in-memory trace. SessionEventRecorder v1 requires a numeric probability for each forecast, so direct integration would require inventing probabilities. This is rejected. Before wiring the scene to the recorder, add a versioned, backward-compatible categorical forecast form and a distinct self-reported ordinal confidence field; retain probability forecasts only for explicitly probabilistic tasks. The model itself is a deterministic graph heuristic, not a calibrated physical wave solver. Run #130 remains in progress with unreadable decoded logs; no test result is claimed. See [Session 53](../../devlog/2026-12-21-session-53.md).
-
-
-## Session 54 — Aggregate budget now preflights before reading
-
-list_traces() first sums eligible candidate sizes and rejects aggregate overflow before opening or parsing any candidate. A regression assertion verifies zero reads on overflow. The test fixture uses a valid JSON string at the 1 MiB per-file ceiling rather than a 1 MiB malformed raw string, preventing parser diagnostics from flooding CI logs. The 16 MiB limit is now an actual pre-read budget for the enumerated file sizes; size-check/read TOCTOU remains. Code/test commits: 98df3da, 89bde2c; CI pending. Runs #130/#131 remained in progress with no terminal summary when inspected. Details: [Session 54](../../devlog/2026-12-21-session-54.md).
-
-
-### Session 54 — verified aggregate-budget preflight
-
-[Run #133](https://github.com/airanpaku-commits/main/actions/runs/50714255450) verifies commit 89bde2c: Godot 4.4.1, all workflow steps successful, 283 passed / 0 failed. The decoded log includes the assertion that aggregate overflow is rejected before any candidate file is read. Run #132 verifies code commit 98df3da at 282 passed / 0 failed. Run #134, triggered by this documentation update, is pending at the time of writing. Session 54 details and remaining TOCTOU limitation are in the [devlog](../../devlog/2026-12-21-session-54.md).
-
-
-## Verification follow-up — 2026-12-21
-
-Run #134 (prototype README commit 8fb2ffdc2dd26bc818d6b95057f28c1145499c82) subsequently completed successfully. Job test and all workflow steps succeeded; decoded job log confirms Godot 4.4.1 and **283 passed / 0 failed**. [Run #134](https://github.com/airanpaku-commits/main/actions/runs/50714304868). Run #135, triggered by the CI-recording update in the prototype README (commit 17f66b5ae0075329f2cb458ac9911cb92c31ae06), is now the latest run and was still in progress at the time of this follow-up; its Install Godot step was in progress, so no result is claimed. The successful Run #133 remains the code/test evidence for the zero-read assertion.
-
-
-## Verification follow-up 2 — 2026-12-21
-
-Run #135 (commit 17f66b5ae0075329f2cb458ac9911cb92c31ae06) completed successfully after the previous note. Job test and all steps succeeded; decoded log confirms Godot 4.4.1 and **283 passed / 0 failed**. The log contains one expected JSON parser diagnostic from the small malformed-record fixture; the test job still completed successfully and the summary is explicit. [Run #135](https://github.com/airanpaku-commits/main/actions/runs/50714403442). The latest repository-wide run is now #136 for commit 4f7ace82cb615b8747a045590a234c65874e9c56, currently queued; no result is claimed for #136. The directly relevant code/test evidence remains Run #133 (283/0, including zero-read assertion).
-
-
-## Verification follow-up 3 — 2026-12-21
-
-Run #136 (commit 4f7ace82cb615b8747a045590a234c65874e9c56) completed successfully. Job test and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **283 passed / 0 failed**. [Run #136](https://github.com/airanpaku-commits/main/actions/runs/50714454815). Run #137 for commit 9c3f6bb08ab3aea1164e5d263428772d26886ff0 is the latest run and was queued at the time of this note; no result is claimed. Runs #133–#136 each verify the code/test tree with 283 passed / 0 failed; Run #133 is the direct evidence for the new zero-read assertion.
-
-
-## Session 55 — Forecast schema v2
-
-SessionEventRecorder distinguishes probability from categorical forecasts. Categorical values are none, weak, medium and strong; optional confidence is a self-reported ordinal integer from 1 to 5, not a probability or calibration score. Schema-v1 traces load and migrate to explicit v2 probability records. The player-facing scene is not yet wired to this recorder; no participant study or transfer result is claimed. CI pending.
-
-
-### Session 55 CI verification
-
-Run #140 exposed a schema-version normalization defect (271 passed / 10 failed, with downstream trace-store failures). The focused loader correction is verified by [Run #142](https://github.com/airanpaku-commits/main/actions/runs/50721181909): Godot 4.4.1, all steps successful, **289 passed / 0 failed**. The recorder supports categorical and probability forecast forms with schema-v1 loading; the scene is not yet connected to the recorder.
-
-
-## Session 56 — Forecast capture integration gate (2026-12-21)
-
-The live panel collects categorical forecasts but does not yet use SessionEventRecorder. Schema v2 and the consent coordinator are available; the next implementation must connect them without converting categories to probabilities or assuming confidence. Recording must be off by default, forecast events must precede the strike outcome, and save/export/delete remain separate explicit actions. The integration contract and test plan are in [Session 56 devlog](../../devlog/2026-12-21-session-56.md). No runtime integration or human evaluation is claimed yet.
-
-
-## Session 57 — Recorder integration gate recheck (2026-12-21)
-
-Run #144 verifies the code/test tree at `0b6675a`: Godot 4.4.1, **289 passed / 0 failed**, confirmed in the decoded job log. It includes schema-v2 categorical forecast validation and the recording-consent lifecycle tests. The later documentation HEAD is not covered by that run. The live panel still does not expose recording consent/status and still retains forecasts only in scene-local memory. No runtime integration was added in Session 57. Next: add an explicit opt-in control and tested event adapter; do not save automatically. See [Session 57](../../devlog/2026-12-21-session-57.md) and [Run #144](https://github.com/airanpaku-commits/main/actions/runs/50727963988).
-
-
-## Session 59 — Phase protocol review (2026-12-21)
-
-The recorder cannot yet represent the intended unprompted-exploration → forecast-trial sequence: phase is fixed at recorder creation and forecast events are invalid in the initial phase. The current UI also displays forecast controls immediately, so attaching the recorder as-is would mislabel prompted behavior as spontaneous discovery. Next: add an explicit forward-only phase transition and hide forecast controls until the player deliberately enters the forecast trial. No runtime changes were made in Session 59. See [phase-transition design](../../experiments/exp-001/phase-transition-design.md) and [Session 59 devlog](../../devlog/2026-12-21-session-59.md).
-
-### Session 61 — Recorder schema v3
-
-`SessionEventRecorder` now supports explicit forward-only phase transitions and schema-v3 replay. Historical event phases are preserved; v1/v2 traces remain loadable and are re-emitted as v3. `SessionRecordingSession.transition_phase()` requires an active consented session. Regression tests cover transition order, failed-transition atomicity, phase-local forecast outcomes, mixed-phase round-trip, invalid envelope rejection and legacy compatibility. The UI still presents forecasts immediately and remains a known protocol mismatch.
-
-
-## Session 62 — Unprompted-first exploration UI (2026-12-21)
-
-The vibration panel now opens in an observation-first phase. Forecast selectors are hidden, and the player can strike the metal source and inspect qualitative responses without making predictions. The player explicitly enters Forecast Trial to reveal the selectors; strikes there require deliberate selections for every target and then show prediction comparison. Scene-local entries are tagged with their phase. This is not yet connected to consented participant recording, and Holdout Transfer is not yet presented in the UI. The small graph, material parameters and available intervention remain authored; this is not evidence of open-ended discovery or player understanding. See [Session 62 devlog](../../devlog/2026-12-21-session-62.md).
-
-
-### Session 62 CI verification
-
-Run #159 failed because the regression test called nonexistent `HBoxContainer.is_hidden()`; the decoded log contains a Godot SCRIPT ERROR. The test was corrected to use `visible`. [Run #160](https://github.com/airanpaku-commits/main/actions/runs/50780743938) confirms Godot 4.4.1, **312 passed / 0 failed**, and successful import, smoke test and domain test steps for code/test commit `40e6ed2`. This is not a human playtest.
-
-
-## Session 63 — Affordance audit and next gate (2026-12-21)
-
-The latest repository-wide Actions run is [#162](https://github.com/airanpaku-commits/main/actions/runs/50780926304), created 2026-12-21T10:31:01Z for `daa9fc3`. The single `test` job and all steps succeeded; decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. Current HEAD `06c0290` is a later README-only commit and is not directly covered.
-
-A fresh read of `main.gd`, `topology_graph.gd`, `vibration_model.gd`, and `vibration_experiment.gd` confirms the player-facing affordance is still one strike source, frequency adjustment, and one cable/weight toggle. The graph enforces exact port-type equality and a maximum of two connections per node. The vibration model is a strongest-path signal heuristic with a simple detuning/damping response, not a time-domain or calibrated mechanical solver. Therefore a goal-selection UI at this point would add an abstract target to a mostly fixed affordance set. The next implementation gate is the documented minimal 2D room and generic cable-end interaction; keep the graph API authoritative and avoid target-name or goal-name special cases. No runtime changes or local tests were performed in Session 63.
+Comment watch: all-state issue and PR searches returned zero; repository metadata confirms Discussions disabled. No external comment/review IDs observed; no replies or reactions. See [Session 63 devlog](devlog/2026-12-21-session-63.md).
 
 
 ### Session 63 CI verification
 
-[Run #163](https://github.com/airanpaku-commits/main/actions/runs/50811440807) confirms documentation commit `7abe4056a5894e323cd4c6cf494cf3c6f9a29db5`: Godot 4.4.1, job `test` and all steps successful, **312 passed / 0 failed** in the decoded log. No runtime changes were included.
+[Run #163](https://github.com/airanpaku-commits/main/actions/runs/50811440807) verifies the Session 63 documentation commit `7abe4056a5894e323cd4c6cf494cf3c6f9a29db5`. Job `test` and all workflow steps succeeded; decoded log confirms Godot 4.4.1 and **312 passed / 0 failed**. This is documentation validation, not a runtime interaction test or human-experience evidence.
 
 
-## Session 64 — Cable interaction boundary
+### Session 64 — Cable endpoint implementation gate
 
-The next spatial interaction must use `PortTopologyGraph`, not `TopologyGraph.connect_nodes`, as its source of truth. A cable has two component-owned endpoints plus an internal transfer link; player attachments connect exact ports and receive stable graph-owned connection IDs. The controller should only map hold/release/cancel/detach input to `attach_ports` and `detach_attachment`; compatibility, capacity and duplicate checks stay in the graph. No spatial controller or scene has been implemented yet. See [diegetic interaction design](../../experiments/exp-001/diegetic-topology-interaction.md) and [Session 64 devlog](../../devlog/2026-12-21-session-64.md).
-
-Run #164 verifies current HEAD `dd52135` with Godot 4.4.1 and **312 passed / 0 failed**; all listed job steps succeeded. This is domain/regression coverage, not spatial-interaction or human-playtest evidence. [Run #164](https://github.com/airanpaku-commits/main/actions/runs/50811605189).
+The next diegetic cable controller must use `PortTopologyGraph`: cable endpoints and the cable-owned internal transfer link are distinct; external attachments are identified and detached by graph-owned `connection_id`. Do not collapse a cable into one `TopologyGraph` node or duplicate compatibility rules in the controller. The controller and spatial scene remain unimplemented. See [diegetic interaction design](experiments/exp-001/diegetic-topology-interaction.md) and [Session 64](devlog/2026-12-21-session-64.md).
 
 
 ## Session 65 — Cable interaction controller (2026-12-21)
@@ -414,52 +75,75 @@ CI caution: Run #166 verified the controller-file commit `72a96c0` at 312 passed
 [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648) verifies controller/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded; decoded Godot 4.4.1 log confirms **332 passed / 0 failed**, including the new cable interaction controller tests. The later documentation-only commits are not covered by this run. See `devlog/2026-12-21-session-65.md` for exact step results and limitations.
 
 
-## Session 66 — Live-scene integration gap (2026-12-22)
+## Session 66 — Spatial integration gate (2026-12-22)
 
-The cable interaction controller and its tests are present, but the player-facing main scene does not use them. `scenes/main.tscn` remains a Control root; `scripts/main.gd` builds the existing panel UI, initializes the older `TopologyGraph`, and exposes a single cable/weight toggle. `CableInteractionController` operates on `PortTopologyGraph`. These are separate paths today. The prototype therefore does not yet offer spatial cable manipulation.
+Re-inspection confirms that the Session 65 controller is not yet part of the playable scene. `main.tscn` is still a Control root and `main.gd` still constructs the older `TopologyGraph` with an authored metal→cable→weight setup and a single toggle. The new `CableInteractionController` instead depends on `PortTopologyGraph`; no bridge currently connects that controller to the live vibration experiment. Do not describe the prototype as having diegetic cable manipulation.
 
-Do not bolt the controller onto the current toggle as a cosmetic replacement. The next implementation should make a minimal 2D room and use `PortTopologyGraph` as the single topology source for rendered component ports, cable internal continuity, external attachments and the vibration adapter projection. Keep the existing observation/forecast UI as temporary evaluator instrumentation.
+The highest-value next step is now a minimal spatial slice that uses one authoritative `PortTopologyGraph` for both rendered cable endpoints and the vibration projection. Preserve the current prediction/observation controls as instrumentation, not as the primary interaction. Before wiring drag input, specify how an already-attached cable end is picked up, moved, cancelled, and released without losing the old connection on a failed attempt. The present controller exposes exact-ID detach but no atomic attachment-move operation; the graph currently exposes attach and detach separately. A naive detach-then-attach would create an intermediate state and can lose a valid connection if the new target is rejected.
 
-A newly identified interaction requirement must be resolved before wiring pointer/touch input: moving an already-attached cable end must preserve the old attachment if the player cancels or releases on an incompatible target. Calling detach and then attach as two independent mutations is not atomic. Design and test a graph-level reattachment/move operation (or an equivalent staged transaction) before integrating connected-end dragging.
+Run #167 verifies code/test commit `d82e9da7a5d05487449d8849844870161fa3c100`: all job steps succeeded and the decoded Godot 4.4.1 log reports **332 passed / 0 failed**, including controller assertions. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648). It does not cover the later documentation HEAD. The connector can retrieve runs for a specified commit but did not provide a repository-wide Actions listing in this session; therefore #167 is the latest directly inspected matching code/test run, not a proven latest repository-wide run.
 
-Run #167 verifies controller/test commit `d82e9da`: Godot 4.4.1, all workflow steps successful, **332 passed / 0 failed** in the decoded log. [Run #167](https://github.com/airanpaku-commits/main/actions/runs/50833726648). Later documentation commits are not covered. No runtime changes or local tests occurred in Session 66.
-
-
-### Session 67 — Atomic attachment movement
-
-PortTopologyGraph.reattach_attachment validates a replacement endpoint while excluding the selected attachment from target-capacity and duplicate checks. It updates the existing attachment in place, preserves its connection_id and coupling, returns both previous and current attachment records, and increments revision once only after validation. CableInteractionController.reattach_on maps a held exact endpoint to this operation. Tests cover rejected incompatible moves preserving the full graph snapshot, retry, successful reattachment, stable identity, single revision increment, and preservation of the cable's internal link and unrelated attachment. No spatial input integration is claimed. CI for commit 78b2a01 was not returned by the commit-specific Actions lookup and no combined status was present; test result is unverified.
+No runtime changes or local test execution occurred in Session 66. No human evidence of legibility, causal understanding, transfer, agency or enjoyment exists. See [Session 66 devlog](devlog/2026-12-22-session-66.md).
 
 
-### Session 67 verified CI result
+## Session 67 — Atomic cable-end reattachment (2026-12-22)
 
-[Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174) verifies reattachment code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. All job steps succeeded; decoded Godot 4.4.1 log confirms **342 passed / 0 failed**. The new reattachment assertions appear as PASS lines in the log. This does not test spatial input integration or human experience. Later documentation commits are not covered.
-
-
-### Session 67 reattachment edge cases and CI
-
-Same-target reattachment now returns valid/unchanged without mutating revision. The tests also verify wrong held-end identity and full destination-port capacity are rejected atomically. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies test commit b4211ac771367b1d20ea0240792832daaf261267; all workflow steps succeeded and the decoded Godot 4.4.1 log confirms **348 passed / 0 failed**. This remains graph/controller coverage, not spatial interaction or human experience evidence.
+Implemented graph-level reattachment for an existing physical cable connection. A held endpoint can be rebound to a compatible target while the old connection remains intact until all validation succeeds. Successful moves preserve the graph-issued connection ID and increment revision exactly once; rejected moves leave the snapshot unchanged. Controller tests cover incompatible rejection followed by a successful move, previous endpoint reporting, cable internal continuity and unrelated attachment preservation. This remains model/controller-level behavior: the main scene is still a Control UI and no pointer/touch or spatial interaction has been integrated. The Session 67 code/test commit has no matching Actions run or combined status available yet; do not infer a test count. The last verified run remains #167 (332/0) for earlier commit d82e9da, not this change. See devlog/2026-12-22-session-67.md.
 
 
-### Session 69 — Port-level spatial integration requirement
+### Session 67 CI verification
 
-The current main.gd still uses the legacy component-level TopologyGraph and four component-keyed physical records. Do not replace only its edge array with PortTopologyGraph.topology_projection(): the projection has one vertex per port (including two separate cable ends), and PortVibrationAdapter requires an explicit physical record for every projected vertex. The next implementation should be a separate spatial-room scene with one authoritative PortTopologyGraph; draw attachments and build vibration input from the same projection/revision. Author explicit per-port fixture parameters rather than silently copying one component record to multiple ports. Session 69 changed documentation only; no scene or runtime interaction is implemented yet. See [Session 69 devlog](../../devlog/2026-12-22-session-69.md).
-
-
-## Session 70 — Verification update
-
-Run #180 completed successfully for commit `ae0826658a5a64db05b7f2cb86081f6ec2ab4bf2`. The `test` job and all eight steps succeeded; decoded Godot 4.4.1 log confirms **362 passed / 0 failed**. This is documentation-commit coverage, not spatial-scene coverage, and it does not cover later HEAD `a1bf179`. No runtime changes occurred in Session 70. The playable main scene remains Control-based and uses legacy `TopologyGraph`; the port controller and adapter are not wired into it. See `devlog/2026-12-22-session-70.md`.
+Run #173 verifies code/test commit 78b2a019ace0a303900b88edcc3a3b6b39234046. Job test and every listed step succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. The decoded log identifies Godot 4.4.1 and reports **342 passed / 0 failed**. It includes explicit PASS lines for incompatible reattachment preserving the old snapshot, retry, successful move, stable connection ID, one revision increment, previous endpoint reporting, and preservation of cable continuity/unrelated attachment. Later documentation commits are not covered. [Run #173](https://github.com/airanpaku-commits/main/actions/runs/50857379174).
 
 
-## Session 72 — Experience target and current integration state
+### Session 67 edge-case refinement and CI verification
 
-The intended experience is player-authored causal-topology change, immediate legible consequence, and transfer of a discovered affordance to a structurally different context. This is a hypothesis, not a novelty claim. The current playable scene remains Control-based; PortTopologyGraph, CableInteractionController and PortVibrationAdapter are not yet wired into spatial interaction. Do not interpret domain test success as player-experience evidence. See [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md) and [Session 72](../../devlog/2026-12-22-session-72.md).
+Same-target reattachment is now explicitly idempotent: it returns a valid unchanged result and does not advance revision. Tests also reject a held endpoint that does not belong to the selected connection and a destination port whose capacity is already occupied, preserving the entire prior snapshot in both cases. [Run #177](https://github.com/airanpaku-commits/main/actions/runs/50857803349) verifies code/test commit b4211ac771367b1d20ea0240792832daaf261267: job test and all steps succeeded; decoded Godot 4.4.1 log reports **348 passed / 0 failed**. New assertions appear as PASS lines. Later documentation commit is not covered.
 
 
-## Session 73 — Spatial room prototype
+## Session 68 — Attachment orientation and multi-capacity invariants (2026-12-22)
 
-Added `scenes/spatial_room.tscn` and `scripts/spatial_room.gd`. This isolated Node2D scene is a first playable spatial slice over one authoritative PortTopologyGraph: source → cable end A → cable internal link → cable end B → receiver, with a separate panel as a different target. Drag an attached port to reattach it atomically; Escape cancels; Space strikes the source. The visible edges and vibration adapter are both derived from the same projection/revision. Physical values and positions are explicit illustrative fixtures, not measured physics. The original main scene remains unchanged.
+Added graph/controller regression cases for a connection stored in reverse endpoint order and for duplicate physical pairs on a destination port whose capacity exceeds one. The tests assert that a reverse-oriented reattachment replaces only the correct remote endpoint while preserving cable internal continuity; duplicate pairs are rejected even when spare capacity remains, without changing the full snapshot. The distinct second cable remains attachable to the multi-capacity hub. Code/test commit: [890e2d2](https://github.com/airanpaku-commits/main/commit/890e2d2fc74248c8da07116d4c32610156f2ad59). Actions Run #179 was queued at documentation time; no result or test count is claimed yet. The previous verified run #178 confirms 348/0 for earlier commit 1b83b32, not this test addition. See [Session 68 devlog](devlog/2026-12-22-session-68.md).
 
-Added scene-level regression assertions for initial graph, shared revisions, rendered edge projection, reattachment to the panel, resulting panel observation, and full-port rejection atomicity. [Session 73 devlog](../../devlog/2026-12-22-session-73.md). Run #185 was queued for code/test commit 4732d3d; no passing result is claimed until its decoded log is inspected.
+
+### Session 68 verified CI result
+
+[Run #179](https://github.com/airanpaku-commits/main/actions/runs/50868923655) verifies test commit 890e2d2fc74248c8da07116d4c32610156f2ad59. The sole `test` job and every listed step succeeded (Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job). The decoded Godot 4.4.1 log reports **362 passed / 0 failed**. Explicit PASS lines cover reattachment when the held cable endpoint is stored as side B, preservation of internal continuity, duplicate rejection with free capacity, acceptance of a distinct second cable, and duplicate rejection after partial occupancy with unchanged snapshot. A JSON parse error is emitted by the existing deliberately malformed trace fixture; subsequent validation assertions pass and the job exits successfully. Later documentation commits are not covered by Run #179.
+
+
+## Session 69 — Spatial integration boundary audit (2026-12-22)
+
+Source inspection found that the current Control-based main scene still uses the legacy component-level TopologyGraph and a four-entry component-keyed VIBRATION_NODES table. PortTopologyGraph projects five port-level vertices for the intended room (metal contact, cable end A/B, receiver contact, panel contact), while PortVibrationAdapter requires an explicit physical record for every projected port. Replacing only the edge list would therefore be invalid. The next implementation is a separate spatial-room scene with one authoritative PortTopologyGraph; rendered connections and vibration input must derive from the same projection/revision. No runtime code changed in Session 69. See [Session 69 devlog](devlog/2026-12-22-session-69.md).
+
+
+## Session 70 — Reconcile Session 69 CI and implementation gate (2026-12-22)
+
+Session 69's final note said Run #180 was queued. A subsequent fetch confirms Run #180 completed successfully for documentation commit `ae0826658a5a64db05b7f2cb86081f6ec2ab4bf2`: job `test` and all eight listed steps succeeded; decoded Godot 4.4.1 log reports **362 passed / 0 failed**. The run does not cover later documentation HEAD `a1bf179260a4267bd2f03038b0cd43c27059daf6`; commit-specific lookup for that HEAD returned no run. The Actions connector available here supports commit-scoped run lookup but not a repository-wide listing, so no claim is made that #180 is the repository-wide latest run.
+
+A source recheck reconfirmed the integration gap: `main.gd` is still a Control UI and its vibration path initializes the legacy component-level `TopologyGraph`; `CableInteractionController` accepts `PortTopologyGraph`; `PortVibrationAdapter` requires an explicit physical record for every projected port. The prior Session 69 decision remains valid. No runtime change or local test was performed in Session 70. The session is a CI-evidence correction and source audit, not implementation progress.
+
+Current next step: create an isolated spatial-room scene with one authoritative `PortTopologyGraph`; derive both cable rendering and vibration adapter input from the same projection/revision; provide explicit port-level physical fixtures; test scene interaction and adapter revision agreement before making it the default scene. Godot 4.8 stable was released 2026-12-10 and is supported; 4.4 is EOL per official release policy. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+
+## Session 71 — Latest Actions and spatial integration audit (2026-12-22)
+
+The repository-wide Actions API returned 181 runs. Newest is [Run #181](https://github.com/airanpaku-commits/main/actions/runs/50891166668), completed successfully for SHA `990bc1e275d45f31d6c60ba1fabfa81ef9a6dd4e`. Its `test` job and all eight listed steps succeeded; decoded Godot log reports **362 passed / 0 failed**. This does not verify current main HEAD `75bc3f6c5fbcac00566f71197cd15bb0d6a89acc`, a later documentation commit.
+
+Session 71 re-inspected the actual scripts. The current Control-based `main.gd` still uses legacy component-level `TopologyGraph`; `CableInteractionController` uses `PortTopologyGraph`; `PortVibrationAdapter` requires explicit physical records for every projected port. Keep one authoritative port graph and derive rendering and vibration from the same projection/revision. No runtime code or local tests changed. See [Session 71 devlog](devlog/2026-12-22-session-71.md).
+
+The current Godot policy recommends newest stable Godot 4 and lists 4.8 supported. The displayed table omits 4.4, so do not infer a displayed EOL status for 4.4. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+
+## Session 72 — Research direction (2026-12-22)
+
+The research target is player agency and transfer through player-authored changes to a causal substrate, not AI output. Adjacent work now reviewed includes ICLR 2026 mechanic-learning testbed Multiverse Mechanica and IEEE CoG 2024 player-driven emergent narrative. Neither is treated as proof of novelty. The current main scene remains Control-based and the port graph/controller are not yet connected to playable spatial interaction. See [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md) and [Session 72](devlog/2026-12-22-session-72.md).
+
+
+## Session 73 — First spatial causal-topology slice (2026-12-22)
+
+Added an isolated `spatial_room.tscn` and Node2D controller. The room initializes one `PortTopologyGraph` with a source, two-ended cable, receiver and separate panel; attached endpoints can be dragged/re-attached, Escape cancels, and Space triggers a vibration observation. Cable drawing and `PortVibrationAdapter` input derive from the same topology projection and revision. Explicit physical records are fixture assumptions. Added regression assertions for initial topology, revision agreement, endpoint movement, panel observation and atomic rejection at a full port. This is not yet the default scene and has no human playtest evidence. See [Session 73 devlog](devlog/2026-12-22-session-73.md).
+
+Code/test commit [4732d3d](https://github.com/airanpaku-commits/main/commit/4732d3d1951532475c0e31f99c718be38c25f29c). Matching Actions Run #185 was queued at recording time; no result or count is claimed. Run #181 (362/0) tests an earlier SHA and does not verify this implementation.
 
 
 ## CI failure diagnosis and focused correction
@@ -485,11 +169,22 @@ The first implementation run #185 failed on the strict-typing parse error and wa
 The latest documentation commits follow the tested SHA and have no matching CI result claimed. No default-scene replacement or human pilot occurred.
 
 
-## Spatial experiment entry (2026-12-22)
+## Session 74 — Connect the spatial experiment to the application (2026-12-22)
 
-The default main UI now includes **空間実験を開く**, which opens `scenes/spatial_room.tscn` without replacing the existing main experiment. In the spatial room, **Backspace** returns to the main UI; **Escape** still cancels a held cable endpoint. A regression assertion checks that the main scene exposes the entry button.
+Question: can the new port-topology room be reached from the normal launch path without replacing the existing Experiment 001 UI?
 
-The navigation implementation is in commits `8697078`, `2997043` and `635392e`. Run #190 (372 passed / 0 failed on Godot 4.4.1) predates these changes. No matching Actions run was returned for the Session 74 test commit at documentation time; no test pass is claimed. The current test checks the entry affordance only, not a real scene transition. Mouse-only interaction and human usability remain limitations.
+Decision: preserve the existing main scene and add a visible entry button that switches to `res://scenes/spatial_room.tscn`. Add Backspace navigation from the spatial room to `res://scenes/main.tscn`; Escape remains reserved for cancelling a held cable endpoint. This is a low-risk integration seam rather than a default-scene replacement.
+
+Changes:
+- `prototypes/exp-001-godot/scripts/main.gd`: adds the spatial-room entry button and scene transition.
+- `prototypes/exp-001-godot/scripts/spatial_room.gd`: adds Backspace return navigation and documents it in the on-screen controls.
+- `prototypes/exp-001-godot/tests/test_runner.gd`: asserts that the main scene exposes the spatial experiment entry point.
+
+Commits: [8697078](https://github.com/airanpaku-commits/main/commit/86970784fca722ddbbdbbb33ae4c3929c614f7d4), [2997043](https://github.com/airanpaku-commits/main/commit/2997043a86a19874ce539d74f4fdccf05b4dc5dd), [635392e](https://github.com/airanpaku-commits/main/commit/635392ee6b6823b9ab15df51098d0a0e6084cf9b).
+
+Verification: Run #190 (ID 50925128194) was re-inspected: all eight job steps succeeded and its decoded Godot 4.4.1 log reports 372 passed / 0 failed for SHA `0418c547`. It predates these Session 74 code changes. Commit-scoped push-run lookup for `635392e` returned no run at the time of this record; **no Session 74 test count or passing CI claim is made**. No local Godot executable was available through the connected repository tools.
+
+Limitations: the regression currently verifies that the entry button exists and has the expected label; it does not yet exercise the actual scene transition or Backspace return in an end-to-end runtime test. The room remains mouse-oriented. No human playtest, discovery measure, or transfer evidence exists. No paid AI API, external service, public post, issue, PR, Discussion, reply or reaction was used.
 
 
 ### Final Session 74 CI verification
@@ -501,117 +196,163 @@ The test commit itself is `635392ee6b6823b9ab15df51098d0a0e6084cf9b`; Run #194 (
 No Session 74 code/test failure was found. The deliberately malformed JSON trace fixture emits an expected parser diagnostic; its validation assertions pass, and the workflow's script-error guard does not fail. The Node.js 20 deprecation warning remains in cleanup for actions/checkout@v4; it does not fail the run.
 
 
-### Touch input (Session 75)
+## Session 75 — Touch input parity
 
-First-finger touchscreen press/release routes through the same hold/reattach controller as mouse input. Synthetic event coverage is not device testing; visual drag preview and multi-touch remain open. See [Session 75](../../devlog/2026-12-22-session-75.md).
-
-## Session 79 — Transfer research boundary
-
-The project now distinguishes authored rule/parameter editing from player-created causal connectivity and transfer to a held-out topology. Do not describe rule-changing play or player authorship as unprecedented; CHI 2026 *Player Discretion is Advised* is a direct adjacent precedent. The remaining candidate experience is spatial causal rewiring with immediate observation and unaided transfer. It is unproven and requires a human pilot. See [Session 79 devlog](../../devlog/2026-12-22-session-79.md) and [adjacent-work boundary](../../experiments/exp-001/adjacent-work-boundary.md).
+The spatial experiment accepts first-finger touchscreen press/release through the same cable interaction controller as mouse input. Touch uses larger hit radii; synthetic regression coverage was added. Device-level usability remains unverified. See [Session 75 devlog](devlog/2026-12-22-session-75.md).
 
 
-## Session 80 — Research boundary (2026-12-22)
+## Session 76 — Touch-path verification and interaction audit (2026-12-22)
 
-*Multiverse Mechanica* demonstrates that causal DAGs, counterfactual game mechanics and playable mechanic-learning testbeds already exist. Experiment 001 does not claim novelty for causal modeling itself. Its untested candidate is a human spatial intervention → perceptible consequence → unaided transfer to a non-isomorphic held-out topology. No runtime code changed and no participants were tested. Run #205 verifies SHA 1cca2cd with 378 passed / 0 failed on Godot 4.4.1; current documentation HEAD is later and not covered. [Session 80 devlog](../../devlog/2026-12-22-session-80.md).
-
-
-## Held-out transfer task (2026-12-22)
-
-The proposed second-stage task is specified in [`../../experiments/exp-001/held-out-transfer-task.md`](../../experiments/exp-001/held-out-transfer-task.md). It uses a degree-three junction and decoy branch to distinguish transfer of the path-continuity relation from repetition of the initial chain gesture. The scene/evaluator are not implemented; this is not playable or human-tested.
+Run #199 verifies Session 75 test commit `efa81e0d3ff9bf9cf9ae1f52ca4c065c2ede203f`: the sole test job and all eight listed steps succeeded; decoded Godot 4.4.1 log reports **374 passed / 0 failed**, including the synthetic touch-release assertion. The deliberately malformed trace fixture emits a JSON parser diagnostic while its validation assertions pass; it is not a workflow failure. Current documentation HEAD `7561f4d` has no commit-scoped push run, so it is not claimed CI-verified. Source audit: touch press/release reuses the graph-backed controller and refreshes render/vibration projections after valid release, but there is no live drag preview or candidate-target highlight. Synthetic events are not device/usability evidence. No runtime code or tests changed in Session 76. Next: add tested candidate preview and cancellation behavior before a transfer pilot. See [Session 76 devlog](devlog/2026-12-22-session-76.md).
 
 
-## Session 82 — Held-out topology B model fixture
+## Session 77 — Verification checkpoint (2026-12-22)
 
-Added `scripts/held_out_transfer_fixture.gd`, a data-defined topology B using the existing `PortTopologyGraph` and `PortVibrationAdapter`. The fixture has eight port vertices, five initial links, a degree-three junction, an isolated decoy contact, and one free endpoint on the second cable. The test runner checks that generic attachment adds one link, the target becomes detectable from the source, the decoy remains silent, and propagation is reciprocal. The fixture's physical parameters are illustrative and are not measurements.
+Current main HEAD at inspection was `3c57b031cb2be11b777716a74f65e17142a61d65`; commit-scoped push lookup returned no run for it. Run #199 verifies the preceding Session 75 test SHA `efa81e0d3ff9bf9cf9ae1f52ca4c065c2ede203f`: all eight job steps succeeded and decoded Godot 4.4.1 logs report **374 passed / 0 failed**. This does not verify later documentation commits. The GitHub connector did not expose repository-wide Actions enumeration, so no claim is made that #199 is newest overall. Current task remains a presentation-only drag candidate preview with graph mutation on release. No device-level or human transfer evidence exists. See [Session 77 verification record](devlog/2026-12-22-session-76.md).
+## Session 78 — Live drag candidate preview (2026-12-22)
 
-This is not yet a scene or an evaluator. The participant-facing scene still does not load B, and no prediction-before-intervention capture or human test exists. The new code/test commit has no verified Actions run in this session; no new test count is claimed.
+The spatial room now updates a presentation-only candidate port during mouse motion and first-finger touch drag. A tether line follows the pointer and a nearby candidate receives a ring highlight. The held endpoint itself is excluded. Leaving all target radii clears the candidate. The preview does not mutate graph state or decide compatibility; attach/reattach still occurs only on release through `CableInteractionController` and `PortTopologyGraph`.
+
+Commits: `178ad04` (preview state/input/render), `1f9adfe` (candidate/clear/revision assertions), `5bc89f5` (draw-order correction). Run #202 was still in progress at documentation time and checked out `1f9adfe`, not the later draw-order correction. No test count is claimed. No local Godot run or human/device test occurred. See [Session 78 devlog](devlog/2026-12-22-session-78.md).
 
 
-### Session 82 verified CI
+### Session 78 CI result and boundary
 
-[Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies the fixture and test-runner commit `56db791257d8e6958bae9ea83df127fee3129514` on Godot 4.4.1 with **390 passed / 0 failed**; all eight job steps succeeded. This confirms the model-level held-out topology and decoy-control assertions, not a rendered room, evaluator isolation in a live session, or human transfer. See [Session 82 devlog](../../devlog/2026-12-22-session-82.md).
+[Run #202](https://github.com/airanpaku-commits/main/actions/runs/50980947732) verifies test commit `1f9adfe40d0c6870fdfda4fdb8b1d1e3e9ba6785`: job `test` ID `157388642999`, all eight steps successful, decoded Godot 4.4.1 log **376 passed / 0 failed**. The two preview assertions explicitly pass: candidate highlight without graph mutation, and clearing when outside all candidate radii without graph mutation. This run predates draw-order correction `5bc89f5` and Escape-cancellation test commit `fb4cbef`; neither later change is covered. The malformed-JSON trace fixture diagnostic is expected and followed by passing validation assertions. Current final HEAD is not CI-verified. The connector exposes commit-scoped runs only, so repository-wide newest-run ordering is unavailable.
 
-## Session 83 — Playable held-out topology B
 
-Added `scripts/held_out_room.gd` and `scenes/held_out_room.tscn`, with a visible entry from the main experiment menu. The room builds the existing `HeldOutTransferFixture`, creates a `CableInteractionController`, and refreshes both drawing and vibration adapter from the same graph projection. Space strikes the source; mouse drag attaches the free cable endpoint; Escape cancels; Backspace returns to topology A.
+## Final preview regression verification — Run #204
 
-The initial scene version had only one free compatible destination (the target), making the task effectively forced. The junction's decoy contact now has capacity two, so the free cable endpoint can be attached either to the decoy route or the suspended target. The intended contrast is: the decoy route activates the decoy but not the target; moving the same endpoint to the target activates the target and disconnects the decoy. This makes wrong choices observable and recoverable rather than relying on a hidden rejection message.
+Run #204 (ID `50981075057`) verifies test commit `fb4cbef233c42a0b78f3b49a33fa7fe009534ae7`, whose parent includes the rendering-order correction `5bc89f5`. Job `test` ID `157389064538` completed success. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Decoded log identifies Godot 4.4.1 and **378 passed / 0 failed**. Explicit PASS lines cover candidate highlight without topology mutation, candidate clearing outside all target radii without topology mutation, and Escape clearing both preview and held state without topology mutation. URL: https://github.com/airanpaku-commits/main/actions/runs/50981075057.
 
-Run #218 verifies the first playable room and its scene/menu regression tests: Godot 4.4.1, all eight steps successful, **401 passed / 0 failed**. It predates the alternate-route expansion. Run #221 failed on a duplicate local variable in the new test function before tests executed; fixed in commit `6f2c7b0`, whose CI result is pending/unverified. See [Session 83 devlog](../../devlog/2026-12-22-session-83.md).
+Run #202 remains useful evidence for the initial preview tests at 376/0, but #204 supersedes it for the complete preview/cancel behavior. The intentional malformed-JSON trace fixture diagnostic and checkout Node.js 20 deprecation warning are non-fatal; the workflow completed successfully. No failure remains in the preview test path.
 
-No human transfer evidence exists. The room is mouse-only; touch, prediction capture, evaluator isolation, physical calibration and usability remain open.
+Boundary: #204 verifies the runtime/test SHA `fb4cbef`. Documentation commits after it are not covered by this run. The GitHub connector has no repository-wide Actions-list action in this session; the newest repository-wide run cannot be independently enumerated. Current documentation HEAD is therefore not claimed CI-verified, though no runtime code changed after the tested SHA.
+
+## Session 79 — Research boundary update (2026-12-22)
+
+The adjacent-work review now includes CHI 2026 *Player Discretion is Advised*. The project does not claim novelty for player authorship or rule-changing play. Its narrower hypothesis is spatial causal-network rewiring with immediate observation and unaided transfer to a held-out topology. This remains unproven. A formative pilot protocol and falsification criteria are documented in [the adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md). No participants or runtime tests were run in Session 79.
+
+Run #204 verifies test SHA fb4cbef with 378 passed / 0 failed on Godot 4.4.1; it predates the current documentation-only HEAD. See [Session 79 devlog](devlog/2026-12-22-session-79.md).
+
+
+## Session 80 — Causal mechanic learning boundary (2026-12-22)
+
+Reviewed *Multiverse Mechanica* (ICLR): causal DAGs, counterfactual mechanic formalization and a playable testbed for model mechanic-learning are established. The remaining human-facing hypothesis is spatial causal intervention, immediate observation and unaided transfer to a non-isomorphic held-out topology. This is unproven, not a novelty claim. No runtime code or participant study in this session. Latest repository-wide Run #205: all eight steps successful; decoded Godot 4.4.1 log 378 passed / 0 failed on SHA 1cca2cd; current documentation HEAD is later and not covered. [Run #205](https://github.com/airanpaku-commits/main/actions/runs/50990263698). See [Session 80](devlog/2026-12-22-session-80.md) and [adjacent-work boundary](experiments/exp-001/adjacent-work-boundary.md).
+
+
+## Session 81 — Held-out transfer task specification (2026-12-22)
+
+A concrete non-isomorphic transfer task is now specified in [`held-out-transfer-task.md`](experiments/exp-001/held-out-transfer-task.md). Topology A is a source–cable–receiver chain; B uses a three-contact junction, a decoy branch, a second cable and a suspended target. The transferable relation is reciprocal path continuity, not an object-pair recipe. This is a design artifact only: no held-out scene, evaluator, participant session or human result exists yet. The latest inspected decoded CI evidence remains Run #205 (378/0) for runtime/test SHA `1cca2cd`; it does not verify this documentation-only change or current HEAD. See `devlog/2026-12-22-session-81.md`.
+
+
+## Session 82 — Held-out topology B model slice (2026-12-22)
+
+A first model-only B fixture has been added: a three-contact junction, a decoy resonator on an isolated contact, a second cable with one free end, and a suspended target. Generic graph registration/attachment and the existing vibration adapter/model are reused; no component-name rule was added to the graph or vibration engine. The test runner now covers initial disconnection, target activation after a player-like attachment, reverse propagation, and a decoy negative control.
+
+The implementation is not a playable room and does not demonstrate human transfer. CI for the implementation commit is not yet discoverable through the commit-scoped Actions lookup; no pass count is claimed. See [Session 82 devlog](devlog/2026-12-22-session-82.md).
+
+
+### Session 82 CI verification
+
+[Run #209](https://github.com/airanpaku-commits/main/actions/runs/51021815364) verifies held-out topology fixture/test commit `56db791257d8e6958bae9ea83df127fee3129514`: Godot 4.4.1, all eight workflow steps succeeded, and decoded log reports **390 passed / 0 failed**. The 12 added assertions cover B construction, graph shape, decoy/target isolation, generic attachment, target response and reverse propagation. This is model-level evidence only; B is not yet a playable scene and no participant transfer is claimed. See [Session 82](devlog/2026-12-22-session-82.md).
+
+## Session 83 — Playable held-out topology B (2026-12-22)
+
+Topology B is now exposed from the experiment menu as a separate room. It reuses the data-defined held-out fixture, the same port graph/controller and vibration adapter as topology A, and derives rendered and vibration state from one graph projection/revision. The first room version exposed a triviality: the only free compatible endpoint was the target, so the player had no meaningful alternative. The junction's decoy contact now has capacity two, allowing a cable to be attached there as a plausible wrong route; the decoy responds while the suspended target remains silent. Reattaching the same cable endpoint to the target is intended to reverse that observation. This design change is not yet CI-verified.
+
+Commits: `7591af9` (room script), `2c068a4` (scene), `946f8eb` (menu entry), `3bf939e` (scene regression tests), `c990ded` (fixture parameter reuse), `5e15e31` (port-position string correction), `d3bfe3d` (alternate port capacity), `e3495fe` (endpoint reattachment helper), `23f5828` (alternate-route tests), `6f2c7b0` (duplicate test-local variable correction).
+
+CI evidence:
+- Run #215 (ID 51033785089) and #216 (ID 51033790857) both failed during domain-test script loading because the first room script had over-escaped JSON port-position keys. The decoded #215 log identifies `held_out_room.gd:10`; the dependent test-runner parse errors were cascading. No test count is valid for those runs.
+- Run #218 (ID 51033909055) verifies the corrected first room version through commit `5e15e31`: all eight steps succeeded; decoded Godot 4.4.1 log reports **401 passed / 0 failed**. It does not cover the later alternate-route capacity/helper/test changes.
+- Run #221 (ID 51034136046), for the alternate-route test commit `23f5828`, failed before executing tests because `test_runner.gd:220` declared `attached` twice in the same function. Focused correction is `6f2c7b0`. No passing result is claimed for the current HEAD; a matching run has not yet been returned.
+
+Limitations: B is mouse-only in this implementation; no touch-device check, prediction-before-intervention capture, participant-blind evaluator in the live room, or human study exists. Physical values remain authored fixtures and vibration remains a qualitative strongest-path heuristic. No novelty, unaided transfer, or user-experience claim is supported.
+
+Next: verify CI for `6f2c7b0`; fix any further failures; add touch parity and prediction capture without exposing evaluator IDs; conduct a dry-run usability inspection before recruiting. No paid AI API, external cost, public post, issue, PR, Discussion, reply, or reaction was used.
 
 
 ### Session 83 final CI verification
 
-[Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies test commit `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight job steps succeeded; decoded Godot 4.4.1 log reports **404 passed / 0 failed**. Explicit PASS lines confirm that the alternate junction route activates the decoy while the target remains silent, and reattaching the same endpoint to the suspended target activates the target and silences the decoy. This is deterministic scene/model regression evidence, not human transfer evidence. The intentional malformed-JSON trace fixture diagnostic is expected and non-fatal. Documentation commits after the tested SHA are not covered.
+[Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483) verifies the alternate-route code/test commit `6f2c7b0e2b150fb992df5143265644717f9cfe3b`. Job `test` ID `157565947522` completed successfully; all eight listed steps succeeded. The decoded Godot 4.4.1 log reports **404 passed / 0 failed**. Explicit PASS lines cover the B scene loading, eight-port/five-link initial topology, generic adapter, decoy route activating the decoy while the target stays silent, reattaching the same endpoint to the target, target response, and decoy silence after transfer. The intentionally malformed JSON trace fixture still emits its expected parser diagnostic; its validation tests pass and the workflow's script-error guard does not fail.
+
+This verifies the code/test SHA, not the later documentation-only HEAD. The connected Actions surface only offers commit-scoped run lookup in this session, so repository-wide newest-run ordering is not independently established.
 
 
-## Session 84 — B trial readiness boundary (2026-12-22)
+## Session 86 — B trial event chronology (2026-12-22)
 
-The held-out room is playable and its alternate decoy/target route is covered by [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483): Godot 4.4.1, **404 passed / 0 failed**, all eight job steps successful. However, the room script is not yet wired to the prediction, consented recording, or trace-store classes. Isolated tests of those classes do not mean B collects a valid trial.
-
-Do not recruit or collect participant traces yet. The next implementation must require explicit recording consent, capture B forecasts before the first intervention, record phase/action/outcome events, and require separate consent for persistence and export. Audit participant-facing payloads and exported data to ensure evaluator-only target knowledge is absent. See [Session 84 audit](../../devlog/2026-12-22-session-84.md).
+Fixed a contradiction in the event recorder: B predictions are committed in `forecast_trial`, but their outcomes must be revealed only after the participant intervenes in `holdout_transfer`. The recorder now permits a later-phase reveal while retaining earlier-forecast reference, exact target matching, one-time reveal and ordered replay checks. The regression covers the cross-phase sequence and schema-v3 round-trip. This does not mean the B room is yet integrated with prediction capture or consented recording; recruitment remains closed. See [Session 86 devlog](devlog/2026-12-22-session-86.md). CI for the correction was pending at documentation time.
 
 
-## Session 85 — B trial readiness recheck (2026-12-22)
+### Session 86 verification update
 
-Run #222 verifies the B room's alternate-route code/test SHA `6f2c7b0e2b150fb992df5143265644717f9cfe3b`: all eight Actions steps succeeded and the decoded Godot 4.4.1 log reports **404 passed / 0 failed**. The log includes an expected malformed-JSON diagnostic from the negative trace-discovery fixture; the associated validation assertions pass. [Run #222](https://github.com/airanpaku-commits/main/actions/runs/51034273483). Current documentation HEAD `75703a0f822fe1bdd9cb0bc0de1aa9e9d968721b` has no matching commit-scoped run; do not attribute 404/0 to it.
-
-B is still an interaction prototype, not a valid transfer-trial implementation. `held_out_room.gd` does not call the prediction, recording-session, event-recorder or trace-store APIs. No forecast is locked before the first B intervention, and no B event trace is collected. The fixture still returns evaluator-oriented source/target/decoy IDs in the same dictionary used to construct the room; this is not a robust evaluator boundary.
-
-Next: add a separate consent-first trial coordinator. Require B forecasts before topology mutation, transition to the transfer phase only after forecast commitment, record participant-safe events, and finish before separately consented persistence/export. Verify the real exported JSON and all default-deny paths with synthetic sessions. No human transfer evidence exists; recruitment remains closed. See [Session 85 audit](../../devlog/2026-12-22-session-85.md).
+[Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies the recorder/test fix at **405 passed / 0 failed** on Godot 4.4.1; all eight job steps succeeded. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) verifies the subsequent documentation commit with the same result. Runs #227 and #228 failed on the incomplete intermediate change (403/1 and 402/3 respectively); the final guard/index removal is what passed. See [Session 86](devlog/2026-12-22-session-86.md).
 
 
-## Cross-phase forecast outcome reveal — Session 86
+### Latest Session 86 Actions check
 
-The event recorder now supports the actual held-out trial chronology: commit a forecast in `forecast_trial`, transition to `holdout_transfer`, perform the intervention, and reveal the outcome in the transfer phase. A reveal still must reference an earlier forecast, match the forecast's target set exactly, and cannot be repeated. Mixed-phase schema-v3 replay preserves each event's historical phase. This is a data-contract fix; the B room is not yet wired to the recorder or consent lifecycle. See [Session 86](../../devlog/2026-12-22-session-86.md). CI result for this correction was pending at the time of this note.
-
-
-### Session 86 CI verification
-
-[Run #229](https://github.com/airanpaku-commits/main/actions/runs/51069022298) verifies the final recorder/test change: Godot 4.4.1, all eight job steps successful, **405 passed / 0 failed**. [Run #230](https://github.com/airanpaku-commits/main/actions/runs/51069158907) also verifies the subsequent documentation commit at **405/0**. Intermediate failures #227 and #228 exposed an incomplete removal of the same-phase restriction and are preserved in the Session 86 devlog.
+[Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623) is the newest repository-wide run inspected: Godot 4.4.1, all eight steps successful, **405 passed / 0 failed** on `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current documentation HEAD is later and is not claimed CI-verified. See [Session 86](devlog/2026-12-22-session-86.md).
 
 
-## Session 94 — Participant-definition API slice (2026-12-23)
+## Session 87 — B trial coordinator boundary (2026-12-22)
 
-The first implementation slice now gives the B room a reduced construction contract. `HeldOutTransferFixture.build_participant_definition()` returns only validity/errors, the graph, physical-node parameters and strike-source vertex. The legacy `build()` remains the explicitly public non-blind regression fixture because topology tests still need target/decoy roles. `HeldOutRoom` now consumes the reduced method and reads its strike source from that definition rather than hardcoding it in `strike()`.
+The B room remains a playable graph-intervention scene, not a measured transfer trial. Added a three-part design boundary: participant room (public interaction/observations only), coordinator (consent, phase order, forecast lock and event chronology), and evaluator (hidden target key scored only after completion). The boundary is architectural, not a same-process security sandbox. Recording remains default-deny; local persistence and export require separate affirmative choices. The detailed state machine, event payloads, synthetic test matrix and integration sequence are in [the B trial coordinator contract](experiments/exp-001/b-trial-coordinator-contract.md) and [Session 87 devlog](devlog/2026-12-22-session-87.md).
 
-A regression test checks that target/decoy/free-cable role fields are absent from the participant Dictionary, instantiates the real held-out scene, and verifies the room's strike source came through the participant definition and remains playable.
-
-This is deliberately described as API minimization, **not** a blind or security boundary. The graph object itself still exposes semantic component/port identifiers, and the public source code remains inspectable. No participant event recording, consent lifecycle, producer-side event allowlist, or actual trace export integration was added. The test-only evaluator sentinel/export test remains outstanding.
-
-CI inspection before changes: latest repository commit was `77bdfee2448805895205e0592edce54107c763e7`; its commit-scoped push lookup returned no runs. The latest directly retrievable Actions run remained [#231](https://github.com/airanpaku-commits/main/actions/runs/51069361623), job `test` ID `157685673420`; all eight steps succeeded and the decoded 56,601-character log reports Godot 4.4.1, **405 passed / 0 failed**. It tests SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`, not this session's commits. No current-HEAD CI result is claimed.
-
-Changes: `38458e9` adds the participant definition; `2a2a5bb` makes HeldOutRoom consume it; `6621bbc` adds the regression test. No local Godot executable was available through the connected GitHub tools, so local tests were not run. CI was not manually dispatched; push-triggered execution is being checked separately.
-
-External feedback scan: open issues 0, closed issues 0, all-state PRs 0; no issue/PR targets, comments or reviews were returned. Discussions capability and listing remain unavailable/unverified. No replies or reactions.
-
-Next: verify push-triggered Actions for the latest code/test SHA. If CI passes, add the consented B lifecycle and producer-side participant event allowlist, then exercise the real room → recorder → export path with a unique evaluator-only sentinel and inspect parsed JSON. Neutralize semantic IDs only as a usability cue reduction; keep true evaluator ground truth outside the public repository and participant build.
+Session 87 changed documentation only; no coordinator code or tests were added. Run #231 remains the latest repository-wide Actions run documented and rechecked at Session 87 inspection: Godot 4.4.1, 405 passed / 0 failed on SHA `6f8e8ee`; it does not verify Session 87 documents or current HEAD. The Actions connector did not provide a repository-wide run-list action in this run. Recruitment remains closed.
 
 
-### Session 94 CI failure/correction status
+## Session 88 — B room boundary audit (2026-12-23)
 
-The first implementation/test push produced [Run #233](https://github.com/airanpaku-commits/main/actions/runs/51175235750), job `158055182201`. All setup/import/smoke steps succeeded, but domain tests failed during GDScript parsing because `build_participant_definition()` was missing: the first edit did not append the method. This was corrected in `c7ef71b`. A subsequent source review found the async regression needed to be awaited; corrected in `f7ca64c`. Push-run lookups for those correction SHAs returned no runs at documentation time. No passing count is claimed; the last verified 405/0 is older Run #231 on SHA `6f8e8ee` only.
+The Session 87 coordinator remains a design contract only. Source inspection found that `HeldOutRoom` still builds the fixture directly, uses semantic component IDs, and hardcodes the strike source; evaluator-oriented source/target/decoy metadata is still coupled to fixture construction. The next step is therefore to split participant-safe room data from the evaluator key before adding orchestration. A coordinator built on the current room would not establish the intended boundary. See [Session 88 devlog](devlog/2026-12-23-session-88.md).
 
-
-### Session 94 final CI verification
-
-The first run, [#233](https://github.com/airanpaku-commits/main/actions/runs/51175235750), failed during GDScript parse because the participant method had not actually been appended. The decoded log proved this was a compile failure; the job's domain-test step exited 1, so its printed/no test summary is not counted. Correction commits added the method and awaited the async regression. Both subsequent runs succeeded:
-- [Run #235](https://github.com/airanpaku-commits/main/actions/runs/51175345697), job `158055560205`, verifies method-fix SHA `c7ef71b`: all eight steps succeeded; decoded log reports Godot 4.4.1, **410 passed / 0 failed**.
-- [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), job `158055634903`, verifies awaited-test SHA `f7ca64c`: all eight steps succeeded; decoded 56,737-character log reports Godot 4.4.1, **410 passed / 0 failed**, no script parse/runtime errors.
-
-The two successful runs verify the runtime/test changes. Later documentation-only commits are not covered by these runs. This regression proves reduced dictionary keys and continued room playability, not semantic-ID neutralization, event allowlisting, evaluator secrecy or a human transfer effect.
+Run #231 was rechecked: all eight job steps succeeded and the decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA `6f8e8ee`. Current HEAD is later and is not CI-verified; commit-scoped lookup returned no run. No runtime changes or new tests were made in Session 88. Recruitment remains closed.
 
 
+## Session 89 — Participant/evaluator boundary specification (2026-12-23)
 
-## Session 95 — Boundary audit and verified CI (2026-12-23)
+A source-level audit confirms that B's room still receives a combined fixture result containing graph/physical data plus semantic source/target/decoy identifiers; it hardcodes the strike source as source_block/contact. Existing B tests exercise the fixture/model, while the generic export sentinel test does not inject evaluator-only data through the real B construction path. Do not add a coordinator on top of this API yet. First split a participant-only room definition (neutral object/port IDs and public strike source) from a separate evaluator key; then test the actual room API, participant events and serialized export for absence of an evaluator-only sentinel. See devlog/2026-12-23-session-89.md and experiments/exp-001/b-trial-coordinator-contract.md.
 
-The Session 94 participant API is a minimized Dictionary interface, not a separately anonymized world. The method calls the full fixture builder and returns the same graph, physical-node data and semantic source vertex; only target/decoy/free-cable metadata keys are omitted. The room still contains semantic IDs in its position and label maps. The recorder constrains event keys and chronology, but arbitrary observation content can still be serialized; export validation is structural, not semantic. No runtime changes were made in this audit.
+Run #231 was rechecked: job test and all eight steps succeeded; decoded Godot 4.4.1 log reports 405 passed / 0 failed for SHA 6f8e8ee2c4fcca640c635c9ebb3258326d4b25df. Current HEAD f808b453948bc4afc5d5ba9d0197023c0350533f has no commit-scoped push/schedule run. The connected Actions surface did not expose repository-wide run enumeration, so #231 is not asserted to be globally newest in this check. No runtime changes or tests were made; no new test count is claimed. Recruitment remains closed.
 
-[Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316) verifies SHA `f7ca64c`: Godot 4.4.1, all eight steps successful, **410 passed / 0 failed** in the decoded 56,737-character log. Run #232 was a real parse failure (missing participant-definition method); its printed 393/0 is not counted. Current documentation HEAD `b2825f4` has no commit-scoped push run.
 
-Next implementation: construct an opaque participant graph independently of the evaluator fixture; connect the B room to the existing explicit-consent recording lifecycle; emit only opaque action categories and player-visible observation content; then inspect parsed JSON for an evaluator-only sentinel. Opaque IDs reduce semantic cues but do not make public ground truth secret.
+## Session 90 — Revalidating the B-trial boundary (2026-12-23)
+
+B remains a playable graph-intervention room, not a valid measured transfer trial. The fixture still returns graph/physical data together with evaluator-oriented source/target/decoy IDs; the room uses semantic IDs and hardcodes its strike source. It does not integrate forecast, consent, event recording or trace storage. Keep coordinator integration blocked until the fixture/room boundary is split and the actual B export is tested with an evaluator-only sentinel. See [Session 90 devlog](devlog/2026-12-23-session-90.md).
+
+Run #231 was rechecked: all eight job steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed** on SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current HEAD `f9bd5d7c5dd4f24e06d6c9cba3750b21e9189f2d` has no commit-scoped push/schedule run. The Actions connector does not expose repository-wide run enumeration; #231 is the latest directly rechecked relevant run, not a proven global latest. Session 90 changed documentation only; no runtime tests or new count are claimed. Recruitment remains closed.
+
+
+## Session 91 — Public evaluator boundary (2026-12-23)
+
+A new deployment-level constraint was identified: because this repository is public, evaluator ground truth cannot be kept secret by moving it into a separate committed file, resource, or class. Opaque IDs reduce accidental semantic leakage but do not protect a public client from source inspection. The next design is therefore a participant runtime with no evaluator role mapping, plus a separately controlled offline evaluator whose ground truth is not included in the public repository or participant package. Committed expected outcomes are public regression data, not blind hold-outs. The B fixture/room split and coordinator remain unimplemented; no runtime tests or new CI were run in Session 91. See [Session 91 devlog](devlog/2026-12-23-session-91.md).
+
+Repository-wide Actions enumeration returned 231 runs; latest is [Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623). All eight job steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA 6f8e8ee. Current HEAD 5763239 is not covered. Issues=0, PRs=0, Discussions disabled. Recruitment remains closed.
+
+
+## Session 92 — B trial boundary revalidation (2026-12-23)
+
+Rechecked the current implementation after Session 91: the participant/evaluator split remains design-only. `HeldOutTransferFixture.build()` still returns graph/physical data and evaluator-semantic source/target/decoy fields together; `HeldOutRoom` consumes that combined result and hardcodes the source. The B room still lacks an integrated forecast/consent/event/export lifecycle. No cosmetic key-file split can make public ground truth secret.
+
+[Run #231](https://github.com/airanpaku-commits/main/actions/runs/51069361623) remains the newest repository-wide Actions run returned by GitHub (231 total). All eight steps succeeded; decoded Godot 4.4.1 log reports **405 passed / 0 failed** for SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. It does not verify current HEAD `b870784...`. Session 92 made no runtime/test changes and triggered no CI. No new test count is claimed. See [Session 92 devlog](devlog/2026-12-23-session-92.md). Recruitment remains closed.
+
+
+## Session 93 — Participant B API boundary re-audit (2026-12-23)
+
+A more precise source audit corrects prior shorthand: `HeldOutRoom._ready()` receives the combined `HeldOutTransferFixture.build()` Dictionary locally, but only retains its graph and physical-node fields; it does not store the target/decoy/source metadata fields. The coupling concern remains because the public fixture returns all fields together, and `held_out_room.gd` still contains semantic component/port identifiers and hardcodes `source_block/contact` in `strike()`. The public repository/client source cannot provide a secret evaluator boundary.
+
+The recorder validates event shape and chronology, while `SessionTraceStore.export_trace()` serializes and revalidates the recorder; neither can infer whether arbitrary observation `content` contains evaluator cues. The event producer therefore needs an explicit participant-safe allowlist. Next: add a participant-only room definition, refactor the room to consume it, retain combined expected answers only as public non-blind regression fixtures, and test the actual B room → recorder → JSON export path with a test-only evaluator sentinel.
+
+Run #231 was re-inspected: all eight job steps succeeded; decoded Godot 4.4.1 log reports 405 passed / 0 failed for SHA `6f8e8ee2c4fcca640c635c9ebb3258326d4b25df`. Current HEAD `96b6dc18d0408b09c53d871f80e68a2cd735018a` has no commit-scoped push or schedule run. This session changed documentation only; no new test count or current-HEAD CI success is claimed. See [Session 93 devlog](devlog/2026-12-23-session-93.md).
+
+
+## Session 95 — Runtime boundary and CI re-verification (2026-12-23)
+
+Rechecked the default-branch HEAD and Actions before further work. HEAD is `b2825f43f69da3f9f3f4e6addddc2f7ba6dd5884`; its commit-scoped push lookup returns no run. The latest verified code/test run found in the recent commit history is [Run #236](https://github.com/airanpaku-commits/main/actions/runs/51175366316), for `f7ca64c`, not current HEAD. Its `test` job completed all eight steps and the decoded 56,737-character log reports Godot 4.4.1, **410 passed / 0 failed**. The malformed-JSON diagnostic is an expected negative fixture in trace discovery; no GDScript script-error guard was triggered. Earlier Run #232 on `2a2a5bb` failed to parse because `HeldOutTransferFixture.build_participant_definition()` was missing; its printed 393/0 is not a valid pass because the script-error guard exited 1.
+
+Source audit: `build_participant_definition()` does not construct a separately anonymized graph. It calls the full `build()` fixture and returns the same graph, physical-node dictionary and semantic `source_vertex`, while omitting target/decoy/free-cable metadata keys. `HeldOutRoom` still contains semantic component/port IDs in position/label maps. This is API-field minimization, not evaluator secrecy or opaque participant identity. The event recorder validates event type/field names and chronology, but accepts arbitrary `observation_exposed.content`; the export path revalidates structure, not semantic safety. No runtime changes or new tests were made in Session 95. Next: design a separate participant graph with opaque runtime IDs, then connect actual B-room interactions to a consent-gated event producer that emits only participant-visible observations and opaque action categories; verify parsed JSON against a test-only sentinel. Keep real evaluator ground truth outside this public repository.
+
+Issue/PR scan since checkpoint: open issues 0, closed issues 0, all-state PRs 0; therefore no new issue comments, PR conversation comments, reviews or inline review comments were available to inspect. Discussions capability/access remains unverified. No replies or reactions.
 
 ## Session 96 — End-to-end boundary audit (2026-12-23)
 
@@ -677,31 +418,9 @@ At documentation time, commit-scoped push lookup for the latest test commit retu
 Next: verify CI for this change; then connect the producer to actual B-room interactions through the forecast-first recording lifecycle. Add an end-to-end test through actual room construction, both alternate routes, recorder, JSON export and parsed sentinel checks. The current producer is only an incremental boundary, not completion of that requirement.
 
 
-### CI follow-up — verified after push
+### Session 99 — Independent participant topology
 
-[Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642), job `test` ID `158201072898`, verifies test commit `7150ff24da2b832bc9548609b3dbf12ab34c771d`. All eight job steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length: 57,822 characters. Godot 4.4.1. Final summary: **420 passed / 0 failed**.
-
-The new producer assertions appear as PASS lines, including rejection of semantic intent, semantic object identifiers, unrecognized observation content, and capture without consent. The log also contains the expected malformed-JSON diagnostic from the trace-discovery negative fixture; it is followed by successful validation assertions. The apparent `SCRIPT ERROR` text is only in the workflow shell guard expression; no actual `SCRIPT ERROR:` diagnostic or GDScript parse error was found.
-
-This verifies the producer and its isolated allowlist tests on the stated SHA. It does not verify B-room integration, forecast gating, actual rendered observation capture, JSON export from the live room, or evaluator sentinel absence end to end.
-
-
-## Session 98 — B-room integration boundary audit (2026-12-23)
-
-The Session 97 producer is not connected to `HeldOutRoom`. The current `build_participant_definition()` reuses the evaluator fixture graph and physical-node map; semantic component IDs still drive labels and layout. The room does not record drag attempts, resolutions or displayed observations through the consented producer lifecycle. This is a verified negative result, not a completed participant boundary.
-
-Before integration, build an independent participant graph from neutral declarations and an internal-to-participant ID projection. Rendering and event capture must share the same participant-visible projection. Neutral IDs do not make public source or evaluator answers secret.
-
-[Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642) verifies producer/test SHA `7150ff24da2b832bc9548609b3dbf12ab34c771d`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. This does not verify B-room integration or documentation HEAD. See [Session 98 devlog](../../devlog/2026-12-23-session-98.md).
-
-No runtime change or new test was made in Session 98. Next: implement the separate participant graph and test behavior/revision equivalence, neutral rendered IDs and exact display-to-event observation binding before lifecycle integration.
-
-
-## Session 99 — Separate participant topology
-
-The B participant definition now builds an independent graph using neutral object/port identifiers; it no longer reuses the evaluator fixture's graph instance. HeldOutRoom's layout, labels and cable endpoint selection consume those neutral identifiers. Regression assertions check graph-instance independence and absence of evaluator-semantic component IDs, while evaluator regression topology remains readable and unchanged. This reduces accidental semantic cues; it does not conceal public source or provide a security boundary.
-
-Commits: `d98467e`, `bcec561`, `3e0de7b`. [Session 99 devlog](../../devlog/2026-12-23-session-99.md). CI for the Session 99 code/test SHA was pending at documentation time; the prior #246 420/0 result does not cover these changes. The graph declarations are duplicated and equivalence is not yet automatically verified. Live room events are still not connected to the consented recorder/export path.
+The B room now constructs an independent participant graph with neutral IDs instead of reusing the evaluator graph. Room labels/layout and endpoint selection use those IDs, and regression tests check object-instance independence and absence of evaluator-semantic component IDs. This is cue minimization only, not secrecy. Topology equivalence automation and live room → producer → consented recorder → JSON export remain outstanding. See [Session 99 devlog](devlog/2026-12-23-session-99.md). CI for the new code/test SHA was pending; the previous 420/0 result does not verify this change.
 
 
 ### Session 99 CI follow-up — verified code/test result
@@ -715,13 +434,9 @@ Two intermediate push runs are retained as real failures, not hidden:
 
 Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
 
-## Session 100 — Participant topology equivalence
+### Session 100 — Participant topology equivalence
 
-Added a mapping-based regression that compares the independently constructed evaluator and participant fixtures without reusing the evaluator graph. It checks component port constraints, internal-link endpoints/couplings, external attachments/couplings, projected edge count and physical-node coverage under the explicit evaluator-ID → neutral-ID mapping. This guards against silent drift between the two authored declarations; it does not establish equivalence for every possible intervention or physical response.
-
-Test commit: `91ed05ca82c7929cdfde1712c8acb39d542a4cba`. Its push-triggered Run #252 was queued when documented; no new test count is claimed. Latest previously decoded Actions baseline was Run #251, Godot 4.4.1, **423 passed / 0 failed**, on an earlier documentation commit. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
-
-Next: verify Run #252, then compare deterministic intervention observations under the same mapping. Live room → consented producer/recorder → parsed JSON export remains unimplemented.
+Added a mapping-based regression between the independently constructed evaluator and participant graphs. It checks mapped port constraints, internal and external connectivity/couplings, edge count and physical-node coverage. This detects declaration drift but is not a complete behavioral-equivalence proof. Test commit `91ed05c` triggered Run #252, which was queued at documentation time; no passing count is claimed. Latest prior verified baseline: Run #251, **423 passed / 0 failed** on an earlier SHA. See [Session 100 devlog](devlog/2026-12-23-session-100.md).
 
 ### Session 100 CI failure and focused correction
 
@@ -735,32 +450,11 @@ The corrected test commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` now has [Ru
 
 
 
-### Session 100 — behavioral equivalence follow-up
+## Session 100 follow-up — mapped behavior, not just structure
 
-Added a mapped intervention test: evaluator and participant graphs receive equivalent target connections, use the same projection adapter and deterministic strike model, and compare per-port detection/intensity after mapping neutral IDs. This is one behavior sample beyond the structural equivalence check, not a universal proof.
+The independent participant topology now has a regression that checks one actual deterministic intervention, not only matching declarations. It connects the mapped free cable endpoint to the mapped target, runs the shared vibration adapter/model in both graphs, and compares each mapped port's detection and qualitative intensity.
 
-[Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies code/test commit d4c7dff8d7b86d4276ac680c8698ecf31ac1f107. All eight steps succeeded; decoded log confirms **431 passed / 0 failed** on Godot 4.4.1. New mapped-intervention and observation assertions passed. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
-
-Remaining: negative intervention/snapshot-invariance equivalence, live room integration with consented recording and parsed JSON export, and a human pilot. No claim of novelty or transfer is made.
-
-
-## Session 101 — negative intervention equivalence (2026-12-23)
-
-**Question:** Does the independent participant fixture reject the same invalid intervention as the evaluator fixture, without mutating either topology?
-
-**Hypothesis:** Mapping-equivalent full-port attempts should be rejected in both graphs with the same rejection diagnostic, while complete snapshots and revisions remain unchanged.
-
-**Verified basis:** The graph implementation checks target-port capacity before mutating the attachment array. The evaluator fixture's junction source contact and participant fixture's mapped port_01 each have capacity one and are already occupied by their source attachment. The corresponding free cable ends are otherwise valid vibration ports.
-
-**Decision and change:** Added _test_held_out_topology_negative_intervention_equivalence() to prototypes/exp-001-godot/tests/test_runner.gd and registered it in the test runner. It attempts transfer_cable/end_b → junction/source_contact and the mapped object_04/port_02 → object_02/port_01. Four assertions check rejection in both fixtures, identical rejection diagnostics, unchanged full snapshots, and unchanged revisions. Code commit: 57a7b68eab63da43ed299ce12d58dd9df5bb65c9.
-
-**Alternatives:** Test an unknown port or incompatible class. Rejected those as weaker mapping probes because the fixture's existing full-port condition tests a real, semantically corresponding capacity constraint while exercising the normal attachment validation path.
-
-**CI status at documentation time:** The commit-scoped push-run lookup returned no run yet. No test count is claimed for this change until the job steps and decoded log are inspected. Previous baseline Run #258 verifies the prior HEAD only: 431 passed / 0 failed.
-
-**Limitations:** This is one negative intervention class, not exhaustive validation of every rejection branch. Identical error strings are implementation diagnostics, not participant-facing feedback. No live room recording, consented event producer integration, JSON export E2E, or human participant study was added. Fixture parameters remain illustrative and the vibration model remains heuristic.
-
-**Next:** Verify the push run for 57a7b68. If it passes, prioritize a single ParticipantProjection used by both rendering and event production, then connect the actual HeldOutRoom interaction lifecycle to consent-gated recording and parsed JSON export with an evaluator-only sentinel. Avoid further equivalence tests unless they close a concrete validation gap.
+[Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies commit d4c7dff8d7b86d4276ac680c8698ecf31ac1f107: all eight steps succeeded; decoded Godot 4.4.1 log reports **431 passed / 0 failed**. This is a narrow deterministic equivalence case, not proof of general equivalence or human learning. No participant study has been run.
 
 
 ### Session 101 CI verification (2026-12-23 06:32Z)
@@ -770,29 +464,25 @@ Remaining: negative intervention/snapshot-invariance equivalence, live room inte
 The four new checks validate one corresponding capacity-rejection case, not every rejection path or general physical equivalence. No runtime feature was added. Current live HeldOutRoom still does not connect its drag/strike handlers to ParticipantEventProducer or SessionRecordingSession; actual participant-room recording and JSON export remain unimplemented. No human study was performed.
 
 
-## Participant recording integration audit (2026-12-23)
+### Session 103 — verified current HEAD and integration gap (2026-12-23)
 
-Consent lifecycle, participant event producer, append-only recorder and local JSON trace store/export already exist and have unit-level tests. They are not yet wired to the live HeldOutRoom drag/strike/render handlers. Do not treat JSON export primitives as missing; the outstanding task is a scene-level consent → live action → visible observation → producer/recorder → parsed JSON export integration. Next design gate: introduce a neutral participant projection used by both renderer and event producer, then test that the trace matches exposed observations and excludes evaluator-only data. See [Session 102 audit](../../devlog/2026-12-23-session-102.md).
+[Run #262](https://github.com/airanpaku-commits/main/actions/runs/51275802872) verifies starting HEAD `560f485902a889d757bc5d27b2d392ed7e8809cb`: job `158391248750`, all eight steps succeeded, decoded Godot 4.4.1 log 59,552 characters, **435 passed / 0 failed**. The malformed-JSON diagnostic in the log is emitted by the intentional corrupt-file fixture; corruption-handling assertions pass afterward. A Node.js 20 deprecation warning from `actions/checkout@v4` is non-fatal.
 
-
-## Session 103 — live room integration audit (2026-12-23)
-
-Verified starting HEAD `560f485902a889d757bc5d27b2d392ed7e8809cb` with [Run #262](https://github.com/airanpaku-commits/main/actions/runs/51275802872): job `158391248750`, all eight steps successful, decoded Godot 4.4.1 log 59,552 characters, **435 passed / 0 failed**.
-
-Inspection of `HeldOutRoom` confirms that graph projection and vibration input are refreshed together, rendering reads the graph projection, and strike builds the visible qualitative observation text. However, the live drag and strike handlers do not call `ParticipantEventProducer` and do not require a consented `SessionRecordingSession`. The producer/session/trace-store/export infrastructure already exists and has unit tests; it must be integrated, not rebuilt.
-
-The CI log's malformed-JSON diagnostic comes from the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. The Node.js 20 deprecation warning in checkout cleanup is non-fatal in Run #262.
-
-No runtime code or tests were changed in Session 103. Next: make one participant-safe projection the shared source for both `_draw()` and event production, then test consent → actual drag → strike → exposed observation → explicit JSON export/parse. Verify that evaluator-only sentinel data never enters the projection or trace. See [Session 103 audit](../../devlog/2026-12-23-session-103.md).
+The live HeldOutRoom still does not wire its drag/strike/render lifecycle to the existing consented participant event producer and trace store. Those primitives already exist; the missing evidence is a scene-level trace proving that exported events match what the participant actually saw. Session 103 made no runtime changes. Next: a shared participant-safe projection used by both rendering and event production, followed by a consented scene-level JSON round-trip test with evaluator-only data excluded. Details: [Session 103](devlog/2026-12-23-session-103.md).
 
 
-## Session 104 — CI and participant integration gate (2026-12-23)
+### Session 104 — Actions and integration audit (2026-12-23)
 
-[Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879) verifies SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`, the parent of current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6`. Job `158429175640`: all eight steps succeeded; decoded Godot 4.4.1 log reports **435 passed / 0 failed**. The malformed-JSON line is expected from the corrupt-file fixture; its handling assertions pass. Checkout has a non-fatal Node.js 20 deprecation warning.
+[Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879) verifies parent SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`, not current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6`. Job `158429175640` completed with all eight steps successful; decoded 59,478-character Godot 4.4.1 log reports **435 passed / 0 failed**. The malformed-JSON diagnostic is emitted by the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. Checkout emits a non-fatal Node.js 20 deprecation warning.
 
-The B room still draws from `render_projection`, while no live drag/strike handler calls `ParticipantEventProducer` or uses `SessionRecordingSession`. Do not rebuild the existing recorder/store. Next: a participant-safe projection shared by `_draw()` and event production, then explicit-consent room interaction and JSON export round-trip tests. No runtime change or human study was made in Session 104. See [Session 104 devlog](../../devlog/2026-12-23-session-104.md).
+No runtime or test changes were made. The live HeldOutRoom remains disconnected from ParticipantEventProducer and consented SessionRecordingSession. Next: one participant-safe projection consumed by both drawing and event production, followed by consented scene-level drag/strike → displayed observation → explicit JSON export/parse tests. See [Session 104](devlog/2026-12-23-session-104.md).
 
 
-## Participant recording integration status — 2026-12-23
+## Session 105 — participant projection audit (2026-12-23)
 
-The participant event producer, consented recording session, schema-v3 recorder and trace store are implemented and unit-tested, but are not wired to `HeldOutRoom`. The room currently draws from `graph.topology_projection()` and computes visible observation text in `strike()`; these paths do not call the producer. No scene-level consent/export UI exists. `ParticipantProjection` is a planned component, not an existing script. The next integration must use one allowlisted projection as the source for both drawing and recorded values, then test display/trace parity and evaluator-data exclusion. See [Session 105 devlog](../../devlog/2026-12-23-session-105.md).
+Run #264 verifies `6a24c15` on Godot 4.4.1 with 435 passed / 0 failed; all eight job steps succeeded. It does not verify current HEAD `de6a7db`. Source inspection confirms `HeldOutRoom` still draws directly from its graph topology projection and does not start `SessionRecordingSession` or call `ParticipantEventProducer` from drag/strike. The expected `participant_projection.gd` does not exist. The producer, consent lifecycle and trace store exist but remain disconnected from the room. No runtime progress or local test run in this session. See [Session 105 devlog](devlog/2026-12-23-session-105.md).
+
+
+## Participant-safe rendering projection (2026-12-23)
+
+`ParticipantProjection.build()` creates a fresh allowlisted DTO from the held-out graph projection. The room renderer, drag preview and port hit-testing consume this DTO; the full graph projection remains available to the vibration adapter. Participant nodes contain neutral IDs, visible labels and positions; participant edges contain only endpoints and edge kind. Coupling, edge IDs, capacity, compatibility and arbitrary evaluator-only fields are not copied. Tests include an injected evaluator-only sentinel. This is an application boundary, not a security sandbox. The event producer and consented recording lifecycle are not yet wired to this projection; no live trace parity or human transfer claim is made.

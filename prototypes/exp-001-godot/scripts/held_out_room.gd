@@ -5,6 +5,7 @@ const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.
 const CableInteractionController = preload("res://scripts/cable_interaction_controller.gd")
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
+const ParticipantProjection = preload("res://scripts/participant_projection.gd")
 
 const PORT_POSITIONS := {
 	"[\"object_01\",\"contact\"]": Vector2(105, 250),
@@ -29,6 +30,7 @@ var fixture_source_vertex := ""
 var physical_nodes: Dictionary = {}
 var controller: CableInteractionController
 var render_projection: Dictionary = {}
+var participant_projection: Dictionary = {}
 var vibration_input: Dictionary = {}
 var rendered_revision := -1
 var adapted_revision := -1
@@ -54,8 +56,11 @@ func _ready() -> void:
 
 func _refresh_shared_state() -> void:
 	render_projection = graph.topology_projection()
+	participant_projection = ParticipantProjection.build(render_projection, PORT_POSITIONS, LABELS)
+	if not participant_projection.get("valid", false):
+		push_error("Participant projection failed: %s" % participant_projection.get("errors", []))
 	vibration_input = PortVibrationAdapter.build(render_projection, physical_nodes)
-	rendered_revision = int(render_projection.get("revision", -1))
+	rendered_revision = int(participant_projection.get("revision", -1))
 	adapted_revision = int(vibration_input.get("revision", -2)) if vibration_input.get("valid", false) else -1
 	queue_redraw()
 
@@ -166,12 +171,12 @@ func _update_preview(point: Vector2) -> void:
 func _nearest_port(point: Vector2, radius: float) -> Dictionary:
 	var nearest := {}
 	var nearest_distance := radius
-	for vertex_id in render_projection.get("nodes", {}):
-		var node: Dictionary = render_projection["nodes"][vertex_id]
-		var distance := point.distance_to(PORT_POSITIONS.get(str(vertex_id), Vector2(-10000, -10000)))
+	for vertex_id in participant_projection.get("nodes", {}):
+		var node: Dictionary = participant_projection["nodes"][vertex_id]
+		var distance := point.distance_to(node["position"])
 		if distance <= nearest_distance:
 			nearest_distance = distance
-			nearest = {"component_id": str(node["component_id"]), "port_id": str(node["port_id"])}
+			nearest = {"component_id": str(node["object_id"]), "port_id": str(node["port_id"])}
 	return nearest
 
 func _vertex(component_id: String, port_id: String) -> String:
@@ -182,23 +187,25 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Held-out topology B — 未知の接続を組み替える", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 103), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 860, 13, Color("#9ed6ad"))
-	for edge in render_projection.get("edges", []):
+	for edge in participant_projection.get("edges", []):
 		var a := str(edge["a"])
 		var b := str(edge["b"])
+		var a_node: Dictionary = participant_projection["nodes"][a]
+		var b_node: Dictionary = participant_projection["nodes"][b]
 		var color := Color("#55b7d5") if str(edge.get("kind", "")) == "internal" else Color("#e0a84f")
-		draw_line(PORT_POSITIONS.get(a, Vector2.ZERO), PORT_POSITIONS.get(b, Vector2.ZERO), color, 7.0, true)
+		draw_line(a_node["position"], b_node["position"], color, 7.0, true)
 	if controller.held_component_id != "":
 		draw_line(drag_origin, preview_position, Color("#a7d8f0"), 3.0, true)
 		if not preview_target.is_empty():
 			var preview_id := _vertex(str(preview_target["component_id"]), str(preview_target["port_id"]))
-			var point: Vector2 = PORT_POSITIONS.get(preview_id, preview_position)
+			var preview_node: Dictionary = participant_projection.get("nodes", {}).get(preview_id, {})
+			var point: Vector2 = preview_node.get("position", preview_position)
 			draw_circle(point, 25.0, Color(0.45, 0.85, 0.65, 0.22))
 			draw_arc(point, 25.0, 0.0, TAU, 48, Color("#8ce0b5"), 3.0, true)
-	for vertex_id in render_projection.get("nodes", {}):
-		var node: Dictionary = render_projection["nodes"][vertex_id]
-		var point: Vector2 = PORT_POSITIONS.get(str(vertex_id), Vector2.ZERO)
-		var component_id := str(node["component_id"])
+	for vertex_id in participant_projection.get("nodes", {}):
+		var node: Dictionary = participant_projection["nodes"][vertex_id]
+		var point: Vector2 = node["position"]
 		draw_circle(point, 16.0, Color("#f1f4f8"))
 		draw_circle(point, 8.0, Color("#263747"))
-		draw_string(ThemeDB.fallback_font, point + Vector2(-50, 34), str(LABELS.get(component_id, component_id)), HORIZONTAL_ALIGNMENT_LEFT, 150, 13, Color("#e8edf3"))
+		draw_string(ThemeDB.fallback_font, point + Vector2(-50, 34), str(node["label"]), HORIZONTAL_ALIGNMENT_LEFT, 150, 13, Color("#e8edf3"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 492), "Space：振動を観測   /   ドラッグ：接続   /   Esc：キャンセル   /   Backspace：Topology Aへ   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))

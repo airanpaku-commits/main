@@ -18,6 +18,7 @@ const ParticipantEventProducer = preload("res://scripts/participant_event_produc
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
 const HeldOutRoom = preload("res://scripts/held_out_room.gd")
+const ParticipantProjection = preload("res://scripts/participant_projection.gd")
 
 var passed := 0
 var failed := 0
@@ -120,6 +121,7 @@ func _run_tests() -> void:
 	_test_held_out_topology_negative_intervention_equivalence()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
+	await _test_participant_projection_is_allowlisted()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -1535,3 +1537,39 @@ func _test_session_recording_consent_gate() -> void:
 	_check(completed.get("recorder").get_events().size() == 3, "completed session retains its participant trace for explicit persistence")
 	var after_finish: Dictionary = session.record_event("action_attempted", 2, {"intent": "inspect", "object_ids": []})
 	_check(not after_finish.get("valid", true), "event capture is rejected after session completion")
+
+
+func _test_participant_projection_is_allowlisted() -> void:
+	var packed := load("res://scenes/held_out_room.tscn") as PackedScene
+	if packed == null:
+		_check(false, "participant projection fixture scene loads")
+		return
+	var room := packed.instantiate() as HeldOutRoom
+	root.add_child(room)
+	await process_frame
+	var projection: Dictionary = room.participant_projection
+	_check(projection.get("valid", false) and projection.get("nodes", {}).size() == 8, "participant projection builds eight visible neutral ports")
+	_check(projection.get("revision", -1) == room.graph.revision, "participant projection tracks the authoritative graph revision")
+	var safe_fields := true
+	for node in projection.get("nodes", {}).values():
+		if node.has("component_id") or node.has("compatibility_class") or node.has("capacity"):
+			safe_fields = false
+	_check(safe_fields, "participant nodes expose no graph component metadata or port constraints")
+	var edge_fields_safe := true
+	for edge in projection.get("edges", []):
+		if edge.has("coupling") or edge.has("edge_id") or edge.keys().size() != 3:
+			edge_fields_safe = false
+	_check(edge_fields_safe, "participant edges expose only endpoints and visible edge kind")
+	var poisoned: Dictionary = room.render_projection.duplicate(true)
+	poisoned["evaluator_secret"] = "answer-key-sentinel"
+	var first_key: String = poisoned["nodes"].keys()[0]
+	poisoned["nodes"][first_key]["evaluator_secret"] = "answer-key-sentinel"
+	var first_edge: Dictionary = poisoned["edges"][0]
+	first_edge["evaluator_secret"] = "answer-key-sentinel"
+	poisoned["edges"][0] = first_edge
+	var rebuilt: Dictionary = ParticipantProjection.build(poisoned, HeldOutRoom.PORT_POSITIONS, HeldOutRoom.LABELS)
+	var serialized := JSON.stringify(rebuilt)
+	_check(rebuilt.get("valid", false) and not serialized.contains("answer-key-sentinel"), "participant projection strips evaluator-only sentinel fields at every input level")
+	_check(room.participant_projection.get("nodes", {}).size() == room.render_projection.get("nodes", {}).size(), "room rendering projection preserves all visible port nodes")
+	room.queue_free()
+	await process_frame
