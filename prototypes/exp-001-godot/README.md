@@ -714,3 +714,11 @@ Two intermediate push runs are retained as real failures, not hidden:
 - Updating the room regression expectations in `3e0de7b` produced Run #249 at **423/0**. No production behavior was reverted; the failures exposed staged cross-file compatibility during the three sequential pushes.
 
 Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
+
+## Session 100 — Participant topology equivalence
+
+Added a mapping-based regression that compares the independently constructed evaluator and participant fixtures without reusing the evaluator graph. It checks component port constraints, internal-link endpoints/couplings, external attachments/couplings, projected edge count and physical-node coverage under the explicit evaluator-ID → neutral-ID mapping. This guards against silent drift between the two authored declarations; it does not establish equivalence for every possible intervention or physical response.
+
+Test commit: `91ed05ca82c7929cdfde1712c8acb39d542a4cba`. Its push-triggered Run #252 was queued when documented; no new test count is claimed. Latest previously decoded Actions baseline was Run #251, Godot 4.4.1, **423 passed / 0 failed**, on an earlier documentation commit. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
+
+Next: verify Run #252, then compare deterministic intervention observations under the same mapping. Live room → consented producer/recorder → parsed JSON export remains unimplemented.
