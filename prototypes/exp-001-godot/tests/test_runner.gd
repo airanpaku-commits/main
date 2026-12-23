@@ -115,6 +115,7 @@ func _run_tests() -> void:
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
 	await _test_held_out_participant_definition_boundary()
+	_test_held_out_topology_equivalence()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
 	_test_rejects_non_finite_physics_values()
@@ -186,6 +187,71 @@ func _test_held_out_participant_definition_boundary() -> void:
 	_check(room.strike().get("valid", false), "participant-defined room remains playable")
 	room.queue_free()
 	await process_frame
+
+
+func _test_held_out_topology_equivalence() -> void:
+	var evaluator: Dictionary = HeldOutTransferFixture.build()
+	var participant: Dictionary = HeldOutTransferFixture.build_participant_definition()
+	if not evaluator.get("valid", false) or not participant.get("valid", false):
+		_check(false, "evaluator and participant topology fixtures both build for equivalence")
+		return
+	var evaluator_graph = evaluator["graph"]
+	var participant_graph = participant["graph"]
+	var component_map := {
+		"source_block": "object_01",
+		"junction": "object_02",
+		"decoy_resonator": "object_03",
+		"transfer_cable": "object_04",
+		"suspended_plate": "object_05"
+	}
+	var port_maps := {
+		"source_block": {"contact": "contact"},
+		"junction": {"source_contact": "port_01", "transfer_contact": "port_02", "decoy_contact": "port_03"},
+		"decoy_resonator": {"contact": "contact"},
+		"transfer_cable": {"end_a": "port_01", "end_b": "port_02"},
+		"suspended_plate": {"contact": "contact"}
+	}
+	var components_equivalent := evaluator_graph.components.size() == participant_graph.components.size()
+	for evaluator_id in component_map:
+		var participant_id: String = component_map[evaluator_id]
+		var evaluator_component: Dictionary = evaluator_graph.components[evaluator_id]
+		var participant_component: Dictionary = participant_graph.components.get(participant_id, {})
+		if participant_component.is_empty() or evaluator_component["ports"].size() != participant_component.get("ports", {}).size():
+			components_equivalent = false
+			continue
+		for evaluator_port_id in evaluator_component["ports"]:
+			var participant_port_id: String = port_maps[evaluator_id].get(evaluator_port_id, "")
+			var evaluator_port: Dictionary = evaluator_component["ports"][evaluator_port_id]
+			var participant_port: Dictionary = participant_component["ports"].get(participant_port_id, {})
+			if participant_port != evaluator_port:
+				components_equivalent = false
+			var evaluator_links: Array = evaluator_component["internal_links"]
+			var participant_links: Array = participant_component.get("internal_links", [])
+			if evaluator_links.size() != participant_links.size():
+				components_equivalent = false
+			else:
+				for link_index in range(evaluator_links.size()):
+					var evaluator_link: Dictionary = evaluator_links[link_index]
+					var participant_link: Dictionary = participant_links[link_index]
+					var mapped_a: String = port_maps[evaluator_id].get(evaluator_link["a"], "")
+					var mapped_b: String = port_maps[evaluator_id].get(evaluator_link["b"], "")
+					if participant_link.get("a") != mapped_a or participant_link.get("b") != mapped_b or not is_equal_approx(float(participant_link.get("coupling", -1.0)), float(evaluator_link["coupling"])):
+						components_equivalent = false
+	_check(components_equivalent, "participant component ports and internal links preserve evaluator topology under the explicit ID mapping")
+	var attachments_equivalent := evaluator_graph.attachments.size() == participant_graph.attachments.size()
+	if attachments_equivalent:
+		for index in range(evaluator_graph.attachments.size()):
+			var source: Dictionary = evaluator_graph.attachments[index]
+			var target: Dictionary = participant_graph.attachments[index]
+			var expected_a_component: String = component_map[source["a_component"]]
+			var expected_b_component: String = component_map[source["b_component"]]
+			var expected_a_port: String = port_maps[source["a_component"]][source["a_port"]]
+			var expected_b_port: String = port_maps[source["b_component"]][source["b_port"]]
+			if target.get("a_component") != expected_a_component or target.get("a_port") != expected_a_port or target.get("b_component") != expected_b_component or target.get("b_port") != expected_b_port or not is_equal_approx(float(target.get("coupling", -1.0)), float(source["coupling"])):
+				attachments_equivalent = false
+	_check(attachments_equivalent, "participant external attachments preserve evaluator endpoints and coupling under the explicit ID mapping")
+	_check(evaluator_graph.topology_projection()["edges"].size() == participant_graph.topology_projection()["edges"].size(), "participant and evaluator projections preserve the same edge count")
+	_check(evaluator["physical_nodes"].size() == participant["physical_nodes"].size(), "participant and evaluator fixtures expose equal physical-node coverage")
 
 func _test_held_out_transfer_topology() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build()
