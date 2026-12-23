@@ -702,3 +702,15 @@ No runtime change or new test was made in Session 98. Next: implement the separa
 The B participant definition now builds an independent graph using neutral object/port identifiers; it no longer reuses the evaluator fixture's graph instance. HeldOutRoom's layout, labels and cable endpoint selection consume those neutral identifiers. Regression assertions check graph-instance independence and absence of evaluator-semantic component IDs, while evaluator regression topology remains readable and unchanged. This reduces accidental semantic cues; it does not conceal public source or provide a security boundary.
 
 Commits: `d98467e`, `bcec561`, `3e0de7b`. [Session 99 devlog](../../devlog/2026-12-23-session-99.md). CI for the Session 99 code/test SHA was pending at documentation time; the prior #246 420/0 result does not cover these changes. The graph declarations are duplicated and equivalence is not yet automatically verified. Live room events are still not connected to the consented recorder/export path.
+
+
+### Session 99 CI follow-up — verified code/test result
+
+[Run #249](https://github.com/airanpaku-commits/main/actions/runs/51237254052), job `test` ID `158264795849`, verifies test commit `3e0de7b40882d84c33d22ecaad6fde3542f7c1d3`. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length: 58,208 characters. Godot 4.4.1. Final summary: **423 passed / 0 failed**. New assertions for participant-only definition, neutral identifiers and absence of evaluator-semantic IDs appear as PASS lines. No actual GDScript parse/runtime error was found; the only SCRIPT ERROR string is in the workflow shell guard's grep expression. The malformed-JSON diagnostic remains an expected negative trace-discovery fixture and its validation tests pass.
+
+Two intermediate push runs are retained as real failures, not hidden:
+- [Run #247](https://github.com/airanpaku-commits/main/actions/runs/51237212339), testing the fixture-only commit, reached domain tests and reported **416 passed / 4 failed** because the evaluator-facing room/tests still addressed semantic IDs after the participant builder had switched to opaque IDs.
+- [Run #248](https://github.com/airanpaku-commits/main/actions/runs/51237233231), testing the room update before the test update, had the same four stale test expectations (**416/4**).
+- Updating the room regression expectations in `3e0de7b` produced Run #249 at **423/0**. No production behavior was reverted; the failures exposed staged cross-file compatibility during the three sequential pushes.
+
+Run #249 verifies the code/test SHA, not subsequent documentation commits. Latest documentation-triggered Run #250 was still in progress at the time of this entry; no conclusion is claimed for it.
