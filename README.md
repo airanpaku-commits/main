@@ -960,3 +960,8 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 
 ## Session 115 — CI and live recording boundary checkpoint (2026-12-24)
 Current documentation HEAD `c3c908c` has no matching push workflow run. Re-fetched Run #274 for exact code/test SHA `451187a4b487fbf34734d5647a508ed121240343`: all eight job steps succeeded; decoded Godot 4.4.1 log reports **446 passed / 0 failed**. This does not verify current documentation HEAD. Latest-run enumeration is unavailable through the connected Actions tools. Session 115 re-audited the live room and recording primitives but made no runtime/test change. The room still does not instantiate the recording session or event producer. Next: build and test canonical participant-projection fingerprinting plus a room-owned adapter before adding visible recording consent and separate export consent. Full evidence: [Session 115 devlog](devlog/2026-12-24-session-115.md).
+
+
+## Session 116 — participant projection fingerprint (2026-12-24)
+
+Added a versioned SHA-256 fingerprint over the participant projection only. Canonical node order uses sorted neutral vertex keys; edges are sorted by canonical JSON tuple. The input includes visible IDs, labels, geometry, edge endpoints/kinds and participant revision. Evaluator fixture data is not accepted as an input. Four tests cover construction, insertion-order independence, revision sensitivity and invalid-projection rejection. Runtime commit: `d21af9d`; test commit: `7e8291e`. CI has not yet been inspected for the exact test SHA; no test count is claimed. This is a fingerprint primitive only, not live recording integration. Human discovery/transfer remain untested. See [Session 116](devlog/2026-12-24-session-116.md).
