@@ -476,3 +476,8 @@ The live HeldOutRoom still does not wire its drag/strike/render lifecycle to the
 [Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879) verifies parent SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`, not current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6`. Job `158429175640` completed with all eight steps successful; decoded 59,478-character Godot 4.4.1 log reports **435 passed / 0 failed**. The malformed-JSON diagnostic is emitted by the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. Checkout emits a non-fatal Node.js 20 deprecation warning.
 
 No runtime or test changes were made. The live HeldOutRoom remains disconnected from ParticipantEventProducer and consented SessionRecordingSession. Next: one participant-safe projection consumed by both drawing and event production, followed by consented scene-level drag/strike → displayed observation → explicit JSON export/parse tests. See [Session 104](devlog/2026-12-23-session-104.md).
+
+
+## Session 105 — participant projection audit (2026-12-23)
+
+Run #264 verifies `6a24c15` on Godot 4.4.1 with 435 passed / 0 failed; all eight job steps succeeded. It does not verify current HEAD `de6a7db`. Source inspection confirms `HeldOutRoom` still draws directly from its graph topology projection and does not start `SessionRecordingSession` or call `ParticipantEventProducer` from drag/strike. The expected `participant_projection.gd` does not exist. The producer, consent lifecycle and trace store exist but remain disconnected from the room. No runtime progress or local test run in this session. See [Session 105 devlog](devlog/2026-12-23-session-105.md).
