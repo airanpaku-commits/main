@@ -675,3 +675,12 @@ Implementation commits:
 At documentation time, commit-scoped push lookup for the latest test commit returned no Actions run. No new test count or CI success is claimed. The last verified run remains #240: 410 passed / 0 failed on SHA `8888b74e6531fb487ca83a1040de603643b019bf`, all eight job steps successful. The new producer tests are not covered by that run.
 
 Next: verify CI for this change; then connect the producer to actual B-room interactions through the forecast-first recording lifecycle. Add an end-to-end test through actual room construction, both alternate routes, recorder, JSON export and parsed sentinel checks. The current producer is only an incremental boundary, not completion of that requirement.
+
+
+### CI follow-up — verified after push
+
+[Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642), job `test` ID `158201072898`, verifies test commit `7150ff24da2b832bc9548609b3dbf12ab34c771d`. All eight job steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length: 57,822 characters. Godot 4.4.1. Final summary: **420 passed / 0 failed**.
+
+The new producer assertions appear as PASS lines, including rejection of semantic intent, semantic object identifiers, unrecognized observation content, and capture without consent. The log also contains the expected malformed-JSON diagnostic from the trace-discovery negative fixture; it is followed by successful validation assertions. The apparent `SCRIPT ERROR` text is only in the workflow shell guard expression; no actual `SCRIPT ERROR:` diagnostic or GDScript parse error was found.
+
+This verifies the producer and its isolated allowlist tests on the stated SHA. It does not verify B-room integration, forecast gating, actual rendered observation capture, JSON export from the live room, or evaluator sentinel absence end to end.
