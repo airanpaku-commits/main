@@ -1602,3 +1602,8 @@ Next: visible consent before recorder creation; record committed drag attempts/r
 ## Session 111 — cancellation is not target rejection (2026-12-24)
 
 The participant event vocabulary now distinguishes a participant-cancelled cable action from a rejected target attachment. `cancelled` was added to ParticipantEventProducer.ALLOWED_REJECTIONS, with two tests asserting a consented attempt can resolve as cancelled and that the trace retains that exact category. Runtime commit `3733247`; test commit `451187a`. Run #274 (ID `51381600340`) was queued for the exact test SHA; test status and count remain unverified until decoded logs are inspected. The live HeldOutRoom is still not connected to SessionRecordingSession/ParticipantEventProducer. Its Escape and outside-release paths call cancel_hold without recording. Existing lifecycle and trace-store tests already cover consent denial and separate export consent; next work is UI and scene integration, not another recorder implementation. See [Session 111](../../devlog/2026-12-24-session-111.md).
+
+
+### Session 111 CI result — verified
+
+Run #274 (ID `51381600340`) verifies exact test commit `451187a4b487fbf34734d5647a508ed121240343`. Job `158752518837`, all eight steps successful; decoded Godot 4.4.1 log length 60,790 characters; **446 passed / 0 failed**. Both cancellation assertions are explicit PASS lines. The known malformed-JSON trace-discovery fixture emits its expected parser diagnostic; no GDScript parse/runtime error caused failure. A Node.js 20 deprecation warning from checkout is non-fatal. This result does not cover later documentation-only commits. See [Session 111](../../devlog/2026-12-24-session-111.md).
