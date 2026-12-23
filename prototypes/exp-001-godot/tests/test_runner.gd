@@ -160,6 +160,9 @@ func _test_participant_projection_fingerprint_is_canonical() -> void:
 	}
 	var second: Dictionary = ParticipantProjectionFingerprint.build(reordered)
 	_check(second.get("fingerprint", "") == first.get("fingerprint", ""), "fingerprint is independent of dictionary insertion order and evaluator-only outer fields")
+	reordered["edges"] = [{"a": "b", "b": "a", "kind": "external"}]
+	var reversed_edge: Dictionary = ParticipantProjectionFingerprint.build(reordered)
+	_check(reversed_edge.get("fingerprint", "") == first.get("fingerprint", ""), "fingerprint is invariant to endpoint order of undirected edges")
 	reordered["revision"] = 4
 	var changed: Dictionary = ParticipantProjectionFingerprint.build(reordered)
 	_check(changed.get("fingerprint", "") != first.get("fingerprint", ""), "fingerprint changes when participant revision changes")
