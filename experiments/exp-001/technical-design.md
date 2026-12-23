@@ -1727,3 +1727,6 @@ Run [#282](https://github.com/airanpaku-commits/main/actions/runs/51431001770) v
 ## 2026-12-24 — Participant fingerprint: undirected edge canonicalization
 
 TopologyGraph defines each physical attachment as an undirected edge. ParticipantProjection preserves the endpoint order supplied by the graph, so sorting edge tuples alone was insufficient: equivalent edges `[a,b]` and `[b,a]` could hash differently. Fingerprint v1 now lexically orders each neutral endpoint pair before sorting the edge list. A regression assertion reverses endpoints and expects the same digest. Runtime commit: `65257fd`; test commit: `7134c78`. Exact-SHA CI lookup returned no run at documentation time; no pass count is claimed. Directed relations, if ever introduced, require a distinct versioned contract. Float serialization stability and duplicate-edge policy remain unresolved. See [Session 117 devlog](../devlog/2026-12-24-session-117.md).
+
+
+Run [#286](https://github.com/airanpaku-commits/main/actions/runs/51441544734) verifies exact test SHA `7134c787773aa23ef28e589e38458be685adaaeb`: all 8 job steps succeeded, decoded log 61,475 characters, endpoint-reversal assertion explicit PASS, **451 passed / 0 failed**. This does not cover subsequent documentation-only commits. See [Session 117](../devlog/2026-12-24-session-117.md).
