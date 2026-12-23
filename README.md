@@ -469,3 +469,10 @@ The four new checks validate one corresponding capacity-rejection case, not ever
 [Run #262](https://github.com/airanpaku-commits/main/actions/runs/51275802872) verifies starting HEAD `560f485902a889d757bc5d27b2d392ed7e8809cb`: job `158391248750`, all eight steps succeeded, decoded Godot 4.4.1 log 59,552 characters, **435 passed / 0 failed**. The malformed-JSON diagnostic in the log is emitted by the intentional corrupt-file fixture; corruption-handling assertions pass afterward. A Node.js 20 deprecation warning from `actions/checkout@v4` is non-fatal.
 
 The live HeldOutRoom still does not wire its drag/strike/render lifecycle to the existing consented participant event producer and trace store. Those primitives already exist; the missing evidence is a scene-level trace proving that exported events match what the participant actually saw. Session 103 made no runtime changes. Next: a shared participant-safe projection used by both rendering and event production, followed by a consented scene-level JSON round-trip test with evaluator-only data excluded. Details: [Session 103](devlog/2026-12-23-session-103.md).
+
+
+### Session 104 — Actions and integration audit (2026-12-23)
+
+[Run #263](https://github.com/airanpaku-commits/main/actions/runs/51287226879) verifies parent SHA `28c80b456f67bf5c8d30b3f7c61251ec043a73d3`, not current documentation HEAD `7b9c9f7a3f0d9712377fc58b768b48c6103cf0a6`. Job `158429175640` completed with all eight steps successful; decoded 59,478-character Godot 4.4.1 log reports **435 passed / 0 failed**. The malformed-JSON diagnostic is emitted by the intentional corrupt-file fixture and is followed by passing corruption-handling assertions. Checkout emits a non-fatal Node.js 20 deprecation warning.
+
+No runtime or test changes were made. The live HeldOutRoom remains disconnected from ParticipantEventProducer and consented SessionRecordingSession. Next: one participant-safe projection consumed by both drawing and event production, followed by consented scene-level drag/strike → displayed observation → explicit JSON export/parse tests. See [Session 104](devlog/2026-12-23-session-104.md).
