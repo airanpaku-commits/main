@@ -7,7 +7,7 @@ const ALLOWED_INTENTS := ["reattach_cable", "strike"]
 const ALLOWED_OBJECT_IDS := [
 	"object_01", "object_02", "object_03", "object_04", "object_05"
 ]
-const ALLOWED_REJECTIONS := ["none", "capacity", "incompatible", "occupied", "invalid_target"]
+const ALLOWED_REJECTIONS := ["none", "capacity", "incompatible", "occupied", "invalid_target", "cancelled"]
 const ALLOWED_INTENSITIES := ["none", "low", "medium", "strong"]
 
 var _session: SessionRecordingSession
