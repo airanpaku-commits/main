@@ -1425,3 +1425,10 @@ Next: compare a rejected/wrong-port intervention and snapshot invariance across 
 **Limitations:** This is one negative intervention class, not exhaustive validation of every rejection branch. Identical error strings are implementation diagnostics, not participant-facing feedback. No live room recording, consented event producer integration, JSON export E2E, or human participant study was added. Fixture parameters remain illustrative and the vibration model remains heuristic.
 
 **Next:** Verify the push run for 57a7b68. If it passes, prioritize a single ParticipantProjection used by both rendering and event production, then connect the actual HeldOutRoom interaction lifecycle to consent-gated recording and parsed JSON export with an evaluator-only sentinel. Avoid further equivalence tests unless they close a concrete validation gap.
+
+
+### Session 101 CI verification (2026-12-23 06:32Z)
+
+[Run #259](https://github.com/airanpaku-commits/main/actions/runs/51266582850) verifies code/test commit 57a7b68eab63da43ed299ce12d58dd9df5bb65c9. Job test ID 158361057313 completed successfully. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded Godot 4.4.1 log length: 59,473 characters. The four new assertions are present as PASS lines: both mapped full-port interventions reject, diagnostics match, both complete snapshots remain unchanged, and neither revision advances. Final summary: **435 passed / 0 failed**. No actual GDScript parse/runtime error was found; the literal SCRIPT ERROR string occurs only in the workflow guard command. The malformed-JSON diagnostic is from the existing negative trace-store fixture.
+
+The four new checks validate one corresponding capacity-rejection case, not every rejection path or general physical equivalence. No runtime feature was added. Current live HeldOutRoom still does not connect its drag/strike handlers to ParticipantEventProducer or SessionRecordingSession; actual participant-room recording and JSON export remain unimplemented. No human study was performed.
