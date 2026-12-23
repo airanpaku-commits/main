@@ -1347,3 +1347,14 @@ Source inspection found that `HeldOutTransferFixture.build_participant_definitio
 Required invariants: independent graph objects; rendered and emitted IDs all allowlisted; graph behavior/revisions preserved; observation events derived from the exact display model; explicit ordering for accepted/rejected/cancelled actions; decoy/target labels absent from participant stream.
 
 [Run #243](https://github.com/airanpaku-commits/main/actions/runs/51218110642) verifies code/test SHA `7150ff24da2b832bc9548609b3dbf12ab34c771d`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. The malformed-JSON diagnostic is expected from a negative fixture; no actual GDScript parse/runtime script error was observed. A Node.js 20 deprecation warning appeared during cleanup. Documentation HEAD has no returned push run. No runtime integration or new test was added in Session 98. See [Session 98 devlog](../../devlog/2026-12-23-session-98.md).
+
+
+## Session 99 — Independent participant graph B (2026-12-23)
+
+The participant definition now constructs a new `PortTopologyGraph` directly from neutral declarations instead of calling the evaluator fixture builder. It uses `object_01`–`object_05` and neutral port names; the evaluator-facing `build()` retains semantic IDs for regression analysis. The room's position map, labels and transfer endpoint now use the participant IDs. Tests assert graph-instance independence and that evaluator-semantic component IDs are absent from the participant graph, while the room's target/decoy intervention checks now address opaque IDs.
+
+This is cue minimization, not secrecy. Public source and topology remain inspectable. The participant graph currently duplicates the fixture declaration manually; topology equivalence is not yet proven by an automated isomorphism test. The room still does not emit real events through ParticipantEventProducer or the consented recording lifecycle.
+
+Implementation commits: `d98467e` (independent graph), `bcec561` (neutral room projection identifiers), `3e0de7b` (regression assertions). [Session 99 devlog](../../devlog/2026-12-23-session-99.md).
+
+Pre-change [Run #246](https://github.com/airanpaku-commits/main/actions/runs/51227718608) verifies only prior HEAD `1a7e5b2`: all eight steps succeeded; decoded Godot 4.4.1 log **420 passed / 0 failed**. The push lookup for `3e0de7b` returned no run when this note was written. No test count is claimed for Session 99 until a run for its code/test SHA is inspected.
