@@ -163,6 +163,17 @@ func _test_participant_event_producer_allowlist() -> void:
 		_check(not invalid_producer.record_action_attempt("reattach_cable", [object_id], 1).get("valid", true), "producer rejects ids outside the participant projection vocabulary: " + object_id)
 	_check(not invalid_producer.record_observation_shown("object_03", "target_reached", 1).get("valid", true), "producer rejects unrecognized observation content")
 	_check(invalid_session.finish().get("recorder").get_events().size() == 1, "rejected producer inputs do not append participant events")
+	var cancelled_session := SessionRecordingSession.new()
+	cancelled_session.start(true, "producer-cancelled", "holdout_transfer", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
+	})
+	var cancelled_producer := ParticipantEventProducer.new(cancelled_session)
+	var cancelled_attempt: Dictionary = cancelled_producer.record_action_attempt("reattach_cable", ["object_04", "object_05"], 1)
+	var cancelled_sequence := int(cancelled_attempt.get("event", {}).get("sequence", -1))
+	var cancelled_resolution: Dictionary = cancelled_producer.record_action_resolution(cancelled_sequence, false, "cancelled", 0, 2)
+	_check(cancelled_attempt.get("valid", false) and cancelled_resolution.get("valid", false), "producer records an explicitly cancelled cable attempt")
+	var cancelled_events: Array[Dictionary] = cancelled_session.finish().get("recorder").get_events()
+	_check(cancelled_events.size() == 3 and cancelled_events[2].get("payload", {}).get("rejection_category") == "cancelled", "cancelled drag remains distinguishable from rejected target")
 	var denied_session := SessionRecordingSession.new()
 	denied_session.start(false, "producer-denied", "holdout_transfer", {
 		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
