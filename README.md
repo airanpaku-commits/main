@@ -416,3 +416,8 @@ Implementation commits:
 At documentation time, commit-scoped push lookup for the latest test commit returned no Actions run. No new test count or CI success is claimed. The last verified run remains #240: 410 passed / 0 failed on SHA `8888b74e6531fb487ca83a1040de603643b019bf`, all eight job steps successful. The new producer tests are not covered by that run.
 
 Next: verify CI for this change; then connect the producer to actual B-room interactions through the forecast-first recording lifecycle. Add an end-to-end test through actual room construction, both alternate routes, recorder, JSON export and parsed sentinel checks. The current producer is only an incremental boundary, not completion of that requirement.
+
+
+### Session 99 — Independent participant topology
+
+The B room now constructs an independent participant graph with neutral IDs instead of reusing the evaluator graph. Room labels/layout and endpoint selection use those IDs, and regression tests check object-instance independence and absence of evaluator-semantic component IDs. This is cue minimization only, not secrecy. Topology equivalence automation and live room → producer → consented recorder → JSON export remain outstanding. See [Session 99 devlog](devlog/2026-12-23-session-99.md). CI for the new code/test SHA was pending; the previous 420/0 result does not verify this change.
