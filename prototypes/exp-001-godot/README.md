@@ -732,3 +732,13 @@ Focused correction commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` explicitly 
 ### Session 100 verification checkpoint (2026-12-23 04:26Z)
 
 The corrected test commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` now has [Run #254](https://github.com/airanpaku-commits/main/actions/runs/51246795984), ID `51246795984`. Its job `test` ID `158296212014` is in progress. At the latest step inspection, Set up job had succeeded and Checkout was in progress; Install Godot, import, smoke test and domain tests had not yet completed. No decoded log was available, so no result or count is claimed. Current documentation HEAD is `b162013626770f6f2f6f73b1b28433284ba75b55`; Run #254 tests the corrected code/test commit, not these later documentation-only commits.
+
+
+
+### Session 100 — behavioral equivalence follow-up
+
+Added a mapped intervention test: evaluator and participant graphs receive equivalent target connections, use the same projection adapter and deterministic strike model, and compare per-port detection/intensity after mapping neutral IDs. This is one behavior sample beyond the structural equivalence check, not a universal proof.
+
+[Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies code/test commit d4c7dff8d7b86d4276ac680c8698ecf31ac1f107. All eight steps succeeded; decoded log confirms **431 passed / 0 failed** on Godot 4.4.1. New mapped-intervention and observation assertions passed. See [Session 100 devlog](../../devlog/2026-12-23-session-100.md).
+
+Remaining: negative intervention/snapshot-invariance equivalence, live room integration with consented recording and parsed JSON export, and a human pilot. No claim of novelty or transfer is made.

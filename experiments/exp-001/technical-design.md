@@ -1394,3 +1394,15 @@ Focused correction commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` explicitly 
 ### Session 100 verification checkpoint (2026-12-23 04:26Z)
 
 The corrected test commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` now has [Run #254](https://github.com/airanpaku-commits/main/actions/runs/51246795984), ID `51246795984`. Its job `test` ID `158296212014` is in progress. At the latest step inspection, Set up job had succeeded and Checkout was in progress; Install Godot, import, smoke test and domain tests had not yet completed. No decoded log was available, so no result or count is claimed. Current documentation HEAD is `b162013626770f6f2f6f73b1b28433284ba75b55`; Run #254 tests the corrected code/test commit, not these later documentation-only commits.
+
+
+
+## 2026-12-23 — Session 100 behavioral equivalence follow-up
+
+Added a deterministic behavioral comparison after the structural mapping test. The same mapped target connection is applied to evaluator and participant graphs; each graph is projected and adapted through the shared PortVibrationAdapter; a strike from the mapped source is run through the same VibrationExperiment. The regression maps each evaluator port ID to its participant counterpart and compares per-port detection and qualitative intensity.
+
+[Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies test SHA d4c7dff8d7b86d4276ac680c8698ecf31ac1f107. All eight job steps succeeded; decoded Godot 4.4.1 log: **431 passed / 0 failed**. New intervention and mapped-observation assertions passed. This is one deterministic behavioral equivalence case, not proof over all interventions or a calibrated physical model. The heuristic vibration model and illustrative physical parameters remain limitations.
+
+Session 100's earlier test commit 91ed05c failed Runs #252/#253 because GDScript could not infer two boolean variables; no tests were counted for those parse-failing commits. Explicit bool annotations in a749f5b were verified by Run #254 and subsequent documentation runs #255/#256 at **427/0**. Run #257 verifies the new behavioral comparison. Node.js 20 deprecation warning remains in workflow cleanup; malformed-JSON diagnostic is emitted by an expected negative trace-store fixture.
+
+Next: compare a rejected/wrong-port intervention and snapshot invariance across mapped graphs, then connect the participant room to the consented event producer and real JSON export path. Human transfer evidence remains absent.

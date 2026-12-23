@@ -447,3 +447,11 @@ Focused correction commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` explicitly 
 ### Session 100 verification checkpoint (2026-12-23 04:26Z)
 
 The corrected test commit `a749f5b819ef0b4060b72df9438b9c254226f9c7` now has [Run #254](https://github.com/airanpaku-commits/main/actions/runs/51246795984), ID `51246795984`. Its job `test` ID `158296212014` is in progress. At the latest step inspection, Set up job had succeeded and Checkout was in progress; Install Godot, import, smoke test and domain tests had not yet completed. No decoded log was available, so no result or count is claimed. Current documentation HEAD is `b162013626770f6f2f6f73b1b28433284ba75b55`; Run #254 tests the corrected code/test commit, not these later documentation-only commits.
+
+
+
+## Session 100 follow-up — mapped behavior, not just structure
+
+The independent participant topology now has a regression that checks one actual deterministic intervention, not only matching declarations. It connects the mapped free cable endpoint to the mapped target, runs the shared vibration adapter/model in both graphs, and compares each mapped port's detection and qualitative intensity.
+
+[Run #257](https://github.com/airanpaku-commits/main/actions/runs/51256006210) verifies commit d4c7dff8d7b86d4276ac680c8698ecf31ac1f107: all eight steps succeeded; decoded Godot 4.4.1 log reports **431 passed / 0 failed**. This is a narrow deterministic equivalence case, not proof of general equivalence or human learning. No participant study has been run.
