@@ -1894,3 +1894,35 @@ Feedback scan: zero issues (open/closed) and zero PRs (all states), so no issue/
 The repository-wide Actions list now identifies Run #294 (`51491296834`) as the latest run at inspection. It verifies code/test SHA `68e95b2d9c4c6474c9063caaa878683daea8113f` (8/8 steps, Godot 4.4.1, decoded log 62,628 chars, **458 passed / 0 failed**). The current main HEAD at inspection was `f85875d35078502f03617efd040fa694418b16ed`, a later devlog-only commit; it has no matching run. Run #294 was triggered by docs commit `2cb7a83`, but its test checkout is the same runtime/test tree as `68e95b2`. The workflow path filter excludes root/devlog-only changes.
 
 Source audit confirms `HeldOutRoom` still does not instantiate `SessionRecordingSession` or `ParticipantEventProducer`. Strike display uses `ParticipantObservationPresentation`, but the result is not recorded. Drag begin/release/cancel is not recorded. Controller results expose free-form error strings rather than stable typed rejection categories. Existing producer/session unit tests pass but do not establish room integration. There is no visible room recording-consent UI or separate export UI. No runtime change was made; typed graph/controller outcomes must precede the room adapter so rejection categories are not guessed from strings. See [Session 123](../../devlog/2026-12-24-session-123.md).
+
+
+## 2026-12-24 — Cable terminal resolution contract (Session 124)
+
+### Contract
+
+`PortTopologyGraph` is the source of topology rejection semantics. It returns a closed category vocabulary with its result:
+
+- `invalid_target`: unknown component/port, invalid endpoint identity, or other target/reference failure (default).
+- `incompatible`: endpoint compatibility classes differ.
+- `capacity`: an endpoint capacity is exceeded.
+- `occupied`: a duplicate physical attachment is attempted.
+
+`CableInteractionController` normalizes terminal operations with `resolution_outcome`:
+
+- `accepted` + `none` for a valid graph operation.
+- `rejected` + the graph's category for a graph rejection.
+- `cancelled` + `cancelled` for an explicit hold cancellation.
+
+The category values are stable strings declared as constants, not a GDScript enum or a separately versioned persisted schema. Do not infer categories from `errors` text. If participant traces persist these values beyond this prototype, introduce an explicit schema version and validate unknown category handling during migration.
+
+### Rationale and alternatives
+
+Parsing error messages in HeldOutRoom was rejected because wording is not a stable machine contract. Reconstructing the reason in the controller was rejected because it duplicates graph invariants. Emitting the category at the graph validation branch keeps semantics with the authoritative rule and lets the controller add interaction-level outcome without reinterpreting it.
+
+### Verification and negative results
+
+[Run #300](https://github.com/airanpaku-commits/main/actions/runs/51508940983) verifies code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8`, Godot 4.4.1, all 8 steps, decoded log 63,782 chars, **468 passed / 0 failed**. Added assertions cover accepted, rejected-invalid-target, incompatible, capacity, occupied and cancelled outcomes. Run #298 failed 467/1 because the duplicate test fixture's source endpoint capacity was 1; Run #299 still failed after only receiver capacity was raised. Run #300 passed after both endpoints were given capacity 2, reaching the duplicate branch after capacity validation. Production validation order was not changed. See [Session 124 devlog](../../devlog/2026-12-24-session-124.md).
+
+### Remaining integration work
+
+HeldOutRoom still does not instantiate SessionRecordingSession/ParticipantEventProducer. The next room adapter must snapshot source component/port and attempt sequence before release clears held state; append one attempt and one resolution with the same sequence; preserve explicit cancellation; and feed the same ParticipantObservationPresentation DTO to both UI and observation_exposed. Recording consent must be visible and explicit. Export consent remains independent. Add room-level consent, drag/strike, JSON reload and evaluator-only sentinel tests before claiming live recording.
