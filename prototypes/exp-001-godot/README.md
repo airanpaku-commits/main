@@ -845,3 +845,8 @@ Limitations: no accepted Room-level drag test yet; attempt elapsed time is compl
 ## Session 128 — 2026-12-24
 
 Session 128 corrects drag-attempt timestamps to pickup time and adds accepted Room-level topology attachment coverage alongside rejected and cancelled paths. CI is pending for exact test SHA 0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9; the prior 483/0 Run #309 does not cover this change. See [Session 128](../../devlog/2026-12-24-session-128.md).
+
+
+## Session 128 CI confirmation
+
+[Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933) verifies exact test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`: Godot 4.4.1, 8/8 steps, decoded log 65,378 chars, **487 passed / 0 failed**. Accepted/rejected/cancelled Room drags and pickup-time timestamp assertion explicitly pass. Later documentation commits are not covered.
