@@ -49,6 +49,7 @@ var recording_consent_decided := false
 var recording_session: SessionRecordingSession
 var event_producer: ParticipantEventProducer
 var recording_started_ms := 0
+var drag_started_elapsed_ms := -1
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -108,13 +109,14 @@ func _recording_elapsed_ms() -> int:
 		return 0
 	return maxi(0, Time.get_ticks_msec() - recording_started_ms)
 
-func record_drag_resolution(source_component: String, target_component: String, result: Dictionary) -> void:
+func record_drag_resolution(source_component: String, target_component: String, result: Dictionary, attempt_elapsed_ms: int = -1) -> void:
 	if event_producer == null or recording_session == null or not recording_session.is_recording():
 		return
 	var object_ids: Array[String] = [source_component]
 	if not target_component.is_empty() and target_component != source_component:
 		object_ids.append(target_component)
-	var attempt: Dictionary = event_producer.record_action_attempt("reattach_cable", object_ids, _recording_elapsed_ms())
+	var attempt_time := _recording_elapsed_ms() if attempt_elapsed_ms < 0 else attempt_elapsed_ms
+	var attempt: Dictionary = event_producer.record_action_attempt("reattach_cable", object_ids, attempt_time)
 	if not attempt.get("valid", false):
 		push_warning("Participant drag attempt was not recorded: %s" % attempt.get("errors", []))
 		return
@@ -201,7 +203,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and controller.held_component_id != "":
 			var cancelled_source := controller.held_component_id
 			var cancelled_result: Dictionary = controller.cancel_hold()
-			record_drag_resolution(cancelled_source, "", cancelled_result)
+			record_drag_resolution(cancelled_source, "", cancelled_result, drag_started_elapsed_ms)
+			drag_started_elapsed_ms = -1
 			held_component = ""
 			held_port = ""
 			preview_target = {}
@@ -221,6 +224,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				held_component = str(picked["component_id"])
 				held_port = str(picked["port_id"])
 				drag_origin = PORT_POSITIONS.get(_vertex(held_component, held_port), Vector2.ZERO)
+				drag_started_elapsed_ms = _recording_elapsed_ms()
 				status_text = "接続端を移動中。Escでキャンセル。"
 				get_viewport().set_input_as_handled()
 		else:
@@ -237,7 +241,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			held_component = ""
 			held_port = ""
 			preview_target = {}
-			record_drag_resolution(source_component, target_component, result)
+			record_drag_resolution(source_component, target_component, result, drag_started_elapsed_ms)
+			drag_started_elapsed_ms = -1
 			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました。"
 			if result.get("valid", false):
 				_refresh_shared_state()
