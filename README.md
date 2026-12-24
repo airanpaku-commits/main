@@ -1163,3 +1163,10 @@ Session 124 failure history correction: [Run #301](https://github.com/airanpaku-
 Current main source audit confirms that HeldOutRoom still does not instantiate SessionRecordingSession or ParticipantEventProducer. Strike presentation is not recorded; drag begin/release/cancel is not recorded; room-level recording consent and separate export consent are not yet implemented.
 
 [Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) verifies code/test SHA 477f1dd963d2330930d8be7ae8f91e43361e8df8: all 8 steps successful, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. The decoded log confirms isolated consent/session and producer tests only. Current documentation HEAD 0bb890e has no matching push run. No runtime changes were made in Session 125 because the supporting source paths/API contracts were not established; guessed retrieval paths returned 404. Next: locate exact APIs, then implement and test the live Room integration. Human causal discovery and transfer remain untested.
+
+
+## Session 126 — Recording integration API audit (2026-12-24)
+
+Exact paths and APIs for SessionRecordingSession, ParticipantEventProducer and SessionEventRecorder were located. Session start requires explicit consent; the Producer allowlists neutral action/object vocabulary and records attempts, resolutions and qualitative observations. HeldOutRoom still does not instantiate these classes, so live drag/strike recording remains absent. Next: add visible recording consent, retain attempt sequence and source identity across release, record the exact qualitative DTO shown to the player, and keep export consent separate.
+
+[Run #306](https://github.com/airanpaku-commits/main/actions/runs/51517573542) confirms the `477f1dd` code tree with Godot 4.4.1 and **468 passed / 0 failed** across 8/8 steps (decoded log 63,543 chars). Documentation HEAD `b9d6c2d` is later and not independently tested. No runtime changes were made in Session 126.
