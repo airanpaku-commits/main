@@ -1105,3 +1105,12 @@ Does the latest repository state materially change the room-integration gap or t
 Implement a small room-owned recording adapter and integrate it into HeldOutRoom. First introduce/verify a typed outcome mapping for attach/reattach failures; then snapshot source before release, create exactly one attempt and one resolution, and construct a single participant-safe observation DTO consumed by both draw text and producer. Add deterministic-clock room tests for declined/accepted consent, accepted/rejected/cancelled drags, strike/display parity, JSON reload/order and evaluator-only sentinel exclusion. Add visible opt-in/decline and separate export-consent UI only once the integrated path is tested.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 121 — 2026-12-24
+
+- Current main HEAD: `e00c6c15d2bf25f11e680c037b45238037cd01dc`. No push Actions run found for this exact SHA.
+- Last runtime/source SHA: `b3b27d8485a0cbf5bd46723792983f9cc9f66a20`; Run #289 (`51464381962`) verifies it with 8/8 successful steps and decoded-log summary **451 passed / 0 failed** on Godot 4.4.1. This is not CI evidence for the later documentation-only HEAD.
+- CausalGame (ICML 2026, PMLR 306) already evaluates interactive causal experiment design and held-out evaluation for LLM agents: https://proceedings.mlr.press/v306/chen26l.html and https://github.com/CausalGame/CausalGame/blob/main/README.md. Do not claim those generic ingredients as novel. The human embodied topology-transfer hypothesis remains untested.
+- No runtime/test changes and no local tests this session. Next: integrate consent-gated live room recording and add room-level trace tests, then conduct a controlled human pilot.
+- Issues: 0 open / 0 closed; PRs: 0 all states. Discussions access unavailable; state/comments unverified. No replies/reactions.
