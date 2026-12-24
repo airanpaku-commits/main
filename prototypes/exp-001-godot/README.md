@@ -857,3 +857,10 @@ Session 128 corrects drag-attempt timestamps to pickup time and adds accepted Ro
 The current verified runtime baseline is [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933): exact code/test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`, Godot 4.4.1, 8/8 steps, **487 passed / 0 failed**. This verifies Room capture and TraceStore's separate export-consent/participant-only serialization API, not a destination picker or browser download.
 
 No runtime changes in Session 129. Export UI is intentionally gated because `project.godot` does not declare desktop vs Web target; Godot FileDialog filesystem access is not available to sandboxed Web builds. See [Trace Vault UI contract](../../experiments/exp-001/trace-vault-ui-contract.md) and [Session 129 Devlog](../../devlog/2026-12-24-session-129.md).
+
+
+## Session 130 — verified current baseline (2026-12-24)
+
+The repository main HEAD `32d6c081059c4fecbebe20932a1b1b8cbb3fb2f4` is covered by [Run #315](https://github.com/airanpaku-commits/main/actions/runs/51555068219). The exact decoded Godot 4.4.1 job log reports **487 passed / 0 failed**; all eight workflow steps succeeded. The log explicitly covers the participant recording-consent gate, accepted action/resolution/observation capture, evaluator-semantic and disallowed-ID rejection, cancelled cable attempts, and refusal to capture without consent. Two malformed-JSON parser diagnostics are expected negative fixtures; the job summary remains 487/0. The actions/checkout@v4 Node.js 20 deprecation warning occurs during cleanup and did not fail the run.
+
+This is an engineering baseline, not evidence of human discovery, transfer, comprehension or enjoyment. The Trace Vault destination adapter and participant-facing UI remain unimplemented. The deployment target is not declared in `project.godot`; do not assume desktop or Web. See [Session 130 devlog](../../devlog/2026-12-24-session-130.md).
