@@ -1006,3 +1006,8 @@ Decision: implement a small experiment-level coordinator/session owner that begi
 
 #### Research implication
 The 2026 causal-transfer literature scan suggests that human transfer and AI-agent causal accuracy must be measured separately. See *Grounding Before Generalizing* (https://arxiv.org/abs/2604.24062), *CausalGame* (https://proceedings.mlr.press/v306/chen26l.html), and the human task-design study (https://pubmed.ncbi.nlm.nih.gov/38295800/). These are adjacent research, not proof of novelty for this prototype.
+
+
+## Session 142 — CI and A-to-B integration audit
+
+[Run #329](https://github.com/airanpaku-commits/main/actions/runs/51678249201) completed for SHA `4057c89`: all eight steps succeeded; decoded Godot 4.4.1 log reports **511 passed / 0 failed**. Current HEAD `5e23830` is a documentation-only child and is not itself covered by that run. The v4 recorder profile works in isolation, but SpatialRoom and HeldOutRoom are still opened independently. SpatialRoom has no shared recorder; HeldOutRoom starts a standalone `holdout_transfer` / `generic_v1` trace. A shared coordinator must own consent, A exploration, Commitment persistence, B reveal and same-session continuation. No runtime code changed in Session 142. See [Session 142 devlog](../../devlog/2026-12-25-session-142.md).
