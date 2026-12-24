@@ -642,3 +642,10 @@ No runtime changes or tests this session. Next: room-owned consent-gated adapter
 ## Session 123 — 2026-12-24
 
 Latest repository-wide Actions run at inspection is #294 (`51491296834`): exact log summary **458 passed / 0 failed**, all 8 steps successful, Godot 4.4.1, decoded log 62,628 chars. It verifies the runtime/test tree at `68e95b2`; current main HEAD `f85875d` is a later devlog-only commit and is not claimed as tested. Source audit: observation presentation is integrated into strike display, but no live producer/session is instantiated by HeldOutRoom; drag and strike events are not yet recorded. No visible recording-consent UI or separate export UI exists. Controller errors remain free-form strings, so typed outcomes must precede room integration. No runtime changes or tests were made in Session 123. See [Session 123 devlog](../../devlog/2026-12-24-session-123.md).
+
+
+## 2026-12-24 — Session 130 current baseline correction
+
+The latest repository-wide Actions enumeration returned 315 runs. [Run #315](https://github.com/airanpaku-commits/main/actions/runs/51555068219) verifies the exact current main HEAD `32d6c081059c4fecbebe20932a1b1b8cbb3fb2f4`, not merely an earlier code commit. Its decoded Godot 4.4.1 job log reports **487 passed / 0 failed**, with all eight steps successful. Explicit participant-trace consent, allowlist, cancellation and evaluator-data exclusion assertions pass. Expected malformed-JSON negative fixtures emit parser diagnostics but do not fail the suite.
+
+This does not validate a participant-facing Trace Vault destination adapter, human comprehension, causal discovery, topology transfer or enjoyment. Deployment target remains undeclared, and no desktop/Web destination behavior is claimed. See [Session 130](../../devlog/2026-12-24-session-130.md).
