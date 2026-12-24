@@ -1934,3 +1934,14 @@ HeldOutRoom still does not instantiate SessionRecordingSession/ParticipantEventP
 
 
 Failure history correction: Run #301 on main for intermediate SHA `b6be29d` reproduced the duplicate/occupied fixture failure (467 passed / 1 failed; decoded log 63,717 chars). The final main SHA `477f1dd` passed in Run #302 (468/0). The intermediate failure remains part of the experiment record.
+
+
+## 2026-12-24 — Live recording integration audit (Session 125)
+
+The current HeldOutRoom source was re-read after Session 124. It still does not instantiate SessionRecordingSession or ParticipantEventProducer. Strike display uses ParticipantObservationPresentation, but no observation event is emitted. Drag begin/release/cancel changes controller and UI state only; no participant attempt/resolution pair is recorded. No room-level recording-consent UI or separate export-consent UI exists.
+
+Run #302 (ID 51509071871), exact code/test SHA 477f1dd963d2330930d8be7ae8f91e43361e8df8, job 159185832789: all eight steps succeeded; decoded Godot 4.4.1 log 63,549 chars; final **468 passed / 0 failed**. The log explicitly confirms consent/session unit tests and ParticipantEventProducer unit tests, but these do not prove Room integration. The current documentation HEAD 0bb890e has no matching push run and is not claimed as tested.
+
+No runtime change was made. Guessed paths for session/producer source retrieval returned 404, so their exact constructor and event payload contracts remain unresolved. Decision: inspect the real source paths and APIs before wiring Room; do not invent integration contracts or infer success from isolated unit tests.
+
+Next: locate SessionRecordingSession, ParticipantEventProducer, recorder, trace persistence, and export-consent source files; then add a Room-owned consent gate, source/attempt snapshot before release, same-sequence attempt/resolution pair, and the exact displayed qualitative DTO as observation event. Test denied consent, accepted/rejected/cancelled drag, strike/display parity, JSON reload, evaluator-sentinel exclusion, and separate export consent. Human transfer/discovery remains untested.
