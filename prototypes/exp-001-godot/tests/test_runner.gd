@@ -549,7 +549,7 @@ func _test_cable_interaction_controller() -> void:
 		"end_b": {"compatibility_class": "vibration", "capacity": 1}
 	}, "internal_links": [{"a": "end_a", "b": "end_b", "coupling": 0.8}]}
 	_check(graph.register_component("cable", cable).get("valid", false), "controller fixture registers cable")
-	_check(graph.register_component("receiver_a", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "controller fixture registers receiver A")
+	_check(graph.register_component("receiver_a", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 2}}}).get("valid", false), "controller fixture registers receiver A")
 	_check(graph.register_component("receiver_b", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "controller fixture registers receiver B")
 	_check(graph.register_component("receiver_c", {"ports": {"contact": {"compatibility_class": "vibration", "capacity": 1}}}).get("valid", false), "controller fixture registers receiver C")
 	_check(graph.register_component("fluid", {"ports": {"contact": {"compatibility_class": "fluid", "capacity": 1}}}).get("valid", false), "controller fixture registers incompatible target")
