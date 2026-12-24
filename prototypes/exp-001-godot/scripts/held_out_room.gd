@@ -6,6 +6,7 @@ const CableInteractionController = preload("res://scripts/cable_interaction_cont
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const ParticipantProjection = preload("res://scripts/participant_projection.gd")
+const ParticipantObservationPresentation = preload("res://scripts/participant_observation_presentation.gd")
 
 const PORT_POSITIONS := {
 	"[\"object_01\",\"contact\"]": Vector2(105, 250),
@@ -99,10 +100,10 @@ func strike() -> Dictionary:
 			var decoded: Variant = JSON.parse_string(str(item.get("node_id", "[]")))
 			if typeof(decoded) != TYPE_ARRAY or decoded.size() != 2:
 				continue
-			var component_id := str(decoded[0])
-			var intensity := str(item.get("intensity", "none"))
-			var visible: String = str({"none": "反応なし", "low": "弱い", "medium": "中程度", "strong": "強い"}.get(intensity, intensity))
-			lines.append("%s：%s" % [str(LABELS.get(component_id, component_id)), str(visible)])
+			var presentation: Dictionary = ParticipantObservationPresentation.from_model_observation(item, LABELS)
+			if not presentation.get("valid", false):
+				continue
+			lines.append(str(presentation["display_text"]))
 	observation_text = "観測： " + " / ".join(lines) if not lines.is_empty() else "観測：反応なし"
 	queue_redraw()
 	return result
