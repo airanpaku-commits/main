@@ -161,13 +161,25 @@ func _test_held_out_room_recording_integration() -> void:
 		room.queue_free()
 		await process_frame
 		return
+	room.drag_started_elapsed_ms = room._recording_elapsed_ms()
+	var rejected_start_ms := room.drag_started_elapsed_ms
 	var begin: Dictionary = room.controller.begin_hold("object_04", "port_02")
 	var rejected: Dictionary = room.controller.release_on("object_04", "port_02")
-	room.record_drag_resolution("object_04", "object_04", rejected)
+	room.record_drag_resolution("object_04", "object_04", rejected, rejected_start_ms)
 	_check(begin.get("valid", false) and rejected.get("resolution_outcome") == CableInteractionController.RESOLUTION_REJECTED, "Room records a rejected drag using the controller resolution")
+	room.drag_started_elapsed_ms = room._recording_elapsed_ms()
+	var accepted_start_ms := room.drag_started_elapsed_ms
+	var accepted_begin: Dictionary = room.controller.begin_hold("object_04", "port_02")
+	var accepted: Dictionary = room.controller.release_on("object_05", "contact")
+	room.record_drag_resolution("object_04", "object_05", accepted, accepted_start_ms)
+	_check(accepted_begin.get("valid", false) and accepted.get("resolution_outcome") == CableInteractionController.RESOLUTION_ACCEPTED, "Room records a successful drag attachment")
+	_check(accepted.get("valid", false), "accepted Room drag changes the authoritative topology")
+	room._refresh_shared_state()
+	room.drag_started_elapsed_ms = room._recording_elapsed_ms()
+	var cancel_start_ms := room.drag_started_elapsed_ms
 	var cancel_begin: Dictionary = room.controller.begin_hold("object_04", "port_01")
 	var cancelled: Dictionary = room.controller.cancel_hold()
-	room.record_drag_resolution("object_04", "", cancelled)
+	room.record_drag_resolution("object_04", "", cancelled, cancel_start_ms)
 	_check(cancel_begin.get("valid", false) and cancelled.get("resolution_outcome") == CableInteractionController.RESOLUTION_CANCELLED, "Room records a cancelled drag distinctly")
 	var strike_result: Dictionary = room.strike()
 	_check(strike_result.get("valid", false), "consented Room still performs the participant strike")
@@ -186,7 +198,9 @@ func _test_held_out_room_recording_integration() -> void:
 				observations += 1
 				var payload: Dictionary = event.get("payload", {})
 				_check(ParticipantEventProducer.ALLOWED_INTENSITIES.has(str(payload.get("content", ""))), "Room records only a displayed qualitative observation category")
-	_check(attempts == 2 and resolutions == 2, "Room emits one attempt and one resolution for each completed or cancelled drag")
+	_check(attempts == 3 and resolutions == 3, "Room emits one attempt and one resolution for rejected, accepted and cancelled drags")
+	var first_attempt: Dictionary = events[1] if events.size() > 1 else {}
+	_check(int(first_attempt.get("elapsed_ms", -1)) == rejected_start_ms, "Room timestamps the drag attempt at pickup rather than release")
 	_check(observations > 0, "Room records qualitative observations shown by Strike")
 	var serialized := recorder.to_json()
 	_check(not serialized.contains("evaluator") and not serialized.contains("amplitude") and not serialized.contains("private-node"), "Room trace excludes evaluator and raw physics details")
