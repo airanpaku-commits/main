@@ -922,3 +922,25 @@ Locate the actual test runner and CI workflow through repository tree/code searc
 ## Session 138 — Implementation path recovery (2026-12-25)
 
 The source and test runner paths are now verified. Recorder: `scripts/session_event_recorder.gd`; lifecycle: `scripts/session_recording_session.gd`; runner: `tests/test_runner.gd`. The recorder integrity suite begins at line 1422. The current runner explicitly expects legacy v1 exports as schema 3, so a v4 migration must update the expectation and add explicit v3-import coverage. Run #316 verifies only code SHA `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`: 8/8 steps, Godot 4.4.1, decoded 65,297-character log, 487 passed / 0 failed. Current main HEAD `79352f3` is not covered. No runtime/tests changed in this session; no local Godot execution is claimed. Next: implement profile-aware v4 recorder/lifecycle changes and versioned migration fixtures as one focused change, then verify the exact CI SHA and decoded log.
+
+
+## Session 139 — Corrected live-recording audit (2026-12-25)
+
+A fresh GitHub API audit supersedes the stale checkpoint that said HeldOutRoom did not integrate recording. Current main already contains a consent-gated live integration in `scripts/held_out_room.gd` and room-level tests in `tests/test_runner.gd`.
+
+Verified behavior:
+- The room starts without a recording session or producer. Before an explicit decision, gameplay input is gated; Y grants recording consent and N declines recording.
+- A granted session creates the recorder and participant event producer only after the consent decision.
+- Drag pickup time is captured; release records the controller's accepted/rejected/cancelled resolution. Strike records only the neutral participant ID and qualitative intensity emitted by the participant observation presentation DTO.
+- The room test checks one attempt/resolution for rejected, accepted and cancelled drags, pickup-time timestamping, visible observation category, evaluator/raw-physics sentinel exclusion and JSON round-trip.
+- Existing lifecycle and trace-store tests verify denied consent, no capture without consent, separate explicit export consent, portable export, and no evaluator-only fixture data in exported events.
+
+Latest Actions enumeration (repository-wide API, first page, 10 runs; total_count 319): Run #319, ID 51652566344, push event, exact tested SHA 1e4a91c79ee29946ed5cb0266148b22f7c56c4e0, job 159661939573. All eight reported job steps succeeded. Decoded log length 65,369 characters; final line: `TEST SUMMARY: 487 passed, 0 failed`. The expected malformed-JSON negative-fixture diagnostics occur before their corresponding PASS assertions. URL: https://github.com/airanpaku-commits/main/actions/runs/51652566344. Current main HEAD is da812e4f1a36d6f098e3482a7819ed6a7557290b; Run #319 tests its parent code commit, not the documentation-only HEAD.
+
+Correction to priority: minimal consent-gated HeldOutRoom recording is no longer future work; it is present and covered by Run #319. The next implementation priority is schema v4 profile-aware recording and v1-v3 migration. Current recorder is still schema v3. Do not duplicate the existing room integration.
+
+Public comparison refresh: seeton/ai-world-rule-engine describes a Godot 4 data-driven rule-package simulation and AI-proposed rule workflow (https://github.com/seeton/ai-world-rule-engine; issues https://github.com/seeton/ai-world-rule-engine/issues/60 and /issues/85). This confirms that AI-assisted rule generation/editing is not a sufficient novelty claim. The potentially differentiating claim remains blind causal discovery and transfer to a held-out topology, which has not been evaluated with human participants.
+
+Feedback/access: repository API reports issues=[] and pulls=[] (all-state REST lists); has_discussions=false. Thus no issue/PR conversation comments, reviews or inline review comments have targets; Discussions are disabled according to repository metadata. No replies or reactions were made.
+
+No runtime code changed in this session. No local Godot run was performed. Human discovery, causal understanding, transfer, novelty and enjoyment remain untested.
