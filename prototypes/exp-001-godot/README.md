@@ -850,3 +850,10 @@ Session 128 corrects drag-attempt timestamps to pickup time and adds accepted Ro
 ## Session 128 CI confirmation
 
 [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933) verifies exact test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`: Godot 4.4.1, 8/8 steps, decoded log 65,378 chars, **487 passed / 0 failed**. Accepted/rejected/cancelled Room drags and pickup-time timestamp assertion explicitly pass. Later documentation commits are not covered.
+
+
+## Session 129 — 2026-12-24
+
+The current verified runtime baseline is [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933): exact code/test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`, Godot 4.4.1, 8/8 steps, **487 passed / 0 failed**. This verifies Room capture and TraceStore's separate export-consent/participant-only serialization API, not a destination picker or browser download.
+
+No runtime changes in Session 129. Export UI is intentionally gated because `project.godot` does not declare desktop vs Web target; Godot FileDialog filesystem access is not available to sandboxed Web builds. See [Trace Vault UI contract](../../experiments/exp-001/trace-vault-ui-contract.md) and [Session 129 Devlog](../../devlog/2026-12-24-session-129.md).
