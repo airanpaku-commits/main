@@ -62,3 +62,46 @@ Open and closed issue searches each returned zero; open and closed PR searches e
 
 ### Next step
 Locate the actual test runner and CI workflow through repository tree/code search or commit diffs. Implement the migration adapter and v4 profile/event contract in isolation; add fixtures for v1, v2 and v3 imports, v4 round-trip, generic-profile behavior, missing/duplicate/late commitment, bounded payload validation, and atomic failure. Then run local Godot if available and verify the exact pushed SHA through Actions job steps and decoded logs. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 138 — Schema-v4 implementation path recovery (2026-12-25)
+
+### Question and hypothesis
+Can the v4 migration be implemented safely now that the actual source and test-runner paths are known? Hypothesis: the prior blocker was partly retrieval-path discovery, not absence of source. The code path is now verified, but v4 changes still need a narrowly staged implementation and exact CI verification.
+
+### Verified repository state
+- Repository-scoped commit search ordered by committer date identifies main HEAD as `79352f37144c48e96204d8edaf9eaf81df616447` (Session 137).
+- Source: `prototypes/exp-001-godot/scripts/session_event_recorder.gd`, blob `61b519df2450f4cbb2145303008802890ec84692`.
+- Lifecycle: `prototypes/exp-001-godot/scripts/session_recording_session.gd`, blob `4e10bcd657b97e9df1500813b01d9db0a34baef2`.
+- Test runner: `prototypes/exp-001-godot/tests/test_runner.gd`, blob `86edb7eaef5b1226ab7c6b0dd29df0a9dd70758c`. It is a SceneTree runner; recorder integrity tests begin at line 1422 and consent lifecycle tests at line 1651.
+- The recorder currently declares schema version 3; accepts serialized versions 1, 2 and 3; uses a closed event allowlist; and replays through `candidate.append_event`. The v1 forecast conversion is already version-scoped.
+- The current test runner explicitly asserts legacy export schema version 3. That assertion and the legacy v1/v2/v3 fixtures must be updated deliberately when v4 lands; changing only the recorder constant would create a misleading or failing suite.
+- `SessionRecordingSession.start(recording_consent, session_id, phase, start_payload)` currently has no profile parameter. Consent is checked before recorder creation.
+- `project.godot` declares neither a pinned engine version nor a desktop/Web target.
+
+### CI reinspection
+- Re-fetched Run #316 job `159369159382`. All 8 summarized steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded log length: 65,297 characters. Final summary: `TEST SUMMARY: 487 passed, 0 failed`.
+- Exact tested code SHA: `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`; Run #316 does not verify current HEAD `79352f3`.
+- The log tail explicitly passes consent denial, consented lifecycle, accepted/rejected/cancelled producer paths, object_06/07/08 rejection, observation allowlist rejection, and no append on rejected producer inputs. The actions/checkout@v4 Node.js 20 warning occurs during cleanup.
+- Commit-scoped push lookup for current HEAD returned no workflow runs. This connector surface did not provide a repository-wide latest-run listing in this run; #316 is the latest run inspected, not asserted to be globally latest.
+
+### Decision and rationale
+- Recovered the actual paths rather than continuing to guess. This corrects the Session 137 statement that test/workflow paths were not located: the test runner is now known; the workflow YAML path remains unlocated.
+- Do not make a one-line schema bump. The v4 change must be staged across recorder, lifecycle API, test runner and design docs. Preserve v1/v2 forecast migration, introduce v3 as an explicit legacy input, normalize legacy start events to a named generic profile, and never synthesize `model_committed`.
+- Keep profile-scoped behavior: generic sessions retain existing phase transitions; only the A-to-B profile requires a single immutable commitment before entering `forecast_trial`.
+- No runtime code was changed in this session. The connected GitHub interface supports repository file writes but does not provide a local Godot execution environment; pushing an untested migration as a blind edit would risk corrupting the compatibility contract. This is an explicit no-code-progress result, not a test success.
+
+### Feedback scan
+- Open issues: 0; closed issues: 0; all-state PR search: 0. No issue or PR targets existed, so there were no conversation comments, review submissions or inline review threads to compare by stable ID/timestamp. No new external authors, timestamps, target titles or comment URLs were found.
+- Repository metadata returned in this run does not expose `has_discussions`; Discussions status/comments are unverified. No replies or reactions were made.
+
+### Limitations and unresolved questions
+- The workflow YAML path and repository-wide newest Actions run remain unverified.
+- No local Godot execution, v4 code change, v4-specific test, or current-HEAD CI was performed.
+- Decide the exact generic and A-to-B profile identifiers and final bounded commitment field limits before code changes. Ensure replay checks the profile from the first event and rejects envelope/event disagreement.
+- Add v3 fixture coverage explicitly; the existing tests cover v1 and v2 imports and v3 round-trip, while the current schema-v3 direct event tests need to become v4 expectations.
+- Human discovery, causal understanding, transfer, novelty and enjoyment remain untested.
+
+### Next step
+Implement a small v4 vertical slice: add profile to session start through the lifecycle API; add the A-to-B-only immutable `model_committed` event and replay index; normalize v1-v3 imports to the generic profile without fabricating commitments; update test fixtures and legacy export assertions. Push the exact code/test commit, then inspect the triggered run's actual steps and decoded Godot log. Keep the v3 allowlist unchanged. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
