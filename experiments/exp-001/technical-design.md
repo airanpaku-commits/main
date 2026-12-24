@@ -1999,3 +1999,12 @@ The exact main HEAD at the start of Session 130, `32d6c081059c4fecbebe20932a1b1b
 The participant trace recording boundary is covered by automated tests, including explicit consent, accepted event capture, allowlist rejection, cancellation semantics and evaluator-semantic exclusion. This does not verify a real user destination operation or human experience.
 
 No runtime code changed in Session 130. The project deployment target is still absent from `project.godot`; the Trace Vault destination adapter remains gated on an explicit platform decision. Keep recording, local save, export and deletion as independent user decisions. See [Session 130 devlog](../../devlog/2026-12-24-session-130.md).
+
+
+## Session 131 — 2026-12-24: repository-wide CI confirmation and platform gate
+
+The newest repository-wide Actions run inspected is [Run #316](https://github.com/airanpaku-commits/main/actions/runs/51564966518), testing exact SHA `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`. Job `test` (`159369159382`) completed successfully; all eight steps succeeded. The decoded 65,297-character Godot 4.4.1 log ends **487 passed / 0 failed**. Explicit assertions cover recording consent refusal, consented event capture, participant-safe object allowlist, cancelled drag semantics, separate export consent, evaluator-only fixture exclusion, explicit deletion consent and verified deletion. Expected malformed-JSON negative-fixture diagnostics do not represent failed assertions.
+
+Current main HEAD is `a8ff6eae0b32c73813d5b0c65e1f6e325dd415fa`, a documentation-only descendant of the tested SHA. Run #316 must not be described as testing this later HEAD. No runtime or test code changed in Session 131.
+
+The deployment target remains undeclared in `project.godot`; therefore no desktop FileDialog or browser-download destination adapter is selected. The Trace Vault destination action remains gated until the actual target is declared and platform behavior can be tested. Recording, local save, export and deletion remain independent decisions. Human comprehension, causal discovery, transfer and enjoyment remain untested. See [Session 131 devlog](../../devlog/2026-12-24-session-131.md).
