@@ -176,3 +176,33 @@ Hypothesis: a schema-v4 protocol profile plus one immutable typed commitment eve
 
 ### Next step
 Implement the v4 recorder/lifecycle vertical slice on top of this contract: required profile on start; immutable `model_committed`; profile-aware transition validation; strict replay; v1-v3 generic-profile migration; and tests for all negative cases plus atomic failure. Update HeldOutRoom/coordinator only where required by the A-to-B profile, preserving generic behavior. Trigger CI on the exact code/test SHA and inspect job steps and decoded logs before claiming success. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 141 — Schema v4 recorder vertical slice (2026-12-25)
+
+The runtime implementation now advances the recorder from schema v3 to v4.
+
+- Added required persisted protocol profiles: `generic_v1` and `a_to_b_transfer_v1`.
+- Generic is the default for existing callers; generic phase behavior remains unchanged.
+- Added A-to-B-only `model_committed` with trimmed `causal_claim`, `alternative_hypothesis`, and `counterfactual` fields (1–1,000 characters each).
+- A-to-B cannot enter `forecast_trial` until one valid commitment exists; duplicate commitments are rejected.
+- JSON exports include the protocol profile. v1/v2/v3 imports normalize to generic v1 and never synthesize a commitment.
+- Lifecycle start accepts an optional profile and passes it to the recorder.
+- Added focused tests for generic compatibility, A-to-B gating, blank/overlong/duplicate commitments, trimming, v4 replay, missing-commitment replay rejection and v3 migration.
+- Updated the legacy export assertion to schema v4.
+
+Commits:
+- `9b092780b7f7c20fa8a0eebec7200389904f985d` — recorder implementation.
+- `0767805b67b1f3dac79b6ece63086e03f5a18b0e` — lifecycle profile propagation.
+- `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188` — tests.
+
+CI:
+- New Run #324 (ID `51677933686`) was created for exact test SHA `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188`, but remains queued at this checkpoint. No result or test count is claimed for the v4 changes.
+- Previous Run #321 verifies `ce2d2d647686dc3a8c5ae443ce20b7f01e1dc7d4`, not the v4 code. It completed 8/8 steps with 487 passed / 0 failed; decoded log length 65,297 characters; URL https://github.com/airanpaku-commits/main/actions/runs/51669678613.
+- No local Godot executable was used in this session.
+
+Limitations / next work:
+- v4 replay currently checks the commitment requirement through candidate replay, but more adversarial envelope and atomicity cases remain: unknown/mismatched profile, missing start profile, malformed v4 event profile, destination state snapshots on failure, and A-to-B profile through the actual lifecycle/room coordinator.
+- Add an explicit v2 and v3 migration round-trip matrix; retain v1 forecast normalization.
+- The current HeldOutRoom live consent/recording integration is already implemented and should not be duplicated.
+- Human causal discovery, transfer, novelty and enjoyment remain untested.
