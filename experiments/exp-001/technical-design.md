@@ -1945,3 +1945,16 @@ Run #302 (ID 51509071871), exact code/test SHA 477f1dd963d2330930d8be7ae8f91e433
 No runtime change was made. Guessed paths for session/producer source retrieval returned 404, so their exact constructor and event payload contracts remain unresolved. Decision: inspect the real source paths and APIs before wiring Room; do not invent integration contracts or infer success from isolated unit tests.
 
 Next: locate SessionRecordingSession, ParticipantEventProducer, recorder, trace persistence, and export-consent source files; then add a Room-owned consent gate, source/attempt snapshot before release, same-sequence attempt/resolution pair, and the exact displayed qualitative DTO as observation event. Test denied consent, accepted/rejected/cancelled drag, strike/display parity, JSON reload, evaluator-sentinel exclusion, and separate export consent. Human transfer/discovery remains untested.
+
+
+## 2026-12-24 — Session 126: Room recording API contract audit
+
+The exact source paths are now confirmed: `held_out_room.gd`, `participant_event_producer.gd`, `session_recording_session.gd`, and `session_event_recorder.gd` under `prototypes/exp-001-godot/scripts/`. This supersedes Session 125's path-resolution limitation.
+
+`SessionRecordingSession.start(consent, session_id, phase, start_payload)` requires affirmative recording consent before creating an active recorder. `ParticipantEventProducer` accepts only neutral intents (`reattach_cable`, `strike`) and neutral object IDs (`object_01`–`object_05`); it records attempts, resolutions and qualitative observations. Cancellation uses rejection category `cancelled`. The recorder's initial event requires `build`, `initial_world_revision`, and `topology_fingerprint`.
+
+A direct source audit confirms `HeldOutRoom` still does not instantiate either class. Drag begin/release/cancel remains unrecorded; `strike()` displays a validated qualitative presentation but does not emit `observation_exposed`. Therefore the API contracts exist, but live integration does not.
+
+[Run #306](https://github.com/airanpaku-commits/main/actions/runs/51517573542), SHA `d5f25855cc2197cb06aadd1fdc18951672f2f2a5`, job `159213434465`: all 8 steps succeeded, decoded log 63,543 characters, Godot 4.4.1, **468 passed / 0 failed**. The tested code tree matches `477f1dd`; current documentation HEAD `b9d6c2d` is later and not independently tested. Run #301's 467/1 duplicate-attachment fixture failure was corrected in `477f1dd` by raising the fixture endpoint capacity from 1 to 2; Run #302 and #306 verify 468/0. The production validation order was retained.
+
+No runtime change or local test was made in Session 126. Next: add visible affirmative recording consent in HeldOutRoom, instantiate Session and Producer only after consent, snapshot source identity before release clears held state, pair attempt/resolution by the returned sequence, and record the exact same qualitative DTO used by the UI. Test denied consent, accepted/rejected/cancelled drag, display/observation parity, JSON reload and evaluator-only sentinel exclusion. Export consent remains independent.
