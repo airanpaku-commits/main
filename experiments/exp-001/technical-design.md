@@ -1860,3 +1860,14 @@ Does the latest repository state materially change the room-integration gap or t
 Implement a small room-owned recording adapter and integrate it into HeldOutRoom. First introduce/verify a typed outcome mapping for attach/reattach failures; then snapshot source before release, create exactly one attempt and one resolution, and construct a single participant-safe observation DTO consumed by both draw text and producer. Add deterministic-clock room tests for declined/accepted consent, accepted/rejected/cancelled drags, strike/display parity, JSON reload/order and evaluator-only sentinel exclusion. Add visible opt-in/decline and separate export-consent UI only once the integrated path is tested.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 121 — current HEAD CI boundary and research decision (2026-12-24)
+
+Main now ends at `e00c6c15d2bf25f11e680c037b45238037cd01dc`; this documentation-only commit has no matching push workflow run. The latest verified runtime/source commit is `b3b27d8485a0cbf5bd46723792983f9cc9f66a20`, verified by Run #289 (`51464381962`): 8/8 job steps succeeded, decoded log 61,475 characters, Godot 4.4.1, **451 passed / 0 failed**. Do not attribute that result to e00c6c1.
+
+Fresh official PMLR evidence confirms CausalGame (ICML 2026, PMLR 306, pp. 13726–13765; https://proceedings.mlr.press/v306/chen26l.html) evaluates LLM agents in 14 interactive causal-discovery settings. Its public README describes exploration with up to 10 deployments and one-shot evaluation on a 1,000-drone fleet (https://github.com/CausalGame/CausalGame/blob/main/README.md). Thus experimentation, causal discovery and held-out evaluation are not novel claims. The narrower human hypothesis—embodied player manipulation of physical topology followed by unaided transfer to a structurally changed topology—remains untested, not established novelty.
+
+No runtime/test changes or local tests this session. Room-owned consent-gated recording adapter remains the next implementation priority. A controlled human pilot must measure transfer, causal explanation, intervention strategy, time-to-discovery and enjoyment, with a same-topology control and a shifted-topology transfer task. These are proposed metrics, not findings.
+
+Feedback scan: zero issues (open/closed) and zero PRs (all states), so no issue/PR comments, reviews or inline threads were available. Discussions access is unavailable through the connector; enabled state/comments remain unverified. No replies/reactions.
