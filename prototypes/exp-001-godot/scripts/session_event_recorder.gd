@@ -115,6 +115,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("topology_fingerprint must be a string")
 			if not events.is_empty():
 				errors.append("session_started must be the first event")
+			if protocol_profile == "a_to_b_transfer_v1" and phase != "unprompted_exploration":
+				errors.append("A-to-B transfer must start in unprompted_exploration")
 			if not payload.has("protocol_profile") or not PROTOCOL_PROFILES.has(str(payload.get("protocol_profile", ""))):
 				errors.append("session_started requires a known protocol_profile")
 			elif str(payload["protocol_profile"]) != protocol_profile:
