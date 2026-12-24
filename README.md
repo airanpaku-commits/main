@@ -1186,3 +1186,8 @@ Limitations: no accepted Room-level drag test yet; attempt elapsed time is compl
 ## Session 128 — 2026-12-24
 
 Session 128: HeldOutRoom now timestamps drag attempts at pickup rather than release. Room-level integration tests add a successful object_04/port_02 → object_05/contact attachment and assert accepted, rejected and cancelled attempt/resolution pairs. Exact test SHA: 0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9. CI lookup had not yet returned a run; no pass count is claimed. See [Session 128](devlog/2026-12-24-session-128.md).
+
+
+## Session 128 CI confirmation
+
+CI verification: [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933) tests exact SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`. All 8 job steps succeeded; decoded Godot 4.4.1 log (65,378 chars) ends **487 passed / 0 failed**. It explicitly passes accepted Room attachment, accepted topology mutation, rejected/accepted/cancelled event pairs and pickup timestamp. Expected malformed-JSON negative-fixture diagnostics are present; no failing tests. Later docs-only commits are not covered.
