@@ -949,3 +949,19 @@ No runtime code changed in this session. No local Godot run was performed. Human
 ### Session 140 — v4 commitment contract
 
 Schema-v4 design is now fixed: required profiles `generic_v1` and `a_to_b_transfer_v1`; A-to-B requires one immutable `model_committed` event in `unprompted_exploration` before transition to `forecast_trial`. Required trimmed fields are `causal_claim`, `alternative_hypothesis`, and `counterfactual`, each 1–1,000 characters. Generic sessions preserve current behavior. v1-v3 imports normalize to `generic_v1` without synthesizing participant commitments; v3's closed allowlist remains unchanged. Recorder replay must enforce the same rules, and failed migration must be atomic. This is a design decision only; runtime code and tests are unchanged. See [Session 140](devlog/2026-12-25-session-140.md) and [technical design](experiments/exp-001/technical-design.md).
+
+
+## Session 141 — Schema v4 recorder implementation
+
+The recorder now writes schema v4 with explicit `generic_v1` or `a_to_b_transfer_v1` profile. A-to-B sessions require exactly one `model_committed` event during `unprompted_exploration` before entering `forecast_trial`. The event stores trimmed `causal_claim`, `alternative_hypothesis`, and `counterfactual` fields, each bounded to 1–1,000 characters. Generic sessions retain their previous phase behavior.
+
+v1/v2/v3 imports are normalized to generic v1 and do not synthesize commitments. The lifecycle API now accepts an optional profile. Tests were added for profile behavior, commitment validation, JSON replay, missing-commitment replay rejection and v3 migration.
+
+Code/test commits:
+- `9b092780b7f7c20fa8a0eebec7200389904f985d`
+- `0767805b67b1f3dac79b6ece63086e03f5a18b0e`
+- `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188`
+
+Run #324 (https://github.com/airanpaku-commits/main/actions/runs/51677933686) was created for exact test SHA `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188`; it was queued at the last inspection. No v4 pass count is claimed until job steps and decoded logs are inspected. No local Godot run was performed.
+
+Next: verify CI, then add adversarial profile-envelope mismatch, unknown-profile, failed-load full-state atomicity, v2/v3 migration round-trip and lifecycle/coordinator profile tests. Human discovery and transfer remain untested.
