@@ -2008,3 +2008,8 @@ The newest repository-wide Actions run inspected is [Run #316](https://github.co
 Current main HEAD is `a8ff6eae0b32c73813d5b0c65e1f6e325dd415fa`, a documentation-only descendant of the tested SHA. Run #316 must not be described as testing this later HEAD. No runtime or test code changed in Session 131.
 
 The deployment target remains undeclared in `project.godot`; therefore no desktop FileDialog or browser-download destination adapter is selected. The Trace Vault destination action remains gated until the actual target is declared and platform behavior can be tested. Recording, local save, export and deletion remain independent decisions. Human comprehension, causal discovery, transfer and enjoyment remain untested. See [Session 131 devlog](../../devlog/2026-12-24-session-131.md).
+
+
+## Human transfer pilot design (2026-12-24)
+
+The pilot protocol and technical boundary are maintained in [human-transfer-pilot-protocol-v1.md](human-transfer-pilot-protocol-v1.md) and [human-transfer-pilot-technical-design.md](human-transfer-pilot-technical-design.md). The study is not ready to run: deployment target, manual readiness rehearsal, and A-to-B phase-state reconciliation remain open. No human data or results exist. Keep participant and evaluator data separate; a public hash does not make an answer key secret.
