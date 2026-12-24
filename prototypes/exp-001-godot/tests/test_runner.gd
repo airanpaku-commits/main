@@ -129,6 +129,7 @@ func _run_tests() -> void:
 	_test_participant_observation_presentation_is_safe()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
+	_test_schema_v4_protocol_commitment()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_trace_store_aggregate_scan_budget()
@@ -1479,7 +1480,7 @@ func _test_session_event_recorder_integrity() -> void:
 	var legacy_loaded: Dictionary = legacy_recorder.load_json(legacy_json)
 	var migrated_forecast: Dictionary = legacy_recorder.get_events()[1]["payload"]["forecasts"]["weight"] if legacy_loaded.get("valid", false) else {}
 	_check(legacy_loaded.get("valid", false) and migrated_forecast == {"kind": "probability", "probability": 0.75}, "schema v1 traces migrate to explicit v3 probability forecasts")
-	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 3, "legacy trace re-exports using current schema version")
+	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 4 and JSON.parse_string(legacy_recorder.to_json()).get("protocol_profile") == "generic_v1", "legacy trace re-exports as schema v4 with generic profile")
 
 	var v2_events := [
 		{"schema_version": 2, "session_id": "v2-session", "sequence": 0, "elapsed_ms": 0, "phase": "forecast_trial", "event_type": "session_started", "payload": start_payload},
@@ -1539,6 +1540,40 @@ func _test_session_event_recorder_integrity() -> void:
 	passive.append_event("action_attempted", 1, {"intent": "inspect", "object_ids": []})
 	_check(world.snapshot() == before and world.revision == revision_before, "passive recording does not mutate world state")
 
+
+
+func _test_schema_v4_protocol_commitment() -> void:
+	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"}
+	var generic = SessionEventRecorder.new("v4-generic")
+	var generic_start: Dictionary = generic.append_event("session_started", 0, start_payload)
+	_check(generic_start.get("valid", false) and generic_start["event"]["payload"]["protocol_profile"] == "generic_v1", "schema v4 defaults generic sessions to explicit generic profile")
+	_check(generic.transition_phase("forecast_trial", 1).get("valid", false), "generic profile preserves existing phase transition behavior")
+	_check(not generic.append_event("model_committed", 2, {"causal_claim": "x", "alternative_hypothesis": "y", "counterfactual": "z"}).get("valid", true), "generic profile rejects causal model commitment")
+	var transfer = SessionEventRecorder.new("v4-transfer", "unprompted_exploration", "a_to_b_transfer_v1")
+	_check(transfer.append_event("session_started", 0, start_payload).get("valid", false), "A-to-B profile starts with explicit profile")
+	_check(not transfer.transition_phase("forecast_trial", 1).get("valid", true), "A-to-B cannot enter forecast trial before commitment")
+	_check(not transfer.append_event("model_committed", 1, {"causal_claim": " ", "alternative_hypothesis": "alt", "counterfactual": "if"}).get("valid", true), "blank causal claim is rejected")
+	_check(transfer.get_events().size() == 1, "invalid commitment leaves trace unchanged")
+	_check(not transfer.append_event("model_committed", 1, {"causal_claim": "x".repeat(1001), "alternative_hypothesis": "alt", "counterfactual": "if"}).get("valid", true), "overlong causal claim is rejected")
+	var commitment: Dictionary = transfer.append_event("model_committed", 1, {"causal_claim": "  A causes B  ", "alternative_hypothesis": "  common cause  ", "counterfactual": "  Without A, B would not change.  "})
+	_check(commitment.get("valid", false), "A-to-B accepts one complete causal commitment")
+	if commitment.get("valid", false):
+		_check(commitment["event"]["payload"]["causal_claim"] == "A causes B", "commitment text is trimmed before persistence")
+	_check(not transfer.append_event("model_committed", 2, {"causal_claim": "again", "alternative_hypothesis": "alt", "counterfactual": "if"}).get("valid", true), "A-to-B rejects duplicate commitment")
+	_check(transfer.transition_phase("forecast_trial", 2).get("valid", false), "A-to-B permits forecast trial after commitment")
+	var restored = SessionEventRecorder.new("v4-transfer")
+	var restored_result: Dictionary = restored.load_json(transfer.to_json())
+	_check(restored_result.get("valid", false) and restored.protocol_profile == "a_to_b_transfer_v1" and restored.get_events() == transfer.get_events(), "v4 replay preserves profile and commitment")
+	var tampered = JSON.parse_string(transfer.to_json())
+	tampered["events"] = tampered["events"].filter(func(event): return event.get("event_type") != "model_committed")
+	var atomic = SessionEventRecorder.new("v4-transfer")
+	var rejected_replay: Dictionary = atomic.load_json(JSON.stringify(tampered))
+	_check(not rejected_replay.get("valid", true) and atomic.get_events().is_empty() and atomic.phase == "unprompted_exploration", "A-to-B replay rejects missing commitment atomically")
+	var legacy_events := [{"schema_version": 3, "session_id": "v3-session", "sequence": 0, "elapsed_ms": 0, "phase": "unprompted_exploration", "event_type": "session_started", "payload": start_payload}]
+	var legacy = SessionEventRecorder.new("v3-session")
+	var legacy_result: Dictionary = legacy.load_json(JSON.stringify({"schema_version": 3, "session_id": "v3-session", "phase": "unprompted_exploration", "events": legacy_events}))
+	_check(legacy_result.get("valid", false) and legacy.protocol_profile == "generic_v1", "schema v3 imports as generic profile")
+	_check(not legacy.get_events().any(func(event): return event.get("event_type") == "model_committed"), "schema v3 migration never fabricates participant commitment")
 
 func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
 	var fs := MemoryTraceFileSystem.new()
