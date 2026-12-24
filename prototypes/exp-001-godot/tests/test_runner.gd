@@ -545,7 +545,7 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 func _test_cable_interaction_controller() -> void:
 	var graph := PortTopologyGraph.new()
 	var cable := {"ports": {
-		"end_a": {"compatibility_class": "vibration", "capacity": 1},
+		"end_a": {"compatibility_class": "vibration", "capacity": 2},
 		"end_b": {"compatibility_class": "vibration", "capacity": 1}
 	}, "internal_links": [{"a": "end_a", "b": "end_b", "coupling": 0.8}]}
 	_check(graph.register_component("cable", cable).get("valid", false), "controller fixture registers cable")
