@@ -8,6 +8,11 @@ var attachments: Array[Dictionary] = []
 var next_attachment_number: int = 1
 var revision: int = 0
 
+const REJECTION_INVALID_TARGET := "invalid_target"
+const REJECTION_INCOMPATIBLE := "incompatible"
+const REJECTION_CAPACITY := "capacity"
+const REJECTION_OCCUPIED := "occupied"
+
 func register_component(component_id: String, definition: Dictionary) -> Dictionary:
 	if component_id.is_empty():
 		return _reject("component ID is empty")
@@ -69,16 +74,16 @@ func attach_ports(first_component_id: String, first_port_id: String, second_comp
 	var first_class := str(first_port["compatibility_class"])
 	var second_class := str(second_port["compatibility_class"])
 	if first_class != second_class:
-		return _reject("incompatible ports")
+		return _reject("incompatible ports", REJECTION_INCOMPATIBLE)
 	if _count_attachments(first_component_id, first_port_id) >= int(first_port["capacity"]):
-		return _reject("first port capacity exceeded")
+		return _reject("first port capacity exceeded", REJECTION_CAPACITY)
 	if _count_attachments(second_component_id, second_port_id) >= int(second_port["capacity"]):
-		return _reject("second port capacity exceeded")
+		return _reject("second port capacity exceeded", REJECTION_CAPACITY)
 	for attachment in attachments:
 		var same_order := str(attachment["a_component"]) == first_component_id and str(attachment["a_port"]) == first_port_id and str(attachment["b_component"]) == second_component_id and str(attachment["b_port"]) == second_port_id
 		var reverse_order := str(attachment["a_component"]) == second_component_id and str(attachment["a_port"]) == second_port_id and str(attachment["b_component"]) == first_component_id and str(attachment["b_port"]) == first_port_id
 		if same_order or reverse_order:
-			return _reject("duplicate physical attachment")
+			return _reject("duplicate physical attachment", REJECTION_OCCUPIED)
 	var attachment_id := "attachment-%06d" % next_attachment_number
 	var created := {"connection_id": attachment_id, "a_component": first_component_id, "a_port": first_port_id, "b_component": second_component_id, "b_port": second_port_id, "coupling": coupling}
 	attachments.append(created)
@@ -117,7 +122,7 @@ func reattach_attachment(connection_id: String, held_component_id: String, held_
 	var held_port: Dictionary = held_ports[held_port_id]
 	var target_port: Dictionary = target_ports[target_port_id]
 	if str(held_port["compatibility_class"]) != str(target_port["compatibility_class"]):
-		return _reject("incompatible ports")
+		return _reject("incompatible ports", REJECTION_INCOMPATIBLE)
 	var target_count := 0
 	for existing in attachments:
 		if str(existing["connection_id"]) == connection_id:
@@ -127,7 +132,7 @@ func reattach_attachment(connection_id: String, held_component_id: String, held_
 		if first_matches or second_matches:
 			target_count += 1
 	if target_count >= int(target_port["capacity"]):
-		return _reject("target port capacity exceeded")
+		return _reject("target port capacity exceeded", REJECTION_CAPACITY)
 	for existing in attachments:
 		if str(existing["connection_id"]) == connection_id:
 			continue
@@ -138,7 +143,7 @@ func reattach_attachment(connection_id: String, held_component_id: String, held_
 		var same_order := str(existing["a_component"]) == candidate_a_component and str(existing["a_port"]) == candidate_a_port and str(existing["b_component"]) == candidate_b_component and str(existing["b_port"]) == candidate_b_port
 		var reverse_order := str(existing["a_component"]) == candidate_b_component and str(existing["a_port"]) == candidate_b_port and str(existing["b_component"]) == candidate_a_component and str(existing["b_port"]) == candidate_a_port
 		if same_order or reverse_order:
-			return _reject("duplicate physical attachment")
+			return _reject("duplicate physical attachment", REJECTION_OCCUPIED)
 	var moved: Dictionary = current.duplicate(true)
 	if held_is_a:
 		moved["b_component"] = target_component_id
@@ -194,5 +199,5 @@ func _pair_key(a: String, b: String) -> String:
 	pair.sort()
 	return JSON.stringify(pair)
 
-func _reject(message: String) -> Dictionary:
-	return {"valid": false, "errors": [message], "revision": revision}
+func _reject(message: String, rejection_category: String = REJECTION_INVALID_TARGET) -> Dictionary:
+	return {"valid": false, "errors": [message], "revision": revision, "rejection_category": rejection_category}
