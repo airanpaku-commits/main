@@ -1974,3 +1974,8 @@ Limitations: no accepted Room-level drag test yet; attempt elapsed time is compl
 ## Session 128 — 2026-12-24
 
 Session 128: attempt elapsed time is captured at pointer-down; Room tests now exercise accepted object_04/port_02 to object_05/contact attachment, rejected drag and cancellation. Exact test SHA 0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9. No CI result is claimed until its job log is inspected. See [Session 128](../../devlog/2026-12-24-session-128.md).
+
+
+## Session 128 CI confirmation
+
+Session 128 CI: [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933) verifies exact code/test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`; all 8 steps succeeded, Godot 4.4.1, decoded log 65,378 chars, **487 passed / 0 failed**. Accepted Room attachment, topology mutation, all three resolution outcomes and pickup timestamp are explicitly PASS. Expected malformed-JSON negative fixtures emitted parser errors; suite completed successfully. Docs-only commits after test SHA are not covered.
