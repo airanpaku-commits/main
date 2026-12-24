@@ -2013,3 +2013,10 @@ The deployment target remains undeclared in `project.godot`; therefore no deskto
 ## Human transfer pilot design (2026-12-24)
 
 The pilot protocol and technical boundary are maintained in [human-transfer-pilot-protocol-v1.md](human-transfer-pilot-protocol-v1.md) and [human-transfer-pilot-technical-design.md](human-transfer-pilot-technical-design.md). The study is not ready to run: deployment target, manual readiness rehearsal, and A-to-B phase-state reconciliation remain open. No human data or results exist. Keep participant and evaluator data separate; a public hash does not make an answer key secret.
+
+
+## A-to-B integrated phase contract (Session 133, 2026-12-24)
+
+The human pilot protocol and B coordinator contract are now reconciled in [A-to-B integrated phase contract v1](a-to-b-integrated-phase-contract-v1.md). The complete session is `discovery_a -> model_commitment -> forecast_b -> transfer_b -> finished`. The B coordinator's existing `forecast_trial` maps only to `forecast_b`; `holdout_transfer` maps to `transfer_b`. It does not represent A discovery or model commitment.
+
+Source audit found the current `HeldOutRoom` starts recording directly in `holdout_transfer`, and has no A phase, model-commitment event, B forecast gate, or coordinator guarding mutation/strike. Its current consented event capture is useful B-room infrastructure but is not an integrated transfer study. The B coordinator contract remains design-only. No runtime code or tests changed in Session 133; no CI result is claimed for the new documentation commits. See [Session 133 devlog](../../devlog/2026-12-24-session-133.md).
