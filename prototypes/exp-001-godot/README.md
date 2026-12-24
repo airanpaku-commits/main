@@ -820,3 +820,12 @@ A fresh source audit confirms that HeldOutRoom still does not instantiate Sessio
 Run #302 verifies exact runtime/test SHA 477f1dd963d2330930d8be7ae8f91e43361e8df8: Godot 4.4.1, all 8 steps successful, decoded log 63,549 chars, **468 passed / 0 failed**. Its log includes consent/session and producer unit tests; these do not establish live Room integration. Current documentation HEAD 0bb890e has no matching push run.
 
 No runtime changes or local tests were made. Retrieval using guessed paths for session/producer sources returned 404; exact source paths and APIs must be established before wiring. Next: inspect actual APIs, implement Room-owned recording consent and session lifecycle, capture drag attempt/resolution with one sequence, pass the exact displayed observation DTO to the producer, and keep export consent separate. Add room-level trace round-trip and evaluator-sentinel tests. Human transfer/discovery remains untested.
+
+
+## Session 126 — Recording API contract audit (2026-12-24)
+
+The exact session/producer paths and signatures have now been verified; this supersedes the Session 125 path-resolution limitation. `SessionRecordingSession.start()` gates recorder creation on explicit consent. `ParticipantEventProducer` records neutral action attempts/resolutions and qualitative observations; cancellation is `cancelled`. The recorder's session-start payload requires build, initial revision and topology fingerprint.
+
+HeldOutRoom still does not instantiate the session or producer. Its drag handler and strike display remain unrecorded. The next runtime change must add an explicit consent interaction, retain source identity/attempt sequence across release, and use the same validated observation presentation for display and recording. Export consent must remain separate.
+
+[Run #306](https://github.com/airanpaku-commits/main/actions/runs/51517573542) verifies code tree `477f1dd`: 8/8 steps, Godot 4.4.1, decoded log 63,543 chars, **468 passed / 0 failed**. Current documentation HEAD `b9d6c2d` is later and not independently tested. No runtime change or local test was made in Session 126.
