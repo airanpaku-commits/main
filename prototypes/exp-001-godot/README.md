@@ -870,3 +870,50 @@ This is an engineering baseline, not evidence of human discovery, transfer, comp
 ## Session 136 — Schema-v4 contract refinement (2026-12-25)
 
 Schema v4 must persist a protocol profile at session start; keep the v3 allowlist unchanged. Apply the one-shot model_committed requirement only to the A-to-B profile, and enforce the same rule during replay. Generic sessions retain existing transition behavior. The coordinator, not just the recorder, must block B mutation/strike until forecast completion. Run #316 verifies exact code SHA b8042ae162ec4a2faf32698c42a8c5e34c43a7db at 487/0; it does not cover current documentation HEAD. No runtime/tests changed. See [Session 136](../../devlog/2026-12-25-session-136.md).
+
+
+## Session 137 — Schema-v4 migration replay trap (2026-12-25)
+
+### Question and hypothesis
+Can schema v4 be introduced by changing SCHEMA_VERSION and adding protocol_profile/model_committed while retaining the current replay path? Hypothesis: no; legacy migration must normalize version-specific payloads before replay through the v4 validator.
+
+### Verified source facts
+- Current main at start: 645f955f6c76980d8f7954ffa6ce10c7d7efa052 (confirmed by repository-scoped commit search ordered by committer date).
+- In `session_event_recorder.gd`, SCHEMA_VERSION is 3; EVENT_PAYLOAD_KEYS is closed; `session_started` requires only build, initial_world_revision and topology_fingerprint.
+- `load_json` accepts serialized versions 1, 2 and 3, then creates a candidate recorder and replays each normalized event through `candidate.append_event`. Appended events receive the candidate's current SCHEMA_VERSION.
+- `session_recording_session.gd` has `start(recording_consent, session_id, phase, start_payload)`; it creates the recorder only after explicit consent and currently has no protocol-profile argument.
+- `project.godot` does not pin an engine version or identify a desktop/Web deployment target.
+
+### Newly identified migration trap
+When SCHEMA_VERSION becomes 4 and v4 `session_started` requires `protocol_profile`, unchanged replay of v1-v3 events through the v4 append validator will reject legacy `session_started` payloads. A safe migration adapter must normalize legacy start payloads to an explicit generic profile before candidate replay. It must not fabricate `model_committed`, hidden evaluator data, or participant statements. Preserve the original serialized version for validation decisions until each legacy event has passed its version-specific normalization; then emit normalized in-memory events as v4. This is a migration rule, not permission to loosen the v3 allowlist.
+
+A second compatibility requirement: v1/v2 forecast payload normalization already occurs before append. Keep that transformation version-scoped and test it alongside the new generic-profile normalization. Migration must be atomic: on any invalid event, the target recorder remains empty and unchanged.
+
+### Decision and alternatives
+- Selected: explicit migration adapter (v1/v2 forecast conversion plus legacy generic-profile injection) followed by strict v4 candidate replay.
+- Rejected: adding an optional protocol_profile to v3; this changes a closed schema contract.
+- Rejected: fabricating a commitment for legacy traces; it would falsely attribute an unrecorded cognitive act to a participant.
+- Rejected: replaying all legacy payloads with permissive v4 validation; it would erase version-specific guarantees.
+
+### CI and source verification
+- Current main HEAD at start: 645f955f6c76980d8f7954ffa6ce10c7d7efa052. Push-triggered workflow lookup for this exact SHA returned no runs.
+- Rechecked Run #316 (ID 51564966518), job 159369159382. All eight job steps completed successfully: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Re-fetched decoded job log: 65,297 characters; final line reports `TEST SUMMARY: 487 passed, 0 failed`. Explicit tail assertions include producer rejection of object_06/07/08, rejection of unrecognized observation content, no append on rejected inputs, cancellation distinction, and refusal to capture without consent. The cleanup log includes an actions/checkout@v4 Node.js 20 deprecation warning; it did not change job conclusion.
+- Run #316 tests exact code SHA b8042ae162ec4a2faf32698c42a8c5e34c43a7db, not current main HEAD 645f955. No current-HEAD CI or local Godot test is claimed.
+- Attempts to locate test/workflow files using likely paths returned 404; repository code-search queries returned no matches. No source/runtime/test files were changed because the exact test runner path and executable local engine were not established in this run. This is recorded as a deliberate no-code-progress result, not a successful implementation.
+
+### Current public engine facts
+Godot 4.8 stable was released 2026-12-10; 4.9-dev1 is dated 2026-12-23 and is development-only. The official release policy recommends the newest stable version for new projects and testing regressions when moving minor versions. Keep CI on 4.4.1 until a separately controlled 4.8 compatibility run is possible; do not move to 4.9-dev1. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+### Feedback scan
+Open and closed issue searches each returned zero; open and closed PR searches each returned zero. Consequently no issue conversation comments, PR conversation comments, review submissions, or inline review threads had targets; no new external IDs/authors/timestamps/URLs were observed. Repository metadata does not expose `has_discussions`; Discussions availability and comments remain unverified. No replies or reactions were made.
+
+### Limitations and unresolved questions
+- The actual test runner path and CI workflow path were not found through the current search surface; guessed paths returned 404.
+- No v4 code, local test, current-HEAD CI, A-to-B Coordinator test, or human pilot was completed.
+- Need decide exact generic profile identifier and whether participant model text should be free-form or bounded structured fields before implementation.
+- Need test that failed migration leaves the target recorder entirely unchanged, including phase, event array, elapsed clock and all derived indexes.
+- Need verify current branch head again before writes; commit-scoped workflow lookup is not repository-wide latest-run enumeration.
+
+### Next step
+Locate the actual test runner and CI workflow through repository tree/code search or commit diffs. Implement the migration adapter and v4 profile/event contract in isolation; add fixtures for v1, v2 and v3 imports, v4 round-trip, generic-profile behavior, missing/duplicate/late commitment, bounded payload validation, and atomic failure. Then run local Godot if available and verify the exact pushed SHA through Actions job steps and decoded logs. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
