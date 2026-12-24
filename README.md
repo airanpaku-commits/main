@@ -162,3 +162,25 @@ Limitations / next work:
 - Add an explicit v2 and v3 migration round-trip matrix; retain v1 forecast normalization.
 - The current HeldOutRoom live consent/recording integration is already implemented and should not be duplicated.
 - Human causal discovery, transfer, novelty and enjoyment remain untested.
+
+
+### Session 141 follow-up — replay hardening and literature scan
+
+#### Additional runtime changes
+- `788d0e3922d9270a54df7ee2df5367f06efe3b8d`: reject A-to-B sessions initialized directly in `forecast_trial`; the profile cannot bypass exploration by choosing a later constructor phase.
+- `37fb49a5f4e0d5f73cce68ddff38cbac165dae50`: test the A-to-B lifecycle profile, skipped initial phase, envelope/start-event profile mismatch, missing start-event profile, and unchanged destination profile/clock/indexes after failed replay.
+
+#### CI state
+- Run #324 (ID `51677933686`) completed successfully for exact SHA `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188`. Job `159745992899`; all eight job steps succeeded; decoded log length 66,678 characters; final result `503 passed, 0 failed`. The v4 generic profile, A-to-B commitment gate, duplicate rejection, v4 replay and v3 generic migration assertions explicitly passed. URL https://github.com/airanpaku-commits/main/actions/runs/51677933686. This run does not include the subsequent hardening commits.
+- Run #325 (ID `51678008206`) is a documentation-triggered run for `81760d0bf3d873c8575996d8928c181d7436bad0`; it was in progress at the last check.
+- Run #326 (ID `51678077937`) was queued for hardening code SHA `788d0e3922d9270a54df7ee2df5367f06efe3b8d`. No result is claimed yet for the latest code/test changes.
+- Previous expected malformed-JSON negative fixture diagnostics appear in #324, followed by PASS assertions. The grep expression for SCRIPT ERROR is visible in shell command text, not an emitted Godot script error. Checkout emits a Node.js 20 deprecation warning during cleanup.
+
+#### Public research update (searched 2026-12-25)
+- Xiang et al., *Grounding Before Generalizing: How AI Differs from Humans in Causal Transfer* (arXiv:2604.24062, 2026-04-27): reports that human learners transfer causal structures after minimal exposure in the OpenLock paradigm, while RL agents require environment-specific grounding; model performance differs across text and visual conditions. This is adjacent evidence for measuring human-vs-agent transfer, not proof that this prototype is novel. https://arxiv.org/abs/2604.24062
+- Chen et al., *CausalGame: Benchmarking Causal Thinking of LLM Agents in Games* (ICML 2026 / PMLR 306): evaluates LLM agents in 14 interactive causal-discovery game settings with hidden confounders, selection bias and noisy measurements. It benchmarks agent reasoning, not the player's subjective discovery experience. https://proceedings.mlr.press/v306/chen26l.html
+- Lee et al., *Controlling human causal inference through in silico task design* (Cell Reports, 2024-02-27): reports a task-control framework evaluated with 126 human subjects, supporting the view that task design itself can shape causal-learning performance. https://pubmed.ncbi.nlm.nih.gov/38295800/
+- Decision: add human transfer as a primary outcome and measure it separately from AI-agent causal accuracy. A future pilot should include baseline performance, transfer to a structurally related but visually/contextually changed topology, and a control condition that tests whether the apparent transfer is just memorized object mapping. Do not make novelty claims based on these papers alone.
+
+#### Remaining limits
+The latest hardening commits have not yet been covered by a completed CI run. The 1,000-character commitment bound remains an engineering cap, not a validated cognitive measure. Human discovery, transfer, novelty and enjoyment remain untested.
