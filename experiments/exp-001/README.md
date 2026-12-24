@@ -656,3 +656,8 @@ This does not validate a participant-facing Trace Vault destination adapter, hum
 [Run #316](https://github.com/airanpaku-commits/main/actions/runs/51564966518) is the newest repository-wide Actions run inspected. It verifies exact SHA `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`: Godot 4.4.1, 8/8 steps successful, decoded log 65,297 chars, **487 passed / 0 failed**. Current main HEAD `a8ff6ea` is a later documentation-only descendant and is not claimed as tested by that run.
 
 The run explicitly passes recording-consent refusal, accepted event capture, participant vocabulary allowlist, cancelled-vs-rejected drag semantics, separate export consent, evaluator-only data exclusion and explicit deletion checks. Malformed-JSON parser output is from a negative fixture. No destination adapter, Trace Vault UI, participant comprehension or causal-transfer evidence is covered. Deployment target remains undeclared; keep platform-specific destination implementation gated. See [Session 131 devlog](../../devlog/2026-12-24-session-131.md).
+
+
+## Human transfer pilot protocol (2026-12-24)
+
+A formative protocol for unaided causal discovery in topology A and transfer to a non-isomorphic topology B is specified in [human transfer pilot protocol v1](human-transfer-pilot-protocol-v1.md). It is protocol-only: no participant has been recruited or tested. Readiness gates include an explicit deployment target, manual consent/export/deletion checks, deterministic replay, and separation of evaluator answers from participant traces. See also [pilot technical design](human-transfer-pilot-technical-design.md).
