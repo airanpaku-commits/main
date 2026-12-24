@@ -69,3 +69,8 @@ The B target set must be fixed before the participant forecasts. The committed f
 Use three persisted phases and four cognitive/game phases. Before implementation, inspect the actual event allowlist and replay loader, then add the smallest schema-v4 commitment event and coordinator gate. Do not modify the live room until the coordinator tests pass. Then implement one continuous A-to-B flow and test consent-declined parity, commitment immutability, exact visible target parity, and evaluator separation.
 
 No runtime code or automated tests changed in this session. No participant has been tested. No novelty, transfer, comprehension or enjoyment result is claimed.
+
+
+## Session 135 correction
+
+Schema v3 cannot currently represent `model_committed`: `SessionEventRecorder.EVENT_PAYLOAD_KEYS` is a closed allowlist, `append_event` rejects unknown event types, and `load_json` replays through that same validator. The Session 134 proposal to add a typed commitment event therefore requires schema v4 (or an equivalently explicit versioned extension), not an unversioned v3 edit. Keep the three persisted phases and four cognitive/game steps. Use a declared A-to-B protocol profile so legacy/general sessions do not acquire a new mandatory commitment gate. Preserve v1-v3 loading without synthetic events. See Session 135 Devlog and the revised design constraints below.
