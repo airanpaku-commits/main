@@ -92,3 +92,12 @@ Open and closed issue searches each returned zero; open and closed PR searches e
 
 ### Next step
 Locate the actual test runner and CI workflow through repository tree/code search or commit diffs. Implement the migration adapter and v4 profile/event contract in isolation; add fixtures for v1, v2 and v3 imports, v4 round-trip, generic-profile behavior, missing/duplicate/late commitment, bounded payload validation, and atomic failure. Then run local Godot if available and verify the exact pushed SHA through Actions job steps and decoded logs. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 138 — Implementation path recovery
+
+The exact current source and test paths are now established: `prototypes/exp-001-godot/scripts/session_event_recorder.gd`, `prototypes/exp-001-godot/scripts/session_recording_session.gd`, and `prototypes/exp-001-godot/tests/test_runner.gd`. The runner's recorder integrity tests begin at line 1422; consent lifecycle tests begin at line 1651. The existing legacy test explicitly expects v1 export to normalize to schema 3, so v4 implementation must update that assertion and add explicit v3-import coverage rather than merely bumping the constant.
+
+Run #316 was re-fetched: exact tested code SHA `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`, Godot 4.4.1, all 8 summarized steps successful, decoded log 65,297 characters, final `487 passed / 0 failed`. It does not cover current HEAD `79352f3`. Current-HEAD push lookup returned no run; repository-wide latest-run enumeration and workflow YAML path remain unverified in this run.
+
+No runtime or test files changed. The previous path-discovery blocker is resolved, but a blind v4 schema bump is rejected: stage recorder, lifecycle, migration and tests together. Preserve v1/v2 forecast normalization, add v3 as an explicit legacy version, normalize legacy start events to a generic profile, and never fabricate a commitment. Only A-to-B requires one immutable commitment before the forecast phase. Next: implement this vertical slice and verify the exact pushed SHA with decoded Actions logs. Human experience outcomes remain untested.
