@@ -134,6 +134,7 @@ func _run_tests() -> void:
 	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_trace_store_aggregate_scan_budget()
 	_test_session_recording_consent_gate()
+	_test_session_recording_profile_lifecycle()
 	_test_participant_event_producer_allowlist()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -1549,6 +1550,8 @@ func _test_schema_v4_protocol_commitment() -> void:
 	_check(generic_start.get("valid", false) and generic_start["event"]["payload"]["protocol_profile"] == "generic_v1", "schema v4 defaults generic sessions to explicit generic profile")
 	_check(generic.transition_phase("forecast_trial", 1).get("valid", false), "generic profile preserves existing phase transition behavior")
 	_check(not generic.append_event("model_committed", 2, {"causal_claim": "x", "alternative_hypothesis": "y", "counterfactual": "z"}).get("valid", true), "generic profile rejects causal model commitment")
+	var skipped = SessionEventRecorder.new("v4-skipped", "forecast_trial", "a_to_b_transfer_v1")
+	_check(not skipped.append_event("session_started", 0, start_payload).get("valid", true), "A-to-B profile cannot start after the exploration phase")
 	var transfer = SessionEventRecorder.new("v4-transfer", "unprompted_exploration", "a_to_b_transfer_v1")
 	_check(transfer.append_event("session_started", 0, start_payload).get("valid", false), "A-to-B profile starts with explicit profile")
 	_check(not transfer.transition_phase("forecast_trial", 1).get("valid", true), "A-to-B cannot enter forecast trial before commitment")
@@ -1568,7 +1571,15 @@ func _test_schema_v4_protocol_commitment() -> void:
 	tampered["events"] = tampered["events"].filter(func(event): return event.get("event_type") != "model_committed")
 	var atomic = SessionEventRecorder.new("v4-transfer")
 	var rejected_replay: Dictionary = atomic.load_json(JSON.stringify(tampered))
-	_check(not rejected_replay.get("valid", true) and atomic.get_events().is_empty() and atomic.phase == "unprompted_exploration", "A-to-B replay rejects missing commitment atomically")
+	_check(not rejected_replay.get("valid", true) and atomic.get_events().is_empty() and atomic.phase == "unprompted_exploration" and atomic.protocol_profile == "generic_v1" and atomic._last_elapsed_ms == -1 and atomic._model_committed_sequence == -1, "A-to-B replay rejects missing commitment without mutating destination state")
+	var mismatched_envelope = JSON.parse_string(transfer.to_json())
+	mismatched_envelope["protocol_profile"] = "generic_v1"
+	var mismatch_target = SessionEventRecorder.new("v4-transfer")
+	_check(not mismatch_target.load_json(JSON.stringify(mismatched_envelope)).get("valid", true) and mismatch_target.get_events().is_empty(), "v4 replay rejects a profile mismatch between envelope and start event")
+	var missing_start_profile = JSON.parse_string(transfer.to_json())
+	missing_start_profile["events"][0]["payload"].erase("protocol_profile")
+	var missing_profile_target = SessionEventRecorder.new("v4-transfer")
+	_check(not missing_profile_target.load_json(JSON.stringify(missing_start_profile)).get("valid", true) and missing_profile_target.get_events().is_empty(), "v4 replay rejects a missing start-event profile")
 	var legacy_events := [{"schema_version": 3, "session_id": "v3-session", "sequence": 0, "elapsed_ms": 0, "phase": "unprompted_exploration", "event_type": "session_started", "payload": start_payload}]
 	var legacy = SessionEventRecorder.new("v3-session")
 	var legacy_result: Dictionary = legacy.load_json(JSON.stringify({"schema_version": 3, "session_id": "v3-session", "phase": "unprompted_exploration", "events": legacy_events}))
@@ -1710,6 +1721,18 @@ func _test_session_recording_consent_gate() -> void:
 	_check(not after_finish.get("valid", true), "event capture is rejected after session completion")
 
 
+
+func _test_session_recording_profile_lifecycle() -> void:
+	var session := SessionRecordingSession.new()
+	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"}
+	var started: Dictionary = session.start(true, "lifecycle-transfer", "unprompted_exploration", start_payload, "a_to_b_transfer_v1")
+	_check(started.get("ok", false), "recording lifecycle starts an explicitly consented A-to-B profile")
+	_check(not session.transition_phase("forecast_trial", 1).get("valid", true), "recording lifecycle enforces A-to-B commitment gate")
+	var commitment: Dictionary = session.record_event("model_committed", 1, {"causal_claim": "A causes B", "alternative_hypothesis": "shared cause", "counterfactual": "Without A, B would not change"})
+	_check(commitment.get("valid", false), "recording lifecycle accepts a valid causal commitment")
+	_check(session.transition_phase("forecast_trial", 2).get("valid", false), "recording lifecycle permits phase transition after commitment")
+	var finished: Dictionary = session.finish()
+	_check(finished.get("ok", false) and finished["recorder"].protocol_profile == "a_to_b_transfer_v1", "finished lifecycle preserves the A-to-B profile")
 func _test_participant_projection_is_allowlisted() -> void:
 	var packed := load("res://scenes/held_out_room.tscn") as PackedScene
 	if packed == null:
