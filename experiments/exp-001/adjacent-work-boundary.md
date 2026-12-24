@@ -105,3 +105,12 @@ The accepted manuscript was opened and inspected beyond the abstract. The artifa
 The remaining candidate is a human-facing sequence: spatial intervention on an explicit causal substrate → perceptible consequence → adaptation to a non-isomorphic held-out topology without a demonstrated solution. No claim of unprecedentedness is justified. Full paper: https://openreview.net/pdf/d9b7c8ebcf5977d2594f046f8290013a319c9ef5.pdf (sections 1–4). Code: https://github.com/ricardocannizzaro/multiverse-mechanica. Institutional metadata says ICLR 2026 while the manuscript labels ICLR 2025; resolve before formal citation.
 
 Decision: do not add AI generation. Implement a non-isomorphic transfer task and pre-intervention prediction capture, then test with humans.
+
+
+### DiG-bench comparison refresh — 2026-12-24
+
+[DiG-bench: Discovery in Games](https://arxiv.org/abs/2608.12593), dated 2026-08-12, is direct and substantial overlap with the broad proposition that players/agents discover unknown game rules by experimentation. It comprises 70 interactive games with unknown transformation rules and win conditions; 21 are public and 49 private; the authors report that every game was solved by at least one human on first attempt. The [public repository](https://github.com/discos-research/dig-bench) exposes the benchmark/harness.
+
+This evidence weakens any novelty claim framed as “games where rules are discovered by experimentation.” It does not establish equivalence with this prototype's proposed human experience: embodied spatial endpoint rewiring, qualitative physical feedback, and transfer of an inferred relation to a non-isomorphic topology. That distinction remains a candidate scope difference only; no comparative user study has been performed. DiG-bench's human solvability also cautions against treating human discoverability as automatic evidence of meaningful novelty.
+
+Decision: future work should measure the quality of the human experience (causal explanation, informative interventions, unaided structural transfer, agency and enjoyment), not merely hidden-rule task completion. No claim of unprecedentedness is justified. See [Session 129](../../devlog/2026-12-24-session-129.md).
