@@ -803,3 +803,8 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 Tests now cover accepted release, invalid target, incompatible release/reattachment, capacity rejection, duplicate physical attachment as occupied, explicit cancellation and unchanged topology after duplicate rejection. Two failed runs exposed a fixture issue: both the source and receiver endpoint needed capacity 2 to reach the duplicate check after capacity validation. The production check order was retained. Run #300 verifies SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8`: 8/8 steps, Godot 4.4.1, decoded log 63,782 chars, **468 passed / 0 failed**. Earlier failed runs and diagnosis are retained in [Session 124](../../devlog/2026-12-24-session-124.md).
 
 This is not yet a versioned persisted schema and is not live room recording. HeldOutRoom still needs visible recording consent, a room-owned session/producer, source/attempt snapshot before release, and JSON round-trip tests. Keep export consent separate. Human transfer/discovery outcomes remain untested.
+
+
+### Session 124 main-branch verification
+
+The code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was fast-forwarded to main. [Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) verifies that exact SHA on main: 8/8 steps, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. Later docs HEAD `887b58a` is not covered. See [Session 124 devlog](../../devlog/2026-12-24-session-124.md).
