@@ -864,3 +864,9 @@ No runtime changes in Session 129. Export UI is intentionally gated because `pro
 The repository main HEAD `32d6c081059c4fecbebe20932a1b1b8cbb3fb2f4` is covered by [Run #315](https://github.com/airanpaku-commits/main/actions/runs/51555068219). The exact decoded Godot 4.4.1 job log reports **487 passed / 0 failed**; all eight workflow steps succeeded. The log explicitly covers the participant recording-consent gate, accepted action/resolution/observation capture, evaluator-semantic and disallowed-ID rejection, cancelled cable attempts, and refusal to capture without consent. Two malformed-JSON parser diagnostics are expected negative fixtures; the job summary remains 487/0. The actions/checkout@v4 Node.js 20 deprecation warning occurs during cleanup and did not fail the run.
 
 This is an engineering baseline, not evidence of human discovery, transfer, comprehension or enjoyment. The Trace Vault destination adapter and participant-facing UI remain unimplemented. The deployment target is not declared in `project.godot`; do not assume desktop or Web. See [Session 130 devlog](../../devlog/2026-12-24-session-130.md).
+
+
+
+## Session 136 — Schema-v4 contract refinement (2026-12-25)
+
+Schema v4 must persist a protocol profile at session start; keep the v3 allowlist unchanged. Apply the one-shot model_committed requirement only to the A-to-B profile, and enforce the same rule during replay. Generic sessions retain existing transition behavior. The coordinator, not just the recorder, must block B mutation/strike until forecast completion. Run #316 verifies exact code SHA b8042ae162ec4a2faf32698c42a8c5e34c43a7db at 487/0; it does not cover current documentation HEAD. No runtime/tests changed. See [Session 136](../../devlog/2026-12-25-session-136.md).
