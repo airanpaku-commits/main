@@ -628,3 +628,12 @@ Run #145 job and all returned steps succeeded, but its job-log body was empty th
 ### Session 61 — Phase-aware trace schema
 
 Implemented recorder schema v3 with append-only phase changes, historical event-phase preservation, replay validation, v1/v2 loading compatibility, phase-scoped forecast outcomes, and consent-gated transition coordination. Added regression tests for valid/invalid transitions, atomic rejection, JSON round-trip, legacy migration and consent. UI phase separation is still not implemented; do not describe the current scene as unprompted exploration.
+
+
+## Session 121 — 2026-12-24: CI and research boundary
+
+Current main HEAD is `e00c6c15d2bf25f11e680c037b45238037cd01dc`; no push CI run is returned for this exact SHA. Last verified runtime/source SHA `b3b27d8485a0cbf5bd46723792983f9cc9f66a20` is covered by Run #289 (`51464381962`): 8/8 steps succeeded, decoded log 61,475 characters, Godot 4.4.1, **451 passed / 0 failed**. This result must not be represented as testing later documentation commits.
+
+CausalGame is an ICML 2026 Oral paper in PMLR 306. Official proceedings: https://proceedings.mlr.press/v306/chen26l.html. Public benchmark README: https://github.com/CausalGame/CausalGame/blob/main/README.md. It already combines interactive causal experimentation with held-out evaluation for AI agents. The project does not establish a human participant game study. Our narrower embodied human-transfer hypothesis remains untested and must be compared with human-facing prior work before any novelty claim.
+
+No runtime changes or tests this session. Next: room-owned consent-gated adapter, typed resolution mapping, participant-safe shared display/event DTO, room-level trace tests, then a controlled human transfer pilot.
