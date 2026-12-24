@@ -1148,3 +1148,8 @@ The Room still does not instantiate the recorder/producer. Next: explicit room-l
 Godot 4.9 dev 1 was published 2026-12-23 as a pre-release; 4.8 remains stable (2026-12-10). Godot 4.4 is listed EOL; CI remains pinned to 4.4.1 pending a separate stable-version migration. Sources: https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/ ; https://godotengine.org/download/archive/ ; https://docs.godotengine.org/en/stable/about/release_policy.html.
 
 Feedback scan: Issues 0 open/closed; PRs 0 all states; no comment/review targets or new external IDs. Discussion status could not be independently re-verified this run (last direct check in Session 123 was disabled). No replies/reactions. No paid API, external cost, public post, issue, PR or Discussion used.
+
+
+### Session 124 main-branch CI confirmation
+
+After the verified code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was fast-forwarded to main, [Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) ran on main and independently confirmed the exact same tree: job `159185832789`, 8/8 steps, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. The later documentation-only HEAD `887b58a` has no matching push run. This is exact-SHA verification, not a claim that the documentation HEAD was tested.
