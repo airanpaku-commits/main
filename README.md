@@ -105,3 +105,25 @@ Can the v4 migration be implemented safely now that the actual source and test-r
 
 ### Next step
 Implement a small v4 vertical slice: add profile to session start through the lifecycle API; add the A-to-B-only immutable `model_committed` event and replay index; normalize v1-v3 imports to the generic profile without fabricating commitments; update test fixtures and legacy export assertions. Push the exact code/test commit, then inspect the triggered run's actual steps and decoded Godot log. Keep the v3 allowlist unchanged. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 139 — Corrected live-recording audit (2026-12-25)
+
+A fresh GitHub API audit supersedes the stale checkpoint that said HeldOutRoom did not integrate recording. Current main already contains a consent-gated live integration in `scripts/held_out_room.gd` and room-level tests in `tests/test_runner.gd`.
+
+Verified behavior:
+- The room starts without a recording session or producer. Before an explicit decision, gameplay input is gated; Y grants recording consent and N declines recording.
+- A granted session creates the recorder and participant event producer only after the consent decision.
+- Drag pickup time is captured; release records the controller's accepted/rejected/cancelled resolution. Strike records only the neutral participant ID and qualitative intensity emitted by the participant observation presentation DTO.
+- The room test checks one attempt/resolution for rejected, accepted and cancelled drags, pickup-time timestamping, visible observation category, evaluator/raw-physics sentinel exclusion and JSON round-trip.
+- Existing lifecycle and trace-store tests verify denied consent, no capture without consent, separate explicit export consent, portable export, and no evaluator-only fixture data in exported events.
+
+Latest Actions enumeration (repository-wide API, first page, 10 runs; total_count 319): Run #319, ID 51652566344, push event, exact tested SHA 1e4a91c79ee29946ed5cb0266148b22f7c56c4e0, job 159661939573. All eight reported job steps succeeded. Decoded log length 65,369 characters; final line: `TEST SUMMARY: 487 passed, 0 failed`. The expected malformed-JSON negative-fixture diagnostics occur before their corresponding PASS assertions. URL: https://github.com/airanpaku-commits/main/actions/runs/51652566344. Current main HEAD is da812e4f1a36d6f098e3482a7819ed6a7557290b; Run #319 tests its parent code commit, not the documentation-only HEAD.
+
+Correction to priority: minimal consent-gated HeldOutRoom recording is no longer future work; it is present and covered by Run #319. The next implementation priority is schema v4 profile-aware recording and v1-v3 migration. Current recorder is still schema v3. Do not duplicate the existing room integration.
+
+Public comparison refresh: seeton/ai-world-rule-engine describes a Godot 4 data-driven rule-package simulation and AI-proposed rule workflow (https://github.com/seeton/ai-world-rule-engine; issues https://github.com/seeton/ai-world-rule-engine/issues/60 and /issues/85). This confirms that AI-assisted rule generation/editing is not a sufficient novelty claim. The potentially differentiating claim remains blind causal discovery and transfer to a held-out topology, which has not been evaluated with human participants.
+
+Feedback/access: repository API reports issues=[] and pulls=[] (all-state REST lists); has_discussions=false. Thus no issue/PR conversation comments, reviews or inline review comments have targets; Discussions are disabled according to repository metadata. No replies or reactions were made.
+
+No runtime code changed in this session. No local Godot run was performed. Human discovery, causal understanding, transfer, novelty and enjoyment remain untested.
