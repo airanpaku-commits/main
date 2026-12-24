@@ -1130,3 +1130,8 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 - Current public engine fact: Godot 4.9 dev 1 was published 2026-12-23; it is a pre-release, not a stable migration target. Godot 4.8 remains the current stable release (2026-12-10). Official sources: https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/ and https://godotengine.org/download/archive/. CI stays on 4.4.1 pending a separate stable-version compatibility migration.
 - Feedback since checkpoint: Issues all states 0; PRs all states 0. No issue/PR conversation comments, review submissions or inline threads were available; no new external author/ID/timestamp/target/URL. Repository metadata explicitly reports `has_discussions=false`; Discussions are disabled, so no Discussion comments can exist to inspect. No replies or reactions.
 - No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 123 — 2026-12-24
+
+Latest repository-wide Actions run at inspection is #294 (`51491296834`): exact log summary **458 passed / 0 failed**, all 8 steps successful, Godot 4.4.1, decoded log 62,628 chars. It verifies the runtime/test tree at `68e95b2`; current main HEAD `f85875d` is a later devlog-only commit and is not claimed as tested. Source audit: observation presentation is integrated into strike display, but no live producer/session is instantiated by HeldOutRoom; drag and strike events are not yet recorded. No visible recording-consent UI or separate export UI exists. Controller errors remain free-form strings, so typed outcomes must precede room integration. No runtime changes or tests were made in Session 123. See [Session 123 devlog](../../devlog/2026-12-24-session-123.md).
