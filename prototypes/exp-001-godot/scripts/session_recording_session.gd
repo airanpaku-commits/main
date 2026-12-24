@@ -6,14 +6,14 @@ const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 var _recorder: RefCounted
 var _active := false
 
-func start(recording_consent: bool, session_id: String, phase: String, start_payload: Dictionary) -> Dictionary:
+func start(recording_consent: bool, session_id: String, phase: String, start_payload: Dictionary, protocol_profile: String = "generic_v1") -> Dictionary:
 	if _active:
 		return {"ok": false, "error": "a recording session is already active"}
 	if not recording_consent:
 		return {"ok": false, "error": "explicit recording consent is required"}
 	if session_id.strip_edges().is_empty():
 		return {"ok": false, "error": "session id is required"}
-	var candidate = SessionEventRecorder.new(session_id, phase)
+	var candidate = SessionEventRecorder.new(session_id, phase, protocol_profile)
 	var started: Dictionary = candidate.append_event("session_started", 0, start_payload)
 	if not started.get("valid", false):
 		return {"ok": false, "error": "session could not be initialized", "details": started.get("errors", [])}
