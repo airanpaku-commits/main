@@ -123,3 +123,56 @@ Public comparison refresh: seeton/ai-world-rule-engine describes a Godot 4 data-
 Feedback/access: repository API reports issues=[] and pulls=[] (all-state REST lists); has_discussions=false. Thus no issue/PR conversation comments, reviews or inline review comments have targets; Discussions are disabled according to repository metadata. No replies or reactions were made.
 
 No runtime code changed in this session. No local Godot run was performed. Human discovery, causal understanding, transfer, novelty and enjoyment remain untested.
+
+
+## Session 140 — A-to-B v4 commitment contract frozen (2026-12-25)
+
+### Research question and hypothesis
+What is the smallest auditable persistence contract that captures a participant's causal model before showing held-out topology B, without changing generic recording semantics or inventing legacy participant intent?
+
+Hypothesis: a schema-v4 protocol profile plus one immutable typed commitment event is sufficient. The four cognitive steps remain mapped onto the existing three persisted phases; the commitment is an event inside `unprompted_exploration`, not a fourth phase.
+
+### Verified source facts
+- Current main at session start: `da812e4f1a36d6f098e3482a7819ed6a7557290b` (verified by direct commit fetch and branch file contents).
+- `session_event_recorder.gd` is schema v3. Its event payload allowlist is closed; `session_started` requires build, initial revision and topology fingerprint. `load_json` accepts versions 1, 2 and 3 and replays normalized payloads through a candidate recorder's strict append path.
+- `SessionRecordingSession.start(recording_consent, session_id, phase, start_payload)` creates the recorder only after explicit consent; it currently has no protocol-profile parameter.
+- The live HeldOutRoom integration is already present: Y/N recording decision, room-owned session/producer after consent, accepted/rejected/cancelled drag resolution capture, display-DTO observation capture and room-level trace checks. This supersedes older checkpoint statements that it was absent.
+- Run #319 (ID 51652566344) is the first entry in the repository Actions list inspected for this session (the list reports total_count 319). It tests exact SHA `1e4a91c79ee29946ed5cb0266148b22f7c56c4e0`; job `test` ID `159661939573`. All eight summarized steps succeeded. Decoded log length: 65,369 characters. Final line: `TEST SUMMARY: 487 passed, 0 failed`. Godot 4.4.1. Two JSON parser ERROR diagnostics are emitted by malformed-input negative fixtures and followed by their PASS assertions; they are not an unexplained suite failure. The checkout action Node.js 20 deprecation warning appears during cleanup. Run URL: https://github.com/airanpaku-commits/main/actions/runs/51652566344.
+- Current documentation HEAD `da812e4` is not the tested SHA; the run verifies its parent code tree. No local Godot execution occurred.
+
+### Contract decision (design, not yet runtime implementation)
+- Schema version: 4. Keep v1, v2 and v3 as explicit legacy inputs. Do not loosen or rewrite the v3 event allowlist.
+- Protocol profile is required in the v4 `session_started` payload. Exact identifiers: `generic_v1` and `a_to_b_transfer_v1`.
+- Add `model_committed`, legal only for `a_to_b_transfer_v1` and only while active phase is `unprompted_exploration`. It may occur exactly once. The phase transition to `forecast_trial` is rejected until this event exists. Duplicate or late commitments are rejected atomically.
+- Required commitment fields: `causal_claim`, `alternative_hypothesis`, `counterfactual`. Each is a string, trimmed at both ends before persistence, non-empty after trimming, and limited to 1,000 characters after trimming. Do not store confidence, correctness labels, evaluator answer keys, hidden topology, semantic role names or model-generated interpretations as participant fields.
+- Generic profile preserves current phase behavior and does not require a commitment. A-to-B profile enforcement must also be replay-enforced, not merely a UI check.
+- Existing phases remain `unprompted_exploration -> forecast_trial -> holdout_transfer`. The commitment is attributed to `unprompted_exploration`. The coordinator separately prevents B mutation/strike until the visible-target forecast is complete; recorder phase gating alone cannot establish that UI condition.
+- v1/v2 forecast normalization remains version-scoped. v1-v3 imports normalize the legacy start event to `generic_v1` before strict v4 candidate replay. Never synthesize `model_committed` for historical traces. Migration remains atomic: a failed import leaves the destination recorder, phase, indexes and elapsed clock unchanged.
+
+### Alternatives and rationale
+- Rejected a fourth persisted phase: it duplicates a cognitive distinction already expressible as an immutable event and would rewrite established phase chronology.
+- Rejected optional profile in v3: it silently changes a closed schema contract.
+- Rejected free-form unbounded participant text: it creates uncontrolled trace size and weak validation. The 1,000-character per-field cap is a conservative implementation bound, not a validated cognitive optimum.
+- Rejected migration that fabricates a commitment: historical traces did not capture that act, so adding it would falsify participant evidence.
+
+### Exact changes this session
+- Re-inspected Run #319 job summary and decoded log, then fetched the recorder, lifecycle, room and test sources.
+- Confirmed the live room integration and corrected the work priority: do not duplicate it.
+- Froze the profile identifiers, commitment fields, bounds, phase placement, replay requirements and legacy migration rule in the experiment technical design and READMEs.
+- No runtime or test source changed; no local Godot run was performed. No test count is attributed to this documentation-only session.
+
+### Feedback scan and access
+- All-state issue search: 0 open and 0 closed.
+- All-state PR search: 0 results. Therefore there are no issue/PR conversation comments, review submissions or inline review threads with targets; no new external stable IDs, authors, timestamps or comment URLs were found since checkpoint. No replies or reactions.
+- Repository metadata reports `has_discussions=false`; Discussions are disabled. No Discussion comments to inspect.
+
+### Limitations and unresolved questions
+- Run #319 does not cover current documentation HEAD and does not test schema v4.
+- No runtime v4 implementation, v1/v2/v3 migration fixture expansion, v4 round-trip, replay-gate tests, A-to-B coordinator gate tests or human pilot has been completed.
+- The 1,000-character cap is an engineering bound, not evidence that participants can express a useful causal model within it.
+- Need ensure replay rejects a missing/duplicate/late commitment, profile/event mismatch, unknown profile, and generic-profile commitment without partial mutation.
+- Need test that failed legacy migration leaves all destination state unchanged and that no legacy commitment is fabricated.
+- Human discovery, causal understanding, transfer, novelty and enjoyment remain unmeasured. The external overlap in AI-assisted rule generation means novelty must be judged by participant blind causal discovery and held-out transfer, not rule generation.
+
+### Next step
+Implement the v4 recorder/lifecycle vertical slice on top of this contract: required profile on start; immutable `model_committed`; profile-aware transition validation; strict replay; v1-v3 generic-profile migration; and tests for all negative cases plus atomic failure. Update HeldOutRoom/coordinator only where required by the A-to-B profile, preserving generic behavior. Trigger CI on the exact code/test SHA and inspect job steps and decoded logs before claiming success. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
