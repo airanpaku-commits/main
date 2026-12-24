@@ -1803,3 +1803,60 @@ Since the previous checkpoint, repository-wide issue search returned 0 issues (o
 Implement a room-owned recording adapter with explicit dependencies and deterministic clock injection, then add scene-level tests that: (1) declined consent creates no recorder/events; (2) accepted drag records exactly one attempt and one accepted resolution; (3) rejected target and Escape/outside cancellation remain distinct; (4) strike rendering and observation events share the same allowlisted qualitative DTO; (5) recorder JSON reload preserves event order and sequences; (6) evaluator-only sentinel strings are absent from all participant payloads. Only after these pass, add visible opt-in/decline and separate export-consent controls to the actual room.
 
 No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 120 — latest Actions, source re-check and causal-game comparison (2026-12-24)
+
+### Question and hypothesis
+Does the latest repository state materially change the room-integration gap or the novelty boundary? Hypothesis: the remaining engineering risk is composition of already-tested consent/producer/store primitives with the actual pointer/strike lifecycle, while the research contribution must be evaluated as a human-facing embodied transfer experience rather than generic causal discovery.
+
+### Repository and latest Actions evidence
+- Re-read repository metadata: public repository, default branch `main`, owner `airanpaku-commits`; current main HEAD is `b3b27d8485a0cbf5bd46723792983f9cc9f66a20`, committed 2026-12-23T23:32:45Z.
+- Queried repository Actions runs directly. GitHub returned `total_count=289`; newest enumerated run is #289, ID `51464381962`, push event, head SHA exactly `b3b27d8485a0cbf5bd46723792983f9cc9f66a20`, created 2026-12-23T23:32:49Z, conclusion success. Thus unlike the prior session's #288, #289 does test the then-current main HEAD.
+- Job `test`, ID `159037516535`: all eight reported steps succeeded — Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded log length: 61,475 characters. It explicitly reports `TEST SUMMARY: 451 passed, 0 failed`; Godot 4.4.1. Relevant assertions explicitly pass: no recorder on denied consent; no event/phase capture without consent; accepted session start and events; neutral object allowlist; cancellation distinct from rejected target; export requires separate consent; export excludes evaluator-only fixture data; export does not mutate source recorder.
+- Expected malformed-JSON negative fixture emits a Godot JSON parse diagnostic, followed by passing discovery assertions. Checkout Node.js 20 deprecation warning is non-fatal. No failed step or CI regression found.
+- Latest commit is documentation-only. Its diff adds Session 119 records to root README, technical design, prototype README and devlog; no runtime/test files changed. Therefore 451/0 is current-main CI, but does not mean the missing HeldOutRoom integration exists.
+
+### Source audit — current main tree
+- Fetched recursive Git tree at exact HEAD and then fetched exact blobs for `held_out_room.gd`, `cable_interaction_controller.gd`, `participant_event_producer.gd`, `session_recording_session.gd`, `session_trace_store.gd`, `test_runner.gd`, and `held_out_room.tscn`.
+- `HeldOutRoom._ready()` builds fixture, graph, controller and projections only. It does not instantiate `SessionRecordingSession` or `ParticipantEventProducer`; there is no recording-consent UI. Pointer press/motion/release, Escape cancel and Space strike are directly handled by the room.
+- `CableInteractionController.release_on()` snapshots its own source locally, clears held identity, then returns graph attach result. A room adapter must snapshot source object/port and attempt identity before calling it.
+- `ParticipantEventProducer` accepts intents `reattach_cable` and `strike`, neutral object IDs 01–05, typed allowlisted rejection categories, and qualitative intensities none/low/medium/strong. It is documented as an application boundary, not a security sandbox.
+- `SessionRecordingSession.start()` constructs the recorder only after explicit consent and gates writes while active. `SessionTraceStore` separately gates save/export/delete; the latest log verifies separate export consent and evaluator-secret exclusion.
+- Existing unit tests exercise these components independently, but the room playability test only validates projection/topology and does not assert live captured attempts/resolutions/observations. Component tests must not be represented as end-to-end room capture.
+- The room's current strike renderer converts model observations directly to Japanese display strings. No shared participant-safe DTO is passed to both display and producer. Raw model/evaluator dictionaries must remain excluded.
+
+### External research re-check and decision
+- Fresh search reconfirmed `CausalGame` as an ICML 2026 Oral paper in PMLR 306, pages 13726–13765, published 2026-07-06. It is an interactive benchmark for LLM agents acting as drone designers: active experiment design, noisy/censored observations, hidden confounders, 14 scenarios, exploration followed by one-shot held-out evaluation. The public benchmark README describes exploration with up to 10 deployments followed by evaluation on a 1,000-drone fleet. Sources: https://proceedings.mlr.press/v306/chen26l.html and https://github.com/CausalGame/CausalGame.
+- This is materially closer than a generic hidden-rule toy: it already combines interactive causal discovery and held-out evaluation. The distinction still worth testing is not “causal discovery plus transfer” in the abstract, but a human-controlled, embodied manipulation of visible topology with an explicit transfer of the player's compact causal model to a structurally different held-out topology. Even this is a hypothesis, not a first claim; a broader participant-facing-game comparison remains necessary.
+- Prior adjacent work remains relevant: ZendoWorld (active concept induction), Multiverse Mechanica (counterfactual game mechanics), GOHR (hidden rules), and seeton/ai-world-rule-engine (AI-assisted mutable rules). No new verified evidence was found that establishes our proposed human experience as novel.
+- Decision: preserve the narrower human experience hypothesis; prioritize an actual player-operable prototype and pilot over more generic AI rule-generation machinery.
+
+### Alternatives and rationale
+- Continue isolated unit-test expansion: rejected for now; latest tests already establish recorder/consent/export component contracts, while the room-to-recorder seam remains untested.
+- Directly write event payloads in every input branch: rejected; duplicates policy and risks sequence/source drift.
+- Room-owned adapter: preferred. It should snapshot source identity before controller release, assign monotonic attempt sequence and injected monotonic elapsed time, translate graph outcomes through explicit typed categories, and emit only the same qualitative DTO used for display. Recording consent and export consent remain independent.
+- Implement a broad refactor in this run: deferred. Although exact source is now available, the current connector provides GitHub read/write operations but no local Godot runtime. A multi-file GDScript/UI change without executable local feedback would create avoidable risk; CI can validate only after committing, but cannot be used as a substitute for careful construction and focused review.
+
+### Exact changes and test results
+- No runtime or test files changed. This is an honest no-runtime-progress session, not an implementation-complete claim.
+- Added this Session 120 record and appended the verified Actions/source/research checkpoint to root README, prototype README and technical design.
+- CI: exact current HEAD #289, job #159037516535, 8/8 steps succeeded, decoded log 61,475 chars, 451 passed / 0 failed. No new tests were added in this session.
+
+### External feedback scan
+- Repository-wide GitHub Issues endpoint returned an empty array for all states; Pull Requests endpoint returned an empty array for all states. Therefore there are no issue/PR conversation-comment, review-submission or inline-review targets to fetch; no new stable IDs/timestamps/authors/targets were observed. No reactions or replies were made.
+- Discussions endpoint is not available through the approved GitHub fetch surface (request rejected as an unsupported endpoint); repository metadata does not expose `has_discussions`. Discussion enablement and comments remain unverified. No replies/reactions.
+
+### Limitations and unresolved questions
+- No visible recording opt-in/decline UI in HeldOutRoom.
+- No live drag attempt/resolution/cancellation capture or shared display/observation DTO.
+- No scene-level trace round-trip and evaluator-sentinel test.
+- Graph outcome errors are still free-form strings; mapping must not use substring guessing. A typed rejection result at the graph/controller boundary is preferable.
+- No human pilot; discoverability, causal understanding, transfer, novelty and enjoyment remain untested.
+- CI remains pinned to Godot 4.4.1; engine migration is separate.
+
+### Next step
+Implement a small room-owned recording adapter and integrate it into HeldOutRoom. First introduce/verify a typed outcome mapping for attach/reattach failures; then snapshot source before release, create exactly one attempt and one resolution, and construct a single participant-safe observation DTO consumed by both draw text and producer. Add deterministic-clock room tests for declined/accepted consent, accepted/rejected/cancelled drags, strike/display parity, JSON reload/order and evaluator-only sentinel exclusion. Add visible opt-in/decline and separate export-consent UI only once the integrated path is tested.
+
+No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
