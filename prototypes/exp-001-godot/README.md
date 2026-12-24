@@ -987,3 +987,22 @@ Next: verify CI, then add adversarial profile-envelope mismatch, unknown-profile
 
 #### Remaining limits
 The latest hardening commits have not yet been covered by a completed CI run. The 1,000-character commitment bound remains an engineering cap, not a validated cognitive measure. Human discovery, transfer, novelty and enjoyment remain untested.
+
+
+### Final Session 141 verification and architecture boundary
+
+#### CI outcomes and diagnosis
+- Runs #322 (`51677923071`) and #323 (`51677926919`) failed at the domain-test step, each with `486 passed, 1 failed`. Decoded logs identify the sole failing assertion as the old test expectation “legacy trace re-exports using current schema version” still expecting schema v3. This was a stale assertion after the schema bump, not a parser or runtime failure.
+- Updated that assertion and added the first v4 profile/commitment tests. Run #324 (`51677933686`), exact test SHA `fbc8e80c9f00efb4e3d941fe5e4162f35a98b188`, completed 8/8 steps, decoded log 66,678 characters, `503 passed / 0 failed`.
+- Added A-to-B initial-phase enforcement and replay/lifecycle adversarial tests. Run #326 (`51678077937`) verifies recorder hardening SHA `788d0e3922d9270a54df7ee2df5367f06efe3b8d`; it passed 8/8 steps with `503 passed / 0 failed`. This run preceded the matching test-file commit.
+- Run #327 (`51678083057`) verifies exact test SHA `37fb49a5f4e0d5f73cce68ddff38cbac165dae50`; all eight steps succeeded, decoded log 67,367 characters, `511 passed / 0 failed`. The new skipped-initial-phase, envelope mismatch, missing start-profile, destination-state atomicity and lifecycle profile assertions explicitly PASS. URL https://github.com/airanpaku-commits/main/actions/runs/51678083057.
+- Run #328 (`51678128799`) verifies documentation HEAD `a1194ada61914dbe44ccdb7f3b7d6ee1d42aafea`; all eight steps succeeded, decoded log 67,367 characters, `511 passed / 0 failed`. URL https://github.com/airanpaku-commits/main/actions/runs/51678128799.
+- Expected malformed-JSON diagnostics remain confined to negative fixtures and are followed by PASS assertions. The grep text containing SCRIPT ERROR is workflow command text, not a Godot diagnostic. Checkout's Node.js 20 deprecation warning is non-fatal.
+
+#### Verified architecture boundary
+The live `HeldOutRoom` recorder currently starts in `holdout_transfer` and uses the lifecycle's default `generic_v1` profile. It is a standalone B-room participant trace, not yet a continuous A-to-B session. `SpatialRoom` does not currently start the shared recorder. Therefore the new A-to-B profile is available in the recorder/lifecycle API and tested in isolation, but the full experiment coordinator still needs to capture A exploration, commitment, transition to B, and B actions in one session. Do not simply set the B room to A-to-B: the recorder correctly rejects starting that profile after the exploration phase.
+
+Decision: implement a small experiment-level coordinator/session owner that begins in A, owns the consented recorder, accepts the participant commitment before B is revealed, and hands the same recording lifecycle to the B room. Keep the B room's current generic standalone mode as a compatibility path. The coordinator must gate B reveal and all B mutation until commitment has been persisted. This is the next high-value integration task.
+
+#### Research implication
+The 2026 causal-transfer literature scan suggests that human transfer and AI-agent causal accuracy must be measured separately. See *Grounding Before Generalizing* (https://arxiv.org/abs/2604.24062), *CausalGame* (https://proceedings.mlr.press/v306/chen26l.html), and the human task-design study (https://pubmed.ncbi.nlm.nih.gov/38295800/). These are adjacent research, not proof of novelty for this prototype.
