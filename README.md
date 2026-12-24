@@ -127,3 +127,8 @@ Public comparison refresh: seeton/ai-world-rule-engine describes a Godot 4 data-
 Feedback/access: repository API reports issues=[] and pulls=[] (all-state REST lists); has_discussions=false. Thus no issue/PR conversation comments, reviews or inline review comments have targets; Discussions are disabled according to repository metadata. No replies or reactions were made.
 
 No runtime code changed in this session. No local Godot run was performed. Human discovery, causal understanding, transfer, novelty and enjoyment remain untested.
+
+
+### Session 140 — v4 commitment contract
+
+Schema-v4 design is now fixed: required profiles `generic_v1` and `a_to_b_transfer_v1`; A-to-B requires one immutable `model_committed` event in `unprompted_exploration` before transition to `forecast_trial`. Required trimmed fields are `causal_claim`, `alternative_hypothesis`, and `counterfactual`, each 1–1,000 characters. Generic sessions preserve current behavior. v1-v3 imports normalize to `generic_v1` without synthesizing participant commitments; v3's closed allowlist remains unchanged. Recorder replay must enforce the same rules, and failed migration must be atomic. This is a design decision only; runtime code and tests are unchanged. See [Session 140](devlog/2026-12-25-session-140.md) and [technical design](experiments/exp-001/technical-design.md).
