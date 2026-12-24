@@ -1990,3 +1990,12 @@ Platform audit: `project.godot` does not declare desktop/Web deployment. Godot 4
 Research audit: DiG-bench (2026-08-12; 70 discovery games, 21 public/49 private, all human-solved by at least one first-attempt participant) is direct overlap with broad interactive hidden-rule discovery. Narrow the candidate experience to embodied causal intervention, qualitative consequence, and unaided transfer to a non-isomorphic topology. This is a research distinction, not a novelty result. Human causal understanding, transfer, agency and enjoyment remain untested.
 
 No runtime code or tests changed in Session 129. No local tests ran. No new CI count is claimed for documentation changes. Full decision trail and source links: [Session 129 Devlog](../../devlog/2026-12-24-session-129.md).
+
+
+## 2026-12-24 — Session 130: verified repository baseline
+
+The exact main HEAD at the start of Session 130, `32d6c081059c4fecbebe20932a1b1b8cbb3fb2f4`, is covered by [Actions Run #315](https://github.com/airanpaku-commits/main/actions/runs/51555068219). The decoded Godot 4.4.1 job log is 65,299 characters and reports **487 passed / 0 failed**; all eight job steps succeeded. The log contains expected malformed-JSON parser diagnostics from negative fixtures and a non-fatal actions/checkout@v4 Node.js deprecation warning during cleanup.
+
+The participant trace recording boundary is covered by automated tests, including explicit consent, accepted event capture, allowlist rejection, cancellation semantics and evaluator-semantic exclusion. This does not verify a real user destination operation or human experience.
+
+No runtime code changed in Session 130. The project deployment target is still absent from `project.godot`; the Trace Vault destination adapter remains gated on an explicit platform decision. Keep recording, local save, export and deletion as independent user decisions. See [Session 130 devlog](../../devlog/2026-12-24-session-130.md).
