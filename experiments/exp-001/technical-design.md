@@ -1969,3 +1969,8 @@ Room integration tests cover no decision, declined consent, affirmative consent,
 Run #309, exact SHA 5fc862f0e657d53c66fa924a6462fcc3e5b6e8e9, job 159271904310: all 8 steps successful, Godot 4.4.1, decoded log 65,010 characters, 483 passed / 0 failed. No local Godot run was performed. Expected malformed-JSON negative fixtures emitted parser diagnostics. CI: https://github.com/airanpaku-commits/main/actions/runs/51535570616
 
 Limitations: no accepted Room-level drag test yet; attempt elapsed time is completion-time rather than pickup-time; no Room persistence/export UI; no human pilot. Next: correct pickup timestamp, test accepted drag, then implement participant-visible export while preserving separate explicit export consent. Human causal understanding and transfer remain untested.
+
+
+## Session 128 — 2026-12-24
+
+Session 128: attempt elapsed time is captured at pointer-down; Room tests now exercise accepted object_04/port_02 to object_05/contact attachment, rejected drag and cancellation. Exact test SHA 0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9. No CI result is claimed until its job log is inspected. See [Session 128](../../devlog/2026-12-24-session-128.md).
