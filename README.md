@@ -1156,3 +1156,10 @@ After the verified code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was 
 
 
 Session 124 failure history correction: [Run #301](https://github.com/airanpaku-commits/main/actions/runs/51509058317) also tested the intermediate SHA `b6be29d` after it reached main and reproduced the same single occupied-category fixture failure (467 passed / 1 failed; decoded log 63,717 chars). The subsequent `477f1dd` main push passed in Run #302 (468/0). The failed intermediate run is retained in the devlog; it is not hidden by the successful rerun.
+
+
+## Session 125 — Live recording integration audit (2026-12-24)
+
+Current main source audit confirms that HeldOutRoom still does not instantiate SessionRecordingSession or ParticipantEventProducer. Strike presentation is not recorded; drag begin/release/cancel is not recorded; room-level recording consent and separate export consent are not yet implemented.
+
+[Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) verifies code/test SHA 477f1dd963d2330930d8be7ae8f91e43361e8df8: all 8 steps successful, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. The decoded log confirms isolated consent/session and producer tests only. Current documentation HEAD 0bb890e has no matching push run. No runtime changes were made in Session 125 because the supporting source paths/API contracts were not established; guessed retrieval paths returned 404. Next: locate exact APIs, then implement and test the live Room integration. Human causal discovery and transfer remain untested.
