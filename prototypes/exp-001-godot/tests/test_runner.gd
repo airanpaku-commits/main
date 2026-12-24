@@ -123,6 +123,7 @@ func _run_tests() -> void:
 	_test_held_out_topology_negative_intervention_equivalence()
 	_test_held_out_transfer_topology()
 	await _test_held_out_room_uses_shared_projection()
+	await _test_held_out_room_recording_integration()
 	await _test_participant_projection_is_allowlisted()
 	_test_participant_projection_fingerprint_is_canonical()
 	_test_participant_observation_presentation_is_safe()
@@ -136,6 +137,64 @@ func _run_tests() -> void:
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
+
+
+func _test_held_out_room_recording_integration() -> void:
+	var packed := load("res://scenes/held_out_room.tscn") as PackedScene
+	if packed == null:
+		_check(false, "recording integration scene loads")
+		return
+	var denied_room := packed.instantiate() as HeldOutRoom
+	root.add_child(denied_room)
+	await process_frame
+	_check(denied_room.recording_session == null and not denied_room.recording_consent_decided, "Room waits for an explicit recording decision")
+	denied_room.decline_recording_consent()
+	_check(denied_room.recording_session == null and denied_room.event_producer == null, "declining consent creates no recording session or producer")
+	denied_room.queue_free()
+	await process_frame
+	var room := packed.instantiate() as HeldOutRoom
+	root.add_child(room)
+	await process_frame
+	var consented: Dictionary = room.grant_recording_consent()
+	_check(consented.get("ok", false) and room.recording_session.is_recording(), "affirmative Room consent starts the recording session")
+	if not consented.get("ok", false):
+		room.queue_free()
+		await process_frame
+		return
+	var begin: Dictionary = room.controller.begin_hold("object_04", "port_02")
+	var rejected: Dictionary = room.controller.release_on("object_04", "port_02")
+	room.record_drag_resolution("object_04", "object_04", rejected)
+	_check(begin.get("valid", false) and rejected.get("resolution_outcome") == CableInteractionController.RESOLUTION_REJECTED, "Room records a rejected drag using the controller resolution")
+	var cancel_begin: Dictionary = room.controller.begin_hold("object_04", "port_01")
+	var cancelled: Dictionary = room.controller.cancel_hold()
+	room.record_drag_resolution("object_04", "", cancelled)
+	_check(cancel_begin.get("valid", false) and cancelled.get("resolution_outcome") == CableInteractionController.RESOLUTION_CANCELLED, "Room records a cancelled drag distinctly")
+	var strike_result: Dictionary = room.strike()
+	_check(strike_result.get("valid", false), "consented Room still performs the participant strike")
+	var recorder: SessionEventRecorder = room.recording_session._recorder
+	var events: Array[Dictionary] = recorder.get_events()
+	var attempts := 0
+	var resolutions := 0
+	var observations := 0
+	for event in events:
+		match str(event.get("event_type", "")):
+			"action_attempted":
+				attempts += 1
+			"action_resolved":
+				resolutions += 1
+			"observation_exposed":
+				observations += 1
+				var payload: Dictionary = event.get("payload", {})
+				_check(ParticipantEventProducer.ALLOWED_INTENSITIES.has(str(payload.get("content", ""))), "Room records only a displayed qualitative observation category")
+	_check(attempts == 2 and resolutions == 2, "Room emits one attempt and one resolution for each completed or cancelled drag")
+	_check(observations > 0, "Room records qualitative observations shown by Strike")
+	var serialized := recorder.to_json()
+	_check(not serialized.contains("evaluator") and not serialized.contains("amplitude") and not serialized.contains("private-node"), "Room trace excludes evaluator and raw physics details")
+	var restored := SessionEventRecorder.new(recorder.session_id, recorder.phase)
+	var loaded: Dictionary = restored.load_json(serialized)
+	_check(loaded.get("valid", false) and restored.get_events() == events, "Room-generated trace survives JSON round-trip")
+	room.queue_free()
+	await process_frame
 
 
 func _test_participant_projection_fingerprint_is_canonical() -> void:
