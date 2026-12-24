@@ -661,3 +661,8 @@ The run explicitly passes recording-consent refusal, accepted event capture, par
 ## Human transfer pilot protocol (2026-12-24)
 
 A formative protocol for unaided causal discovery in topology A and transfer to a non-isomorphic topology B is specified in [human transfer pilot protocol v1](human-transfer-pilot-protocol-v1.md). It is protocol-only: no participant has been recruited or tested. Readiness gates include an explicit deployment target, manual consent/export/deletion checks, deterministic replay, and separation of evaluator answers from participant traces. See also [pilot technical design](human-transfer-pilot-technical-design.md).
+
+
+## Session 133 — A-to-B phase reconciliation (2026-12-24)
+
+The complete pilot sequence is explicitly defined as `discovery_a -> model_commitment -> forecast_b -> transfer_b -> finished`. Existing B `forecast_trial` is only the B transfer forecast before B intervention; it cannot replace A discovery or model commitment. The current HeldOutRoom starts its recorder in `holdout_transfer` and does not yet implement the integrated sequence or forecast gate. See [A-to-B phase contract](a-to-b-integrated-phase-contract-v1.md) and [Session 133 devlog](../../devlog/2026-12-24-session-133.md). This is a design correction, not an implementation or human result.
