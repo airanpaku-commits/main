@@ -247,3 +247,10 @@ Decision: implement a small experiment-level coordinator/session owner that begi
 
 #### Research implication
 The 2026 causal-transfer literature scan suggests that human transfer and AI-agent causal accuracy must be measured separately. See *Grounding Before Generalizing* (https://arxiv.org/abs/2604.24062), *CausalGame* (https://proceedings.mlr.press/v306/chen26l.html), and the human task-design study (https://pubmed.ncbi.nlm.nih.gov/38295800/). These are adjacent research, not proof of novelty for this prototype.
+
+
+## Session 142 — Verified A-to-B integration boundary
+
+Run #329 verifies exact SHA `4057c89d7314939799a7e2d9113f830737d8735f`: 8/8 job steps succeeded; decoded log length 67,367 characters; final summary `511 passed, 0 failed`. Current HEAD `5e23830` is a documentation-only child and has no matching push run. Source inspection confirms that the v4 A-to-B recorder/lifecycle contract is not yet the playable experiment: `main.gd` navigates independently to SpatialRoom and HeldOutRoom; SpatialRoom has no recorder integration; HeldOutRoom starts its own `holdout_transfer` / `generic_v1` session. A-to-B cannot be enabled by simply changing HeldOutRoom's profile because the recorder must start in `unprompted_exploration`.
+
+Decision: introduce a shared experiment session owner. It obtains consent before recorder creation, starts A-to-B in `unprompted_exploration`, passes one lifecycle into SpatialRoom, appends the participant's immutable three-field `model_committed` event, reveals B only after append succeeds, and passes the same lifecycle into HeldOutRoom. Keep standalone generic B recording as a compatibility path. The coordinator must not receive evaluator-only labels or hidden topology. Test consent denial, event order, commitment failure atomicity, pre-commit B lock, same-session B continuation, cancellation/reload and evaluator-sentinel exclusion. Session 142 made no runtime/test changes; this section records verified architecture and next implementation boundary. See `devlog/2026-12-25-session-142.md`.
