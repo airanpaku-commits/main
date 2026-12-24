@@ -20,6 +20,7 @@ const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.
 const HeldOutRoom = preload("res://scripts/held_out_room.gd")
 const ParticipantProjection = preload("res://scripts/participant_projection.gd")
 const ParticipantProjectionFingerprint = preload("res://scripts/participant_projection_fingerprint.gd")
+const ParticipantObservationPresentation = preload("res://scripts/participant_observation_presentation.gd")
 
 var passed := 0
 var failed := 0
@@ -124,6 +125,7 @@ func _run_tests() -> void:
 	await _test_held_out_room_uses_shared_projection()
 	await _test_participant_projection_is_allowlisted()
 	_test_participant_projection_fingerprint_is_canonical()
+	_test_participant_observation_presentation_is_safe()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_session_trace_store_consent_round_trip_and_recovery()
@@ -1622,3 +1624,23 @@ func _test_participant_projection_is_allowlisted() -> void:
 	_check(room.participant_projection.get("nodes", {}).size() == room.render_projection.get("nodes", {}).size(), "room rendering projection preserves all visible port nodes")
 	room.queue_free()
 	await process_frame
+
+func _test_participant_observation_presentation_is_safe() -> void:
+	var labels := {"object_01": "部品A", "object_03": "部品C"}
+	var raw := {
+		"node_id": JSON.stringify(["object_03", "contact"]),
+		"intensity": "medium",
+		"amplitude": 0.8125,
+		"path": ["private-node-a", "private-node-b"],
+		"evaluator_secret": "sentinel"
+	}
+	var presentation: Dictionary = ParticipantObservationPresentation.from_model_observation(raw, labels)
+	_check(presentation.get("valid", false), "participant observation presentation accepts an allowlisted qualitative result")
+	_check(presentation.get("display_text", "") == "部品C：中程度", "participant observation DTO produces the exact player-facing qualitative text")
+	_check(presentation.get("observation_id", "") == "object_03" and presentation.get("intensity", "") == "medium", "participant observation DTO retains only the neutral ID and displayed category")
+	_check(not presentation.has("amplitude") and not presentation.has("path") and not presentation.has("evaluator_secret"), "participant observation DTO excludes physical and evaluator-only fields")
+	_check(not ParticipantObservationPresentation.from_model_observation({"node_id": "not-json", "intensity": "low"}, labels).get("valid", true), "participant observation DTO rejects malformed node identity")
+	_check(not ParticipantObservationPresentation.from_model_observation({"node_id": JSON.stringify(["suspended_plate", "contact"]), "intensity": "low"}, labels).get("valid", true), "participant observation DTO rejects evaluator-semantic object IDs")
+	_check(not ParticipantObservationPresentation.from_model_observation({"node_id": JSON.stringify(["object_03", "contact"]), "intensity": "target_reached"}, labels).get("valid", true), "participant observation DTO rejects unrecognized qualitative categories")
+
+
