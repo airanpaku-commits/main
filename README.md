@@ -1135,3 +1135,16 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 ## Session 123 — 2026-12-24
 
 Latest repository-wide Actions run at inspection is #294 (`51491296834`): exact log summary **458 passed / 0 failed**, all 8 steps successful, Godot 4.4.1, decoded log 62,628 chars. It verifies the runtime/test tree at `68e95b2`; current main HEAD `f85875d` is a later devlog-only commit and is not claimed as tested. Source audit: observation presentation is integrated into strike display, but no live producer/session is instantiated by HeldOutRoom; drag and strike events are not yet recorded. No visible recording-consent UI or separate export UI exists. Controller errors remain free-form strings, so typed outcomes must precede room integration. No runtime changes or tests were made in Session 123. See [Session 123 devlog](../../devlog/2026-12-24-session-123.md).
+
+
+## Session 124 — Closed-vocabulary cable resolutions (2026-12-24)
+
+The port graph now returns stable rejection categories (`invalid_target`, `incompatible`, `capacity`, `occupied`); the cable controller normalizes terminal outcomes to `accepted`, `rejected`, or `cancelled` and preserves the graph category. This removes the need to parse free-form error strings when the future HeldOutRoom recorder captures drag outcomes. The categories are closed string constants, not yet a versioned enum/schema.
+
+Controller regression tests cover accepted release, invalid target, incompatible target, capacity, duplicate/occupied attachment, cancellation, and topology non-mutation. The duplicate fixture initially failed twice because the source endpoint's capacity check ran before duplicate validation; the fixture was corrected to capacity 2 at both ends. Production validation order was not weakened. [Run #300](https://github.com/airanpaku-commits/main/actions/runs/51508940983) verifies exact code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8`: Godot 4.4.1, 8/8 steps, decoded log 63,782 chars, **468 passed / 0 failed**. Earlier failures remain recorded in [Session 124 devlog](devlog/2026-12-24-session-124.md).
+
+The Room still does not instantiate the recorder/producer. Next: explicit room-level recording consent, snapshot source identity before release, one attempt/resolution pair, shared observation DTO for display and recording, then JSON reload and evaluator-sentinel tests. Recording consent and export consent remain separate. No human-experience evidence is claimed.
+
+Godot 4.9 dev 1 was published 2026-12-23 as a pre-release; 4.8 remains stable (2026-12-10). Godot 4.4 is listed EOL; CI remains pinned to 4.4.1 pending a separate stable-version migration. Sources: https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/ ; https://godotengine.org/download/archive/ ; https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+Feedback scan: Issues 0 open/closed; PRs 0 all states; no comment/review targets or new external IDs. Discussion status could not be independently re-verified this run (last direct check in Session 123 was disabled). No replies/reactions. No paid API, external cost, public post, issue, PR or Discussion used.
