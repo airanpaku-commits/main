@@ -1170,3 +1170,14 @@ Current main source audit confirms that HeldOutRoom still does not instantiate S
 Exact paths and APIs for SessionRecordingSession, ParticipantEventProducer and SessionEventRecorder were located. Session start requires explicit consent; the Producer allowlists neutral action/object vocabulary and records attempts, resolutions and qualitative observations. HeldOutRoom still does not instantiate these classes, so live drag/strike recording remains absent. Next: add visible recording consent, retain attempt sequence and source identity across release, record the exact qualitative DTO shown to the player, and keep export consent separate.
 
 [Run #306](https://github.com/airanpaku-commits/main/actions/runs/51517573542) confirms the `477f1dd` code tree with Godot 4.4.1 and **468 passed / 0 failed** across 8/8 steps (decoded log 63,543 chars). Documentation HEAD `b9d6c2d` is later and not independently tested. No runtime changes were made in Session 126.
+
+
+## Session 127 — Consent-gated live Room recording (2026-12-24)
+
+HeldOutRoom now presents an explicit Y/N recording choice before accepting gameplay input. Y starts SessionRecordingSession and ParticipantEventProducer using the participant projection revision and canonical fingerprint; N permits unrecorded play without creating a recorder. Drag release/cancel emits a paired attempt/resolution using the controller's typed outcome. Strike records only the neutral ID and qualitative intensity from the same ParticipantObservationPresentation DTO used for displayed text. The initial trace contains the participant projection fingerprint, not evaluator topology.
+
+Room integration tests cover no decision, declined consent, affirmative consent, rejected drag, cancelled drag, strike observation capture, evaluator/raw-physics exclusion and JSON round-trip. They do not yet cover an accepted Room-level drag. Attempt and resolution are appended together at completion; pickup-time timestamping remains a follow-up. Trace remains in memory; no automatic save/export was added. TraceStore export still independently requires explicit consent.
+
+Run #309, exact SHA 5fc862f0e657d53c66fa924a6462fcc3e5b6e8e9, job 159271904310: all 8 steps successful, Godot 4.4.1, decoded log 65,010 characters, 483 passed / 0 failed. No local Godot run was performed. Expected malformed-JSON negative fixtures emitted parser diagnostics. CI: https://github.com/airanpaku-commits/main/actions/runs/51535570616
+
+Limitations: no accepted Room-level drag test yet; attempt elapsed time is completion-time rather than pickup-time; no Room persistence/export UI; no human pilot. Next: correct pickup timestamp, test accepted drag, then implement participant-visible export while preserving separate explicit export consent. Human causal understanding and transfer remain untested.
