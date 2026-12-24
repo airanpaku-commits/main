@@ -811,3 +811,12 @@ The code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was fast-forwarded 
 
 
 Session 124 failure history correction: Run #301 on main for intermediate SHA `b6be29d` reproduced the single duplicate/occupied fixture failure (467/1; 63,717-char decoded log). The final `477f1dd` main SHA passed in Run #302 (468/0). See [Session 124](../../devlog/2026-12-24-session-124.md).
+
+
+## Session 125 — Live recording integration audit (2026-12-24)
+
+A fresh source audit confirms that HeldOutRoom still does not instantiate SessionRecordingSession or ParticipantEventProducer. Strike uses ParticipantObservationPresentation for display but does not record an observation. Drag begin/release/cancel is not recorded at room level. No visible room recording-consent UI or separate export-consent UI exists.
+
+Run #302 verifies exact runtime/test SHA 477f1dd963d2330930d8be7ae8f91e43361e8df8: Godot 4.4.1, all 8 steps successful, decoded log 63,549 chars, **468 passed / 0 failed**. Its log includes consent/session and producer unit tests; these do not establish live Room integration. Current documentation HEAD 0bb890e has no matching push run.
+
+No runtime changes or local tests were made. Retrieval using guessed paths for session/producer sources returned 404; exact source paths and APIs must be established before wiring. Next: inspect actual APIs, implement Room-owned recording consent and session lifecycle, capture drag attempt/resolution with one sequence, pass the exact displayed observation DTO to the producer, and keep export consent separate. Add room-level trace round-trip and evaluator-sentinel tests. Human transfer/discovery remains untested.
