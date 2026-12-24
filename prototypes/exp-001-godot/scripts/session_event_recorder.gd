@@ -1,12 +1,15 @@
 class_name SessionEventRecorder
 extends RefCounted
 
-const SCHEMA_VERSION := 3
+const SCHEMA_VERSION := 4
 const LEGACY_SCHEMA_VERSION := 1
 const PREVIOUS_SCHEMA_VERSION := 2
+const THIRD_SCHEMA_VERSION := 3
+const PROTOCOL_PROFILES := ["generic_v1", "a_to_b_transfer_v1"]
 const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
-	"session_started": ["build", "initial_world_revision", "topology_fingerprint"],
+	"session_started": ["build", "initial_world_revision", "topology_fingerprint", "protocol_profile"],
+	"model_committed": ["causal_claim", "alternative_hypothesis", "counterfactual"],
 	"action_attempted": ["intent", "object_ids"],
 	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision"],
 	"observation_exposed": ["observation_id", "content"],
@@ -19,15 +22,18 @@ const EVENT_PAYLOAD_KEYS := {
 
 var session_id: String
 var phase: String
+var protocol_profile: String
+var _model_committed_sequence := -1
 var events: Array[Dictionary] = []
 var _last_elapsed_ms := -1
 var _resolved_attempts: Dictionary = {}
 var _forecasts: Dictionary = {}
 var _revealed_forecasts: Dictionary = {}
 
-func _init(p_session_id: String, p_phase: String = "unprompted_exploration") -> void:
+func _init(p_session_id: String, p_phase: String = "unprompted_exploration", p_protocol_profile: String = "generic_v1") -> void:
 	session_id = p_session_id
 	phase = p_phase
+	protocol_profile = p_protocol_profile
 
 func next_phase(current_phase: String) -> String:
 	match current_phase:
@@ -41,6 +47,13 @@ func transition_phase(to_phase: String, elapsed_ms: int) -> Dictionary:
 	return append_event("phase_changed", elapsed_ms, {"from_phase": phase, "to_phase": to_phase})
 
 func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> Dictionary:
+	var event_payload: Dictionary = _deep_copy(payload)
+	if event_type == "session_started" and not event_payload.has("protocol_profile"):
+		event_payload["protocol_profile"] = protocol_profile
+	if event_type == "model_committed":
+		for key in ["causal_claim", "alternative_hypothesis", "counterfactual"]:
+			if event_payload.has(key) and event_payload[key] is String:
+				event_payload[key] = str(event_payload[key]).strip_edges()
 	var errors: Array[String] = []
 	if session_id.strip_edges().is_empty():
 		errors.append("session_id is required")
@@ -53,7 +66,7 @@ func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 	if elapsed_ms < 0 or elapsed_ms < _last_elapsed_ms:
 		errors.append("elapsed_ms must be non-negative and monotonic")
 	if errors.is_empty():
-		errors.append_array(_validate_payload(event_type, payload))
+		errors.append_array(_validate_payload(event_type, event_payload))
 	if not errors.is_empty():
 		return {"valid": false, "errors": errors, "event": {}}
 
@@ -65,7 +78,7 @@ func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 		"elapsed_ms": elapsed_ms,
 		"phase": phase,
 		"event_type": event_type,
-		"payload": _deep_copy(payload)
+		"payload": _deep_copy(event_payload)
 	}
 	events.append(event)
 	_last_elapsed_ms = elapsed_ms
@@ -88,6 +101,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("from_phase must match the active phase")
 			if next_phase(phase) != to_phase:
 				errors.append("phase transition must advance exactly one phase")
+			if protocol_profile == "a_to_b_transfer_v1" and phase == "unprompted_exploration" and to_phase == "forecast_trial" and _model_committed_sequence < 0:
+				errors.append("A-to-B transfer requires model_committed before forecast_trial")
 		"session_started":
 			for key in ["build", "initial_world_revision", "topology_fingerprint"]:
 				if not payload.has(key):
@@ -100,6 +115,10 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("topology_fingerprint must be a string")
 			if not events.is_empty():
 				errors.append("session_started must be the first event")
+			if not payload.has("protocol_profile") or not PROTOCOL_PROFILES.has(str(payload.get("protocol_profile", ""))):
+				errors.append("session_started requires a known protocol_profile")
+			elif str(payload["protocol_profile"]) != protocol_profile:
+				errors.append("session_started protocol_profile must match recorder profile")
 		"action_attempted":
 			if not payload.has("intent") or not payload["intent"] is String or str(payload.get("intent", "")).strip_edges().is_empty():
 				errors.append("intent must be a non-empty string")
@@ -132,6 +151,20 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("text must be a non-empty string")
 			if payload.has("object_ids") and not payload["object_ids"] is Array:
 				errors.append("object_ids must be an array")
+		"model_committed":
+			if protocol_profile != "a_to_b_transfer_v1":
+				errors.append("model_committed is only allowed for A-to-B transfer")
+			if phase != "unprompted_exploration":
+				errors.append("model_committed is only allowed during unprompted exploration")
+			if _model_committed_sequence >= 0:
+				errors.append("causal model can only be committed once")
+			for key in ["causal_claim", "alternative_hypothesis", "counterfactual"]:
+				if not payload.has(key) or not payload[key] is String:
+					errors.append(key + " must be a string")
+				else:
+					var value := str(payload[key]).strip_edges()
+					if value.is_empty() or value.length() > 1000:
+						errors.append(key + " must contain 1 to 1000 trimmed characters")
 		"forecast_committed":
 			if phase == "unprompted_exploration":
 				errors.append("forecasts are not allowed during unprompted exploration")
@@ -181,6 +214,8 @@ func _commit_event_index(event: Dictionary) -> void:
 			_resolved_attempts[int(payload["attempt_sequence"])] = true
 		"forecast_committed":
 			_forecasts[sequence] = _deep_copy(payload["forecasts"])
+		"model_committed":
+			_model_committed_sequence = sequence
 		"outcome_revealed":
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
 
@@ -195,6 +230,7 @@ func to_json() -> String:
 		"schema_version": SCHEMA_VERSION,
 		"session_id": session_id,
 		"phase": phase,
+		"protocol_profile": protocol_profile,
 		"events": events
 	})
 
@@ -205,25 +241,29 @@ func load_json(json_text: String) -> Dictionary:
 	if not parsed is Dictionary:
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	var serialized_version := int(parsed.get("schema_version", -1))
-	if not [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
+	if not [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, THIRD_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	if parsed.get("session_id") != session_id or not parsed.get("events") is Array:
 		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
 	var serialized_events: Array = parsed["events"]
 	var initial_phase := str(parsed.get("phase", ""))
+	var loaded_profile := "generic_v1"
 	if serialized_version == SCHEMA_VERSION:
+		loaded_profile = str(parsed.get("protocol_profile", ""))
+		if not PROTOCOL_PROFILES.has(loaded_profile):
+			return {"valid": false, "errors": ["serialized protocol profile is invalid"]}
 		if serialized_events.is_empty() or not serialized_events[0] is Dictionary:
 			return {"valid": false, "errors": ["serialized session has no valid initial event"]}
 		initial_phase = str(serialized_events[0].get("phase", ""))
 	if not PHASES.has(initial_phase):
 		return {"valid": false, "errors": ["serialized initial phase is invalid"]}
-	var candidate := SessionEventRecorder.new(session_id, initial_phase)
+	var candidate := SessionEventRecorder.new(session_id, initial_phase, loaded_profile)
 	for raw_event in serialized_events:
 		if not raw_event is Dictionary or raw_event.get("sequence") != candidate.events.size():
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
-		if serialized_version < SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
+		if serialized_version < THIRD_SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
 			return {"valid": false, "errors": ["phase transitions require schema v3"]}
 		if str(raw_event.get("phase", "")) != candidate.phase:
 			return {"valid": false, "errors": ["serialized event phase does not match replay state"]}
@@ -232,6 +272,10 @@ func load_json(json_text: String) -> Dictionary:
 		var normalized_payload: Dictionary = _deep_copy(raw_event["payload"])
 		match str(raw_event.get("event_type", "")):
 			"session_started":
+				if serialized_version < SCHEMA_VERSION:
+					normalized_payload["protocol_profile"] = "generic_v1"
+				elif not normalized_payload.has("protocol_profile") or str(normalized_payload["protocol_profile"]) != loaded_profile:
+					return {"valid": false, "errors": ["serialized start profile does not match envelope"]}
 				if normalized_payload.has("initial_world_revision"):
 					normalized_payload["initial_world_revision"] = int(normalized_payload["initial_world_revision"])
 			"action_resolved":
@@ -262,6 +306,8 @@ func load_json(json_text: String) -> Dictionary:
 	_resolved_attempts = candidate._resolved_attempts
 	_forecasts = candidate._forecasts
 	_revealed_forecasts = candidate._revealed_forecasts
+	protocol_profile = candidate.protocol_profile
+	_model_committed_sequence = candidate._model_committed_sequence
 	return {"valid": true, "errors": []}
 
 static func _deep_copy(value):
