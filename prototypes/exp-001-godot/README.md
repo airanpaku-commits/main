@@ -808,3 +808,6 @@ This is not yet a versioned persisted schema and is not live room recording. Hel
 ### Session 124 main-branch verification
 
 The code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was fast-forwarded to main. [Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) verifies that exact SHA on main: 8/8 steps, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. Later docs HEAD `887b58a` is not covered. See [Session 124 devlog](../../devlog/2026-12-24-session-124.md).
+
+
+Session 124 failure history correction: Run #301 on main for intermediate SHA `b6be29d` reproduced the single duplicate/occupied fixture failure (467/1; 63,717-char decoded log). The final `477f1dd` main SHA passed in Run #302 (468/0). See [Session 124](../../devlog/2026-12-24-session-124.md).
