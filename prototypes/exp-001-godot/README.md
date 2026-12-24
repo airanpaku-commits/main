@@ -794,3 +794,12 @@ No paid AI API, external cost, public post, issue, PR, Discussion, reply or reac
 - Current public engine fact: Godot 4.9 dev 1 was published 2026-12-23; it is a pre-release, not a stable migration target. Godot 4.8 remains the current stable release (2026-12-10). Official sources: https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/ and https://godotengine.org/download/archive/. CI stays on 4.4.1 pending a separate stable-version compatibility migration.
 - Feedback since checkpoint: Issues all states 0; PRs all states 0. No issue/PR conversation comments, review submissions or inline threads were available; no new external author/ID/timestamp/target/URL. Repository metadata explicitly reports `has_discussions=false`; Discussions are disabled, so no Discussion comments can exist to inspect. No replies or reactions.
 - No paid AI API, external cost, public post, issue, PR, Discussion, reply or reaction was used.
+
+
+## Session 124 — Cable resolution contract (2026-12-24)
+
+`PortTopologyGraph` now emits a stable rejection category at the source of validation: `invalid_target` (default), `incompatible`, `capacity`, or `occupied`. `CableInteractionController` adds `resolution_outcome` (`accepted`, `rejected`, `cancelled`) and normalizes accepted/cancelled categories to `none`/`cancelled`. The graph remains authoritative; the controller does not parse human-readable errors.
+
+Tests now cover accepted release, invalid target, incompatible release/reattachment, capacity rejection, duplicate physical attachment as occupied, explicit cancellation and unchanged topology after duplicate rejection. Two failed runs exposed a fixture issue: both the source and receiver endpoint needed capacity 2 to reach the duplicate check after capacity validation. The production check order was retained. Run #300 verifies SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8`: 8/8 steps, Godot 4.4.1, decoded log 63,782 chars, **468 passed / 0 failed**. Earlier failed runs and diagnosis are retained in [Session 124](../../devlog/2026-12-24-session-124.md).
+
+This is not yet a versioned persisted schema and is not live room recording. HeldOutRoom still needs visible recording consent, a room-owned session/producer, source/attempt snapshot before release, and JSON round-trip tests. Keep export consent separate. Human transfer/discovery outcomes remain untested.
