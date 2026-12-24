@@ -1153,3 +1153,6 @@ Feedback scan: Issues 0 open/closed; PRs 0 all states; no comment/review targets
 ### Session 124 main-branch CI confirmation
 
 After the verified code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` was fast-forwarded to main, [Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) ran on main and independently confirmed the exact same tree: job `159185832789`, 8/8 steps, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. The later documentation-only HEAD `887b58a` has no matching push run. This is exact-SHA verification, not a claim that the documentation HEAD was tested.
+
+
+Session 124 failure history correction: [Run #301](https://github.com/airanpaku-commits/main/actions/runs/51509058317) also tested the intermediate SHA `b6be29d` after it reached main and reproduced the same single occupied-category fixture failure (467 passed / 1 failed; decoded log 63,717 chars). The subsequent `477f1dd` main push passed in Run #302 (468/0). The failed intermediate run is retained in the devlog; it is not hidden by the successful rerun.
