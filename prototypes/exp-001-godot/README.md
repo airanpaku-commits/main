@@ -917,3 +917,8 @@ Open and closed issue searches each returned zero; open and closed PR searches e
 
 ### Next step
 Locate the actual test runner and CI workflow through repository tree/code search or commit diffs. Implement the migration adapter and v4 profile/event contract in isolation; add fixtures for v1, v2 and v3 imports, v4 round-trip, generic-profile behavior, missing/duplicate/late commitment, bounded payload validation, and atomic failure. Then run local Godot if available and verify the exact pushed SHA through Actions job steps and decoded logs. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 138 — Implementation path recovery (2026-12-25)
+
+The source and test runner paths are now verified. Recorder: `scripts/session_event_recorder.gd`; lifecycle: `scripts/session_recording_session.gd`; runner: `tests/test_runner.gd`. The recorder integrity suite begins at line 1422. The current runner explicitly expects legacy v1 exports as schema 3, so a v4 migration must update the expectation and add explicit v3-import coverage. Run #316 verifies only code SHA `b8042ae162ec4a2faf32698c42a8c5e34c43a7db`: 8/8 steps, Godot 4.4.1, decoded 65,297-character log, 487 passed / 0 failed. Current main HEAD `79352f3` is not covered. No runtime/tests changed in this session; no local Godot execution is claimed. Next: implement profile-aware v4 recorder/lifecycle changes and versioned migration fixtures as one focused change, then verify the exact CI SHA and decoded log.
