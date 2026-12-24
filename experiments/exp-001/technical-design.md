@@ -1926,3 +1926,8 @@ Parsing error messages in HeldOutRoom was rejected because wording is not a stab
 ### Remaining integration work
 
 HeldOutRoom still does not instantiate SessionRecordingSession/ParticipantEventProducer. The next room adapter must snapshot source component/port and attempt sequence before release clears held state; append one attempt and one resolution with the same sequence; preserve explicit cancellation; and feed the same ParticipantObservationPresentation DTO to both UI and observation_exposed. Recording consent must be visible and explicit. Export consent remains independent. Add room-level consent, drag/strike, JSON reload and evaluator-only sentinel tests before claiming live recording.
+
+
+### Main-branch confirmation — Session 124
+
+[Run #302](https://github.com/airanpaku-commits/main/actions/runs/51509071871) verifies code/test SHA `477f1dd963d2330930d8be7ae8f91e43361e8df8` after it was fast-forwarded to main. Job `159185832789`: all 8 steps successful, Godot 4.4.1, decoded log 63,549 chars, **468 passed / 0 failed**. The later documentation-only HEAD `887b58a` has no matching push run. Do not conflate exact code-tree CI with documentation HEAD verification. See [Session 124](../../devlog/2026-12-24-session-124.md).
