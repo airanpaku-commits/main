@@ -97,3 +97,12 @@ Trace discovery now has a 16 MiB aggregate candidate-byte ceiling in addition to
 
 ### Run #127 code verification
 [Run #127](https://github.com/airanpaku-commits/main/actions/runs/50675560023) completed successfully for aggregate-budget code commit 5a293481: Godot 4.4.1, 274 passed / 0 failed in the decoded log. The regression test added in 1ad885f is not covered by Run #127; [Run #128](https://github.com/airanpaku-commits/main/actions/runs/50675568567) is still running and has no verified count yet.
+
+
+## Session 129 — destination adapter platform gate (2026-12-24)
+
+The Room now has an in-memory participant trace and TraceStore already validates participant-only export behind a separate explicit export-consent argument. That API returns JSON content and a suggested filename; it does not select or write a user destination.
+
+The destination adapter must be selected against an explicit deployment target. Godot 4.4 documents `FileDialog.FILE_MODE_SAVE_FILE`, `ACCESS_FILESYSTEM` and `file_selected(path)` for desktop-style save selection ([4.4 FileDialog docs](https://docs.godotengine.org/en/4.4/classes/class_filedialog.html)). The stable docs warn that sandboxed environments such as Web builds cannot access the host filesystem through FileDialog ([stable FileDialog docs](https://docs.godotengine.org/en/stable/classes/class_filedialog.html)). Current `project.godot` does not declare a deployment target; do not assume desktop-only behavior.
+
+Decision: keep the destination action unavailable until the target is declared and an adapter is tested. Desktop may use FileDialog plus checked FileAccess write. Web requires a browser-download bridge or another explicitly supported route. Both must preserve separate export consent, avoid upload/cloud sync, support cancellation, and report success only after the destination operation completes. See [Session 129](../../devlog/2026-12-24-session-129.md).
