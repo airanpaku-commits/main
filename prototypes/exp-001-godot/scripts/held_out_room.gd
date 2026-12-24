@@ -7,6 +7,9 @@ const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const ParticipantProjection = preload("res://scripts/participant_projection.gd")
 const ParticipantObservationPresentation = preload("res://scripts/participant_observation_presentation.gd")
+const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
+const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
+const ParticipantProjectionFingerprint = preload("res://scripts/participant_projection_fingerprint.gd")
 
 const PORT_POSITIONS := {
 	"[\"object_01\",\"contact\"]": Vector2(105, 250),
@@ -42,6 +45,10 @@ var preview_target: Dictionary = {}
 var held_component := ""
 var held_port := ""
 var drag_origin := Vector2.ZERO
+var recording_consent_decided := false
+var recording_session: SessionRecordingSession
+var event_producer: ParticipantEventProducer
+var recording_started_ms := 0
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -64,6 +71,63 @@ func _refresh_shared_state() -> void:
 	rendered_revision = int(participant_projection.get("revision", -1))
 	adapted_revision = int(vibration_input.get("revision", -2)) if vibration_input.get("valid", false) else -1
 	queue_redraw()
+
+func grant_recording_consent() -> Dictionary:
+	if recording_consent_decided:
+		return {"ok": false, "error": "recording consent has already been decided"}
+	var fingerprint: Dictionary = ParticipantProjectionFingerprint.build(participant_projection)
+	if not fingerprint.get("valid", false):
+		return {"ok": false, "error": "participant topology fingerprint is unavailable"}
+	var candidate := SessionRecordingSession.new()
+	var started: Dictionary = candidate.start(true, "heldout-%d" % Time.get_ticks_usec(), "holdout_transfer", {
+		"build": "exp001-heldout-v1",
+		"initial_world_revision": int(participant_projection.get("revision", 0)),
+		"topology_fingerprint": str(fingerprint.get("fingerprint", ""))
+	})
+	if not started.get("ok", false):
+		return started
+	recording_session = candidate
+	event_producer = ParticipantEventProducer.new(recording_session)
+	recording_started_ms = Time.get_ticks_msec()
+	recording_consent_decided = true
+	status_text = "記録に同意しました。操作と表示された観測を記録します。"
+	queue_redraw()
+	return {"ok": true}
+
+func decline_recording_consent() -> void:
+	if recording_consent_decided:
+		return
+	recording_consent_decided = true
+	recording_session = null
+	event_producer = null
+	status_text = "記録せずにプレイします。"
+	queue_redraw()
+
+func _recording_elapsed_ms() -> int:
+	if event_producer == null or recording_session == null or not recording_session.is_recording():
+		return 0
+	return maxi(0, Time.get_ticks_msec() - recording_started_ms)
+
+func record_drag_resolution(source_component: String, target_component: String, result: Dictionary) -> void:
+	if event_producer == null or recording_session == null or not recording_session.is_recording():
+		return
+	var object_ids: Array[String] = [source_component]
+	if not target_component.is_empty() and target_component != source_component:
+		object_ids.append(target_component)
+	var attempt: Dictionary = event_producer.record_action_attempt("reattach_cable", object_ids, _recording_elapsed_ms())
+	if not attempt.get("valid", false):
+		push_warning("Participant drag attempt was not recorded: %s" % attempt.get("errors", []))
+		return
+	var outcome := str(result.get("resolution_outcome", CableInteractionController.RESOLUTION_REJECTED))
+	var accepted := outcome == CableInteractionController.RESOLUTION_ACCEPTED
+	var rejection := str(result.get("rejection_category", CableInteractionController.REJECTION_INVALID_TARGET))
+	var resolved: Dictionary = event_producer.record_action_resolution(
+		int(attempt.get("event", {}).get("sequence", -1)), accepted,
+		CableInteractionController.REJECTION_NONE if accepted else rejection,
+		int(result.get("revision", graph.revision)), _recording_elapsed_ms()
+	)
+	if not resolved.get("valid", false):
+		push_warning("Participant drag resolution was not recorded: %s" % resolved.get("errors", []))
 
 func connect_transfer_endpoint(target_component: String, target_port: String) -> Dictionary:
 	var begun: Dictionary = controller.begin_hold("object_04", "port_02")
@@ -104,11 +168,25 @@ func strike() -> Dictionary:
 			if not presentation.get("valid", false):
 				continue
 			lines.append(str(presentation["display_text"]))
+			if event_producer != null and recording_session != null and recording_session.is_recording():
+				var recorded: Dictionary = event_producer.record_observation_shown(str(presentation["observation_id"]), str(presentation["intensity"]), _recording_elapsed_ms())
+				if not recorded.get("valid", false):
+					push_warning("Displayed participant observation was not recorded: %s" % recorded.get("errors", []))
 	observation_text = "観測： " + " / ".join(lines) if not lines.is_empty() else "観測：反応なし"
 	queue_redraw()
 	return result
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not recording_consent_decided:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_Y:
+				grant_recording_consent()
+			elif event.keycode == KEY_N:
+				decline_recording_consent()
+			else:
+				return
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE:
 			var result := strike()
@@ -121,7 +199,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and controller.held_component_id != "":
-			controller.cancel_hold()
+			var cancelled_source := controller.held_component_id
+			var cancelled_result: Dictionary = controller.cancel_hold()
+			record_drag_resolution(cancelled_source, "", cancelled_result)
 			held_component = ""
 			held_port = ""
 			preview_target = {}
@@ -146,7 +226,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if controller.held_component_id == "":
 				return
+			var source_component := held_component
 			var target := _nearest_port(event.position, 38.0)
+			var target_component := str(target.get("component_id", ""))
 			var result: Dictionary
 			if target.is_empty():
 				result = controller.cancel_hold()
@@ -155,6 +237,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			held_component = ""
 			held_port = ""
 			preview_target = {}
+			record_drag_resolution(source_component, target_component, result)
 			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました。"
 			if result.get("valid", false):
 				_refresh_shared_state()
@@ -188,6 +271,10 @@ func _draw() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Held-out topology B — 未知の接続を組み替える", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 103), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 860, 13, Color("#9ed6ad"))
+	if not recording_consent_decided:
+		draw_rect(Rect2(Vector2(190, 175), Vector2(540, 150)), Color("#273747"), true)
+		draw_string(ThemeDB.fallback_font, Vector2(220, 220), "研究用の操作・観測記録に同意しますか？", HORIZONTAL_ALIGNMENT_LEFT, 500, 19, Color("#ffffff"))
+		draw_string(ThemeDB.fallback_font, Vector2(220, 260), "Y：記録に同意して開始　 /  N：記録せずに開始", HORIZONTAL_ALIGNMENT_LEFT, 500, 15, Color("#c4ceda"))
 	for edge in participant_projection.get("edges", []):
 		var a := str(edge["a"])
 		var b := str(edge["b"])
