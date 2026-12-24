@@ -1979,3 +1979,14 @@ Session 128: attempt elapsed time is captured at pointer-down; Room tests now ex
 ## Session 128 CI confirmation
 
 Session 128 CI: [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933) verifies exact code/test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a`; all 8 steps succeeded, Godot 4.4.1, decoded log 65,378 chars, **487 passed / 0 failed**. Accepted Room attachment, topology mutation, all three resolution outcomes and pickup timestamp are explicitly PASS. Expected malformed-JSON negative fixtures emitted parser errors; suite completed successfully. Docs-only commits after test SHA are not covered.
+
+
+## Session 129 — 2026-12-24: export destination and experience boundary
+
+The exact Session 128 code/test SHA `0b6cb9834a5f7836aa49c8c26cdfadcda42c2d9a` is verified by [Run #312](https://github.com/airanpaku-commits/main/actions/runs/51545190933): job `159303482413`, 8/8 steps successful, Godot 4.4.1, decoded log 65,378 chars, **487 passed / 0 failed**. Explicit log assertions cover separate export consent and participant-only export serialization, but no UI/destination adapter is covered.
+
+Platform audit: `project.godot` does not declare desktop/Web deployment. Godot 4.4 FileDialog supports save-file mode and filesystem access; stable documentation warns that sandboxed Web builds cannot use FileDialog to access the host filesystem. Do not implement a desktop picker as a universal bridge. Select a platform-specific destination adapter only after target declaration. Keep export consent independent from recording and local-save consent.
+
+Research audit: DiG-bench (2026-08-12; 70 discovery games, 21 public/49 private, all human-solved by at least one first-attempt participant) is direct overlap with broad interactive hidden-rule discovery. Narrow the candidate experience to embodied causal intervention, qualitative consequence, and unaided transfer to a non-isomorphic topology. This is a research distinction, not a novelty result. Human causal understanding, transfer, agency and enjoyment remain untested.
+
+No runtime code or tests changed in Session 129. No local tests ran. No new CI count is claimed for documentation changes. Full decision trail and source links: [Session 129 Devlog](../../devlog/2026-12-24-session-129.md).
