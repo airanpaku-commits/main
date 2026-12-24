@@ -10,3 +10,8 @@ Run #316 was re-inspected: exact tested SHA `b8042ae162ec4a2faf32698c42a8c5e34c4
 ## Session 135 — Schema-v4 implementation gate
 
 Source inspection confirms schema v3 cannot accept or replay a `model_committed` event because its event allowlist is closed. The A-to-B pilot therefore requires an explicit schema-v4 protocol profile, typed immutable commitment event, replay checks and transition gate, while preserving v1-v3 compatibility. Run #316 was re-inspected: Godot 4.4.1, 8/8 steps successful, decoded log 65,297 chars, 487 passed / 0 failed for SHA `b8042ae`; this does not verify current HEAD `3055eb2`. No runtime changes or tests were made in Session 135.
+
+
+## Session 136 — Schema-v4 contract refinement (2026-12-25)
+
+The v4 design now explicitly separates schema version from experiment protocol profile. V4 must persist a required profile in session_started; the v3 allowlist remains closed and unchanged. A-to-B-only commitment validation and transition gating must not change generic sessions. Replay must enforce one immutable commitment, while the coordinator separately blocks B mutation/strike until the visible-target forecast is complete. Run #316 verifies exact code SHA b8042ae162ec4a2faf32698c42a8c5e34c43a7db: 8/8 summarized steps, decoded 65,297-character log, 487 passed / 0 failed. Current docs HEAD 4a7f038 is not covered. No runtime/tests changed. See [Session 136](devlog/2026-12-25-session-136.md) and [technical design](experiments/exp-001/technical-design.md).
