@@ -637,3 +637,8 @@ SpatialRoom no longer treats a missing ExperimentSessionOwner Autoload as an imp
 
 ## Session 161 — fail-closed recording gate
 SpatialRoom no longer treats a missing ExperimentSessionOwner Autoload as implicit consent to unrecorded play. The visible gate stays closed; Y cannot proceed without the owner, while N explicitly chooses the unrecorded demo. Runtime/test commit `d177963`. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies that exact SHA: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. Two expected malformed-JSON fixtures emit parser errors; no script error. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
+
+
+### Session 162 — UI protocol boundary correction
+
+Main currently exposes independent A, standalone B, and a scene-local vibration demo. The standalone B button and local phase labels must not be presented as a completed transfer experiment. Session 162 changes only the user-facing labels; same-owner A-to-B injection and Commitment remain unimplemented. See [Session 162 Devlog](devlog/2026-12-26-session-162.md).
