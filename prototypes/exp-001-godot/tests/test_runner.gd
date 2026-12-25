@@ -280,7 +280,7 @@ func _test_participant_event_producer_allowlist() -> void:
 	_check(not producer.record_action_attempt("reattach_cable", ["object_02", "object_03"], 5, {"object_id": "object_02", "port_id": "end_a"}, {"object_id": "object_03", "port_id": "contact"}).get("valid", true), "producer rejects semantic or unknown source port ids")
 	_check(not producer.record_action_attempt("reattach_cable", ["object_02", "object_03"], 6, {"object_id": "object_02", "port_id": "port_01"}, {"object_id": "object_03", "port_id": "port_02"}).get("valid", true), "producer rejects an unknown target port pair")
 	var count_before: int = int(session.finish().get("recorder").get_events().size())
-	_check(count_before == 5, "producer emits only session start, attempt, resolution and observation")
+	_check(count_before == 6, "producer emits session start, action attempt, resolution, observation, endpoint attempt and terminal event")
 	var invalid_session := SessionRecordingSession.new()
 	invalid_session.start(true, "producer-invalid", "holdout_transfer", {
 		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "public-fixture"
