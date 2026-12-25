@@ -544,3 +544,8 @@ Run #363 (ID 51777545395) verifies baseline SHA `5ae3b3b`: all 8 steps succeeded
 Limitations: optional fields preserve legacy compatibility but old records remain endpoint-unknown. A-side semantic-to-neutral port mapping, shared Session Owner, and continuous A-to-B UI remain unimplemented. Producer is not a security sandbox. Human discovery/transfer/novelty/enjoyment remain untested.
 
 Next: inspect Run #367's decoded log; if green, implement A-side endpoint mapping and persistent session owner without breaking standalone Generic B.
+
+
+### Session 155 CI failure and correction
+
+Run #367 (ID 51784766508) tested `481b777`; setup, checkout, Godot install, import and smoke test succeeded, while domain tests failed with **550 passed / 3 failed**. Decoded log identified the test fixture's event order: it appended an endpoint attempt at elapsed 4 before resolution and observation at elapsed 2 and 3. The recorder's monotonic-time validation correctly rejected later events. The test was reordered after existing events; fix commit `c8b90eb`. Run #369 (ID 51784866289) targets this exact fix SHA and was queued at the latest check. No new passing count is claimed.
