@@ -273,13 +273,14 @@ func _vertex(component_id: String, port_id: String) -> String:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(920, 520)), Color("#151b24"), true)
-	draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Held-out topology B — 未知の接続を組み替える", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#f0f3f7"))
-	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
-	draw_string(ThemeDB.fallback_font, Vector2(28, 103), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 860, 13, Color("#9ed6ad"))
 	if not recording_consent_decided:
 		draw_rect(Rect2(Vector2(190, 175), Vector2(540, 150)), Color("#273747"), true)
 		draw_string(ThemeDB.fallback_font, Vector2(220, 220), "研究用の操作・観測記録に同意しますか？", HORIZONTAL_ALIGNMENT_LEFT, 500, 19, Color("#ffffff"))
 		draw_string(ThemeDB.fallback_font, Vector2(220, 260), "Y：記録に同意して開始　 /  N：記録せずに開始", HORIZONTAL_ALIGNMENT_LEFT, 500, 15, Color("#c4ceda"))
+		return
+	draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Held-out topology B — 未知の接続を組み替える", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#f0f3f7"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 103), observation_text, HORIZONTAL_ALIGNMENT_LEFT, 860, 13, Color("#9ed6ad"))
 	for edge in participant_projection.get("edges", []):
 		var a := str(edge["a"])
 		var b := str(edge["b"])
