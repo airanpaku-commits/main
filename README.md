@@ -295,3 +295,12 @@ Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) v
 A fresh source audit confirms Main still launches SpatialRoom and HeldOutRoom independently; SpatialRoom does not use the Coordinator or ParticipantEventProducer; HeldOutRoom creates a new standalone recording; and project.godot has no persistent experiment-session autoload. The Coordinator is therefore still disconnected from the participant path. A-to-B is not yet playable as one continuous session. No Runtime/test change was made in Session 149; this is an explicit no-code-progress audit. See [Session 149 Devlog](devlog/2026-12-25-session-149.md).
 
 Next: implement a dedicated A-to-B entry/consent route and persistent owner, then inject one Coordinator into SpatialRoom and HeldOutRoom. Define a versioned neutral mapping for A's semantic IDs before recording. Add room-level event/display parity and scene-transition JSON round-trip tests.
+
+
+## Session 150 — Corrected room-recording boundary (2026-12-25)
+
+A fresh source audit corrects the Session 149 wording: HeldOutRoom already has consent-gated standalone recording and a room-level integration test. It records accepted/rejected/cancelled drag resolutions and the qualitative observations shown through the participant presentation DTO; its test checks consent denial, topology visibility, pickup-time timestamp, evaluator/raw-physics exclusion and JSON round-trip. This is covered by Run #358 (547 passed / 0 failed).
+
+The missing integration is narrower but still decisive: SpatialRoom has no injected shared recorder/producer; Main opens A and B independently; the Coordinator is not instantiated by either scene; and HeldOutRoom starts a separate standalone `holdout_transfer` / `generic_v1` trace rather than accepting the A-to-B lifecycle. No continuous A→commitment→B participant session exists yet. Next: persistent session owner, explicit versioned semantic-to-neutral ID mapping, A event capture, commitment-gated B injection, while preserving standalone Generic B mode. See [Session 150 Devlog](devlog/2026-12-25-session-150.md).
+
+Run #358 tested exact SHA `8d6ca5c25ad24c1d9bc1fd6e08bbba4bf97ef1c9`: job `159947130409`, all 8 steps succeeded, decoded log 70,770 characters, **547 passed / 0 failed**. Current documentation HEAD after Session 150 is not covered by that run.
