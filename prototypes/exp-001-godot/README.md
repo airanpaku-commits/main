@@ -1039,3 +1039,7 @@ Run #330 verifies exact SHA `e596307` with 8/8 steps and 511/0. Runs #331 (coord
 The HeldOutRoom consent prompt previously drew before the participant-visible topology, so later drawing calls could paint the B topology over the prompt before the recording decision. The room now returns from drawing immediately after the undecided-consent prompt. A testable visibility predicate and two regression assertions cover hidden-before-decision and visible-after-explicit-no-recording-decision behavior. This is a standalone Generic room presentation fix; it does not implement Main-to-SpatialRoom-to-Commitment-to-HeldOutRoom Coordinator wiring.
 
 Baseline CI before this change: Run #335, SHA 3bd7f7e, 527 passed / 0 failed. The Session 144 test commit e0671e1 is not yet CI-verified. See [Session 144 Devlog](../devlog/2026-12-25-session-144.md) for exact commits, evidence, limitations and next steps.
+
+
+### Session 144 CI result
+Run #338 verifies the consent-visibility regression tests at SHA e0671e1675a863055d7fe84b2afd5b85b19d3516: 8/8 job steps succeeded, decoded log 69,205 characters, 529 passed / 0 failed. https://github.com/airanpaku-commits/main/actions/runs/51702096444. Run #339 is still in progress for SHA 2c94790; it is not counted as verified. The latest main HEAD has advanced beyond both.
