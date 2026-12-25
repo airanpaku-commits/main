@@ -57,22 +57,30 @@ func begin_holdout_transfer(elapsed_ms: int) -> Dictionary:
 		state = "transfer"
 	return result
 
-func finish() -> Dictionary:
+func finish(elapsed_ms: int = -1) -> Dictionary:
 	if state != "transfer":
 		return {"ok": false, "error": "successful completion requires the holdout transfer phase"}
 	if recording_session == null or not recording_session.is_recording():
 		return {"ok": false, "error": "no active experiment recording"}
-	var result: Dictionary = recording_session.finish()
+	var result: Dictionary = recording_session.finish("completed", elapsed_ms)
 	if result.get("ok", false):
 		state = "completed"
 	return result
 
-func abandon() -> Dictionary:
+func abandon(elapsed_ms: int = -1) -> Dictionary:
 	if recording_session == null or not recording_session.is_recording():
 		return {"ok": false, "error": "no active experiment recording"}
-	var result: Dictionary = recording_session.finish()
+	var result: Dictionary = recording_session.finish("abandoned", elapsed_ms)
 	if result.get("ok", false):
 		state = "abandoned"
+	return result
+
+func fail(elapsed_ms: int = -1) -> Dictionary:
+	if recording_session == null or not recording_session.is_recording():
+		return {"ok": false, "error": "no active experiment recording"}
+	var result: Dictionary = recording_session.finish("failed", elapsed_ms)
+	if result.get("ok", false):
+		state = "failed"
 	return result
 
 func is_recording() -> bool:
