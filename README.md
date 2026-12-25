@@ -320,3 +320,10 @@ Run [#360](https://github.com/airanpaku-commits/main/actions/runs/51754830921) v
 A source-level re-audit confirms the remaining gap: Main launches A and B independently; SpatialRoom has no shared recorder/producer; Coordinator is never instantiated by a scene; HeldOutRoom's consented recorder is standalone Generic. No Runtime/test changes this session.
 
 Important mapping correction: SpatialRoom has four semantic components but five port vertices because the cable has two endpoints. Map component identity separately from port identity; do not create a fake fifth A object or map ports as objects. Keep B's participant-neutral vocabulary and evaluator projection boundary. See [Session 152 Devlog](devlog/2026-12-25-session-152.md). Next: versioned component/port mapping contract plus one persistent owner, then injected A/B lifecycle.
+
+
+## Session 153 — A action identity audit (2026-12-25)
+
+Run [#361](https://github.com/airanpaku-commits/main/actions/runs/51762576883) verifies exact SHA `62dc986`: 8/8 steps and **547 passed / 0 failed** (decoded log 70,776 characters). Session 153 made documentation-only changes; the new HEAD is not covered by that run.
+
+A-to-B integration needs more than component ID translation. A's cable has two ports on one component, but the current participant action event stores object IDs only. A component-only record cannot distinguish the endpoint changed. Next: versioned, validated neutral endpoint identities (object + port), legacy trace compatibility tests, then a persistent session owner and injected A/B lifecycle. No Runtime progress or participant evidence this session. See [Session 153 Devlog](devlog/2026-12-25-session-153.md).
