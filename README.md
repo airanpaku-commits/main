@@ -360,3 +360,8 @@ Run #369 tested `c8b90eb` and reported **552 passed / 1 failed**. The only failu
 ### Session 155 final endpoint CI result
 
 Run #371 verifies exact test SHA `9dd3df4`: all 8 job steps succeeded; decoded log 71,360 characters; **553 passed / 0 failed**. It explicitly confirms source/target port preservation, invalid pair rejection, and cancellation without an invented target. Earlier failures were test-fixture-only: #367/#368 (550/3, elapsed-time ordering), #369/#370 (552/1, stale final event count). Later documentation commits are not covered by #371.
+
+
+## Session 157 — Persistent experiment session owner
+
+Added an Autoload owner for the Coordinator/Producer so the same experiment recording can survive room-node replacement. Consent remains explicit; declined sessions expose no producer. Lifecycle forwarding and persistence tests were added. SpatialRoom and Main are not yet wired to this owner, so this is not yet a playable continuous A-to-B flow. Run #383 for exact runtime/test SHA `e915384` was still running when documented; no result is claimed. Baseline Run #377 is 566 passed / 0 failed on `c5aa6de` only. See [Session 157 Devlog](devlog/2026-12-25-session-157.md).
