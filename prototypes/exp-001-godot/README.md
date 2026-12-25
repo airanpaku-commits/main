@@ -1192,3 +1192,10 @@ This is not yet a complete A-to-B flow: Commitment UI, B reveal through the owne
 Verified on main: the Main menu's direct B button bypasses A/Commitment; HeldOutRoom creates its own SessionRecordingSession/Producer rather than accepting the A Owner; and the Owner finish path does not persist through SessionTraceStore. The current recording is therefore in-memory only, not a verified durable export. The schema already supports a one-time three-field model commitment and gates the forecast phase. Next work is the A research route, Commitment UI, injected-owner B mode, pre-feedback forecast, and separately consented durable export.
 
 Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact HEAD ce638ae: 8/8 steps, 75,402-character decoded log, **592 passed / 0 failed**. No Runtime changes were made in Session 159. See [Session 159 Devlog](../../devlog/2026-12-26-session-159.md).
+
+
+## Session 160 — separately consented trace save
+
+The persistent owner retains the terminal recorder after finish/fail/abandon. Callers may then explicitly invoke `save_completed_trace(true)`; a false decision writes nothing. The owner can load the saved trace through SessionTraceStore for validation. Active-session save is rejected. Tests use the existing MemoryTraceFileSystem fake and compare the exact restored event sequence.
+
+This is an API and deterministic orchestration test, not yet a player-facing export UI or a real-filesystem test of the owner path. Recording consent remains separate from export consent. Run #397 verifies baseline `cacbd766` (592 passed / 0 failed); Run #400 for `3161f16` was queued. See [Session 160 Devlog](../../devlog/2026-12-26-session-160.md).
