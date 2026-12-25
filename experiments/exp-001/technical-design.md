@@ -480,3 +480,14 @@ Do not treat HeldOutRoom recording as unimplemented. At main HEAD `1cf659b`, Hel
 The unresolved architecture boundary is A-to-B continuity: SpatialRoom has no injected shared lifecycle or producer; Main opens rooms independently; Coordinator is not instantiated by scenes; HeldOutRoom creates its own `holdout_transfer` / `generic_v1` recorder rather than accepting the A-to-B recorder. Implement one persistent Session Owner. Add a versioned explicit mapping from A semantic component IDs to participant-neutral `object_01`–`object_05`; never derive it from dictionary iteration order or leak evaluator physics data. HeldOutRoom must distinguish standalone Generic and injected A-to-B modes, with no second recorder in injected mode. Preserve separate export consent.
 
 Evidence: Run #358 tested SHA `8d6ca5c`, 8/8 job steps, decoded log 70,770 chars, 547 passed / 0 failed. It explicitly includes the HeldOutRoom recording integration test. Current docs HEAD is newer and not covered. See [Session 150 Devlog](../../devlog/2026-12-25-session-150.md).
+
+
+## Session 151 — Integration gate revalidation (2026-12-25)
+
+Run #359 tested exact prior main SHA `2f42d45`: all eight job steps succeeded; decoded Godot 4.4.1 log 70,771 chars; **547 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51748013500. This is the latest push run returned for that SHA, not evidence that the post-audit documentation commits are tested.
+
+Source recheck: `main.gd` independently changes scenes to SpatialRoom or HeldOutRoom. `spatial_room.gd` owns graph/controller/projection locally and has no shared lifecycle injection. Coordinator is not instantiated by a scene. `held_out_room.gd` starts its own consented Generic recorder and has no injected A-to-B mode. `project.godot` has no persistent session owner. Preserve tested standalone Generic B behavior; do not duplicate it.
+
+No code/test change in Session 151. The next integration must use one persistent owner and one Coordinator/Recorder across A, commitment and B. Add an explicit versioned mapping from semantic component/port IDs to participant-neutral IDs; record only committed actions and the exact observations presented to the participant. B must remain hidden until commitment append succeeds. Injected B mode must not create another recorder. Export consent remains separate. Scene-load failure must durably end the active trace rather than orphan it.
+
+All-state issue and PR searches returned zero. Discussion access could not be confirmed through the connected GitHub metadata/tools. No human pilot or experience evidence exists. See [Session 151 Devlog](../../devlog/2026-12-25-session-151.md).
