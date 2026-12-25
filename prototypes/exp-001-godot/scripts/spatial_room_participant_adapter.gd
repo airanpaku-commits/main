@@ -87,3 +87,31 @@ static func record_observations(producer: ParticipantEventProducer, observations
 		else:
 			errors.append_array(result.get("errors", []))
 	return {"valid": errors.is_empty(), "errors": errors, "recorded": recorded}
+
+static func initial_topology_fingerprint() -> String:
+	var vertices: Array = []
+	for component_id in ENDPOINT_MAP:
+		for port_id in ENDPOINT_MAP[component_id]:
+			var endpoint: Dictionary = ENDPOINT_MAP[component_id][port_id]
+			vertices.append([str(endpoint["object_id"]), str(endpoint["port_id"])])
+	vertices.sort_custom(func(a: Array, b: Array) -> bool:
+		return JSON.stringify(a) < JSON.stringify(b)
+	)
+	var edges: Array = [
+		[["object_01", "contact"], ["object_02", "port_01"], "external"],
+		[["object_02", "port_01"], ["object_02", "port_02"], "internal"],
+		[["object_02", "port_02"], ["object_03", "contact"], "external"]
+	]
+	edges.sort_custom(func(a: Array, b: Array) -> bool:
+		return JSON.stringify(a) < JSON.stringify(b)
+	)
+	var canonical := JSON.stringify({
+		"contract": "spatial-room-a-v1",
+		"vertices": vertices,
+		"edges": edges
+	})
+	var hasher := HashingContext.new()
+	if hasher.start(HashingContext.HASH_SHA256) != OK:
+		return ""
+	hasher.update(canonical.to_utf8_buffer())
+	return "spatial-room-a-v1:" + hasher.finish().hex_encode()
