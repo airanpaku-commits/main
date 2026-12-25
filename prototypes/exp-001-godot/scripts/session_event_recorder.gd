@@ -10,7 +10,7 @@ const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint", "protocol_profile"],
 	"model_committed": ["causal_claim", "alternative_hypothesis", "counterfactual"],
-	"action_attempted": ["intent", "object_ids"],
+	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint"],
 	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision"],
 	"observation_exposed": ["observation_id", "content"],
 	"hypothesis_authored": ["text"],
@@ -136,6 +136,17 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("intent must be a non-empty string")
 			if payload.has("object_ids") and not payload["object_ids"] is Array:
 				errors.append("object_ids must be an array")
+			for endpoint_key in ["source_endpoint", "target_endpoint"]:
+				if payload.has(endpoint_key):
+					var endpoint: Variant = payload[endpoint_key]
+					if not endpoint is Dictionary:
+						errors.append(endpoint_key + " must be an object")
+					elif endpoint.keys().size() != 2 or not endpoint.has("object_id") or not endpoint.has("port_id"):
+						errors.append(endpoint_key + " must contain exactly object_id and port_id")
+					elif not endpoint["object_id"] is String or str(endpoint["object_id"]).strip_edges().is_empty() or not endpoint["port_id"] is String or str(endpoint["port_id"]).strip_edges().is_empty():
+						errors.append(endpoint_key + " object_id and port_id must be non-empty strings")
+			if payload.has("target_endpoint") and not payload.has("source_endpoint"):
+				errors.append("target_endpoint requires source_endpoint")
 		"action_resolved":
 			for key in ["attempt_sequence", "accepted", "resulting_world_revision"]:
 				if not payload.has(key):
