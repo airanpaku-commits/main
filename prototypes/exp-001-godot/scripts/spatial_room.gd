@@ -107,10 +107,11 @@ func record_participant_drag(source_component: String, source_port: String, targ
 		return {"valid": false, "errors": ["participant recording is not enabled"]}
 	return SpatialRoomParticipantAdapter.record_drag(event_producer, source_component, source_port, target_component, target_port, result, attempt_elapsed_ms)
 
-func record_participant_observations(observations: Array) -> Dictionary:
+func record_participant_observations(observations: Array, first_elapsed_ms: int = -1) -> Dictionary:
 	if not recording_consent_decided or event_producer == null:
 		return {"valid": false, "errors": ["participant recording is not enabled"], "recorded": 0}
-	return SpatialRoomParticipantAdapter.record_observations(event_producer, observations, _recording_elapsed_ms())
+	var elapsed := _recording_elapsed_ms() if first_elapsed_ms < 0 else first_elapsed_ms
+	return SpatialRoomParticipantAdapter.record_observations(event_producer, observations, elapsed)
 
 func _initialize_topology() -> void:
 	graph = PortTopologyGraph.new()
