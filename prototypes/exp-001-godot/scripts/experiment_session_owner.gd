@@ -7,6 +7,7 @@ var coordinator
 var _started_at_usec := 0
 var _completed_recorder: RefCounted
 var _trace_store: RefCounted
+var _holdout_entry_authorized := false
 
 func _init(trace_store: RefCounted = null) -> void:
 	_trace_store = trace_store if trace_store != null else SessionTraceStore.new()
@@ -14,12 +15,28 @@ func _init(trace_store: RefCounted = null) -> void:
 func begin_recording(consent: bool, session_id: String, start_payload: Dictionary) -> Dictionary:
 	if coordinator != null:
 		return {"ok": false, "error": "an experiment session decision already exists"}
+	_holdout_entry_authorized = false
 	var candidate = Coordinator.new()
 	var result: Dictionary = candidate.decide_recording_consent(consent, session_id, start_payload)
 	coordinator = candidate
 	if result.get("ok", false):
 		_started_at_usec = Time.get_ticks_usec()
 	return result
+
+func authorize_holdout_entry() -> Dictionary:
+	if not is_recording() or coordinator.state != "forecast" or not coordinator.b_revealed:
+		return {"ok": false, "error": "B entry can only be authorized after a valid A Commitment"}
+	_holdout_entry_authorized = true
+	return {"ok": true}
+
+func has_holdout_entry_authorization() -> bool:
+	return _holdout_entry_authorized
+
+func consume_holdout_entry_authorization() -> bool:
+	if not _holdout_entry_authorized:
+		return false
+	_holdout_entry_authorized = false
+	return true
 
 func get_event_producer() -> Variant:
 	if coordinator == null or not coordinator.is_recording():
@@ -96,5 +113,6 @@ func reset_session() -> Dictionary:
 		return {"ok": false, "error": "an active experiment session cannot be reset"}
 	coordinator = null
 	_completed_recorder = null
+	_holdout_entry_authorized = false
 	_started_at_usec = 0
 	return {"ok": true}

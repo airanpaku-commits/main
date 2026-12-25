@@ -1975,6 +1975,7 @@ func _test_commitment_room_and_injected_b_session() -> void:
 	_check(not invalid.get("ok", true) and owner.coordinator.state == "exploring" and not owner.coordinator.b_revealed, "invalid Commitment keeps B locked and leaves the A session active")
 	var valid := commitment_room.submit_commitment({"causal_claim": "The cable transfers vibration between connected endpoints", "alternative_hypothesis": "Both responses are driven by a shared hidden source", "counterfactual": "If the cable is disconnected, the receiver response will disappear"}, false)
 	_check(valid.get("ok", false) and owner.coordinator.state == "forecast" and owner.coordinator.b_revealed, "valid three-part Commitment is appended before B is revealed")
+	_check(owner.has_holdout_entry_authorization(), "successful Commitment explicitly authorizes the next B scene entry")
 	commitment_room.queue_free()
 	await process_frame
 	var packed_b := load("res://scenes/held_out_room.tscn") as PackedScene
@@ -1982,7 +1983,7 @@ func _test_commitment_room_and_injected_b_session() -> void:
 	root.add_child(room)
 	await process_frame
 	var injected := room.configure_injected_session(owner)
-	_check(injected.get("ok", false), "HeldOutRoom accepts the active A owner in forecast phase")
+	_check(injected.get("ok", false) and not owner.has_holdout_entry_authorization(), "HeldOutRoom consumes the one-time authorized A-to-B scene entry")
 	_check(room.recording_session == owner.coordinator.recording_session and room.event_producer == owner.get_event_producer(), "HeldOutRoom reuses the exact Recorder and Producer without creating a second session")
 	_check(room.recording_session._recorder.session_id == "commitment-room-transfer", "A and B retain the same session id")
 	var strike_result := room.strike()

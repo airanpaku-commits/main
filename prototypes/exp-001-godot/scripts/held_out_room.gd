@@ -64,7 +64,7 @@ func _ready() -> void:
 	_refresh_shared_state()
 	set_process_unhandled_input(true)
 	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
-	if owner != null:
+	if owner != null and owner.has_holdout_entry_authorization():
 		configure_injected_session(owner)
 
 func _refresh_shared_state() -> void:
@@ -78,8 +78,12 @@ func _refresh_shared_state() -> void:
 	queue_redraw()
 
 func configure_injected_session(owner: Variant) -> Dictionary:
-	if owner == null or not owner.is_recording() or owner.coordinator == null or owner.coordinator.state != "forecast":
+	if owner == null or not owner.has_holdout_entry_authorization():
+		return {"ok": false, "error": "explicit A-to-B scene-entry authorization is required"}
+	if not owner.is_recording() or owner.coordinator == null or owner.coordinator.state != "forecast":
 		return {"ok": false, "error": "an active A-to-B forecast session is required"}
+	if not owner.consume_holdout_entry_authorization():
+		return {"ok": false, "error": "A-to-B scene-entry authorization was already consumed"}
 	var shared_session = owner.coordinator.recording_session
 	var shared_producer = owner.get_event_producer()
 	if shared_session == null or shared_producer == null:

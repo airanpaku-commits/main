@@ -24,6 +24,9 @@ func submit_commitment(payload: Dictionary, navigate_to_b: bool = true) -> Dicti
 	var revealed: Dictionary = session_owner.reveal_b()
 	if not revealed.get("valid", false):
 		return {"ok": false, "errors": revealed.get("errors", [])}
+	var authorized: Dictionary = session_owner.authorize_holdout_entry()
+	if not authorized.get("ok", false):
+		return {"ok": false, "errors": [authorized.get("error", "B entry could not be authorized")]}
 	if navigate_to_b:
 		var navigation := get_tree().change_scene_to_file("res://scenes/held_out_room.tscn")
 		if navigation != OK:
