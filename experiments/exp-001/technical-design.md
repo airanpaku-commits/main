@@ -381,3 +381,34 @@ The A-to-B screen integration remains absent: Main does not instantiate the coor
 
 
 Session 146 CI verification: Run [#343](https://github.com/airanpaku-commits/main/actions/runs/51716801564) tested exact SHA `6e32e6a771bf723542b6cbd741965cb53acf4741`. All 8 steps succeeded; decoded log length 69,477 characters; **532 passed / 0 failed**. New premature-finish and abandonment assertions passed. The current documentation commits are descendants of the tested code SHA; no runtime/test changes followed it.
+
+
+
+## Session 147 — Durable terminal outcomes and immediate-transfer measurement (2026-12-25)
+
+### Verified implementation boundary
+The current `ExperimentSessionCoordinator.abandon()` calls `SessionRecordingSession.finish()` and then changes only its own in-memory state to `abandoned`. The fetched `session_recording_session.gd` implementation returns the recorder and sets `_active = false`; it does not append a terminal outcome. Therefore the durable participant trace is not self-describing with respect to completed versus abandoned. A destroyed Coordinator can take the distinction with it.
+
+Do not infer outcome from the last phase or from the fact that the recorder is closed. Introduce a versioned terminal outcome contract only after auditing the v4 event allowlist, replay invariants, JSON export and legacy migration. Required distinctions: `completed` (transfer phase reached and successful close), `abandoned` (participant voluntarily exits), and `failed` (application/system interruption). Record provenance so a participant action cannot falsely assert a successful evaluation result. Duplicate terminal calls must be rejected or idempotent by an explicit rule. Old traces must remain readable without fabricating outcomes.
+
+### Transfer measurement decision
+The primary behavioral measure should be the participant's first B intervention/prediction before B-specific corrective feedback, not merely final B success. Preserve:
+- A causal model commitment captured before B exists/is revealed;
+- the first B prediction and first intervention;
+- the first participant-visible B observation/result;
+- whether any B-specific feedback occurred before each measured action;
+- attempts/time to first successful prediction or solution as a separate secondary measure.
+
+A matched no-A-discovery baseline (or counterbalanced design) is needed to distinguish transfer from practice, familiarity and unequal task difficulty. Do not collapse immediate transfer and eventual learning into one score.
+
+### Evidence and rationale
+- Xiang et al., *Grounding Before Generalizing* (2026-04-27): https://arxiv.org/abs/2604.24062; conference paper page https://yzhu.io/publication/openlock2026cogsci/. Their OpenLock work reports immediate human transfer in the tested paradigm and target-grounding dependence for evaluated language/vision-language models. This is adjacent evidence, not a direct validation of this prototype.
+- Chen et al., *CausalGame* (PMLR 306, ICML 2026): https://proceedings.mlr.press/v306/chen26l.html. Interactive game benchmark emphasizes hidden confounders, selection bias and noisy measurements; agent causal accuracy is not equivalent to human learning.
+- Lee et al., *Controlling human causal inference through in silico task design* (Cell Reports, 2024-02-27): https://pubmed.ncbi.nlm.nih.gov/38295800/. Task design can affect human causal inference; the prototype therefore needs controlled task conditions and participant measures.
+
+Alternatives rejected: Coordinator-only outcome state (not durable); infer outcome from final phase (ambiguous after crash/exit); score only final B success (conceals immediate vs feedback-dependent transfer); add an LLM judge now (unnecessary cost and potential evaluator leakage).
+
+### Current verification
+Run #345 (ID `51716891367`) verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`. Job `159873992450`, all 8 summarized steps succeeded, decoded log 69,476 characters, final `TEST SUMMARY: 532 passed, 0 failed`. Coordinator early-finish/abandonment assertions and producer privacy assertions explicitly pass. URL: https://github.com/airanpaku-commits/main/actions/runs/51716891367. This run does not prove durable outcome persistence or playable A-to-B integration.
+
+Next: inspect v4 event schema/replay/serialization/migration; implement and test a durable terminal outcome; then persistent owner and scene integration. No participant pilot or novelty validation yet.
