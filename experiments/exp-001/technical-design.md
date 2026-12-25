@@ -428,3 +428,8 @@ Invariants:
 This does not solve process crashes: a crash may leave a trace without a terminal event. Such a trace is unterminated/unknown until a separately designed recovery policy classifies it. Missing termination is not evidence of participant abandonment.
 
 Runtime commits: `71e0d84`, `4ff4e1f`, `2018597`. Test commit: `b4b8e17`. CI lookup for the exact test SHA returned no run at documentation time; no result is claimed. Prior baseline Run #345 verifies SHA `61d046b` with 532 passed / 0 failed only.
+
+
+
+### Session 148 CI failure and compatibility correction
+Run #350 (ID 51731893695) tested `b4b8e17` and failed: **539 passed / 5 failed**, decoded job log 71,224 characters. All setup/import/smoke steps succeeded; domain tests failed. The initial implementation incorrectly required every completed session, including `generic_v1`, to be in `holdout_transfer`. That broke existing generic lifecycle and producer tests. The fix restricts the phase requirement to `a_to_b_transfer_v1` only (`1e23e23`) and updates producer event counts for the new terminal event (`ec62f99`). The corrected SHA has no confirmed CI run yet; do not claim it passes.
