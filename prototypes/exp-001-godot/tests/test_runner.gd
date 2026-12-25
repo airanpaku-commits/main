@@ -920,7 +920,7 @@ func _test_main_scene_starts() -> void:
 	var spatial_button: Button = instance.get("spatial_room_button")
 	_check(spatial_button != null and spatial_button.text.contains("空間実験を開く"), "main scene exposes the spatial experiment entry point")
 	var held_out_button: Button = instance.get("held_out_room_button")
-	_check(held_out_button != null and held_out_button.text.contains("転移実験 B"), "main scene exposes the held-out topology B entry point")
+	_check(held_out_button != null and held_out_button.text.contains("B単独デモ") and held_out_button.text.contains("AのCommitment"), "main scene exposes the held-out topology B entry point")
 	_check(instance.get("active_phase") == "unprompted_exploration", "main scene starts in unprompted exploration")
 	var prediction_row: HBoxContainer = instance.get("prediction_row")
 	var prediction_title: Label = instance.get("prediction_title")
