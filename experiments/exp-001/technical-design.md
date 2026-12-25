@@ -569,3 +569,6 @@ The A-side mapping is now explicit in `SpatialRoomParticipantAdapter`: metal/con
 
 
 Session 156 CI correction: Run #374 on adapter commit `a296ab0` failed at 565 passed / 1 failed. The sole failure was an overbroad substring assertion: the word `cable` also occurs in the neutral intent `reattach_cable`. Endpoint mapping, drag record, and observation-order assertions passed. The test now checks JSON-quoted semantic identifiers instead. Corrected SHA awaits CI; do not count Run #374 as a passing verification. https://github.com/airanpaku-commits/main/actions/runs/51792182849.
+
+
+Session 156 final verification: Run #376 tests exact SHA `adec79dd5739c35da7c9bbc15969c7d94eb62412`; 8/8 steps succeeded, decoded log 72,768 characters, **566 passed / 0 failed**. All adapter mapping, endpoint recording, observation ordering and semantic identifier exclusion assertions passed. Runs #374 and #375 exposed, respectively, an overbroad substring assertion and an over-escaped GDScript string; both were corrected. Expected malformed-JSON negative-fixture ERROR lines remain, with no SCRIPT ERROR. https://github.com/airanpaku-commits/main/actions/runs/51792310884.

@@ -1165,3 +1165,6 @@ Added an explicit SpatialRoom semantic-endpoint to participant-neutral endpoint 
 
 
 Session 156 CI note: Run #374 exposed one false-positive test assertion (substring `cable` matched the allowed intent `reattach_cable`). The assertion was narrowed to exact JSON-quoted semantic identifiers; corrected test SHA awaits CI. The failed run was 565 passed / 1 failed, not a pass. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
+
+
+Session 156 final CI: Run [#376](https://github.com/airanpaku-commits/main/actions/runs/51792310884) verifies exact SHA `adec79dd`: 8/8 steps, 72,768-character decoded log, **566 passed / 0 failed**. A-side neutral endpoint mapping and adapter event tests pass. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
