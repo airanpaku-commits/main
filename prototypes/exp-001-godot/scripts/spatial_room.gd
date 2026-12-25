@@ -131,7 +131,7 @@ func grant_recording_consent() -> Dictionary:
 	if not fingerprint_result.get("valid", false):
 		return {"ok": false, "error": "live participant topology fingerprint is invalid: %s" % str(fingerprint_result.get("errors", []))}
 	var started: Dictionary = owner.begin_recording(true, "spatial-a-%d" % Time.get_ticks_usec(), {
-		"build": "exp001-spatial-a-v2",
+		"build": "exp001-spatial-a-v3",
 		"initial_world_revision": int(render_projection.get("revision", 0)),
 		"topology_fingerprint": str(fingerprint_result.get("fingerprint", ""))
 	})
