@@ -254,3 +254,18 @@ The 2026 causal-transfer literature scan suggests that human transfer and AI-age
 Run #329 verifies exact SHA `4057c89d7314939799a7e2d9113f830737d8735f`: 8/8 job steps succeeded; decoded log length 67,367 characters; final summary `511 passed, 0 failed`. Current HEAD `5e23830` is a documentation-only child and has no matching push run. Source inspection confirms that the v4 A-to-B recorder/lifecycle contract is not yet the playable experiment: `main.gd` navigates independently to SpatialRoom and HeldOutRoom; SpatialRoom has no recorder integration; HeldOutRoom starts its own `holdout_transfer` / `generic_v1` session. A-to-B cannot be enabled by simply changing HeldOutRoom's profile because the recorder must start in `unprompted_exploration`.
 
 Decision: introduce a shared experiment session owner. It obtains consent before recorder creation, starts A-to-B in `unprompted_exploration`, passes one lifecycle into SpatialRoom, appends the participant's immutable three-field `model_committed` event, reveals B only after append succeeds, and passes the same lifecycle into HeldOutRoom. Keep standalone generic B recording as a compatibility path. The coordinator must not receive evaluator-only labels or hidden topology. Test consent denial, event order, commitment failure atomicity, pre-commit B lock, same-session B continuation, cancellation/reload and evaluator-sentinel exclusion. Session 142 made no runtime/test changes; this section records verified architecture and next implementation boundary. See `devlog/2026-12-25-session-142.md`.
+
+
+## Session 143 — Coordinator state-machine slice
+
+Added `ExperimentSessionCoordinator` as the first executable owner of the A-to-B lifecycle. Contract:
+- consent is decided once; declining creates no lifecycle or producer;
+- accepted consent creates one `a_to_b_transfer_v1` session in `unprompted_exploration`;
+- model commitment is appended through the lifecycle and only a successful append sets the committed flag;
+- B reveal is blocked until commitment succeeds and advances the same session to `forecast_trial`;
+- holdout transfer advances that same session to `holdout_transfer`;
+- finish closes the one owned lifecycle.
+
+The coordinator does not receive evaluator labels or hidden topology. It currently exposes the same lifecycle and participant event producer as fields for future room injection. It is not yet wired into `main.gd`, `SpatialRoom`, or `HeldOutRoom`; therefore no claim of end-to-end A-to-B playability is made. Standalone Generic B recording remains unchanged.
+
+Coordinator tests were added for consent denial, no retry after a consent decision, A-to-B profile initialization, early B denial without trace mutation, invalid and duplicate commitments, one-time reveal, ordered phase transitions in one trace, and finish. Exact CI status remains pending at documentation time; do not count tests until the run's decoded log confirms the summary.
