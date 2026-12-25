@@ -1207,3 +1207,7 @@ A follow-up test now exercises Owner→SessionTraceStore on the real user:// fil
 ## Session 161 — fail-closed owner availability
 
 If ExperimentSessionOwner is unavailable, SpatialRoom keeps the consent gate closed. Y cannot proceed; N explicitly chooses an unrecorded demo. This removes the silent fail-open fallback. Runtime/test commit `d177963`; push CI pending. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
+
+
+## Session 161 — fail-closed owner availability
+If ExperimentSessionOwner is unavailable, SpatialRoom keeps the visible consent gate closed. Y fails without unlocking the room; N explicitly selects the unrecorded demo. Runtime/test commit `d177963`. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies exact SHA `d177963`: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
