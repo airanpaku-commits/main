@@ -345,3 +345,8 @@ No Runtime/test changes or local Godot execution in Session 154. Official Godot 
 Run #363 verifies exact SHA `5ae3b3b`: all 8 job steps succeeded; decoded log 70,771 characters; **547 passed / 0 failed**. The new Session 155 runtime/test SHA `481b777` is covered by Run #367, which was queued when recorded; no result is claimed yet.
 
 Added optional neutral `source_endpoint` and `target_endpoint` pairs to schema-v4 action attempts. The Producer validates object/port pairs against the participant-facing vocabulary; HeldOutRoom now passes the actual ports captured at drag pickup/release. Cancellation records its source port and no invented target. Legacy events without endpoint fields remain valid and endpoint-unknown. A-side mapping and shared A-to-B lifecycle remain outstanding. See [Session 155 Devlog](devlog/2026-12-25-session-155.md).
+
+
+### Session 155 CI correction
+
+Run #367 tested exact SHA `481b777` and failed: **550 passed / 3 failed**. The decoded log showed that the endpoint test inserted an event at elapsed time 4 before existing events at 2 and 3, correctly triggering the recorder's monotonic-time guard. The test was reordered; fix commit `c8b90eb` is covered by Run #369, queued at this update. No success is claimed yet.
