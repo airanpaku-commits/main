@@ -11,8 +11,8 @@ const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint", "protocol_profile"],
 	"model_committed": ["causal_claim", "alternative_hypothesis", "counterfactual"],
-	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint", "interaction_stage"],
-	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision"],
+	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint"],
+	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision", "interaction_stage"],
 	"observation_exposed": ["observation_id", "content"],
 	"hypothesis_authored": ["text"],
 	"goal_authored": ["text", "object_ids"],
@@ -152,17 +152,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 						errors.append(endpoint_key + " object_id and port_id must be non-empty strings")
 			if payload.has("target_endpoint") and not payload.has("source_endpoint"):
 				errors.append("target_endpoint requires source_endpoint")
-			if protocol_profile == "a_to_b_transfer_v2":
-				if phase == "forecast_trial":
-					errors.append("B actions are blocked until the forecast is committed")
-				elif phase == "holdout_transfer":
-					var expected_stage := "first_intervention" if _holdout_intervention_count == 0 else "adaptation"
-					if str(payload.get("interaction_stage", "")) != expected_stage:
-						errors.append("interaction_stage must be " + expected_stage)
-				elif payload.has("interaction_stage"):
-					errors.append("interaction_stage is only allowed during holdout_transfer")
-			elif payload.has("interaction_stage"):
-				errors.append("interaction_stage is reserved for A-to-B transfer")
+			if protocol_profile == "a_to_b_transfer_v2" and phase == "forecast_trial":
+				errors.append("B actions are blocked until the forecast is committed")
 		"action_resolved":
 			for key in ["attempt_sequence", "accepted", "resulting_world_revision"]:
 				if not payload.has(key):
@@ -174,6 +165,14 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("attempt_sequence must reference action_attempted")
 			elif _resolved_attempts.has(attempt_sequence):
 				errors.append("attempt already resolved")
+			else:
+				var attempt_phase := str(events[attempt_sequence].get("phase", ""))
+				if protocol_profile == "a_to_b_transfer_v2" and attempt_phase == "holdout_transfer":
+					var expected_stage := "rejected_attempt" if not bool(payload.get("accepted", false)) else ("first_accepted_intervention" if _holdout_intervention_count == 0 else "adaptation")
+					if str(payload.get("interaction_stage", "")) != expected_stage:
+						errors.append("resolved B interaction stage must be " + expected_stage)
+				elif payload.has("interaction_stage"):
+					errors.append("interaction_stage is only allowed for resolved B interactions")
 			if payload.has("accepted") and not payload["accepted"] is bool:
 				errors.append("accepted must be boolean")
 			if payload.has("resulting_world_revision") and not _is_integral_number(payload["resulting_world_revision"]):
@@ -270,9 +269,9 @@ func _commit_event_index(event: Dictionary) -> void:
 		"session_ended":
 			_terminal_outcome = str(payload["outcome"])
 		"action_resolved":
-			_resolved_attempts[int(payload["attempt_sequence"])] = true
-		"action_attempted":
-			if protocol_profile == "a_to_b_transfer_v2" and phase == "holdout_transfer":
+			var attempt_sequence := int(payload["attempt_sequence"])
+			_resolved_attempts[attempt_sequence] = true
+			if protocol_profile == "a_to_b_transfer_v2" and events[attempt_sequence].get("phase") == "holdout_transfer" and bool(payload.get("accepted", false)):
 				_holdout_intervention_count += 1
 		"forecast_committed":
 			_forecast_committed_sequence = sequence
