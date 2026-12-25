@@ -443,3 +443,31 @@ Run #353 tested `ec62f99`: **532 passed / 3 failed** (decoded log 70,422 charact
 
 ### Session 148 final CI verification
 Run #355 (ID 51732076543) verifies exact Runtime/test SHA `1088ae875bbe0b3de3d386f846979987dd519219`. Job `159923220037`, all 8 steps succeeded; decoded log length 70,850 characters; final **547 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51732076543. This includes the terminal-outcome tests and the generic-profile compatibility correction. Subsequent commits are documentation-only; final documentation HEAD is not claimed as a separately tested SHA.
+
+
+## Session 149 — Scene integration re-audit (2026-12-25)
+
+### Verified state
+Run #355 (ID `51732076543`) tests exact Runtime/test SHA `1088ae875bbe0b3de3d386f846979987dd519219`: job `159923220037`, all eight steps succeeded, decoded log 70,850 characters, final `TEST SUMMARY: 547 passed, 0 failed`. This is domain-level evidence, not an end-to-end scene test. Current documentation HEAD `8036e29` is newer and not separately tested; no Runtime/test changes were made in Session 149.
+
+Source audit at current main confirms:
+- Main launches SpatialRoom and HeldOutRoom independently; it does not own or instantiate ExperimentSessionCoordinator.
+- SpatialRoom builds its graph and observations locally; no participant producer/lifecycle injection is present.
+- Coordinator correctly owns consent, A-to-B commitment gate, phase transitions, and terminal outcomes, but no scene references it.
+- HeldOutRoom creates its own standalone recording after consent, with a new session ID and `holdout_transfer` phase; it cannot continue the A Coordinator's recording.
+- project.godot has no persistent experiment-session autoload.
+
+### Decision
+Implement a dedicated A-to-B participant route rather than reusing the two standalone demo buttons. A persistent owner must survive scene changes, but an autoload alone is insufficient: the rooms must receive and use the same Coordinator. Before A recording, show explicit consent. Map A's semantic IDs (`metal`, `cable`, `receiver`, `panel`) through an explicit versioned participant-neutral mapping; never record semantic/evaluator IDs or physical parameters. Capture only participant-visible committed actions and the exact qualitative observations shown. Persist the three-part commitment before B is instantiated or revealed. Inject the same lifecycle into HeldOutRoom; preserve its standalone Generic route separately.
+
+### Research measurement
+The primary transfer outcome remains first B prediction/intervention before B-specific corrective feedback. Eventual success and attempts-to-solution are secondary. A matched no-A baseline is required to distinguish transfer from practice/familiarity. No participant data currently validates these measures.
+
+### Current external engine facts
+Official archive checked 2026-12-25 lists Godot 4.8-stable (2026-12-10) and 4.9-dev1 (2026-12-23): https://godotengine.org/download/archive/. Official policy lists 4.8 supported and 4.9 development: https://docs.godotengine.org/en/stable/about/release_policy.html. CI remains pinned to 4.4.1; migration is a separate compatibility task.
+
+### Feedback and limitations
+All-state issue and PR searches returned no results; no new comment/review targets or IDs. Discussions could not be enumerated through the available connector in this run. No replies/reactions. No human pilot, end-to-end scene test, or novelty validation exists. Exact push-run lookup for HEAD returned no run; this is not repository-wide Actions enumeration.
+
+### Next step
+Add persistent session owner and A-to-B consent entry; inject the same Coordinator into SpatialRoom. Test participant-event capture and displayed-observation parity. Then add commitment UI and same-lifecycle HeldOutRoom integration; test scene replacement and JSON reload. Verify exact Runtime/test SHA via job steps and decoded logs.
