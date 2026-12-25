@@ -1063,3 +1063,6 @@ A coordinator correctness issue was fixed: the previous `finish()` accepted any 
 Runtime commit: [25b4688](https://github.com/airanpaku-commits/main/commit/25b4688f7ca78008f075d36c55edb8853a877027). Test commit: [6e32e6a](https://github.com/airanpaku-commits/main/commit/6e32e6a771bf723542b6cbd741965cb53acf4741). CI lookup for the exact test SHA returned no run at documentation time; no test count is claimed for these changes. Prior verified baseline remains Run #340, 529/0 on SHA a494317.
 
 The A-to-B screen integration remains absent: Main does not instantiate the coordinator, SpatialRoom has no injected producer, and HeldOutRoom still owns a separate Generic recorder. No end-to-end participant session is claimed.
+
+
+Session 146 CI verification: Run [#343](https://github.com/airanpaku-commits/main/actions/runs/51716801564) tested exact SHA `6e32e6a771bf723542b6cbd741965cb53acf4741`. All 8 steps succeeded; decoded log length 69,477 characters; **532 passed / 0 failed**. New premature-finish and abandonment assertions passed. The current documentation commits are descendants of the tested code SHA; no runtime/test changes followed it.
