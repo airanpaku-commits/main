@@ -271,6 +271,9 @@ func _nearest_port(point: Vector2, radius: float) -> Dictionary:
 func _vertex(component_id: String, port_id: String) -> String:
 	return JSON.stringify([component_id, port_id])
 
+func is_participant_topology_visible() -> bool:
+	return recording_consent_decided
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(920, 520)), Color("#151b24"), true)
 	if not recording_consent_decided:
