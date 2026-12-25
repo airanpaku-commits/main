@@ -1107,3 +1107,8 @@ No Runtime/test changes were made in Session 149. This is a verified no-code-pro
 HeldOutRoom already has a consent-gated standalone recording path and a scene-level integration test for consent, accepted/rejected/cancelled drag, pickup-time timestamps, displayed qualitative observations, evaluator/raw-physics exclusion and JSON round-trip. This is the existing Generic standalone mode, not an A-to-B session.
 
 SpatialRoom still has no injected recorder/producer. Main still launches A and B independently. The Coordinator is not instantiated by the scenes, and HeldOutRoom creates its own recorder instead of receiving the A-to-B lifecycle. Next implementation is a persistent session owner, explicit versioned semantic-to-neutral ID mapping, A-room event capture and commitment-gated B injection. Preserve standalone Generic B mode and separate export consent. CI Run #358 verified SHA `8d6ca5c`, 8/8 steps, decoded log 70,770 chars, 547 passed / 0 failed; the current documentation HEAD is not covered. See [Session 150 Devlog](../../devlog/2026-12-25-session-150.md).
+
+
+## Session 151 — Shared-session integration re-audit
+
+Run #359 verifies prior main SHA `2f42d45` with 8/8 steps and **547 passed / 0 failed** (Godot 4.4.1; decoded log 70,771 chars). Current source still has no continuous A-to-B route: Main launches rooms independently, SpatialRoom has no injected lifecycle, Coordinator is not scene-owned, and HeldOutRoom's tested recorder remains standalone Generic mode. No Runtime/test changes were made in Session 151. See [Session 151 Devlog](../../devlog/2026-12-25-session-151.md). Next: a persistent owner, versioned neutral-ID mapping, A event capture, and injected B mode using the same Recorder; preserve standalone B and separate export consent.
