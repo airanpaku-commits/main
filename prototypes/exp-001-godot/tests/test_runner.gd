@@ -143,6 +143,7 @@ func _run_tests() -> void:
 	_test_experiment_session_coordinator()
 	await _test_experiment_session_owner_persists_across_room_nodes()
 	await _test_experiment_session_owner_export_consent_and_durable_save()
+	await _test_experiment_session_owner_real_filesystem_round_trip()
 	_test_participant_event_producer_allowlist()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -2114,6 +2115,41 @@ func _test_experiment_session_owner_export_consent_and_durable_save() -> void:
 		_check(restored.get_terminal_outcome() == "completed", "saved trace retains its completed terminal outcome")
 		_check(restored.get_events() == owner._completed_recorder.get_events(), "saved trace read-back exactly matches the completed in-memory event sequence")
 	_check(owner.reset_session().get("ok", false), "owner can reset after trace persistence")
+	owner.queue_free()
+	await process_frame
+
+
+
+func _test_experiment_session_owner_real_filesystem_round_trip() -> void:
+	const session_id := "owner-real-fs-round-trip"
+	var store := SessionTraceStore.new()
+	store.delete_trace(session_id, true)
+	var owner := ExperimentSessionOwner.new(store)
+	root.add_child(owner)
+	var started := owner.begin_recording(true, session_id, {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "real-fs-fixture"
+	})
+	_check(started.get("ok", false), "real filesystem owner fixture starts")
+	var commitment := owner.record_model_commitment({
+		"causal_claim": "The connection transmits the signal",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection the receiver remains unchanged"
+	})
+	_check(commitment.get("valid", false), "real filesystem fixture records Commitment")
+	_check(owner.reveal_b().get("valid", false), "real filesystem fixture reveals B after Commitment")
+	_check(owner.begin_holdout_transfer().get("valid", false), "real filesystem fixture enters transfer")
+	var finished := owner.finish()
+	_check(finished.get("ok", false), "real filesystem fixture reaches terminal outcome")
+	var saved := owner.save_completed_trace(true)
+	_check(saved.get("ok", false), "owner saves terminal trace through the real user filesystem")
+	var loaded := owner.load_saved_trace(session_id)
+	_check(loaded.get("ok", false), "owner reloads trace from the real user filesystem")
+	if loaded.get("ok", false):
+		var restored: SessionEventRecorder = loaded.get("recorder")
+		_check(restored.get_events() == owner._completed_recorder.get_events(), "real filesystem round trip preserves the exact ordered event sequence")
+		_check(restored.get_terminal_outcome() == "completed", "real filesystem round trip preserves terminal outcome")
+	var deleted := store.delete_trace(session_id, true)
+	_check(deleted.get("ok", false), "real filesystem fixture removes its trace after verification")
 	owner.queue_free()
 	await process_frame
 
