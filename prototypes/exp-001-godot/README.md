@@ -1027,3 +1027,8 @@ Run #330 verifies exact SHA `e596307` with 8/8 steps and 511/0. Runs #331 (coord
 - Run #332 (ID `51693553674`) verified exact test SHA `cb89afebea3786da9e5ace364f87f1ac669082f3`: job `159797595431`, all 8 steps succeeded, decoded log 69,000 characters, final `527 passed / 0 failed`. The new coordinator assertions explicitly PASS for declined consent/no recorder, irreversible consent decision, A-to-B profile initialization, pre-commit B lock, valid/duplicate commitment, one-time reveal, same-session phase ordering and finish.
 - The invalid JSON diagnostics are expected negative-fixture output; the run continued and ended with 527/0. Workflow grep text containing SCRIPT ERROR is command text, not a Godot diagnostic. actions/checkout@v4 Node.js 20 deprecation remains a non-fatal warning.
 - Run #333 (ID `51693630570`) was queued for prototype documentation SHA `aed2554627b36854f6e48a811837ecc26ce4de40` when checked; no result is attributed to it yet.
+
+
+### Follow-up documentation CI
+- Run #333 (ID `51693630570`) verifies prototype README SHA `aed2554627b36854f6e48a811837ecc26ce4de40`: job `159797860893`, all 8 steps succeeded, decoded log 69,000 characters, `527 passed / 0 failed`. The coordinator assertions were again visible as PASS. URL https://github.com/airanpaku-commits/main/actions/runs/51693630570.
+- Latest documentation commit at this update is `8cfcf6084b75c6ac7aea1cf910b7e641055c614e`. Run #334 (ID `51693674631`) for prototype README SHA `fe5308956af85c67e7e83262c49f8efb0008ca8a` was queued; it is not counted as verified.
