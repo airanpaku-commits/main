@@ -1162,3 +1162,6 @@ Run #371 verifies exact test SHA `9dd3df4`: 8/8 steps succeeded, decoded log 71,
 ## Session 156 — A-side identity boundary
 
 Added an explicit SpatialRoom semantic-endpoint to participant-neutral endpoint adapter. Both cable ends remain distinct after mapping; unknown semantic ports are rejected. Adapter tests cover drag recording, displayed qualitative observations, order preservation and semantic-ID exclusion. This does not yet wire live SpatialRoom input or create a continuous A-to-B session. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
+
+
+Session 156 CI note: Run #374 exposed one false-positive test assertion (substring `cable` matched the allowed intent `reattach_cable`). The assertion was narrowed to exact JSON-quoted semantic identifiers; corrected test SHA awaits CI. The failed run was 565 passed / 1 failed, not a pass. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
