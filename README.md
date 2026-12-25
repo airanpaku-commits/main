@@ -365,3 +365,8 @@ Run #371 verifies exact test SHA `9dd3df4`: all 8 job steps succeeded; decoded l
 ## Session 157 — Persistent experiment session owner
 
 Added an Autoload owner for the Coordinator/Producer so the same experiment recording can survive room-node replacement. Consent remains explicit; declined sessions expose no producer. Lifecycle forwarding and persistence tests were added. SpatialRoom and Main are not yet wired to this owner, so this is not yet a playable continuous A-to-B flow. Run #383 for exact runtime/test SHA `e915384` was still running when documented; no result is claimed. Baseline Run #377 is 566 passed / 0 failed on `c5aa6de` only. See [Session 157 Devlog](devlog/2026-12-25-session-157.md).
+
+
+### Session 157 final CI result
+
+Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) verifies exact Runtime/test SHA `e915384`: all 8 steps succeeded, decoded Godot 4.4.1 log 74,135 characters, **579 passed / 0 failed**. New consent, persistent producer, room-node replacement and A-to-B lifecycle forwarding assertions passed. Later documentation commits are not covered. See [Session 157 Devlog](devlog/2026-12-25-session-157.md).
