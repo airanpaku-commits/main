@@ -1244,3 +1244,8 @@ Injected B now opens a five-target forecast gate before revealing its topology o
 Run [#420](https://github.com/airanpaku-commits/main/actions/runs/51850759257) verifies exact Runtime/test SHA `468e363d4c59a69fa8c7193d11ee7dc761e2c18e`: 8/8 steps, 81,425-character decoded log, **657 passed / 0 failed**. Earlier failures #418 (duplicate method parse error) and #419 (two legacy v1 lifecycle assertions) are documented in [Session 164 Devlog](../../devlog/2026-12-26-session-164.md).
 
 Limitations: current stage labels the first action attempt, not necessarily the first accepted topology change; terminal comparison/export UI, crash recovery, fingerprint parity and human pilot remain outstanding.
+
+
+### Final documentation HEAD CI verification
+
+Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.

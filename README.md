@@ -426,3 +426,8 @@ Run [#414](https://github.com/airanpaku-commits/main/actions/runs/51843568620) v
 ### Session 164 — blind forecast gate
 
 The injected A-to-B route now requires five categorical forecasts before B topology or observations are shown. The recorder enforces exact target coverage, one-time commitment and forecast-before-transfer ordering under a new `a_to_b_transfer_v2` profile; legacy v1 behavior is preserved. Run [#420](https://github.com/airanpaku-commits/main/actions/runs/51850759257) verifies exact Runtime/test SHA `468e363d4c59a69fa8c7193d11ee7dc761e2c18e`: 8/8 steps, **657 passed / 0 failed**. This is a pre-feedback prediction gate, not yet evidence of human causal transfer. See [Session 164 Devlog](devlog/2026-12-26-session-164.md).
+
+
+### Final documentation HEAD CI verification
+
+Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.

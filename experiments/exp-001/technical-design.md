@@ -672,3 +672,8 @@ Injected HeldOutRoom presents five categorical selectors before revealing B. All
 Run [#420](https://github.com/airanpaku-commits/main/actions/runs/51850759257) verifies exact Runtime/test SHA `468e363d4c59a69fa8c7193d11ee7dc761e2c18e`: all 8 workflow steps succeeded, decoded Godot 4.4.1 log 81,425 characters, **657 passed / 0 failed**. Run #418 failed on a duplicate visibility method (no test summary); Run #419 had 655 passed / 2 failed because the first strict implementation changed v1 lifecycle behavior. Both failures were corrected by the method fix and v2 protocol profile. See [Session 164 Devlog](../../devlog/2026-12-26-session-164.md).
 
 The player-facing path now prevents B feedback before the five forecasts, but it does not yet collect a causal/structural forecast or confidence, nor does it provide terminal comparison/export UI. No human transfer or novelty evidence exists.
+
+
+### Final documentation HEAD CI verification
+
+Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.
