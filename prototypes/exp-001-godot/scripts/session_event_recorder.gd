@@ -17,13 +17,15 @@ const EVENT_PAYLOAD_KEYS := {
 	"goal_authored": ["text", "object_ids"],
 	"forecast_committed": ["forecasts"],
 	"outcome_revealed": ["forecast_sequence", "outcomes"],
-	"phase_changed": ["from_phase", "to_phase"]
+	"phase_changed": ["from_phase", "to_phase"],
+	"session_ended": ["outcome"]
 }
 
 var session_id: String
 var phase: String
 var protocol_profile: String
 var _model_committed_sequence := -1
+var _terminal_outcome := ""
 var events: Array[Dictionary] = []
 var _last_elapsed_ms := -1
 var _resolved_attempts: Dictionary = {}
@@ -47,6 +49,8 @@ func transition_phase(to_phase: String, elapsed_ms: int) -> Dictionary:
 	return append_event("phase_changed", elapsed_ms, {"from_phase": phase, "to_phase": to_phase})
 
 func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> Dictionary:
+	if not _terminal_outcome.is_empty():
+		return {"valid": false, "errors": ["session is already terminal"], "event": {}}
 	var event_payload: Dictionary = _deep_copy(payload)
 	if event_type == "session_started" and not event_payload.has("protocol_profile"):
 		event_payload["protocol_profile"] = protocol_profile
@@ -94,6 +98,12 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 		if not allowed.has(str(key)):
 			errors.append("unknown payload field: " + str(key))
 	match event_type:
+		"session_ended":
+			var outcome := str(payload.get("outcome", ""))
+			if not ["completed", "abandoned", "failed"].has(outcome):
+				errors.append("session outcome must be completed, abandoned or failed")
+			if outcome == "completed" and phase != "holdout_transfer":
+				errors.append("completed outcome requires holdout_transfer phase")
 		"phase_changed":
 			var from_phase := str(payload.get("from_phase", ""))
 			var to_phase := str(payload.get("to_phase", ""))
@@ -212,6 +222,8 @@ func _commit_event_index(event: Dictionary) -> void:
 	var sequence := int(event["sequence"])
 	var payload: Dictionary = event["payload"]
 	match event["event_type"]:
+		"session_ended":
+			_terminal_outcome = str(payload["outcome"])
 		"action_resolved":
 			_resolved_attempts[int(payload["attempt_sequence"])] = true
 		"forecast_committed":
@@ -220,6 +232,12 @@ func _commit_event_index(event: Dictionary) -> void:
 			_model_committed_sequence = sequence
 		"outcome_revealed":
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
+
+func get_terminal_outcome() -> String:
+	return _terminal_outcome
+
+func get_last_elapsed_ms() -> int:
+	return _last_elapsed_ms
 
 func get_events() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -233,6 +251,7 @@ func to_json() -> String:
 		"session_id": session_id,
 		"phase": phase,
 		"protocol_profile": protocol_profile,
+		"terminal_outcome": _terminal_outcome,
 		"events": events
 	})
 
@@ -265,6 +284,8 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
+		if serialized_version < SCHEMA_VERSION and raw_event.get("event_type") == "session_ended":
+			return {"valid": false, "errors": ["terminal outcomes require schema v4"]}
 		if serialized_version < THIRD_SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
 			return {"valid": false, "errors": ["phase transitions require schema v3"]}
 		if str(raw_event.get("phase", "")) != candidate.phase:
@@ -302,6 +323,8 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": result.get("errors", [])}
 	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
 		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
+	if parsed.has("terminal_outcome") and str(parsed.get("terminal_outcome", "")) != candidate._terminal_outcome:
+		return {"valid": false, "errors": ["serialized terminal outcome does not match replayed events"]}
 	phase = candidate.phase
 	events = candidate.events
 	_last_elapsed_ms = candidate._last_elapsed_ms
@@ -310,6 +333,7 @@ func load_json(json_text: String) -> Dictionary:
 	_revealed_forecasts = candidate._revealed_forecasts
 	protocol_profile = candidate.protocol_profile
 	_model_committed_sequence = candidate._model_committed_sequence
+	_terminal_outcome = candidate._terminal_outcome
 	return {"valid": true, "errors": []}
 
 static func _deep_copy(value):
