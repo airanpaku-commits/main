@@ -304,3 +304,10 @@ A fresh source audit corrects the Session 149 wording: HeldOutRoom already has c
 The missing integration is narrower but still decisive: SpatialRoom has no injected shared recorder/producer; Main opens A and B independently; the Coordinator is not instantiated by either scene; and HeldOutRoom starts a separate standalone `holdout_transfer` / `generic_v1` trace rather than accepting the A-to-B lifecycle. No continuous A→commitment→B participant session exists yet. Next: persistent session owner, explicit versioned semantic-to-neutral ID mapping, A event capture, commitment-gated B injection, while preserving standalone Generic B mode. See [Session 150 Devlog](devlog/2026-12-25-session-150.md).
 
 Run #358 tested exact SHA `8d6ca5c25ad24c1d9bc1fd6e08bbba4bf97ef1c9`: job `159947130409`, all 8 steps succeeded, decoded log 70,770 characters, **547 passed / 0 failed**. Current documentation HEAD after Session 150 is not covered by that run.
+
+
+## Session 151 — Shared-session integration re-audit (2026-12-25)
+
+Run [#359](https://github.com/airanpaku-commits/main/actions/runs/51748013500) verifies exact prior HEAD `2f42d45`: job `159974148610`, all 8 steps succeeded, decoded log 70,771 characters, Godot 4.4.1, **547 passed / 0 failed**. Coordinator and participant producer assertions are visible as PASS; expected malformed-JSON negative fixtures emit parser errors followed by passing recovery assertions. This does not establish end-to-end A-to-B playability.
+
+Re-audit confirms Main opens SpatialRoom and HeldOutRoom independently; SpatialRoom owns its graph/controller locally and has no shared recorder/producer injection; Coordinator is not scene-owned; HeldOutRoom has a tested standalone Generic recorder but no injected A-to-B mode; project.godot has no autoload. No Runtime/test changes this session. Discussion access was unavailable; all-state issue and PR searches returned zero. See [Session 151 Devlog](devlog/2026-12-25-session-151.md). Next: design a versioned semantic-to-neutral mapping and persistent session owner, then inject one Coordinator into both rooms while preserving standalone Generic B mode.
