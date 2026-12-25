@@ -549,3 +549,8 @@ Next: inspect Run #367's decoded log; if green, implement A-side endpoint mappin
 ### Session 155 CI failure and correction
 
 Run #367 (ID 51784766508) tested `481b777`; setup, checkout, Godot install, import and smoke test succeeded, while domain tests failed with **550 passed / 3 failed**. Decoded log identified the test fixture's event order: it appended an endpoint attempt at elapsed 4 before resolution and observation at elapsed 2 and 3. The recorder's monotonic-time validation correctly rejected later events. The test was reordered after existing events; fix commit `c8b90eb`. Run #369 (ID 51784866289) targets this exact fix SHA and was queued at the latest check. No new passing count is claimed.
+
+
+### Session 155 second CI correction
+
+Run #369 (ID 51784866289) tested `c8b90eb` and returned **552 passed / 1 failed**. The only failure was a stale final event-count expectation after adding the endpoint attempt; the recorder also appends a terminal event on finish, making the correct count 6. Decoded log confirms endpoint pair acceptance/rejection and room source/target/cancellation assertions passed. Corrected the count assertion in `9dd3df`; matching CI was not available at this update.
