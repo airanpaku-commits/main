@@ -604,3 +604,17 @@ Research comparison: CausalGame (ICML 2026 Oral, PMLR 306) evaluates active expe
 Limitations: Main→A consent is visible within SpatialRoom, but no Commitment UI or B reveal is connected. HeldOutRoom still uses its standalone recording path. Export consent/storage/recovery are not implemented. Mouse recording is wired but the new simulated input test covers touch and Escape only. No human participant evidence exists.
 
 Next: add the player-facing three-part Commitment UI, append it to the same A trace before B reveal, inject the same owner/producer into HeldOutRoom without creating a second recorder, and test the complete Main→A→Commitment→B sequence plus separate export consent.
+
+## Session 159 — A-to-B integration and persistence audit
+
+The main-branch audit confirms that A recording exists, but the complete experiment does not. Main currently exposes a direct HeldOutRoom route that bypasses A and Commitment. HeldOutRoom's standalone consent method creates its own SessionRecordingSession and ParticipantEventProducer rather than accepting ExperimentSessionOwner's existing objects. It therefore cannot yet append B events to the A trace. Preserve this as an explicitly labelled standalone demo, not as transfer evidence.
+
+A second blocking gap is durability: SessionRecordingSession.finish() returns the recorder object and clears its internal reference; the inspected Owner/Coordinator path does not invoke SessionTraceStore or a filesystem adapter. Current A recording is in-memory only. Do not call it saved/recoverable. Recording consent and export consent must remain separate; export must require a separate affirmative decision and a verified trace-store write/read-back.
+
+The schema already supports a one-time model_committed event during unprompted_exploration with three required fields (causal_claim, alternative_hypothesis, counterfactual), each 1–1000 trimmed characters. Coordinator blocks forecast_trial until the commitment succeeds. The missing work is UI, same-owner B injection, forecast capture, and durable export—not another commitment schema.
+
+SpatialRoom's missing-Autoload fallback currently silently switches to unrecorded play by marking the consent decision complete. This is acceptable only as a development fallback. The research route must fail closed or display an explicit demo/unrecorded choice when its Owner is unavailable.
+
+Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact main HEAD ce638ae6d186cb8bf4ae34296fce2c523a6a3655: 8/8 job steps succeeded; decoded Godot 4.4.1 log 75,402 characters; **592 passed / 0 failed**. Two JSON parse ERROR lines are intentional malformed-input fixtures; no SCRIPT ERROR. This is the existing Session 158 code, not a test of new Runtime changes. Session 159 made no Runtime changes.
+
+Decision: next implement a vertical slice rather than an isolated form: separate Main's A-to-B research route from standalone B demo; add the three-field Commitment UI; inject the same Owner/Producer into HeldOutRoom without new Recorder creation; capture forecast before B feedback; add separately consented durable export with read-back/recovery tests. No human transfer or novelty evidence exists yet.
