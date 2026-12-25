@@ -2224,7 +2224,9 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var participant_json: String = owner.coordinator.recording_session._recorder.to_json()
 	_check(not participant_json.contains(JSON.stringify("cable")) and not participant_json.contains(JSON.stringify("end_a")) and not participant_json.contains(JSON.stringify("end_b")), "live A trace excludes semantic component and port identifiers")
 	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
-	_check(not events.is_empty() and events[0].get("event_type") == "session_started" and events[0].get("payload", {}).get("topology_fingerprint", "") == SpatialRoomParticipantAdapter.initial_topology_fingerprint(), "A session start records the canonical participant topology fingerprint")
+	var actual_a_projection: Dictionary = room.build_live_participant_projection()
+	var actual_a_fingerprint: Dictionary = ParticipantProjectionFingerprint.build(actual_a_projection)
+	_check(not events.is_empty() and actual_a_fingerprint.get("valid", false) and events[0].get("event_type") == "session_started" and events[0].get("payload", {}).get("topology_fingerprint", "") == actual_a_fingerprint.get("fingerprint", ""), "A session start records the fingerprint of its actual participant projection")
 	room.queue_free()
 	await process_frame
 	var abandoned: Dictionary = owner.abandon()
