@@ -6,6 +6,9 @@ config_version=5
 config/name="Beyond Fixed Rules - Experiment 001"
 run/main_scene="res://scenes/main.tscn"
 
+[autoload]
+ExperimentSessionOwner="*res://scripts/experiment_session_owner.gd"
+
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
