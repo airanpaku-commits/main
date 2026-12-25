@@ -586,3 +586,8 @@ Next: inspect Run #383, add a visible consent prompt in Main, inject the owner p
 
 
 Session 157 final CI: Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) verifies exact runtime/test SHA `e9153848a529c3de08faf2440ffba9af3310b802`: 8/8 steps succeeded, decoded Godot 4.4.1 log 74,135 characters, **579 passed / 0 failed**. Thirteen owner/lifecycle assertions pass: consent decline, no producer after decline, reset, accepted consent, producer identity across room-node replacement, abandonment, commitment forwarding, B reveal gating, transfer phase and completed outcome. `SCRIPT ERROR:` appears only in the workflow grep command; two actual Godot ERROR lines are known malformed-JSON negative fixtures. No script-load diagnostic. The latest docs HEAD is not covered by this run.
+
+
+### Research qualification — do not assume a universal human advantage
+
+The NeurIPS 2026 *Reason to Play* project reports 32 human participants and behavioral learning curves for frontier large reasoning models comparable to humans on its simple grid-world rule-learning tasks: https://botcs.github.io/reason-to-play/. This is not the same task as cross-context causal transfer after interventions. Alongside *Grounding Before Generalizing* (https://arxiv.org/abs/2604.24062), it motivates a task-specific hypothesis rather than a general claim that humans always transfer better than AI. The evaluation must compare humans and agents on the same A→B environment, separately measure A discovery, model accuracy, B's first feedback-blind prediction/intervention, and eventual adaptation, and avoid treating eventual success as proof of causal understanding.
