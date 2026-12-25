@@ -134,6 +134,7 @@ func _run_tests() -> void:
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_schema_v4_protocol_commitment()
+	_test_a_to_b_forecast_gate_and_intervention_order()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_trace_store_aggregate_scan_budget()
@@ -310,6 +311,7 @@ func _test_experiment_session_owner_persists_across_room_nodes() -> void:
 	})
 	_check(committed.get("valid", false), "session owner forwards participant commitment to its coordinator")
 	_check(completion_owner.reveal_b().get("valid", false), "session owner exposes B only after commitment")
+	_check(completion_owner.commit_forecast(_valid_a_to_b_forecasts()).get("valid", false), "session owner records the complete pre-feedback forecast")
 	_check(completion_owner.begin_holdout_transfer().get("valid", false), "session owner enters the holdout transfer phase")
 	var completed: Dictionary = completion_owner.finish()
 	_check(completed.get("ok", false) and completed.get("recorder").get_terminal_outcome() == "completed", "session owner persists completed outcome through the full A-to-B lifecycle")
@@ -1620,6 +1622,42 @@ func _test_session_event_recorder_integrity() -> void:
 
 
 
+func _valid_a_to_b_forecasts() -> Dictionary:
+	var forecasts: Dictionary = {}
+	for target in ["object_01", "object_02", "object_03", "object_04", "object_05"]:
+		forecasts[target] = {"kind": "categorical", "category": "weak"}
+	return forecasts
+
+func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
+	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v1")
+	var start := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
+	_check(recorder.append_event("session_started", 0, start).get("valid", false), "A-to-B forecast fixture starts")
+	_check(recorder.append_event("model_committed", 1, {"causal_claim": "A transmits the signal", "alternative_hypothesis": "A and B share a hidden cause", "counterfactual": "Without A the signal is absent"}).get("valid", false), "A-to-B forecast fixture commits a causal model")
+	_check(recorder.transition_phase("forecast_trial", 2).get("valid", false), "A-to-B forecast phase begins after Commitment")
+	var early_observation := recorder.append_event("observation_exposed", 3, {"observation_id": "object_01", "content": "weak"})
+	_check(not early_observation.get("valid", true) and recorder.get_events().size() == 3, "B observation is rejected before the forecast")
+	var early_action := recorder.append_event("action_attempted", 3, {"intent": "reattach_cable", "object_ids": ["object_02"]})
+	_check(not early_action.get("valid", true) and recorder.get_events().size() == 3, "B intervention is rejected before the forecast")
+	_check(not recorder.transition_phase("holdout_transfer", 3).get("valid", true), "holdout transfer is blocked until a forecast is committed")
+	var incomplete := recorder.append_event("forecast_committed", 3, {"forecasts": {"object_01": {"kind": "categorical", "category": "weak"}}})
+	_check(not incomplete.get("valid", true) and recorder.get_events().size() == 3, "incomplete target coverage is rejected atomically")
+	var committed_forecast := recorder.append_event("forecast_committed", 3, {"forecasts": _valid_a_to_b_forecasts()})
+	_check(committed_forecast.get("valid", false), "complete categorical forecasts for all five neutral targets are committed")
+	var duplicate_forecast := recorder.append_event("forecast_committed", 4, {"forecasts": _valid_a_to_b_forecasts()})
+	_check(not duplicate_forecast.get("valid", true), "A-to-B forecast can only be committed once")
+	_check(recorder.transition_phase("holdout_transfer", 4).get("valid", false), "holdout transfer begins only after the complete forecast")
+	var wrong_stage := recorder.append_event("action_attempted", 5, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "adaptation"})
+	_check(not wrong_stage.get("valid", true), "first B intervention cannot be mislabeled as adaptation")
+	var first := recorder.append_event("action_attempted", 5, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "first_intervention"})
+	_check(first.get("valid", false), "first B action is tagged as first_intervention")
+	var duplicate_first := recorder.append_event("action_attempted", 6, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "first_intervention"})
+	_check(not duplicate_first.get("valid", true), "subsequent B action cannot reuse first_intervention stage")
+	var adaptation := recorder.append_event("action_attempted", 6, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "adaptation"})
+	_check(adaptation.get("valid", false), "later B action is tagged as adaptation")
+	var restored := SessionEventRecorder.new("a-to-b-forecast-gate")
+	var replayed := restored.load_json(recorder.to_json())
+	_check(replayed.get("valid", false) and restored.get_holdout_intervention_count() == 2, "serialized trace replay preserves forecast and intervention ordering")
+
 func _test_schema_v4_protocol_commitment() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"}
 	var generic = SessionEventRecorder.new("v4-generic")
@@ -1938,12 +1976,14 @@ func _test_experiment_session_coordinator() -> void:
 	var reveal: Dictionary = coordinator.reveal_b(5)
 	_check(reveal.get("valid", false) and coordinator.state == "forecast" and coordinator.b_revealed, "B becomes available only after commitment is appended")
 	_check(not coordinator.reveal_b(6).get("valid", true), "coordinator cannot reveal B twice")
+	var forecast: Dictionary = coordinator.commit_forecast(_valid_a_to_b_forecasts(), 6)
+	_check(forecast.get("valid", false), "coordinator commits the complete B forecast before transfer")
 	var transfer: Dictionary = coordinator.begin_holdout_transfer(7)
 	_check(transfer.get("valid", false) and coordinator.state == "transfer", "coordinator advances the same session into holdout transfer")
 	var recorder: SessionEventRecorder = coordinator.recording_session._recorder
 	var events: Array[Dictionary] = recorder.get_events()
-	_check(events.size() == 4 and events[0].get("event_type") == "session_started" and events[1].get("event_type") == "model_committed" and events[2].get("event_type") == "phase_changed" and events[3].get("event_type") == "phase_changed", "A commitment, B reveal and transfer remain in one ordered participant trace")
-	_check(events[2].get("payload", {}).get("to_phase") == "forecast_trial" and events[3].get("payload", {}).get("to_phase") == "holdout_transfer", "coordinator preserves the forecast-before-transfer phase order")
+	_check(events.size() == 5 and events[0].get("event_type") == "session_started" and events[1].get("event_type") == "model_committed" and events[2].get("event_type") == "phase_changed" and events[3].get("event_type") == "forecast_committed" and events[4].get("event_type") == "phase_changed", "A commitment, complete B forecast and transfer remain in one ordered participant trace")
+	_check(events[2].get("payload", {}).get("to_phase") == "forecast_trial" and events[4].get("payload", {}).get("to_phase") == "holdout_transfer", "coordinator preserves the forecast-before-transfer phase order")
 	var finished: Dictionary = coordinator.finish()
 	_check(finished.get("ok", false) and coordinator.state == "completed" and not coordinator.is_recording(), "coordinator finishes and closes the shared recording lifecycle")
 
@@ -1991,15 +2031,31 @@ func _test_commitment_room_and_injected_b_session() -> void:
 	_check(unapproved_owner.begin_recording(true, "unapproved-b-entry", {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}).get("ok", false), "standalone-route guard fixture starts")
 	_check(unapproved_owner.record_model_commitment({"causal_claim": "A changes B", "alternative_hypothesis": "A and B share a cause", "counterfactual": "Without A, B does not change"}).get("valid", false), "standalone-route guard fixture commits a model")
 	_check(unapproved_owner.reveal_b().get("valid", false), "standalone-route guard fixture reaches forecast state")
+	_check(unapproved_owner.commit_forecast(_valid_a_to_b_forecasts()).get("valid", false), "standalone-route guard fixture records a complete forecast")
 	_check(not room.configure_injected_session(unapproved_owner).get("ok", true) and room.recording_session == owner.coordinator.recording_session, "a direct standalone B entry cannot inject an unrelated forecast session without the one-time authorization")
 	unapproved_owner.abandon()
 	unapproved_owner.queue_free()
+	_check(room.forecast_gate_active and not room.is_participant_topology_visible(), "injected B hides topology behind the pre-feedback forecast gate")
+	_check(not room.strike().get("valid", true), "B observation is unavailable before the forecast is committed")
+	_check(room.forecast_selectors.size() == 5, "forecast gate presents one selector for every required neutral target")
+	var selector_index := 0
+	for target in room.forecast_selectors:
+		var selector: OptionButton = room.forecast_selectors[target]
+		if selector_index < 4:
+			selector.select(2)
+		selector_index += 1
+	room._on_submit_pre_feedback_forecast()
+	_check(room.forecast_gate_active, "incomplete UI forecast keeps B topology hidden")
+	var final_selector: OptionButton = room.forecast_selectors["object_05"]
+	final_selector.select(2)
+	room._on_submit_pre_feedback_forecast()
+	_check(not room.forecast_gate_active and owner.coordinator.state == "transfer", "complete UI forecast is appended before B topology is revealed and transfer begins")
 	var strike_result := room.strike()
-	_check(strike_result.get("valid", false), "injected B uses the existing participant recording path")
+	_check(strike_result.get("valid", false), "injected B permits observations after the forecast gate is committed")
 	var attempt_result := {"resolution_outcome": CableInteractionController.RESOLUTION_ACCEPTED, "revision": room.graph.revision}
 	room.record_drag_resolution("object_04", "port_02", "object_05", "contact", attempt_result, owner.elapsed_ms())
 	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
-	_check(events.any(func(event): return event.get("event_type") == "model_committed") and events.any(func(event): return event.get("event_type") == "observation_exposed") and events.any(func(event): return event.get("event_type") == "action_attempted"), "A Commitment and B interaction events remain in one ordered trace")
+	_check(events.any(func(event): return event.get("event_type") == "model_committed") and events.any(func(event): return event.get("event_type") == "forecast_committed") and events.any(func(event): return event.get("event_type") == "observation_exposed") and events.any(func(event): return event.get("event_type") == "action_attempted"), "A Commitment, B forecast and B interaction events remain in one ordered trace")
 	_check(owner.abandon().get("ok", false), "integrated B session can be closed as abandoned")
 	room.queue_free()
 	owner.queue_free()
@@ -2163,6 +2219,7 @@ func _test_experiment_session_owner_export_consent_and_durable_save() -> void:
 	})
 	_check(commitment.get("valid", false), "export fixture commits a valid causal model")
 	_check(owner.reveal_b().get("valid", false), "export fixture enters forecast phase")
+	_check(owner.commit_forecast(_valid_a_to_b_forecasts()).get("valid", false), "export fixture records the pre-feedback forecast")
 	_check(owner.begin_holdout_transfer().get("valid", false), "export fixture enters transfer phase")
 	var finished := owner.finish()
 	_check(finished.get("ok", false) and owner._completed_recorder != null, "owner retains terminal recorder for a separate export decision")
@@ -2199,6 +2256,7 @@ func _test_experiment_session_owner_real_filesystem_round_trip() -> void:
 	})
 	_check(commitment.get("valid", false), "real filesystem fixture records Commitment")
 	_check(owner.reveal_b().get("valid", false), "real filesystem fixture reveals B after Commitment")
+	_check(owner.commit_forecast(_valid_a_to_b_forecasts()).get("valid", false), "real filesystem fixture records the pre-feedback forecast")
 	_check(owner.begin_holdout_transfer().get("valid", false), "real filesystem fixture enters transfer")
 	var finished := owner.finish()
 	_check(finished.get("ok", false), "real filesystem fixture reaches terminal outcome")

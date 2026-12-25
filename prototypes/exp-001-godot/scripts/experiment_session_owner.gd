@@ -66,6 +66,11 @@ func reveal_b() -> Dictionary:
 		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
 	return coordinator.reveal_b(elapsed_ms())
 
+func commit_forecast(forecasts: Dictionary) -> Dictionary:
+	if coordinator == null:
+		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
+	return coordinator.commit_forecast(forecasts, elapsed_ms())
+
 func begin_holdout_transfer() -> Dictionary:
 	if coordinator == null:
 		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}

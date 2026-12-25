@@ -28,6 +28,8 @@ const LABELS := {
 	"object_04": "部品D",
 	"object_05": "部品E"
 }
+const FORECAST_TARGETS := ["object_01", "object_02", "object_03", "object_04", "object_05"]
+const FORECAST_CATEGORIES := ["none", "weak", "medium", "strong"]
 
 var graph
 var fixture_source_vertex := ""
@@ -51,6 +53,9 @@ var event_producer: ParticipantEventProducer
 var recording_started_ms := 0
 var drag_started_elapsed_ms := -1
 var injected_session_owner: Variant
+var forecast_gate_active := false
+var forecast_gate_layer: CanvasLayer
+var forecast_selectors: Dictionary = {}
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -93,8 +98,87 @@ func configure_injected_session(owner: Variant) -> Dictionary:
 	event_producer = shared_producer
 	recording_consent_decided = true
 	status_text = "Aの記録セッションを引き継ぎました。"
+	forecast_gate_active = true
+	_build_forecast_gate()
 	queue_redraw()
 	return {"ok": true, "session_id": recording_session._recorder.session_id}
+
+func commit_pre_feedback_forecast(forecasts: Dictionary) -> Dictionary:
+	if injected_session_owner == null or not forecast_gate_active:
+		return {"ok": false, "errors": ["the injected B forecast gate is not active"]}
+	var committed: Dictionary = injected_session_owner.commit_forecast(forecasts)
+	if not committed.get("valid", false):
+		return {"ok": false, "errors": committed.get("errors", [])}
+	var transferred: Dictionary = injected_session_owner.begin_holdout_transfer()
+	if not transferred.get("valid", false):
+		return {"ok": false, "errors": transferred.get("errors", [])}
+	forecast_gate_active = false
+	if forecast_gate_layer != null:
+		forecast_gate_layer.visible = false
+	status_text = "事前予測を確定しました。Bの構造と観測を利用できます。"
+	queue_redraw()
+	return {"ok": true, "forecast_event": committed.get("event", {}), "phase_event": transferred.get("event", {})}
+
+func _build_forecast_gate() -> void:
+	if forecast_gate_layer != null:
+		return
+	forecast_gate_layer = CanvasLayer.new()
+	add_child(forecast_gate_layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(160, 42)
+	panel.custom_minimum_size = Vector2(600, 420)
+	forecast_gate_layer.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	panel.add_child(layout)
+	var heading := Label.new()
+	heading.text = "Bの結果を見る前に予測してください"
+	heading.add_theme_font_size_override("font_size", 22)
+	layout.add_child(heading)
+	var explanation := Label.new()
+	explanation.text = "5つの中立対象それぞれについて反応を予測します。確定するまでBの構造・観測は表示されません。"
+	explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(explanation)
+	for target in FORECAST_TARGETS:
+		var row := HBoxContainer.new()
+		layout.add_child(row)
+		var label := Label.new()
+		label.text = str(LABELS[target])
+		label.custom_minimum_size.x = 120
+		row.add_child(label)
+		var selector := OptionButton.new()
+		selector.add_item("未予測")
+		selector.add_item("反応なし")
+		selector.add_item("弱い反応")
+		selector.add_item("中程度の反応")
+		selector.add_item("強い反応")
+		selector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(selector)
+		forecast_selectors[target] = selector
+	var submit := Button.new()
+	submit.text = "5対象の予測を確定してBを開始"
+	submit.pressed.connect(_on_submit_pre_feedback_forecast)
+	layout.add_child(submit)
+	var note := Label.new()
+	note.text = "確定後は予測を変更できません。"
+	layout.add_child(note)
+
+func _on_submit_pre_feedback_forecast() -> void:
+	var forecasts: Dictionary = {}
+	for target in FORECAST_TARGETS:
+		var selector: OptionButton = forecast_selectors[target]
+		var selected := selector.get_selected()
+		if selected <= 0:
+			status_text = "5対象すべてを予測してから確定してください。"
+			return
+		forecasts[target] = {"kind": "categorical", "category": FORECAST_CATEGORIES[selected - 1]}
+	var result := commit_pre_feedback_forecast(forecasts)
+	if not result.get("ok", false):
+		status_text = "予測を確定できませんでした：%s" % str(result.get("errors", []))
+		queue_redraw()
+
+func is_participant_topology_visible() -> bool:
+	return recording_consent_decided and not forecast_gate_active
 
 func grant_recording_consent() -> Dictionary:
 	if recording_consent_decided:
@@ -159,6 +243,8 @@ func record_drag_resolution(source_component: String, source_port: String, targe
 		push_warning("Participant drag resolution was not recorded: %s" % resolved.get("errors", []))
 
 func connect_transfer_endpoint(target_component: String, target_port: String) -> Dictionary:
+	if forecast_gate_active:
+		return {"valid": false, "errors": ["B topology is hidden until the forecast is committed"]}
 	var begun: Dictionary = controller.begin_hold("object_04", "port_02")
 	if not begun.get("valid", false):
 		return begun
@@ -181,6 +267,8 @@ func _connection_for_transfer_endpoint() -> String:
 	return ""
 
 func strike() -> Dictionary:
+	if forecast_gate_active:
+		return {"valid": false, "errors": ["B observations are hidden until the forecast is committed"]}
 	if not vibration_input.get("valid", false):
 		return {"valid": false, "errors": vibration_input.get("errors", [])}
 	var result: Dictionary = VibrationExperiment.perform_strike(
@@ -206,6 +294,8 @@ func strike() -> Dictionary:
 	return result
 
 func _unhandled_input(event: InputEvent) -> void:
+	if forecast_gate_active:
+		return
 	if not recording_consent_decided:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.keycode == KEY_Y:
@@ -312,6 +402,10 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2(190, 175), Vector2(540, 150)), Color("#273747"), true)
 		draw_string(ThemeDB.fallback_font, Vector2(220, 220), "研究用の操作・観測記録に同意しますか？", HORIZONTAL_ALIGNMENT_LEFT, 500, 19, Color("#ffffff"))
 		draw_string(ThemeDB.fallback_font, Vector2(220, 260), "Y：記録に同意して開始　 /  N：記録せずに開始", HORIZONTAL_ALIGNMENT_LEFT, 500, 15, Color("#c4ceda"))
+		return
+	if forecast_gate_active:
+		draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Bの事前予測を確定してください")
+		draw_string(ThemeDB.fallback_font, Vector2(28, 70), "すべての対象を予測するまで構造と観測は非表示です。")
 		return
 	draw_string(ThemeDB.fallback_font, Vector2(28, 40), "Held-out topology B — 未知の接続を組み替える", HORIZONTAL_ALIGNMENT_LEFT, -1, 23, Color("#f0f3f7"))
 	draw_string(ThemeDB.fallback_font, Vector2(28, 70), status_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#c4ceda"))

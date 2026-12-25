@@ -12,6 +12,7 @@ var state := "awaiting_consent"
 var consent_decided := false
 var model_committed := false
 var b_revealed := false
+var forecast_committed := false
 
 func decide_recording_consent(consent: bool, session_id: String, start_payload: Dictionary) -> Dictionary:
 	if consent_decided:
@@ -49,9 +50,17 @@ func reveal_b(elapsed_ms: int) -> Dictionary:
 		state = "forecast"
 	return result
 
+func commit_forecast(forecasts: Dictionary, elapsed_ms: int) -> Dictionary:
+	if state != "forecast" or not b_revealed or forecast_committed or recording_session == null:
+		return {"valid": false, "errors": ["a forecast can only be committed once during the B forecast phase"], "event": {}}
+	var result: Dictionary = recording_session.record_event("forecast_committed", elapsed_ms, {"forecasts": forecasts})
+	if result.get("valid", false):
+		forecast_committed = true
+	return result
+
 func begin_holdout_transfer(elapsed_ms: int) -> Dictionary:
-	if state != "forecast" or not b_revealed:
-		return {"valid": false, "errors": ["holdout transfer requires the revealed B forecast phase"], "event": {}}
+	if state != "forecast" or not b_revealed or not forecast_committed:
+		return {"valid": false, "errors": ["holdout transfer requires a committed B forecast"], "event": {}}
 	var result: Dictionary = recording_session.transition_phase("holdout_transfer", elapsed_ms)
 	if result.get("valid", false):
 		state = "transfer"
