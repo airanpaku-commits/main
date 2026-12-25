@@ -572,3 +572,14 @@ Session 156 CI correction: Run #374 on adapter commit `a296ab0` failed at 565 pa
 
 
 Session 156 final verification: Run #376 tests exact SHA `adec79dd5739c35da7c9bbc15969c7d94eb62412`; 8/8 steps succeeded, decoded log 72,768 characters, **566 passed / 0 failed**. All adapter mapping, endpoint recording, observation ordering and semantic identifier exclusion assertions passed. Runs #374 and #375 exposed, respectively, an overbroad substring assertion and an over-escaped GDScript string; both were corrected. Expected malformed-JSON negative-fixture ERROR lines remain, with no SCRIPT ERROR. https://github.com/airanpaku-commits/main/actions/runs/51792310884.
+
+
+## Session 157 — Persistent experiment session owner
+
+Added `ExperimentSessionOwner` as a project Autoload so the Coordinator and ParticipantEventProducer can outlive replaceable room nodes. It exposes explicit consent, producer access only while recording, elapsed time, commitment/B/transfer/terminal lifecycle forwarding, and a reset guard. The owner does not yet provide a visible consent UI and is not yet consumed by SpatialRoom; this is lifecycle infrastructure, not a completed A-to-B flow.
+
+Runtime/test commits: `056a7b2`, `873bb49`, `37b6d46`, `44e117e`, `cc5a755`, `e915384`. Run #383 tests exact runtime/test SHA `e9153848a529c3de08faf2440ffba9af3310b802`; it was in progress when documented, so no result is claimed. Run #377 is only the baseline: 566 passed / 0 failed on `c5aa6de`, not Session 157. https://github.com/airanpaku-commits/main/actions/runs/51799483061
+
+Research context: CausalGame (ICML 2026) highlights that successful trajectories need not imply causal understanding and tests active experiment design under confounding, selection bias and noise (https://proceedings.mlr.press/v306/chen26l.html). Grounding Before Generalizing (2026 preprint) reports human/AI differences in target-first causal transfer (https://arxiv.org/abs/2604.24062). These motivate measuring first target prediction/intervention separately from eventual success; they do not validate this prototype.
+
+Next: inspect Run #383, add a visible consent prompt in Main, inject the owner producer into SpatialRoom, and test mouse/touch drag outcomes plus only the qualitative observations actually displayed. Export consent remains a separate unresolved requirement.
