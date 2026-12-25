@@ -529,3 +529,18 @@ Run [#362](https://github.com/airanpaku-commits/main/actions/runs/51770123765) v
 A code-level correction to Session 153: endpoint loss also exists in current standalone HeldOutRoom recording. Its drag handler knows source and target ports, but `record_drag_resolution` receives only source/target component IDs and ParticipantEventProducer writes only `object_ids`. A and B endpoint-level intervention fidelity is therefore not yet demonstrated by the current tests. SpatialRoom remains uninstrumented.
 
 Decision: versioned neutral endpoint pairs (object + port), source and target, strict allowed-pair validation, and backward-compatible replay. Old traces remain exactly as captured; do not invent endpoint data during migration. Test distinct ports on one object, unknown pairs, direction/order and JSON round-trip. Preserve participant projection privacy and standalone Generic B behavior. No Runtime/test change in Session 154; see [Session 154 Devlog](../../devlog/2026-12-25-session-154.md).
+
+
+## Session 155 — Endpoint-level action identity (2026-12-25)
+
+Question: can traces distinguish interventions on different ports of the same neutral object? The current Producer previously stored only object IDs, although HeldOutRoom's input handler had both ports. This made endpoint-level intervention identity unrecoverable.
+
+Decision: extend schema-v4 `action_attempted` with optional `source_endpoint` and `target_endpoint` dictionaries. Each must contain exactly `object_id` and `port_id`; Producer validates against an explicit object-specific participant port allowlist and verifies endpoint objects are included in `object_ids`. A cancellation keeps source endpoint only. Existing traces without endpoint fields remain valid and are not backfilled.
+
+Changed `session_event_recorder.gd`, `participant_event_producer.gd`, `held_out_room.gd`, and `tests/test_runner.gd`. Added producer checks for valid and invalid pairs, room trace checks for source/target ports, and cancellation target omission.
+
+Run #363 (ID 51777545395) verifies baseline SHA `5ae3b3b`: all 8 steps succeeded, decoded log 70,771 chars, 547 passed / 0 failed. Run #367 (ID 51784766508) targets exact new test SHA `481b777` and was queued at the time of this note. No new test result is claimed. No local Godot run was performed.
+
+Limitations: optional fields preserve legacy compatibility but old records remain endpoint-unknown. A-side semantic-to-neutral port mapping, shared Session Owner, and continuous A-to-B UI remain unimplemented. Producer is not a security sandbox. Human discovery/transfer/novelty/enjoyment remain untested.
+
+Next: inspect Run #367's decoded log; if green, implement A-side endpoint mapping and persistent session owner without breaking standalone Generic B.
