@@ -1121,3 +1121,10 @@ Run [#360](https://github.com/airanpaku-commits/main/actions/runs/51754830921) v
 Current code audit: `main.gd` opens A/B independently; `spatial_room.gd` has no injected recorder/producer; `experiment_session_coordinator.gd` is not instantiated by a scene; `held_out_room.gd` creates its own consented Generic recorder. `project.godot` has no Autoload.
 
 A contains four semantic components but five port vertices (the cable has two ports). The future mapping must separate component IDs from port IDs and must not infer a fifth A object from the vertex count. The next change is a versioned mapping contract plus a persistent owner and injected B mode; preserve standalone Generic recording. No Runtime/test change in Session 152. See [Session 152 Devlog](../../devlog/2026-12-25-session-152.md).
+
+
+## Session 153 — Endpoint-level action identity (2026-12-25)
+
+Run [#361](https://github.com/airanpaku-commits/main/actions/runs/51762576883) tests exact SHA `62dc986`: 8/8 steps, decoded log 70,776 characters, **547 passed / 0 failed**. This is the last verified code SHA; Session 153 changed documentation only.
+
+New integration constraint: SpatialRoom's cable has two distinct ports (`end_a`, `end_b`) on one component. The participant projection uses a different neutral port vocabulary, while ParticipantEventProducer currently stores only object IDs in action attempts. A component-only record cannot distinguish the endpoint changed. The next implementation must version and validate neutral object+port endpoint pairs and preserve source/target identity without exposing semantic/evaluator IDs. See [Session 153 Devlog](../../devlog/2026-12-25-session-153.md).
