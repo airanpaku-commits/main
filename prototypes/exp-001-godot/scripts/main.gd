@@ -83,7 +83,7 @@ func _build_ui() -> void:
 	layout.add_child(spatial_room_button)
 
 	held_out_room_button = Button.new()
-	held_out_room_button.text = "転移実験 B を開く — 三接点とデコイを含む未提示の構造"
+	held_out_room_button.text = "B単独デモを開く — AのCommitment・記録は引き継がれません"
 	held_out_room_button.pressed.connect(_on_open_held_out_room)
 	layout.add_child(held_out_room_button)
 
@@ -157,12 +157,12 @@ func _build_vibration_panel(parent: VBoxContainer) -> void:
 	content.add_child(title)
 
 	var description := Label.new()
-	description.text = "金属片を叩き、接続された物体の反応を観察します。周波数を変えて結果を比較してください。"
+	description.text = "独立した振動ルールのローカルデモです。A-to-B転移セッションや参加者用Recorderには接続されていません。"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(description)
 
 	phase_label = Label.new()
-	phase_label.text = "Phase 1 / 3：自発的探索 — 予測入力なし"
+	phase_label.text = "独立デモ：探索フェーズ — A-to-B研究セッションとは別"
 	content.add_child(phase_label)
 	phase_button = Button.new()
 	phase_button.text = "探索を終えて予測実験へ"
