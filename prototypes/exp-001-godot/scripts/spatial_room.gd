@@ -226,6 +226,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_C:
+			var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
+			if owner == null or not owner.is_recording() or owner.coordinator.state != "exploring":
+				status_text = "Commitmentへ進むには、記録に同意したAの探索セッションが必要です。"
+				queue_redraw()
+			else:
+				var commitment_result := get_tree().change_scene_to_file("res://scenes/commitment_room.tscn")
+				if commitment_result != OK:
+					push_error("Commitment room could not be opened: %s" % error_string(commitment_result))
+			get_viewport().set_input_as_handled()
+			return
 		if event.keycode == KEY_SPACE:
 			var result := strike()
 			status_text = "観測を更新しました。" if result.get("valid", false) else "振動計算に失敗しました。"
@@ -385,4 +396,4 @@ func _draw() -> void:
 		draw_circle(position, 15.0, Color("#f1f4f8"))
 		draw_circle(position, 8.0, Color("#263747"))
 		draw_string(ThemeDB.fallback_font, position + Vector2(-34, 34), label, HORIZONTAL_ALIGNMENT_LEFT, 100, 14, Color("#e8edf3"))
-	draw_string(ThemeDB.fallback_font, Vector2(28, 470), "Space：叩く   /   左ドラッグ：接続変更   /   Esc：キャンセル   /   Backspace：戻る   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 470), "Space：叩く   /   左ドラッグ：接続変更   /   C：Commitmentへ   /   Esc：キャンセル   /   Backspace：戻る   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))

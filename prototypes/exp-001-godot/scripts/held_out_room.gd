@@ -50,6 +50,7 @@ var recording_session: SessionRecordingSession
 var event_producer: ParticipantEventProducer
 var recording_started_ms := 0
 var drag_started_elapsed_ms := -1
+var injected_session_owner: Variant
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -62,6 +63,9 @@ func _ready() -> void:
 	controller = CableInteractionController.new(graph)
 	_refresh_shared_state()
 	set_process_unhandled_input(true)
+	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
+	if owner != null:
+		configure_injected_session(owner)
 
 func _refresh_shared_state() -> void:
 	render_projection = graph.topology_projection()
@@ -72,6 +76,21 @@ func _refresh_shared_state() -> void:
 	rendered_revision = int(participant_projection.get("revision", -1))
 	adapted_revision = int(vibration_input.get("revision", -2)) if vibration_input.get("valid", false) else -1
 	queue_redraw()
+
+func configure_injected_session(owner: Variant) -> Dictionary:
+	if owner == null or not owner.is_recording() or owner.coordinator == null or owner.coordinator.state != "forecast":
+		return {"ok": false, "error": "an active A-to-B forecast session is required"}
+	var shared_session = owner.coordinator.recording_session
+	var shared_producer = owner.get_event_producer()
+	if shared_session == null or shared_producer == null:
+		return {"ok": false, "error": "the shared recorder and producer are unavailable"}
+	injected_session_owner = owner
+	recording_session = shared_session
+	event_producer = shared_producer
+	recording_consent_decided = true
+	status_text = "Aの記録セッションを引き継ぎました。"
+	queue_redraw()
+	return {"ok": true, "session_id": recording_session._recorder.session_id}
 
 func grant_recording_consent() -> Dictionary:
 	if recording_consent_decided:
@@ -105,6 +124,8 @@ func decline_recording_consent() -> void:
 	queue_redraw()
 
 func _recording_elapsed_ms() -> int:
+	if injected_session_owner != null:
+		return injected_session_owner.elapsed_ms()
 	if event_producer == null or recording_session == null or not recording_session.is_recording():
 		return 0
 	return maxi(0, Time.get_ticks_msec() - recording_started_ms)
@@ -199,7 +220,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_BACKSPACE:
-			get_tree().change_scene_to_file("res://scenes/spatial_room.tscn")
+			if injected_session_owner != null and injected_session_owner.is_recording():
+				injected_session_owner.abandon()
+				get_tree().change_scene_to_file("res://scenes/main.tscn")
+			else:
+				get_tree().change_scene_to_file("res://scenes/spatial_room.tscn")
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and controller.held_component_id != "":

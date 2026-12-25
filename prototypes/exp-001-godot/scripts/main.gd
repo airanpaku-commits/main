@@ -78,7 +78,7 @@ func _build_ui() -> void:
 	layout.add_child(intro)
 
 	spatial_room_button = Button.new()
-	spatial_room_button.text = "空間実験を開く — ケーブルをつなぎ替えて振動を観測"
+	spatial_room_button.text = "研究セッション開始 — 空間実験を開く（A探索→Commitment→B）"
 	spatial_room_button.pressed.connect(_on_open_spatial_room)
 	layout.add_child(spatial_room_button)
 

@@ -141,6 +141,7 @@ func _run_tests() -> void:
 	_test_session_recording_profile_lifecycle()
 	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
+	await _test_commitment_room_and_injected_b_session()
 	await _test_experiment_session_owner_persists_across_room_nodes()
 	await _test_experiment_session_owner_export_consent_and_durable_save()
 	await _test_experiment_session_owner_real_filesystem_round_trip()
@@ -1952,6 +1953,48 @@ func _test_experiment_session_coordinator() -> void:
 	_check(abandoned_result.get("ok", false) and abandoned.state == "abandoned" and not abandoned.is_recording(), "early exit closes the trace as abandoned rather than completed")
 	_check(abandoned_result.get("recorder").get_terminal_outcome() == "abandoned", "coordinator abandonment is present in the exported recorder")
 
+
+
+
+func _test_commitment_room_and_injected_b_session() -> void:
+	var owner := ExperimentSessionOwner.new()
+	root.add_child(owner)
+	var started := owner.begin_recording(true, "commitment-room-transfer", {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"})
+	_check(started.get("ok", false), "vertical slice starts one owner-backed A-to-B session")
+	var packed_commitment := load("res://scenes/commitment_room.tscn") as PackedScene
+	_check(packed_commitment != null, "player-facing Commitment scene loads")
+	if packed_commitment == null:
+		owner.queue_free()
+		await process_frame
+		return
+	var commitment_room := packed_commitment.instantiate() as CommitmentRoom
+	root.add_child(commitment_room)
+	await process_frame
+	commitment_room.configure_owner(owner)
+	var invalid := commitment_room.submit_commitment({"causal_claim": " ", "alternative_hypothesis": "shared cause", "counterfactual": "No connection, no response"}, false)
+	_check(not invalid.get("ok", true) and owner.coordinator.state == "exploring" and not owner.coordinator.b_revealed, "invalid Commitment keeps B locked and leaves the A session active")
+	var valid := commitment_room.submit_commitment({"causal_claim": "The cable transfers vibration between connected endpoints", "alternative_hypothesis": "Both responses are driven by a shared hidden source", "counterfactual": "If the cable is disconnected, the receiver response will disappear"}, false)
+	_check(valid.get("ok", false) and owner.coordinator.state == "forecast" and owner.coordinator.b_revealed, "valid three-part Commitment is appended before B is revealed")
+	commitment_room.queue_free()
+	await process_frame
+	var packed_b := load("res://scenes/held_out_room.tscn") as PackedScene
+	var room := packed_b.instantiate() as HeldOutRoom
+	root.add_child(room)
+	await process_frame
+	var injected := room.configure_injected_session(owner)
+	_check(injected.get("ok", false), "HeldOutRoom accepts the active A owner in forecast phase")
+	_check(room.recording_session == owner.coordinator.recording_session and room.event_producer == owner.get_event_producer(), "HeldOutRoom reuses the exact Recorder and Producer without creating a second session")
+	_check(room.recording_session._recorder.session_id == "commitment-room-transfer", "A and B retain the same session id")
+	var strike_result := room.strike()
+	_check(strike_result.get("valid", false), "injected B uses the existing participant recording path")
+	var attempt_result := {"resolution_outcome": CableInteractionController.RESOLUTION_ACCEPTED, "revision": room.graph.revision}
+	room.record_drag_resolution("object_04", "port_02", "object_05", "contact", attempt_result, owner.elapsed_ms())
+	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	_check(events.any(func(event): return event.get("event_type") == "model_committed") and events.any(func(event): return event.get("event_type") == "observation_exposed") and events.any(func(event): return event.get("event_type") == "action_attempted"), "A Commitment and B interaction events remain in one ordered trace")
+	_check(owner.abandon().get("ok", false), "integrated B session can be closed as abandoned")
+	room.queue_free()
+	owner.queue_free()
+	await process_frame
 
 func _test_spatial_room_participant_endpoint_mapping() -> void:
 	var session := SessionRecordingSession.new()
