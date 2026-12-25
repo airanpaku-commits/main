@@ -412,3 +412,19 @@ Alternatives rejected: Coordinator-only outcome state (not durable); infer outco
 Run #345 (ID `51716891367`) verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`. Job `159873992450`, all 8 summarized steps succeeded, decoded log 69,476 characters, final `TEST SUMMARY: 532 passed, 0 failed`. Coordinator early-finish/abandonment assertions and producer privacy assertions explicitly pass. URL: https://github.com/airanpaku-commits/main/actions/runs/51716891367. This run does not prove durable outcome persistence or playable A-to-B integration.
 
 Next: inspect v4 event schema/replay/serialization/migration; implement and test a durable terminal outcome; then persistent owner and scene integration. No participant pilot or novelty validation yet.
+
+## Session 148 — Durable terminal outcome contract (2026-12-25)
+
+Schema v4 now represents session termination as an ordered `session_ended` event with outcome `completed`, `abandoned`, or `failed`. It is part of the participant trace, not Coordinator-only state.
+
+Invariants:
+- Exactly one terminal event is possible because all subsequent appends are rejected.
+- `completed` is accepted only in `holdout_transfer`; `abandoned` and `failed` may close any active phase.
+- SessionRecordingSession appends the terminal event before detaching the recorder. If validation fails, the recording remains active.
+- Replay rebuilds terminal outcome from the event stream. If the v4 JSON envelope includes `terminal_outcome`, it must agree with replay.
+- Legacy v1-v3 traces cannot contain `session_ended`; old traces remain readable without fabricated terminal metadata.
+- Coordinator.finish(), abandon(), and fail() persist the corresponding outcome.
+
+This does not solve process crashes: a crash may leave a trace without a terminal event. Such a trace is unterminated/unknown until a separately designed recovery policy classifies it. Missing termination is not evidence of participant abandonment.
+
+Runtime commits: `71e0d84`, `4ff4e1f`, `2018597`. Test commit: `b4b8e17`. CI lookup for the exact test SHA returned no run at documentation time; no result is claimed. Prior baseline Run #345 verifies SHA `61d046b` with 532 passed / 0 failed only.
