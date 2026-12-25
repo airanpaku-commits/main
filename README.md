@@ -338,3 +338,10 @@ Correction to Session 153: endpoint information is lost not only in the future A
 Decision: implement versioned neutral source/target endpoint pairs (object + port), validated against the participant-facing vocabulary. Do not serialize semantic component names or evaluator/physics fields. Preserve old traces without inventing missing port identities. Add endpoint distinction, invalid-pair, source/target ordering and JSON round-trip tests before wiring shared A/B lifecycle. See [Session 154 Devlog](devlog/2026-12-25-session-154.md).
 
 No Runtime/test changes or local Godot execution in Session 154. Official Godot archive checked 2026-12-25: 4.8 stable (2026-12-10), 4.9-dev1 (2026-12-23); official policy lists 4.8 supported and 4.4 EOL. CI remains pinned to 4.4.1.
+
+
+## Session 155 — Endpoint-level action identity (2026-12-25)
+
+Run #363 verifies exact SHA `5ae3b3b`: all 8 job steps succeeded; decoded log 70,771 characters; **547 passed / 0 failed**. The new Session 155 runtime/test SHA `481b777` is covered by Run #367, which was queued when recorded; no result is claimed yet.
+
+Added optional neutral `source_endpoint` and `target_endpoint` pairs to schema-v4 action attempts. The Producer validates object/port pairs against the participant-facing vocabulary; HeldOutRoom now passes the actual ports captured at drag pickup/release. Cancellation records its source port and no invented target. Legacy events without endpoint fields remain valid and endpoint-unknown. A-side mapping and shared A-to-B lifecycle remain outstanding. See [Session 155 Devlog](devlog/2026-12-25-session-155.md).
