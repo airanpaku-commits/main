@@ -1809,6 +1809,8 @@ func _test_experiment_session_coordinator() -> void:
 	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v1", "coordinator owns an A-to-B profile from the first event")
 	_check(not coordinator.reveal_b(1).get("valid", true), "coordinator keeps B locked before commitment")
 	_check(coordinator.recording_session._recorder.get_events().size() == 1, "rejected early B reveal does not mutate the trace")
+	var premature_finish: Dictionary = coordinator.finish()
+	_check(not premature_finish.get("ok", true) and coordinator.is_recording() and coordinator.state == "exploring", "coordinator cannot mark an unfinished exploration as completed")
 
 	var invalid_commitment: Dictionary = coordinator.record_model_commitment({"causal_claim": " ", "alternative_hypothesis": "shared cause", "counterfactual": "No A, no B"}, 2)
 	_check(not invalid_commitment.get("valid", true) and not coordinator.model_committed, "invalid commitment does not unlock B")
@@ -1833,3 +1835,8 @@ func _test_experiment_session_coordinator() -> void:
 	_check(events[2].get("payload", {}).get("to_phase") == "forecast_trial" and events[3].get("payload", {}).get("to_phase") == "holdout_transfer", "coordinator preserves the forecast-before-transfer phase order")
 	var finished: Dictionary = coordinator.finish()
 	_check(finished.get("ok", false) and coordinator.state == "completed" and not coordinator.is_recording(), "coordinator finishes and closes the shared recording lifecycle")
+
+	var abandoned := ExperimentSessionCoordinator.new()
+	_check(abandoned.decide_recording_consent(true, "coordinator-abandoned", start_payload).get("ok", false), "abandonment fixture starts after consent")
+	var abandoned_result: Dictionary = abandoned.abandon()
+	_check(abandoned_result.get("ok", false) and abandoned.state == "abandoned" and not abandoned.is_recording(), "early exit closes the trace as abandoned rather than completed")
