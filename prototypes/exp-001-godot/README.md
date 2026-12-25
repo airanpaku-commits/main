@@ -1066,3 +1066,12 @@ The A-to-B screen integration remains absent: Main does not instantiate the coor
 
 
 Session 146 CI verification: Run [#343](https://github.com/airanpaku-commits/main/actions/runs/51716801564) tested exact SHA `6e32e6a771bf723542b6cbd741965cb53acf4741`. All 8 steps succeeded; decoded log length 69,477 characters; **532 passed / 0 failed**. New premature-finish and abandonment assertions passed. The current documentation commits are descendants of the tested code SHA; no runtime/test changes followed it.
+
+
+## Session 147 — Durable outcomes and transfer measurement
+
+Run #345 verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`: all 8 job steps succeeded, decoded log 69,476 characters, `532 passed / 0 failed`. The Coordinator's early-finish and abandonment assertions pass. See [Run #345](https://github.com/airanpaku-commits/main/actions/runs/51716891367) and [Session 147 devlog](../../devlog/2026-12-25-session-147.md).
+
+A further source audit found that abandonment is not yet durable: Coordinator state becomes `abandoned`, but `SessionRecordingSession.finish()` only returns the recorder and closes the active flag. No terminal outcome is appended to the exported trace. Do not treat a closed trace as a completed experiment. A versioned `completed` / `abandoned` / `failed` contract must be designed against v4 validation, replay and legacy migration before scene integration.
+
+Research measurement is also sharpened: measure first B prediction/intervention before B-specific feedback as the primary immediate-transfer outcome; keep eventual solution/attempts as secondary outcomes and compare with a matched no-A baseline. This remains a design decision, not a tested participant result.
