@@ -1054,3 +1054,12 @@ Important boundary: the Coordinator tests instantiate the state machine directly
 Before wiring rooms, define an explicit neutral mapping from A's semantic component IDs (`metal`, `cable`, `receiver`, `panel`) to the participant event vocabulary (`object_01`–`object_05`). Keep semantic/evaluator identifiers out of participant traces. Also distinguish successful transfer completion from abandonment/early exit in the Coordinator lifecycle.
 
 No runtime or test changes were made in Session 145. This is a verified integration audit and no-code-progress record, not an end-to-end completion claim. See [Session 145 devlog](../../devlog/2026-12-25-session-145.md) and [technical design](../../experiments/exp-001/technical-design.md).
+
+
+## Session 146 — Completion versus abandonment (2026-12-25)
+
+A coordinator correctness issue was fixed: the previous `finish()` accepted any active state and labeled an early exit as `completed`. Successful completion now requires state `transfer`; a separate `abandon()` closes the recording with state `abandoned`. Tests cover premature finish preserving the active trace and explicit early abandonment. This does not yet persist an outcome field in the event schema; the in-memory coordinator state is distinct, and durable abandonment semantics remain unresolved.
+
+Runtime commit: [25b4688](https://github.com/airanpaku-commits/main/commit/25b4688f7ca78008f075d36c55edb8853a877027). Test commit: [6e32e6a](https://github.com/airanpaku-commits/main/commit/6e32e6a771bf723542b6cbd741965cb53acf4741). CI lookup for the exact test SHA returned no run at documentation time; no test count is claimed for these changes. Prior verified baseline remains Run #340, 529/0 on SHA a494317.
+
+The A-to-B screen integration remains absent: Main does not instantiate the coordinator, SpatialRoom has no injected producer, and HeldOutRoom still owns a separate Generic recorder. No end-to-end participant session is claimed.
