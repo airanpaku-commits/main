@@ -1142,3 +1142,8 @@ Next: versioned neutral endpoint-pair events, strict object/port validation, leg
 ## Session 155 — Endpoint-level participant traces (2026-12-25)
 
 Schema-v4 action attempts now allow optional neutral `source_endpoint` and `target_endpoint` objects containing exactly `object_id` and `port_id`. The Producer validates object-specific allowed ports. HeldOutRoom passes the exact source/target ports; cancellation stores only the source endpoint. Existing traces without endpoint fields remain unchanged. The matching code/test SHA `481b777` has Run #367 queued; no new test result is claimed. See [Session 155 Devlog](../../devlog/2026-12-25-session-155.md).
+
+
+### Session 155 CI correction
+
+Run #367 failed on `481b777` with **550 passed / 3 failed**. The endpoint test inserted a valid attempt at elapsed time 4 before existing resolution/observation events at 2/3, violating monotonic event chronology. The fixture was moved after those events. Run #369 targets fix SHA `c8b90eb` and was queued at the latest check; no pass result is claimed.
