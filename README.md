@@ -249,3 +249,12 @@ A fresh repository-wide Actions query found 340 runs; Run #340 is the latest run
 A source-level integration audit confirms the Coordinator is still a domain-only state machine: `main.gd` opens SpatialRoom and HeldOutRoom independently; SpatialRoom has no recorder/lifecycle injection and its drag/strike handlers do not call ParticipantEventProducer; the Coordinator is not referenced by Main or either room. Its 529-test CI coverage therefore proves state-machine behavior, not playable end-to-end A-to-B transfer.
 
 The next integration must preserve one coordinator-owned lifecycle across scenes, capture A actions/observations, persist the participant's commitment before B is created or shown, then continue the same trace in B. A neutral mapping from SpatialRoom's semantic component IDs (`metal`, `cable`, `receiver`, `panel`) to the participant vocabulary (`object_01`–`object_05`) is still unspecified and must be explicit rather than leaking semantic/evaluator identifiers. No runtime changes were made in Session 145; this is a verified no-code-progress checkpoint, not a successful integration claim.
+
+
+## Session 146 — Completion versus abandonment (2026-12-25)
+
+A coordinator correctness issue was fixed: the previous `finish()` accepted any active state and labeled an early exit as `completed`. Successful completion now requires state `transfer`; a separate `abandon()` closes the recording with state `abandoned`. Tests cover premature finish preserving the active trace and explicit early abandonment. This does not yet persist an outcome field in the event schema; the in-memory coordinator state is distinct, and durable abandonment semantics remain unresolved.
+
+Runtime commit: [25b4688](https://github.com/airanpaku-commits/main/commit/25b4688f7ca78008f075d36c55edb8853a877027). Test commit: [6e32e6a](https://github.com/airanpaku-commits/main/commit/6e32e6a771bf723542b6cbd741965cb53acf4741). CI lookup for the exact test SHA returned no run at documentation time; no test count is claimed for these changes. Prior verified baseline remains Run #340, 529/0 on SHA a494317.
+
+The A-to-B screen integration remains absent: Main does not instantiate the coordinator, SpatialRoom has no injected producer, and HeldOutRoom still owns a separate Generic recorder. No end-to-end participant session is claimed.
