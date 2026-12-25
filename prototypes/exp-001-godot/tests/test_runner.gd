@@ -135,6 +135,7 @@ func _run_tests() -> void:
 	_test_session_event_recorder_integrity()
 	_test_schema_v4_protocol_commitment()
 	_test_a_to_b_forecast_gate_and_intervention_order()
+	_test_a_to_b_v2_legacy_attempt_stage()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
 	_test_session_trace_store_aggregate_scan_budget()
@@ -1629,7 +1630,7 @@ func _valid_a_to_b_forecasts() -> Dictionary:
 	return forecasts
 
 func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
-	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v2")
+	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v3")
 	var start := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
 	_check(recorder.append_event("session_started", 0, start).get("valid", false), "A-to-B forecast fixture starts")
 	_check(recorder.append_event("model_committed", 1, {"causal_claim": "A transmits the signal", "alternative_hypothesis": "A and B share a hidden cause", "counterfactual": "Without A the signal is absent"}).get("valid", false), "A-to-B forecast fixture commits a causal model")
@@ -1666,6 +1667,22 @@ func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
 	var restored := SessionEventRecorder.new("a-to-b-forecast-gate")
 	var replayed := restored.load_json(recorder.to_json())
 	_check(replayed.get("valid", false) and restored.get_holdout_intervention_count() == 2, "serialized trace replay preserves accepted intervention count and ordering")
+
+func _test_a_to_b_v2_legacy_attempt_stage() -> void:
+	var recorder := SessionEventRecorder.new("a-to-b-v2-legacy", "unprompted_exploration", "a_to_b_transfer_v2")
+	var start := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "legacy-fixture"}
+	_check(recorder.append_event("session_started", 0, start).get("valid", false), "legacy v2 profile remains readable")
+	_check(recorder.append_event("model_committed", 1, {"causal_claim": "A causes B", "alternative_hypothesis": "shared cause", "counterfactual": "Without A, B changes"}).get("valid", false), "legacy v2 Commitment remains valid")
+	_check(recorder.transition_phase("forecast_trial", 2).get("valid", false), "legacy v2 forecast phase remains valid")
+	_check(recorder.append_event("forecast_committed", 3, {"forecasts": _valid_a_to_b_forecasts()}).get("valid", false), "legacy v2 forecast remains valid")
+	_check(recorder.transition_phase("holdout_transfer", 4).get("valid", false), "legacy v2 enters holdout transfer")
+	var first := recorder.append_event("action_attempted", 5, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "first_intervention"})
+	var later := recorder.append_event("action_attempted", 6, {"intent": "reattach_cable", "object_ids": ["object_02"], "interaction_stage": "adaptation"})
+	_check(first.get("valid", false) and later.get("valid", false), "legacy v2 retains attempt-time first_intervention and adaptation tags")
+	_check(recorder.get_holdout_intervention_count() == 2, "legacy v2 retains its historical attempt counter semantics")
+	var restored := SessionEventRecorder.new("a-to-b-v2-legacy")
+	var replayed := restored.load_json(recorder.to_json())
+	_check(replayed.get("valid", false) and restored.get_holdout_intervention_count() == 2, "legacy v2 traces replay with their original interaction semantics")
 
 func _test_schema_v4_protocol_commitment() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"}
@@ -1964,7 +1981,7 @@ func _test_experiment_session_coordinator() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
 	var started: Dictionary = coordinator.decide_recording_consent(true, "coordinator-transfer", start_payload)
 	_check(started.get("ok", false) and coordinator.state == "exploring", "coordinator starts A-to-B recording only after explicit consent")
-	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v2", "coordinator owns an A-to-B profile from the first event")
+	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v3", "coordinator owns the outcome-based A-to-B v3 profile from the first event")
 	_check(not coordinator.reveal_b(1).get("valid", true), "coordinator keeps B locked before commitment")
 	_check(coordinator.recording_session._recorder.get_events().size() == 1, "rejected early B reveal does not mutate the trace")
 	var premature_finish: Dictionary = coordinator.finish()
