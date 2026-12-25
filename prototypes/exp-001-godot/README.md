@@ -1260,3 +1260,8 @@ A's session-start topology fingerprint is now built from the actual live graph p
 Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: all 8 steps succeeded, decoded log 83,363 characters, **676 passed / 0 failed**. Run #438 also passed 676/0. Earlier failures #428–#437 and their fixes are recorded in [Session 165 Devlog](../../devlog/2026-12-26-session-165.md).
 
 Limitations: the terminal forecast-vs-outcome summary and player-facing export consent are not implemented; export consent remains API-level. Active-session crash recovery and human pilot remain outstanding. The accepted-intervention stage relies on controller resolution status rather than an independent full-graph diff.
+
+
+### Session 166 — terminal review design
+
+The next UI should compare the immutable five-target forecast with only the participant-visible B observations that were actually recorded. Missing observations must be shown as “not observed”, not scored as “none”. Exact categorical matches are the primary descriptive measure; ordinal distance may be secondary but is not a probability calibration or proof of causal understanding. Rejected attempts, first accepted intervention and later adaptations remain separate. Any post-feedback belief revision is a new event and cannot overwrite the original forecast. Export consent remains a separate terminal decision and must be followed by confirmed save/read-back before success is shown. No runtime changes or new tests were made in Session 166. See the Session 166 Devlog and technical design for research sources, alternatives, limitations and next steps.
