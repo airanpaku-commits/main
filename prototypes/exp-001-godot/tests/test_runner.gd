@@ -2067,7 +2067,7 @@ func _test_commitment_room_and_injected_b_session() -> void:
 	var rejected_resolution_event: Dictionary = after_rejection.back()
 	_check(rejected_resolution_event.get("event_type") == "action_resolved" and rejected_resolution_event.get("payload", {}).get("interaction_stage") == "rejected_attempt", "injected B labels a rejected first attempt without claiming an intervention")
 	_check(owner.coordinator.recording_session._recorder.get_holdout_intervention_count() == 0, "rejected B attempt does not consume the first accepted intervention slot")
-	var revision_before_accept := room.graph.revision
+	var revision_before_accept: int = int(room.graph.revision)
 	var accepted_result: Dictionary = room.connect_transfer_endpoint("object_05", "contact")
 	_check(accepted_result.get("valid", false) and accepted_result.get("resolution_outcome") == CableInteractionController.RESOLUTION_ACCEPTED and room.graph.revision > revision_before_accept, "injected B test performs an accepted topology-changing intervention")
 	room.record_drag_resolution("object_04", "port_02", "object_05", "contact", accepted_result, owner.elapsed_ms())
