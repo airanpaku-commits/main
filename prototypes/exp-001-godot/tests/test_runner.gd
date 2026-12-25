@@ -1944,4 +1944,4 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 			exposed.append(str(event.get("payload", {}).get("content", "")))
 	_check(exposed == ["low", "medium"], "A adapter preserves the qualitative observations in display order")
 	var serialized := recorder.to_json()
-	_check(not serialized.contains("\\"cable\\"") and not serialized.contains("\\"end_a\\"") and not serialized.contains("\\"end_b\\""), "A adapter keeps semantic component and port identifiers out of participant traces")
+	_check(not serialized.contains("\"cable\"") and not serialized.contains("\"end_a\"") and not serialized.contains("\"end_b\""), "A adapter keeps semantic component and port identifiers out of participant traces")
