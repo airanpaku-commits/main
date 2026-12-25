@@ -399,3 +399,8 @@ Session 161: SpatialRoom's missing-owner fallback was fail-open. It now leaves t
 
 
 Session 161: Fixed SpatialRoom's fail-open fallback. If the session-owner Autoload is missing, the consent decision remains pending; only an explicit N selects unrecorded demo mode. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies exact Runtime/test SHA `d177963`: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. See [Session 161 Devlog](devlog/2026-12-26-session-161.md).
+
+
+### Session 162 — distinguish demos from transfer evidence
+
+Session 162 clarifies that standalone B and the Main vibration panel are independent demos, not a completed A-to-B transfer path. The research vertical slice remains outstanding. See [Session 162 Devlog](devlog/2026-12-26-session-162.md).
