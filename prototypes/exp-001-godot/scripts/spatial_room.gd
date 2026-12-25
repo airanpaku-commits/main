@@ -52,7 +52,7 @@ func _ready() -> void:
 	set_process_unhandled_input(true)
 
 func _initialize_recording_gate() -> void:
-	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 	if owner == null:
 		recording_consent_decided = true
 		status_text = "記録機能が利用できないため、記録せずにプレイします。"
@@ -66,7 +66,7 @@ func _initialize_recording_gate() -> void:
 func grant_recording_consent() -> Dictionary:
 	if recording_consent_decided:
 		return {"ok": false, "error": "recording consent has already been decided"}
-	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 	if owner == null:
 		return {"ok": false, "error": "experiment session owner is unavailable"}
 	var fingerprint := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
@@ -88,7 +88,7 @@ func grant_recording_consent() -> Dictionary:
 func decline_recording_consent() -> void:
 	if recording_consent_decided:
 		return
-	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 	if owner != null:
 		owner.begin_recording(false, "", {})
 	event_producer = null
@@ -97,7 +97,7 @@ func decline_recording_consent() -> void:
 	queue_redraw()
 
 func _recording_elapsed_ms() -> int:
-	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 	if owner == null or not owner.is_recording():
 		return 0
 	return owner.elapsed_ms()
@@ -228,7 +228,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_BACKSPACE:
-			var owner := get_node_or_null("/root/ExperimentSessionOwner")
+			var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 			if owner != null and owner.is_recording():
 				owner.abandon()
 			var navigation_result := get_tree().change_scene_to_file("res://scenes/main.tscn")
