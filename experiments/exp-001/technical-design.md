@@ -554,3 +554,10 @@ Run #367 (ID 51784766508) tested `481b777`; setup, checkout, Godot install, impo
 ### Session 155 second CI correction
 
 Run #369 (ID 51784866289) tested `c8b90eb` and returned **552 passed / 1 failed**. The only failure was a stale final event-count expectation after adding the endpoint attempt; the recorder also appends a terminal event on finish, making the correct count 6. Decoded log confirms endpoint pair acceptance/rejection and room source/target/cancellation assertions passed. Corrected the count assertion in `9dd3df`; matching CI was not available at this update.
+
+
+### Session 155 final endpoint verification
+
+Run #371 (ID 51784936193), job `160092801497`, verifies exact code/test SHA `9dd3df47151645db0dcc2da8644156219a7b8282`. All 8 steps succeeded; decoded log 71,360 chars; **553 passed / 0 failed**. Explicit log assertions verify neutral source/target endpoint identities, distinct port preservation, invalid source/target pair rejection, HeldOutRoom trace endpoint fidelity, cancellation source-only recording, and final event count.
+
+Earlier runs: #367/#368 (550/3) exposed test event chronology; #369/#370 (552/1) exposed a stale expected final count. Both were corrected in focused test-only commits. The expected malformed-JSON negative fixture diagnostics and non-fatal actions/checkout Node.js 20 warning remain. Later documentation commits are not covered by #371.
