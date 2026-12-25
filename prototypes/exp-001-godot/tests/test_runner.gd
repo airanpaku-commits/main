@@ -14,6 +14,7 @@ const CableInteractionController = preload("res://scripts/cable_interaction_cont
 const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
+const ExperimentSessionCoordinator = preload("res://scripts/experiment_session_coordinator.gd")
 const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
@@ -135,6 +136,7 @@ func _run_tests() -> void:
 	_test_session_trace_store_aggregate_scan_budget()
 	_test_session_recording_consent_gate()
 	_test_session_recording_profile_lifecycle()
+	_test_experiment_session_coordinator()
 	_test_participant_event_producer_allowlist()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -1787,3 +1789,45 @@ func _test_participant_observation_presentation_is_safe() -> void:
 	_check(not ParticipantObservationPresentation.from_model_observation({"node_id": JSON.stringify(["object_03", "contact"]), "intensity": "target_reached"}, labels).get("valid", true), "participant observation DTO rejects unrecognized qualitative categories")
 
 
+
+
+func _test_experiment_session_coordinator() -> void:
+	var denied := ExperimentSessionCoordinator.new()
+	var denied_result: Dictionary = denied.decide_recording_consent(false, "coordinator-denied", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"
+	})
+	_check(not denied_result.get("ok", true) and denied.state == "declined", "coordinator records an explicit consent denial without creating a session")
+	_check(not denied.is_recording() and denied.recording_session == null, "declined coordinator has no recorder")
+	_check(not denied.decide_recording_consent(true, "retry", {}).get("ok", true), "coordinator cannot reverse a prior consent decision")
+
+	var coordinator := ExperimentSessionCoordinator.new()
+	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
+	var started: Dictionary = coordinator.decide_recording_consent(true, "coordinator-transfer", start_payload)
+	_check(started.get("ok", false) and coordinator.state == "exploring", "coordinator starts A-to-B recording only after explicit consent")
+	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v1", "coordinator owns an A-to-B profile from the first event")
+	_check(not coordinator.reveal_b(1).get("valid", true), "coordinator keeps B locked before commitment")
+	_check(coordinator.recording_session._recorder.get_events().size() == 1, "rejected early B reveal does not mutate the trace")
+
+	var invalid_commitment: Dictionary = coordinator.record_model_commitment({"causal_claim": " ", "alternative_hypothesis": "shared cause", "counterfactual": "No A, no B"}, 2)
+	_check(not invalid_commitment.get("valid", true) and not coordinator.model_committed, "invalid commitment does not unlock B")
+	var commitment: Dictionary = coordinator.record_model_commitment({
+		"causal_claim": "A changes the transmission path",
+		"alternative_hypothesis": "Both outcomes share an unobserved cause",
+		"counterfactual": "Without A, the downstream response would not change"
+	}, 3)
+	_check(commitment.get("valid", false) and coordinator.model_committed, "coordinator commits the participant's three-part causal model")
+	_check(not coordinator.record_model_commitment({
+		"causal_claim": "second", "alternative_hypothesis": "second", "counterfactual": "second"
+	}, 4).get("valid", true), "coordinator rejects a second model commitment")
+
+	var reveal: Dictionary = coordinator.reveal_b(5)
+	_check(reveal.get("valid", false) and coordinator.state == "forecast" and coordinator.b_revealed, "B becomes available only after commitment is appended")
+	_check(not coordinator.reveal_b(6).get("valid", true), "coordinator cannot reveal B twice")
+	var transfer: Dictionary = coordinator.begin_holdout_transfer(7)
+	_check(transfer.get("valid", false) and coordinator.state == "transfer", "coordinator advances the same session into holdout transfer")
+	var recorder: SessionEventRecorder = coordinator.recording_session._recorder
+	var events: Array[Dictionary] = recorder.get_events()
+	_check(events.size() == 4 and events[0].get("event_type") == "session_started" and events[1].get("event_type") == "model_committed" and events[2].get("event_type") == "phase_changed" and events[3].get("event_type") == "phase_changed", "A commitment, B reveal and transfer remain in one ordered participant trace")
+	_check(events[2].get("payload", {}).get("to_phase") == "forecast_trial" and events[3].get("payload", {}).get("to_phase") == "holdout_transfer", "coordinator preserves the forecast-before-transfer phase order")
+	var finished: Dictionary = coordinator.finish()
+	_check(finished.get("ok", false) and coordinator.state == "completed" and not coordinator.is_recording(), "coordinator finishes and closes the shared recording lifecycle")
