@@ -491,3 +491,21 @@ Source recheck: `main.gd` independently changes scenes to SpatialRoom or HeldOut
 No code/test change in Session 151. The next integration must use one persistent owner and one Coordinator/Recorder across A, commitment and B. Add an explicit versioned mapping from semantic component/port IDs to participant-neutral IDs; record only committed actions and the exact observations presented to the participant. B must remain hidden until commitment append succeeds. Injected B mode must not create another recorder. Export consent remains separate. Scene-load failure must durably end the active trace rather than orphan it.
 
 All-state issue and PR searches returned zero. Discussion access could not be confirmed through the connected GitHub metadata/tools. No human pilot or experience evidence exists. See [Session 151 Devlog](../../devlog/2026-12-25-session-151.md).
+
+
+## Session 152 — Identity and lifecycle contract re-audit (2026-12-25)
+
+Run [#360](https://github.com/airanpaku-commits/main/actions/runs/51754830921) tested exact SHA `dd5387575c71076179698216c2c7666913270325`: all 8 job steps succeeded; decoded log 70,849 characters; **547 passed / 0 failed**. This is the latest repository workflow run at this audit.
+
+The source audit narrows the integration boundary:
+- Main launches SpatialRoom and HeldOutRoom independently.
+- SpatialRoom owns graph/controller locally and has no shared recording lifecycle.
+- Coordinator is RefCounted and no scene constructs it.
+- HeldOutRoom has consent-gated standalone Generic recording; it does not accept an injected A-to-B recorder.
+- project.godot has no Autoload session owner.
+
+Mapping detail: A has four semantic components (metal, cable, receiver, panel) and five port vertices (the cable has end_a/end_b). Define component IDs and port IDs as separate dimensions. Do not equate the five A vertices with five objects. B's participant graph uses object_01–object_05, while evaluator identifiers are deliberately separate.
+
+Decision: do not add an Autoload alone. Implement a single persistent owner and explicit versioned mapping contract together; inject the same Coordinator/Recorder into A and B. Record resolved actions and only the qualitative observation DTO shown to the player. Injected B mode must not create a second recorder. Preserve standalone Generic B and separate export consent. A scene-load failure must persist a failed terminal outcome.
+
+No Runtime/test changes. No local Godot execution. No participant evidence. All-state issue and PR endpoints returned empty lists; repository metadata reports Discussions disabled. See [Session 152 Devlog](../../devlog/2026-12-25-session-152.md).
