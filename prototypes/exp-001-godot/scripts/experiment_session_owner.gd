@@ -26,7 +26,12 @@ func is_recording() -> bool:
 func elapsed_ms() -> int:
 	if not is_recording() or _started_at_usec <= 0:
 		return 0
-	return int((Time.get_ticks_usec() - _started_at_usec) / 1000)
+	var elapsed := int((Time.get_ticks_usec() - _started_at_usec) / 1000)
+	if coordinator != null and coordinator.recording_session != null and coordinator.recording_session.is_recording():
+		var recorder = coordinator.recording_session._recorder
+		if recorder != null:
+			elapsed = maxi(elapsed, int(recorder.get_last_elapsed_ms()))
+	return elapsed
 
 func record_model_commitment(payload: Dictionary) -> Dictionary:
 	if coordinator == null:
