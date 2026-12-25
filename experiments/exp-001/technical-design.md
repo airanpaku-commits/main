@@ -269,3 +269,10 @@ Added `ExperimentSessionCoordinator` as the first executable owner of the A-to-B
 The coordinator does not receive evaluator labels or hidden topology. It currently exposes the same lifecycle and participant event producer as fields for future room injection. It is not yet wired into `main.gd`, `SpatialRoom`, or `HeldOutRoom`; therefore no claim of end-to-end A-to-B playability is made. Standalone Generic B recording remains unchanged.
 
 Coordinator tests were added for consent denial, no retry after a consent decision, A-to-B profile initialization, early B denial without trace mutation, invalid and duplicate commitments, one-time reveal, ordered phase transitions in one trace, and finish. Exact CI status remains pending at documentation time; do not count tests until the run's decoded log confirms the summary.
+
+
+### CI verification addendum (2026-12-25)
+- Run #331 (ID `51693523228`) verified coordinator-file SHA `f64b6f32f0727b3c8d4f7be7290f7cca1ef8872b`: job `159797495694`, all 8 steps succeeded, decoded log 67,567 characters, `511 passed / 0 failed`. This SHA preceded the coordinator test registration.
+- Run #332 (ID `51693553674`) verified exact test SHA `cb89afebea3786da9e5ace364f87f1ac669082f3`: job `159797595431`, all 8 steps succeeded, decoded log 69,000 characters, final `527 passed / 0 failed`. The new coordinator assertions explicitly PASS for declined consent/no recorder, irreversible consent decision, A-to-B profile initialization, pre-commit B lock, valid/duplicate commitment, one-time reveal, same-session phase ordering and finish.
+- The invalid JSON diagnostics are expected negative-fixture output; the run continued and ended with 527/0. Workflow grep text containing SCRIPT ERROR is command text, not a Godot diagnostic. actions/checkout@v4 Node.js 20 deprecation remains a non-fatal warning.
+- Run #333 (ID `51693630570`) was queued for prototype documentation SHA `aed2554627b36854f6e48a811837ecc26ce4de40` when checked; no result is attributed to it yet.
