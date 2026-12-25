@@ -208,3 +208,16 @@ The 2026 causal-transfer literature scan suggests that human transfer and AI-age
 ## Session 142 — Final Session 141 CI and integration audit
 
 Run #329 (`51678249201`) completed successfully for exact SHA `4057c89d7314939799a7e2d9113f830737d8735f`: job `159747043791`, all eight steps succeeded, decoded log 67,367 characters, `511 passed / 0 failed`. The current main HEAD `5e23830` is a documentation-only child and has no matching push run. Source audit confirms SpatialRoom and HeldOutRoom remain independent scene paths: SpatialRoom has no recorder integration; HeldOutRoom records a standalone `holdout_transfer` / `generic_v1` session. No shared coordinator exists. The next implementation is a consented A-to-B session owner that records A, persists Commitment before revealing B, then passes the same lifecycle into B. No runtime change or new test was made in Session 142. See [Session 142 devlog](devlog/2026-12-25-session-142.md).
+
+
+## Session 143 — Coordinator state-machine slice
+
+Current main audit began at `77b49faf4f43a541b241296c6319e1b954959b9d`. Latest completed Actions run was #330 (ID `51686967552`), exact SHA `e596307703e0797170c2729cc5fd54da0011614b`: job `159775788259`, all 8 steps succeeded, decoded log 67,374 characters, final `511 passed, 0 failed`. Runs #331 and #332 were queued after the new coordinator and test commits; neither is counted as a pass here.
+
+Added `scripts/experiment_session_coordinator.gd` as a domain-level A-to-B state machine and registered coordinator tests in `tests/test_runner.gd`. It gates explicit consent, starts one `a_to_b_transfer_v1` lifecycle in `unprompted_exploration`, accepts the three-part commitment, blocks B reveal before a valid append, advances through `forecast_trial` to `holdout_transfer`, and finishes the same lifecycle. Tests cover declined consent, irreversible consent decision, early B denial without trace mutation, invalid/duplicate commitment, one-time B reveal, ordered same-session transitions and finish.
+
+Important limitation: this is not yet the playable scene integration. `main.gd` still exposes independent demo/room navigation; `spatial_room.gd` has no coordinator injection or participant event producer; `held_out_room.gd` still owns its standalone generic recording path. The new coordinator is not yet passed to either room, and no commitment UI or B scene handoff is wired. No local Godot execution was performed. CI for the exact test SHA is pending.
+
+Current engine reference: [Godot archive](https://godotengine.org/download/archive/) lists 4.8-stable (2026-12-10) and 4.9-dev1 (2026-12-23); [release policy](https://docs.godotengine.org/en/stable/about/release_policy.html) marks 4.8 supported and 4.4 EOL. Keep the existing 4.4.1 CI stable during this vertical slice; test 4.8 separately.
+
+See [Session 143 devlog](devlog/2026-12-25-session-143.md).
