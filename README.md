@@ -370,3 +370,10 @@ Added an Autoload owner for the Coordinator/Producer so the same experiment reco
 ### Session 157 final CI result
 
 Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) verifies exact Runtime/test SHA `e915384`: all 8 steps succeeded, decoded Godot 4.4.1 log 74,135 characters, **579 passed / 0 failed**. New consent, persistent producer, room-node replacement and A-to-B lifecycle forwarding assertions passed. Later documentation commits are not covered. See [Session 157 Devlog](devlog/2026-12-25-session-157.md).
+
+
+## Session 158 — Live A consent and participant capture
+
+SpatialRoom now presents a visible Y/N recording decision before revealing the topology. On consent it starts the persistent `ExperimentSessionOwner`, receives the owner's single producer, and records live touch/mouse drag resolutions plus qualitative Strike observations through the neutral endpoint adapter. N permits unrecorded play. Backspace marks an active A session abandoned.
+
+Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) verifies exact Runtime/test SHA `488a6c3`: all 8 job steps succeeded; decoded Godot 4.4.1 log 75,409 characters; **592 passed / 0 failed**. Live touch drag, committed resolution, Escape cancellation, observation/display count and semantic-ID exclusion assertions pass. This is A-only recording integration, not a complete A-to-B experience. See [Session 158 Devlog](devlog/2026-12-26-session-158.md).

@@ -1177,3 +1177,12 @@ This does not yet create a visible consent prompt or connect SpatialRoom's live 
 
 
 Session 157 verification: Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) verifies exact runtime/test SHA `e915384`: all 8 steps succeeded; decoded log 74,135 characters; **579 passed / 0 failed**. The 13 new session-owner lifecycle assertions pass. The later documentation commits are not covered. See [Session 157 Devlog](../../devlog/2026-12-25-session-157.md).
+
+
+## Session 158 — Live A consent and recording
+
+SpatialRoom now hides the participant topology until a visible Y/N recording decision. Y starts the persistent Autoload owner and injects its producer; N allows unrecorded play. Live touch/mouse drag attempts and resolutions, Escape cancellation and the qualitative categories used by the displayed Strike observations are routed through the neutral endpoint adapter. Backspace abandons an active A recording.
+
+Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) verifies exact SHA `488a6c3`: 8/8 steps succeeded, decoded log 75,409 characters, **592 passed / 0 failed**. The new tests cover live touch drag, cancellation, Strike observation recording, consent and semantic-ID exclusion. See [Session 158 Devlog](../../devlog/2026-12-26-session-158.md).
+
+This is not yet a complete A-to-B flow: Commitment UI, B reveal through the owner, same-recorder HeldOutRoom injection, separate export consent and human pilot remain outstanding.

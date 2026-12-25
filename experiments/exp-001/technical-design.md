@@ -591,3 +591,16 @@ Session 157 final CI: Run [#383](https://github.com/airanpaku-commits/main/actio
 ### Research qualification — do not assume a universal human advantage
 
 The NeurIPS 2026 *Reason to Play* project reports 32 human participants and behavioral learning curves for frontier large reasoning models comparable to humans on its simple grid-world rule-learning tasks: https://botcs.github.io/reason-to-play/. This is not the same task as cross-context causal transfer after interventions. Alongside *Grounding Before Generalizing* (https://arxiv.org/abs/2604.24062), it motivates a task-specific hypothesis rather than a general claim that humans always transfer better than AI. The evaluation must compare humans and agents on the same A→B environment, separately measure A discovery, model accuracy, B's first feedback-blind prediction/intervention, and eventual adaptation, and avoid treating eventual success as proof of causal understanding.
+
+
+## Session 158 — SpatialRoom consent and live A recording
+
+The Autoload owner is now used by SpatialRoom. The room builds its initial topology first, then hides the topology behind a visible Y/N recording decision. Y starts the existing owner with a versioned canonical A endpoint/edge fingerprint and injects its producer; N creates no recorder and permits unrecorded play. The room records live mouse/touch drag resolutions, source/target endpoint identities, Escape cancellation and qualitative intensity categories from the same observation array used for the displayed Strike result. Leaving A with Backspace marks an active session abandoned. Owner elapsed time is clamped to the last persisted event timestamp to preserve monotonic event ordering when a batch records multiple observations.
+
+Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) verifies exact SHA `488a6c3c0cb34d2837b5bd2058cf22d378a7ce58`: 8/8 steps, decoded log 75,409 characters, **592 passed / 0 failed**. See [Session 158 Devlog](../../devlog/2026-12-26-session-158.md).
+
+Research comparison: CausalGame (ICML 2026 Oral, PMLR 306) evaluates active experiment design and causal explanation across 14 scenarios with hidden confounders, selection bias and noisy measurements, reporting that 29 frontier LLM agents did not reliably recover the required causal relations. It is an adjacent agent benchmark, not evidence that this prototype is novel or effective. Compare task structure carefully and measure player transfer directly: https://proceedings.mlr.press/v306/chen26l.html and https://causalgame.github.io/.
+
+Limitations: Main→A consent is visible within SpatialRoom, but no Commitment UI or B reveal is connected. HeldOutRoom still uses its standalone recording path. Export consent/storage/recovery are not implemented. Mouse recording is wired but the new simulated input test covers touch and Escape only. No human participant evidence exists.
+
+Next: add the player-facing three-part Commitment UI, append it to the same A trace before B reveal, inject the same owner/producer into HeldOutRoom without creating a second recorder, and test the complete Main→A→Commitment→B sequence plus separate export consent.
