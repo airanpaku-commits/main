@@ -1202,3 +1202,8 @@ This is an API and deterministic orchestration test, not yet a player-facing exp
 
 
 A follow-up test now exercises Owner→SessionTraceStore on the real user:// filesystem: terminal session, affirmative save, reload, exact event/terminal comparison and fixture deletion. Added at `97c4f87` and verified by [Run #403](https://github.com/airanpaku-commits/main/actions/runs/51822481163): 8/8 steps, decoded log 77,355 characters, **614 passed / 0 failed**. Real filesystem save, reload, event equality and cleanup pass. See [Session 160 Devlog](../../devlog/2026-12-26-session-160.md).
+
+
+## Session 161 — fail-closed owner availability
+
+If ExperimentSessionOwner is unavailable, SpatialRoom keeps the consent gate closed. Y cannot proceed; N explicitly chooses an unrecorded demo. This removes the silent fail-open fallback. Runtime/test commit `d177963`; push CI pending. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
