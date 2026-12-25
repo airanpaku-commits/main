@@ -172,13 +172,13 @@ func _test_held_out_room_recording_integration() -> void:
 	var rejected_start_ms := room.drag_started_elapsed_ms
 	var begin: Dictionary = room.controller.begin_hold("object_04", "port_02")
 	var rejected: Dictionary = room.controller.release_on("object_04", "port_02")
-	room.record_drag_resolution("object_04", "object_04", rejected, rejected_start_ms)
+	room.record_drag_resolution("object_04", "port_02", "object_04", "port_02", rejected, rejected_start_ms)
 	_check(begin.get("valid", false) and rejected.get("resolution_outcome") == CableInteractionController.RESOLUTION_REJECTED, "Room records a rejected drag using the controller resolution")
 	room.drag_started_elapsed_ms = room._recording_elapsed_ms()
 	var accepted_start_ms := room.drag_started_elapsed_ms
 	var accepted_begin: Dictionary = room.controller.begin_hold("object_04", "port_02")
 	var accepted: Dictionary = room.controller.release_on("object_05", "contact")
-	room.record_drag_resolution("object_04", "object_05", accepted, accepted_start_ms)
+	room.record_drag_resolution("object_04", "port_02", "object_05", "contact", accepted, accepted_start_ms)
 	_check(accepted_begin.get("valid", false) and accepted.get("resolution_outcome") == CableInteractionController.RESOLUTION_ACCEPTED, "Room records a successful drag attachment")
 	_check(accepted.get("valid", false), "accepted Room drag changes the authoritative topology")
 	room._refresh_shared_state()
@@ -186,7 +186,7 @@ func _test_held_out_room_recording_integration() -> void:
 	var cancel_start_ms := room.drag_started_elapsed_ms
 	var cancel_begin: Dictionary = room.controller.begin_hold("object_04", "port_01")
 	var cancelled: Dictionary = room.controller.cancel_hold()
-	room.record_drag_resolution("object_04", "", cancelled, cancel_start_ms)
+	room.record_drag_resolution("object_04", "port_01", "", "", cancelled, cancel_start_ms)
 	_check(cancel_begin.get("valid", false) and cancelled.get("resolution_outcome") == CableInteractionController.RESOLUTION_CANCELLED, "Room records a cancelled drag distinctly")
 	var strike_result: Dictionary = room.strike()
 	_check(strike_result.get("valid", false), "consented Room still performs the participant strike")
@@ -206,6 +206,11 @@ func _test_held_out_room_recording_integration() -> void:
 				var payload: Dictionary = event.get("payload", {})
 				_check(ParticipantEventProducer.ALLOWED_INTENSITIES.has(str(payload.get("content", ""))), "Room records only a displayed qualitative observation category")
 	_check(attempts == 3 and resolutions == 3, "Room emits one attempt and one resolution for rejected, accepted and cancelled drags")
+	var accepted_attempt: Dictionary = events[3] if events.size() > 3 else {}
+	var accepted_payload: Dictionary = accepted_attempt.get("payload", {})
+	_check(accepted_payload.get("source_endpoint", {}).get("port_id", "") == "port_02" and accepted_payload.get("target_endpoint", {}).get("port_id", "") == "contact", "Room trace preserves the exact dragged source and target ports")
+	var cancelled_attempt: Dictionary = events[5] if events.size() > 5 else {}
+	_check(cancelled_attempt.get("payload", {}).get("source_endpoint", {}).get("port_id", "") == "port_01" and not cancelled_attempt.get("payload", {}).has("target_endpoint"), "cancelled Room drag preserves source port without inventing a target")
 	var first_attempt: Dictionary = events[1] if events.size() > 1 else {}
 	_check(int(first_attempt.get("elapsed_ms", -1)) == rejected_start_ms, "Room timestamps the drag attempt at pickup rather than release")
 	_check(observations > 0, "Room records qualitative observations shown by Strike")
@@ -263,6 +268,12 @@ func _test_participant_event_producer_allowlist() -> void:
 	var producer := ParticipantEventProducer.new(session)
 	var attempt: Dictionary = producer.record_action_attempt("reattach_cable", ["object_04", "object_03"], 1)
 	_check(attempt.get("valid", false), "producer accepts an allowlisted action with neutral object ids")
+	var endpoint_attempt: Dictionary = producer.record_action_attempt("reattach_cable", ["object_02", "object_03"], 4, {"object_id": "object_02", "port_id": "port_01"}, {"object_id": "object_03", "port_id": "contact"})
+	_check(endpoint_attempt.get("valid", false), "producer records neutral source and target endpoint identities")
+	var endpoint_payload: Dictionary = endpoint_attempt.get("event", {}).get("payload", {})
+	_check(endpoint_payload.get("source_endpoint", {}).get("port_id", "") == "port_01" and endpoint_payload.get("target_endpoint", {}).get("port_id", "") == "contact", "producer preserves distinct source and target ports")
+	_check(not producer.record_action_attempt("reattach_cable", ["object_02", "object_03"], 5, {"object_id": "object_02", "port_id": "end_a"}, {"object_id": "object_03", "port_id": "contact"}).get("valid", true), "producer rejects semantic or unknown source port ids")
+	_check(not producer.record_action_attempt("reattach_cable", ["object_02", "object_03"], 6, {"object_id": "object_02", "port_id": "port_01"}, {"object_id": "object_03", "port_id": "port_02"}).get("valid", true), "producer rejects an unknown target port pair")
 	var attempt_sequence := int(attempt.get("event", {}).get("sequence", -1))
 	var resolved: Dictionary = producer.record_action_resolution(attempt_sequence, true, "none", 1, 2)
 	_check(resolved.get("valid", false), "producer records an accepted action resolution")
