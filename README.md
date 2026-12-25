@@ -261,3 +261,12 @@ The A-to-B screen integration remains absent: Main does not instantiate the coor
 
 
 Session 146 CI verification: Run [#343](https://github.com/airanpaku-commits/main/actions/runs/51716801564) tested exact SHA `6e32e6a771bf723542b6cbd741965cb53acf4741`. All 8 steps succeeded; decoded log length 69,477 characters; **532 passed / 0 failed**. New premature-finish and abandonment assertions passed. The current documentation commits are descendants of the tested code SHA; no runtime/test changes followed it.
+
+
+## Session 147 — Durable outcomes and immediate causal transfer
+
+Run #345 verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`: 8/8 job steps succeeded, decoded log 69,476 characters, `532 passed / 0 failed`. [CI run #345](https://github.com/airanpaku-commits/main/actions/runs/51716891367).
+
+Session 147 source audit found that `abandon()` currently records the outcome only in Coordinator memory; `SessionRecordingSession.finish()` closes and returns the recorder without appending a terminal outcome. Durable `completed`, `abandoned`, and `failed` semantics remain a prerequisite for reliable participant datasets.
+
+The research measure is refined toward immediate transfer: first B prediction/intervention before B-specific feedback, with eventual success measured separately and a matched no-A baseline used to control practice and task difficulty. See [Session 147 devlog](devlog/2026-12-25-session-147.md) and [Technical Design](experiments/exp-001/technical-design.md).
