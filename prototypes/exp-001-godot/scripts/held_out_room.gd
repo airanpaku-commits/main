@@ -109,14 +109,16 @@ func _recording_elapsed_ms() -> int:
 		return 0
 	return maxi(0, Time.get_ticks_msec() - recording_started_ms)
 
-func record_drag_resolution(source_component: String, target_component: String, result: Dictionary, attempt_elapsed_ms: int = -1) -> void:
+func record_drag_resolution(source_component: String, source_port: String, target_component: String, target_port: String, result: Dictionary, attempt_elapsed_ms: int = -1) -> void:
 	if event_producer == null or recording_session == null or not recording_session.is_recording():
 		return
 	var object_ids: Array[String] = [source_component]
 	if not target_component.is_empty() and target_component != source_component:
 		object_ids.append(target_component)
 	var attempt_time := _recording_elapsed_ms() if attempt_elapsed_ms < 0 else attempt_elapsed_ms
-	var attempt: Dictionary = event_producer.record_action_attempt("reattach_cable", object_ids, attempt_time)
+	var source_endpoint := {"object_id": source_component, "port_id": source_port}
+	var target_endpoint := {"object_id": target_component, "port_id": target_port} if not target_component.is_empty() and not target_port.is_empty() else {}
+	var attempt: Dictionary = event_producer.record_action_attempt("reattach_cable", object_ids, attempt_time, source_endpoint, target_endpoint)
 	if not attempt.get("valid", false):
 		push_warning("Participant drag attempt was not recorded: %s" % attempt.get("errors", []))
 		return
@@ -203,7 +205,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE and controller.held_component_id != "":
 			var cancelled_source := controller.held_component_id
 			var cancelled_result: Dictionary = controller.cancel_hold()
-			record_drag_resolution(cancelled_source, "", cancelled_result, drag_started_elapsed_ms)
+			record_drag_resolution(cancelled_source, held_port, "", "", cancelled_result, drag_started_elapsed_ms)
 			drag_started_elapsed_ms = -1
 			held_component = ""
 			held_port = ""
@@ -231,6 +233,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if controller.held_component_id == "":
 				return
 			var source_component := held_component
+			var source_port := held_port
 			var target := _nearest_port(event.position, 38.0)
 			var target_component := str(target.get("component_id", ""))
 			var result: Dictionary
@@ -241,7 +244,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			held_component = ""
 			held_port = ""
 			preview_target = {}
-			record_drag_resolution(source_component, target_component, result, drag_started_elapsed_ms)
+			record_drag_resolution(source_component, source_port, target_component, str(target.get("port_id", "")), result, drag_started_elapsed_ms)
 			drag_started_elapsed_ms = -1
 			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました。"
 			if result.get("valid", false):
