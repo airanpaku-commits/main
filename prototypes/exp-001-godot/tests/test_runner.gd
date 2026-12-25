@@ -16,6 +16,7 @@ const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 const ExperimentSessionCoordinator = preload("res://scripts/experiment_session_coordinator.gd")
 const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
+const SpatialRoomParticipantAdapter = preload("res://scripts/spatial_room_participant_adapter.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
 const HeldOutTransferFixture = preload("res://scripts/held_out_transfer_fixture.gd")
 const HeldOutRoom = preload("res://scripts/held_out_room.gd")
@@ -139,6 +140,7 @@ func _run_tests() -> void:
 	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
 	_test_participant_event_producer_allowlist()
+	_test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -1891,3 +1893,55 @@ func _test_experiment_session_coordinator() -> void:
 	var abandoned_result: Dictionary = abandoned.abandon()
 	_check(abandoned_result.get("ok", false) and abandoned.state == "abandoned" and not abandoned.is_recording(), "early exit closes the trace as abandoned rather than completed")
 	_check(abandoned_result.get("recorder").get_terminal_outcome() == "abandoned", "coordinator abandonment is present in the exported recorder")
+
+
+func _test_spatial_room_participant_endpoint_mapping() -> void:
+	var session := SessionRecordingSession.new()
+	var started: Dictionary = session.start(true, "spatial-adapter-test", "holdout_transfer", {
+		"build": "test",
+		"initial_world_revision": 0,
+		"topology_fingerprint": "public-fixture"
+	})
+	_check(started.get("ok", false), "spatial adapter fixture starts only with explicit consent")
+	if not started.get("ok", false):
+		return
+	var producer := ParticipantEventProducer.new(session)
+	var source_a: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("cable", "end_a")
+	var source_b: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("cable", "end_b")
+	var target: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("receiver", "contact")
+	var panel: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("panel", "contact")
+	_check(source_a.get("valid", false) and source_b.get("valid", false), "A cable endpoints map to neutral participant endpoints")
+	_check(source_a.get("endpoint", {}).get("object_id", "") == "object_02" and source_a.get("endpoint", {}).get("port_id", "") == "port_01", "A cable end_a maps to object_02 port_01")
+	_check(source_b.get("endpoint", {}).get("object_id", "") == "object_02" and source_b.get("endpoint", {}).get("port_id", "") == "port_02", "A cable end_b maps to object_02 port_02")
+	_check(source_a.get("endpoint", {}) != source_b.get("endpoint", {}), "distinct A cable ports remain distinct after neutral mapping")
+	_check(target.get("endpoint", {}).get("object_id", "") == "object_03" and target.get("endpoint", {}).get("port_id", "") == "contact", "A receiver contact maps to the neutral receiver endpoint")
+	_check(panel.get("endpoint", {}).get("object_id", "") == "object_04" and panel.get("endpoint", {}).get("port_id", "") == "port_01", "A panel contact maps explicitly rather than by enumeration order")
+	_check(not SpatialRoomParticipantAdapter.map_endpoint("cable", "internal_link").get("valid", true), "A adapter rejects unknown semantic ports")
+	var accepted := {
+		"valid": true,
+		"resolution_outcome": "accepted",
+		"rejection_category": "none",
+		"revision": 1
+	}
+	var recorded: Dictionary = SpatialRoomParticipantAdapter.record_drag(
+		producer, "cable", "end_a", "receiver", "contact", accepted, 1
+	)
+	_check(recorded.get("valid", false), "A adapter records a drag using neutral endpoint identities")
+	var observations: Array = [
+		{"node_id": JSON.stringify(["cable", "end_a"]), "intensity": "low"},
+		{"node_id": JSON.stringify(["cable", "end_b"]), "intensity": "medium"}
+	]
+	var shown: Dictionary = SpatialRoomParticipantAdapter.record_observations(producer, observations, 3)
+	_check(shown.get("valid", false) and int(shown.get("recorded", 0)) == 2, "A adapter records both displayed cable-end observations")
+	var finished: Dictionary = session.finish("completed", 5)
+	var recorder: SessionEventRecorder = finished.get("recorder")
+	var events: Array[Dictionary] = recorder.get_events()
+	var attempt_payload: Dictionary = events[1].get("payload", {})
+	_check(attempt_payload.get("source_endpoint", {}).get("port_id", "") == "port_01" and attempt_payload.get("target_endpoint", {}).get("port_id", "") == "contact", "A adapter preserves source and target ports in the participant trace")
+	var exposed: Array[String] = []
+	for event in events:
+		if str(event.get("event_type", "")) == "observation_exposed":
+			exposed.append(str(event.get("payload", {}).get("content", "")))
+	_check(exposed == ["low", "medium"], "A adapter preserves the qualitative observations in display order")
+	var serialized := recorder.to_json()
+	_check(not serialized.contains("cable") and not serialized.contains("end_a") and not serialized.contains("end_b"), "A adapter keeps semantic component and port identifiers out of participant traces")

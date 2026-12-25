@@ -1157,3 +1157,8 @@ Run #369 tested `c8b90eb`: **552 passed / 1 failed**. Only the Producer test's f
 ### Session 155 endpoint CI result
 
 Run #371 verifies exact test SHA `9dd3df4`: 8/8 steps succeeded, decoded log 71,360 chars, **553 passed / 0 failed**. Source/target ports, invalid pair rejection, and cancelled source-only endpoint recording are explicitly PASS. Runs #367/#368 failed on test event chronology; #369/#370 failed on the stale final count. Later docs-only commits are not covered.
+
+
+## Session 156 — A-side identity boundary
+
+Added an explicit SpatialRoom semantic-endpoint to participant-neutral endpoint adapter. Both cable ends remain distinct after mapping; unknown semantic ports are rejected. Adapter tests cover drag recording, displayed qualitative observations, order preservation and semantic-ID exclusion. This does not yet wire live SpatialRoom input or create a continuous A-to-B session. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
