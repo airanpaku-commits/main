@@ -1011,3 +1011,12 @@ The 2026 causal-transfer literature scan suggests that human transfer and AI-age
 ## Session 142 — CI and A-to-B integration audit
 
 [Run #329](https://github.com/airanpaku-commits/main/actions/runs/51678249201) completed for SHA `4057c89`: all eight steps succeeded; decoded Godot 4.4.1 log reports **511 passed / 0 failed**. Current HEAD `5e23830` is a documentation-only child and is not itself covered by that run. The v4 recorder profile works in isolation, but SpatialRoom and HeldOutRoom are still opened independently. SpatialRoom has no shared recorder; HeldOutRoom starts a standalone `holdout_transfer` / `generic_v1` trace. A shared coordinator must own consent, A exploration, Commitment persistence, B reveal and same-session continuation. No runtime code changed in Session 142. See [Session 142 devlog](../../devlog/2026-12-25-session-142.md).
+
+
+## Session 143 — Coordinator state-machine slice
+
+New file: `scripts/experiment_session_coordinator.gd`. The coordinator owns consent, one A-to-B `SessionRecordingSession`, the participant event producer, commitment state and the two transitions from exploration to forecast and then holdout transfer. B cannot be revealed before the validated three-field commitment is appended.
+
+New tests are registered in `tests/test_runner.gd`. They exercise the coordinator without instantiating either room. This is deliberately a domain-level slice, not yet the playable integration: Main navigation, SpatialRoom event capture, commitment UI, B reveal and HeldOutRoom lifecycle injection remain outstanding. Do not interpret these tests as proof that a player can complete A-to-B.
+
+Run #330 verifies exact SHA `e596307` with 8/8 steps and 511/0. Runs #331 (coordinator file) and #332 (coordinator tests) were queued; no success is claimed for either until decoded logs are inspected. No local Godot test was run.
