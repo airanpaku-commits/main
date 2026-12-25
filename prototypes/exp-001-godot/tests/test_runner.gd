@@ -2085,9 +2085,15 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 	root.add_child(room)
 	await process_frame
 	room.event_producer = producer
-	var fingerprint_a := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
-	var fingerprint_b := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
-	_check(not fingerprint_a.is_empty() and fingerprint_a == fingerprint_b, "A initial participant topology fingerprint is stable and non-empty")
+	var live_projection: Dictionary = room.build_live_participant_projection()
+	var fingerprint_a: Dictionary = ParticipantProjectionFingerprint.build(live_projection)
+	var fingerprint_b: Dictionary = ParticipantProjectionFingerprint.build(room.build_live_participant_projection())
+	_check(fingerprint_a.get("valid", false) and fingerprint_a == fingerprint_b, "A fingerprint is stable when built from the live participant projection")
+	var changed_projection: Dictionary = live_projection.duplicate(true)
+	if not changed_projection.get("edges", []).is_empty():
+		changed_projection["edges"].pop_back()
+	var changed_fingerprint: Dictionary = ParticipantProjectionFingerprint.build(changed_projection)
+	_check(changed_fingerprint.get("valid", false) and changed_fingerprint.get("fingerprint") != fingerprint_a.get("fingerprint"), "A fingerprint changes when the actual participant-visible topology changes")
 	var denied_capture: Dictionary = room.record_participant_drag("cable", "end_a", "receiver", "contact", {
 		"resolution_outcome": "accepted", "rejection_category": "none", "revision": 1
 	}, 1)
@@ -2159,6 +2165,11 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var granted: Dictionary = room.grant_recording_consent()
 	_check(granted.get("ok", false) and owner.is_recording(), "SpatialRoom starts the persistent owner only after explicit consent")
 	_check(room.event_producer == owner.get_event_producer(), "SpatialRoom receives the owner's shared participant producer")
+	var live_a_projection: Dictionary = room.build_live_participant_projection()
+	var live_a_fingerprint: Dictionary = ParticipantProjectionFingerprint.build(live_a_projection)
+	var started_events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	_check(live_a_projection.get("valid", false) and live_a_fingerprint.get("valid", false), "A builds a participant projection from the live topology graph")
+	_check(started_events[0].get("payload", {}).get("topology_fingerprint", "") == live_a_fingerprint.get("fingerprint", ""), "A session fingerprint matches the exact live participant projection")
 	var touch_start := InputEventScreenTouch.new()
 	touch_start.index = 0
 	touch_start.position = room.port_positions[JSON.stringify(["cable", "end_b"])]
