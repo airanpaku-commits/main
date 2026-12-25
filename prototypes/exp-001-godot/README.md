@@ -1100,3 +1100,10 @@ Verified Run #355 tests SHA `1088ae8`: all 8 steps succeeded, decoded log 70,850
 Current-main source inspection confirms Main still opens SpatialRoom and HeldOutRoom independently. SpatialRoom has no Coordinator/Recorder/ParticipantEventProducer injection. HeldOutRoom still creates a separate standalone `holdout_transfer` recording. `project.godot` has no persistent session owner. Thus no continuous participant A→commitment→B path exists yet; domain tests must not be described as end-to-end playability.
 
 No Runtime/test changes were made in Session 149. This is a verified no-code-progress audit. Next implementation: a dedicated consented A-to-B entry route, persistent session owner, explicit versioned mapping from A semantic IDs to participant-neutral IDs, A-room event capture with displayed-observation parity, commitment UI, and same-lifecycle B injection. See [Session 149 Devlog](../../devlog/2026-12-25-session-149.md).
+
+
+## Session 150 — B-room recording exists; shared A-to-B does not
+
+HeldOutRoom already has a consent-gated standalone recording path and a scene-level integration test for consent, accepted/rejected/cancelled drag, pickup-time timestamps, displayed qualitative observations, evaluator/raw-physics exclusion and JSON round-trip. This is the existing Generic standalone mode, not an A-to-B session.
+
+SpatialRoom still has no injected recorder/producer. Main still launches A and B independently. The Coordinator is not instantiated by the scenes, and HeldOutRoom creates its own recorder instead of receiving the A-to-B lifecycle. Next implementation is a persistent session owner, explicit versioned semantic-to-neutral ID mapping, A-room event capture and commitment-gated B injection. Preserve standalone Generic B mode and separate export consent. CI Run #358 verified SHA `8d6ca5c`, 8/8 steps, decoded log 70,770 chars, 547 passed / 0 failed; the current documentation HEAD is not covered. See [Session 150 Devlog](../../devlog/2026-12-25-session-150.md).
