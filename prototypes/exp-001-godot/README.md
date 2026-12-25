@@ -1174,3 +1174,6 @@ Session 156 final CI: Run [#376](https://github.com/airanpaku-commits/main/actio
 Added the `ExperimentSessionOwner` Autoload to hold one Coordinator/Producer outside replaceable room nodes. It has explicit consent, active-only producer access, elapsed time, commitment/B/transfer/terminal forwarding and a reset guard. Tests cover decline, stable producer identity across room-node replacement, abandonment and full A-to-B Coordinator completion.
 
 This does not yet create a visible consent prompt or connect SpatialRoom's live input. Run #383 is testing exact runtime/test SHA `e915384` and was in progress when documented; no passing count is claimed. Baseline Run #377 verifies `c5aa6de` only (566/0). See [Session 157 Devlog](../../devlog/2026-12-25-session-157.md).
+
+
+Session 157 verification: Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) verifies exact runtime/test SHA `e915384`: all 8 steps succeeded; decoded log 74,135 characters; **579 passed / 0 failed**. The 13 new session-owner lifecycle assertions pass. The later documentation commits are not covered. See [Session 157 Devlog](../../devlog/2026-12-25-session-157.md).
