@@ -1091,3 +1091,12 @@ Run #353 on `ec62f99` failed with 532 passed / 3 failed due to test expectations
 
 
 Session 148 final CI: Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) tested exact Runtime/test SHA `1088ae8`. All 8 job steps succeeded; decoded log 70,850 characters; **547 passed / 0 failed**. Terminal outcome persistence, replay and profile-scoped completion tests passed. Later changes are documentation-only.
+
+
+## Session 149 — A-to-B integration boundary (2026-12-25)
+
+Verified Run #355 tests SHA `1088ae8`: all 8 steps succeeded, decoded log 70,850 characters, **547 passed / 0 failed**. It verifies domain-level Coordinator and durable terminal-outcome behavior only.
+
+Current-main source inspection confirms Main still opens SpatialRoom and HeldOutRoom independently. SpatialRoom has no Coordinator/Recorder/ParticipantEventProducer injection. HeldOutRoom still creates a separate standalone `holdout_transfer` recording. `project.godot` has no persistent session owner. Thus no continuous participant A→commitment→B path exists yet; domain tests must not be described as end-to-end playability.
+
+No Runtime/test changes were made in Session 149. This is a verified no-code-progress audit. Next implementation: a dedicated consented A-to-B entry route, persistent session owner, explicit versioned mapping from A semantic IDs to participant-neutral IDs, A-room event capture with displayed-observation parity, commitment UI, and same-lifecycle B injection. See [Session 149 Devlog](../../devlog/2026-12-25-session-149.md).
