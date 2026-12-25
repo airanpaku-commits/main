@@ -2,7 +2,7 @@ extends Node
 
 const Coordinator = preload("res://scripts/experiment_session_coordinator.gd")
 
-var coordinator: RefCounted
+var coordinator
 var _started_at_usec := 0
 
 func begin_recording(consent: bool, session_id: String, start_payload: Dictionary) -> Dictionary:
@@ -15,7 +15,7 @@ func begin_recording(consent: bool, session_id: String, start_payload: Dictionar
 		_started_at_usec = Time.get_ticks_usec()
 	return result
 
-func get_event_producer() -> RefCounted:
+func get_event_producer() -> Variant:
 	if coordinator == null or not coordinator.is_recording():
 		return null
 	return coordinator.event_producer
