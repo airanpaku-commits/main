@@ -438,3 +438,8 @@ Run #350 (ID 51731893695) tested `b4b8e17` and failed: **539 passed / 5 failed**
 
 ### Second CI iteration
 Run #353 tested `ec62f99`: **532 passed / 3 failed** (decoded log 70,422 characters). Generic lifecycle and producer compatibility assertions now passed. Remaining failures were test expectations: generic trace length must include the terminal event; A-to-B direct lifecycle must transition into holdout_transfer before completion; and the premature-completion test must use the A-to-B profile rather than generic_v1. Fixed in test commit `1088ae8`. Its CI result is pending/unavailable; no pass is claimed.
+
+
+
+### Session 148 final CI verification
+Run #355 (ID 51732076543) verifies exact Runtime/test SHA `1088ae875bbe0b3de3d386f846979987dd519219`. Job `159923220037`, all 8 steps succeeded; decoded log length 70,850 characters; final **547 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51732076543. This includes the terminal-outcome tests and the generic-profile compatibility correction. Subsequent commits are documentation-only; final documentation HEAD is not claimed as a separately tested SHA.
