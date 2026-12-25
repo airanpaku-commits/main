@@ -28,6 +28,37 @@ func elapsed_ms() -> int:
 		return 0
 	return int((Time.get_ticks_usec() - _started_at_usec) / 1000)
 
+func record_model_commitment(payload: Dictionary) -> Dictionary:
+	if coordinator == null:
+		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
+	return coordinator.record_model_commitment(payload, elapsed_ms())
+
+func reveal_b() -> Dictionary:
+	if coordinator == null:
+		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
+	return coordinator.reveal_b(elapsed_ms())
+
+func begin_holdout_transfer() -> Dictionary:
+	if coordinator == null:
+		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
+	return coordinator.begin_holdout_transfer(elapsed_ms())
+
+func finish() -> Dictionary:
+	if coordinator == null:
+		return {"ok": false, "error": "no experiment session exists"}
+	var result: Dictionary = coordinator.finish(elapsed_ms())
+	if result.get("ok", false):
+		_started_at_usec = 0
+	return result
+
+func fail() -> Dictionary:
+	if coordinator == null or not is_recording():
+		return {"ok": false, "error": "no active experiment session"}
+	var result: Dictionary = coordinator.fail(elapsed_ms())
+	if result.get("ok", false):
+		_started_at_usec = 0
+	return result
+
 func abandon() -> Dictionary:
 	if not is_recording():
 		return {"ok": false, "error": "no active experiment session"}
