@@ -282,6 +282,9 @@ func _commit_event_index(event: Dictionary) -> void:
 			_resolved_attempts[attempt_sequence] = true
 			if protocol_profile == "a_to_b_transfer_v3" and events[attempt_sequence].get("phase") == "holdout_transfer" and bool(payload.get("accepted", false)):
 				_holdout_intervention_count += 1
+		"action_attempted":
+			if protocol_profile == "a_to_b_transfer_v2" and phase == "holdout_transfer":
+				_holdout_intervention_count += 1
 		"forecast_committed":
 			_forecast_committed_sequence = sequence
 			_forecasts[sequence] = _deep_copy(payload["forecasts"])
