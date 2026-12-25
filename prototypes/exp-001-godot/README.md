@@ -1079,3 +1079,7 @@ Research measurement is also sharpened: measure first B prediction/intervention 
 ## Session 148 — Durable terminal outcomes
 
 The recorder and lifecycle persist a one-shot `session_ended` event with outcome `completed`, `abandoned`, or `failed`. A completed outcome is only valid after entering `holdout_transfer`; early participant exit is recorded as abandoned. Replay checks the event-derived outcome, and legacy v1-v3 traces remain readable without invented terminal metadata. Runtime commits: `71e0d84`, `4ff4e1f`, `2018597`; tests: `b4b8e17`. CI has not yet reported a run for the test SHA. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
+
+
+
+Session 148's first CI run exposed a regression: generic sessions were incorrectly forced to complete only in holdout_transfer. This is corrected so the phase restriction applies only to `a_to_b_transfer_v1`; producer trace-count assertions now include `session_ended`. Run #350 on `b4b8e17` failed with 539 passed / 5 failed. Corrected test SHA `ec62f99` has not yet been verified by CI. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
