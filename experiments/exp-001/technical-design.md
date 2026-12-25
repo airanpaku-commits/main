@@ -628,3 +628,8 @@ Limitations: no player-facing export dialog, no real-filesystem test for this ne
 
 
 Session 160 follow-up: a real LocalTraceFileSystem integration test was added at `97c4f871b8ee0c73743c35aaf977fae1d42f4bd3`. It performs the full terminal lifecycle, separately consents to save, reloads the user:// trace, compares the exact event array and terminal outcome, then deletes the isolated fixture. Run [#403](https://github.com/airanpaku-commits/main/actions/runs/51822481163) verifies exact SHA `97c4f87`: 8/8 steps, decoded log 77,355 characters, **614 passed / 0 failed**. Real user:// save/read-back, event equality, terminal outcome and fixture cleanup all PASS. Two malformed-JSON negative fixtures emit expected parser errors; no script error. See [Session 160 Devlog](../../devlog/2026-12-26-session-160.md).
+
+
+## Session 161 — fail-closed recording gate
+
+SpatialRoom no longer treats a missing ExperimentSessionOwner Autoload as an implicit unrecorded consent decision. The Y/N gate remains visible; Y cannot start without the owner, while N explicitly selects the unrecorded demo. Added tests for owner absence and explicit demo choice. Runtime/test commit `d177963`. CI is pending; no count is claimed yet. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
