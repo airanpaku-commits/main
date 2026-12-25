@@ -1211,3 +1211,8 @@ If ExperimentSessionOwner is unavailable, SpatialRoom keeps the consent gate clo
 
 ## Session 161 — fail-closed owner availability
 If ExperimentSessionOwner is unavailable, SpatialRoom keeps the visible consent gate closed. Y fails without unlocking the room; N explicitly selects the unrecorded demo. Runtime/test commit `d177963`. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies exact SHA `d177963`: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
+
+
+### Session 162 — honest standalone labels
+
+The direct HeldOutRoom route is a standalone B demo and does not inherit A's Commitment or Recorder. The Main vibration panel is a separate local rules demo. Neither is evidence of A-to-B transfer. Session 162 label correction commit: `fe578ab`. CI for that commit is pending at documentation time. See [Session 162 Devlog](devlog/2026-12-26-session-162.md).
