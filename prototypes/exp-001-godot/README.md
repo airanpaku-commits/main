@@ -1168,3 +1168,9 @@ Session 156 CI note: Run #374 exposed one false-positive test assertion (substri
 
 
 Session 156 final CI: Run [#376](https://github.com/airanpaku-commits/main/actions/runs/51792310884) verifies exact SHA `adec79dd`: 8/8 steps, 72,768-character decoded log, **566 passed / 0 failed**. A-side neutral endpoint mapping and adapter event tests pass. See [Session 156 Devlog](../../devlog/2026-12-25-session-156.md).
+
+## Session 157 — Persistent session owner
+
+Added the `ExperimentSessionOwner` Autoload to hold one Coordinator/Producer outside replaceable room nodes. It has explicit consent, active-only producer access, elapsed time, commitment/B/transfer/terminal forwarding and a reset guard. Tests cover decline, stable producer identity across room-node replacement, abandonment and full A-to-B Coordinator completion.
+
+This does not yet create a visible consent prompt or connect SpatialRoom's live input. Run #383 is testing exact runtime/test SHA `e915384` and was in progress when documented; no passing count is claimed. Baseline Run #377 verifies `c5aa6de` only (566/0). See [Session 157 Devlog](../../devlog/2026-12-25-session-157.md).
