@@ -433,3 +433,8 @@ Runtime commits: `71e0d84`, `4ff4e1f`, `2018597`. Test commit: `b4b8e17`. CI loo
 
 ### Session 148 CI failure and compatibility correction
 Run #350 (ID 51731893695) tested `b4b8e17` and failed: **539 passed / 5 failed**, decoded job log 71,224 characters. All setup/import/smoke steps succeeded; domain tests failed. The initial implementation incorrectly required every completed session, including `generic_v1`, to be in `holdout_transfer`. That broke existing generic lifecycle and producer tests. The fix restricts the phase requirement to `a_to_b_transfer_v1` only (`1e23e23`) and updates producer event counts for the new terminal event (`ec62f99`). The corrected SHA has no confirmed CI run yet; do not claim it passes.
+
+
+
+### Second CI iteration
+Run #353 tested `ec62f99`: **532 passed / 3 failed** (decoded log 70,422 characters). Generic lifecycle and producer compatibility assertions now passed. Remaining failures were test expectations: generic trace length must include the terminal event; A-to-B direct lifecycle must transition into holdout_transfer before completion; and the premature-completion test must use the A-to-B profile rather than generic_v1. Fixed in test commit `1088ae8`. Its CI result is pending/unavailable; no pass is claimed.
