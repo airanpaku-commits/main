@@ -1147,3 +1147,8 @@ Schema-v4 action attempts now allow optional neutral `source_endpoint` and `targ
 ### Session 155 CI correction
 
 Run #367 failed on `481b777` with **550 passed / 3 failed**. The endpoint test inserted a valid attempt at elapsed time 4 before existing resolution/observation events at 2/3, violating monotonic event chronology. The fixture was moved after those events. Run #369 targets fix SHA `c8b90eb` and was queued at the latest check; no pass result is claimed.
+
+
+### Session 155 second CI correction
+
+Run #369 tested `c8b90eb`: **552 passed / 1 failed**. Only the Producer test's final event count was stale (new endpoint attempt plus terminal event = 6). Endpoint pair and HeldOutRoom endpoint assertions passed. Corrected in `9dd3df`; matching CI has not yet been observed.
