@@ -1721,7 +1721,7 @@ func _test_session_recording_consent_gate() -> void:
 	_check(transitioned.get("valid", false), "consented session accepts a phase transition through the lifecycle gate")
 	var completed: Dictionary = session.finish()
 	_check(completed.get("ok", false) and not session.is_recording(), "finish closes the recording gate")
-	_check(completed.get("recorder").get_events().size() == 3, "completed session retains its participant trace for explicit persistence")
+	_check(completed.get("recorder").get_events().size() == 4, "completed session retains its participant trace for explicit persistence")
 	var after_finish: Dictionary = session.record_event("action_attempted", 2, {"intent": "inspect", "object_ids": []})
 	_check(not after_finish.get("valid", true), "event capture is rejected after session completion")
 
@@ -1736,8 +1736,10 @@ func _test_session_recording_profile_lifecycle() -> void:
 	var commitment: Dictionary = session.record_event("model_committed", 1, {"causal_claim": "A causes B", "alternative_hypothesis": "shared cause", "counterfactual": "Without A, B would not change"})
 	_check(commitment.get("valid", false), "recording lifecycle accepts a valid causal commitment")
 	_check(session.transition_phase("forecast_trial", 2).get("valid", false), "recording lifecycle permits phase transition after commitment")
+	var transferred: Dictionary = session.transition_phase("holdout_transfer", 3)
+	_check(transferred.get("valid", false), "A-to-B lifecycle enters holdout transfer before completion")
 	var finished: Dictionary = session.finish()
-	_check(finished.get("ok", false) and finished["recorder"].protocol_profile == "a_to_b_transfer_v1", "finished lifecycle preserves the A-to-B profile")
+	_check(finished.get("ok", false) and finished["recorder"].protocol_profile == "a_to_b_transfer_v1" and finished["recorder"].get_terminal_outcome() == "completed", "finished lifecycle preserves the A-to-B profile and terminal outcome")
 func _test_participant_projection_is_allowlisted() -> void:
 	var packed := load("res://scenes/held_out_room.tscn") as PackedScene
 	if packed == null:
@@ -1797,7 +1799,7 @@ func _test_participant_observation_presentation_is_safe() -> void:
 func _test_terminal_outcome_is_durable() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "terminal-fixture"}
 	var premature := SessionRecordingSession.new()
-	_check(premature.start(true, "terminal-premature", "unprompted_exploration", start_payload).get("ok", false), "terminal fixture starts with consent")
+	_check(premature.start(true, "terminal-premature", "unprompted_exploration", start_payload, "a_to_b_transfer_v1").get("ok", false), "terminal fixture starts with consent")
 	var premature_finish: Dictionary = premature.finish("completed")
 	_check(not premature_finish.get("ok", true) and premature.is_recording(), "completed outcome is rejected before holdout transfer without closing the session")
 	_check(premature._recorder.get_terminal_outcome().is_empty(), "rejected completion does not append a terminal event")
