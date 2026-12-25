@@ -1032,3 +1032,10 @@ Run #330 verifies exact SHA `e596307` with 8/8 steps and 511/0. Runs #331 (coord
 ### Follow-up documentation CI
 - Run #333 (ID `51693630570`) verifies prototype README SHA `aed2554627b36854f6e48a811837ecc26ce4de40`: job `159797860893`, all 8 steps succeeded, decoded log 69,000 characters, `527 passed / 0 failed`. The coordinator assertions were again visible as PASS. URL https://github.com/airanpaku-commits/main/actions/runs/51693630570.
 - Latest documentation commit at this update is `8cfcf6084b75c6ac7aea1cf910b7e641055c614e`. Run #334 (ID `51693674631`) for prototype README SHA `fe5308956af85c67e7e83262c49f8efb0008ca8a` was queued; it is not counted as verified.
+
+
+## Session 144 — Consent visibility guard (2026-12-25)
+
+The HeldOutRoom consent prompt previously drew before the participant-visible topology, so later drawing calls could paint the B topology over the prompt before the recording decision. The room now returns from drawing immediately after the undecided-consent prompt. A testable visibility predicate and two regression assertions cover hidden-before-decision and visible-after-explicit-no-recording-decision behavior. This is a standalone Generic room presentation fix; it does not implement Main-to-SpatialRoom-to-Commitment-to-HeldOutRoom Coordinator wiring.
+
+Baseline CI before this change: Run #335, SHA 3bd7f7e, 527 passed / 0 failed. The Session 144 test commit e0671e1 is not yet CI-verified. See [Session 144 Devlog](../devlog/2026-12-25-session-144.md) for exact commits, evidence, limitations and next steps.
