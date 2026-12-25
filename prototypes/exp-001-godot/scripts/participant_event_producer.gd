@@ -34,9 +34,6 @@ func record_action_attempt(intent: String, object_ids: Array[String], elapsed_ms
 		"intent": intent,
 		"object_ids": object_ids.duplicate()
 	}
-	var recorder = _session._recorder
-	if recorder != null and recorder.protocol_profile == "a_to_b_transfer_v2" and recorder.phase == "holdout_transfer":
-		payload["interaction_stage"] = "first_intervention" if recorder.get_holdout_intervention_count() == 0 else "adaptation"
 	if not source_endpoint.is_empty():
 		if not _valid_endpoint(source_endpoint) or not object_ids.has(str(source_endpoint.get("object_id", ""))):
 			return _rejected("source endpoint is not in the participant endpoint vocabulary")
@@ -65,12 +62,19 @@ func record_action_resolution(attempt_sequence: int, accepted: bool, rejection_c
 		return _rejected("rejected actions require a rejection category")
 	if resulting_revision < 0:
 		return _rejected("resulting revision must be non-negative")
-	return _session.record_event("action_resolved", elapsed_ms, {
+	var payload := {
 		"attempt_sequence": attempt_sequence,
 		"accepted": accepted,
 		"rejection_category": rejection_category,
 		"resulting_world_revision": resulting_revision
-	})
+	}
+	var recorder = _session._recorder
+	if recorder != null and recorder.protocol_profile == "a_to_b_transfer_v2" and recorder.phase == "holdout_transfer":
+		if not accepted:
+			payload["interaction_stage"] = "rejected_attempt"
+		else:
+			payload["interaction_stage"] = "first_accepted_intervention" if recorder.get_holdout_intervention_count() == 0 else "adaptation"
+	return _session.record_event("action_resolved", elapsed_ms, payload)
 
 func record_observation_shown(object_id: String, intensity: String, elapsed_ms: int) -> Dictionary:
 	if _session == null or not _session.is_recording():
