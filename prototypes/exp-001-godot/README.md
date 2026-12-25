@@ -1087,3 +1087,7 @@ Session 148's first CI run exposed a regression: generic sessions were incorrect
 
 
 Run #353 on `ec62f99` failed with 532 passed / 3 failed due to test expectations: terminal event count, A-to-B transfer phase before completion, and using the A-to-B profile for the premature-completion test. These are corrected in `1088ae8`; no result is yet claimed for that SHA. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
+
+
+
+Session 148 final CI: Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) tested exact Runtime/test SHA `1088ae8`. All 8 job steps succeeded; decoded log 70,850 characters; **547 passed / 0 failed**. Terminal outcome persistence, replay and profile-scoped completion tests passed. Later changes are documentation-only.
