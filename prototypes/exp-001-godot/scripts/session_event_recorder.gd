@@ -102,8 +102,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			var outcome := str(payload.get("outcome", ""))
 			if not ["completed", "abandoned", "failed"].has(outcome):
 				errors.append("session outcome must be completed, abandoned or failed")
-			if outcome == "completed" and phase != "holdout_transfer":
-				errors.append("completed outcome requires holdout_transfer phase")
+			if outcome == "completed" and protocol_profile == "a_to_b_transfer_v1" and phase != "holdout_transfer":
+				errors.append("completed A-to-B outcome requires holdout_transfer phase")
 		"phase_changed":
 			var from_phase := str(payload.get("from_phase", ""))
 			var to_phase := str(payload.get("to_phase", ""))
