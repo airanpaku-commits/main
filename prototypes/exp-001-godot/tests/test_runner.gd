@@ -136,6 +136,7 @@ func _run_tests() -> void:
 	_test_session_trace_store_aggregate_scan_budget()
 	_test_session_recording_consent_gate()
 	_test_session_recording_profile_lifecycle()
+	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
 	_test_participant_event_producer_allowlist()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -1793,6 +1794,42 @@ func _test_participant_observation_presentation_is_safe() -> void:
 
 
 
+func _test_terminal_outcome_is_durable() -> void:
+	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "terminal-fixture"}
+	var premature := SessionRecordingSession.new()
+	_check(premature.start(true, "terminal-premature", "unprompted_exploration", start_payload).get("ok", false), "terminal fixture starts with consent")
+	var premature_finish: Dictionary = premature.finish("completed")
+	_check(not premature_finish.get("ok", true) and premature.is_recording(), "completed outcome is rejected before holdout transfer without closing the session")
+	_check(premature._recorder.get_terminal_outcome().is_empty(), "rejected completion does not append a terminal event")
+
+	var abandoned := SessionRecordingSession.new()
+	_check(abandoned.start(true, "terminal-abandoned", "unprompted_exploration", start_payload).get("ok", false), "abandonment fixture starts")
+	var abandoned_finish: Dictionary = abandoned.finish("abandoned")
+	_check(abandoned_finish.get("ok", false) and abandoned_finish.get("outcome") == "abandoned", "abandonment appends a durable terminal outcome")
+	var abandoned_recorder: SessionEventRecorder = abandoned_finish.get("recorder")
+	_check(abandoned_recorder.get_terminal_outcome() == "abandoned" and abandoned_recorder.get_events().size() == 2, "abandoned trace contains session_started and session_ended")
+	var after_terminal: Dictionary = abandoned_recorder.append_event("action_attempted", 10, {"intent": "inspect", "object_ids": []})
+	_check(not after_terminal.get("valid", true), "terminal trace rejects subsequent participant events")
+	var restored := SessionEventRecorder.new("terminal-abandoned")
+	var reload: Dictionary = restored.load_json(abandoned_recorder.to_json())
+	_check(reload.get("valid", false) and restored.get_terminal_outcome() == "abandoned", "terminal outcome survives JSON reload")
+	var tampered_envelope: Dictionary = JSON.parse_string(abandoned_recorder.to_json())
+	tampered_envelope["terminal_outcome"] = "completed"
+	var tampered_target := SessionEventRecorder.new("terminal-abandoned")
+	var tampered_result: Dictionary = tampered_target.load_json(JSON.stringify(tampered_envelope))
+	_check(not tampered_result.get("valid", true) and tampered_target.get_events().is_empty(), "terminal envelope mismatch is rejected atomically")
+
+	var completed := SessionRecordingSession.new()
+	_check(completed.start(true, "terminal-completed", "holdout_transfer", start_payload).get("ok", false), "completion fixture starts in holdout transfer")
+	var completed_finish: Dictionary = completed.finish("completed")
+	_check(completed_finish.get("ok", false) and completed_finish["recorder"].get_terminal_outcome() == "completed", "completed outcome is durably recorded only in transfer phase")
+
+	var failed := SessionRecordingSession.new()
+	_check(failed.start(true, "terminal-failed", "unprompted_exploration", start_payload).get("ok", false), "failure fixture starts")
+	var failed_finish: Dictionary = failed.finish("failed")
+	_check(failed_finish.get("ok", false) and failed_finish["recorder"].get_terminal_outcome() == "failed", "system failure outcome can be persisted before close")
+
+
 func _test_experiment_session_coordinator() -> void:
 	var denied := ExperimentSessionCoordinator.new()
 	var denied_result: Dictionary = denied.decide_recording_consent(false, "coordinator-denied", {
@@ -1840,3 +1877,4 @@ func _test_experiment_session_coordinator() -> void:
 	_check(abandoned.decide_recording_consent(true, "coordinator-abandoned", start_payload).get("ok", false), "abandonment fixture starts after consent")
 	var abandoned_result: Dictionary = abandoned.abandon()
 	_check(abandoned_result.get("ok", false) and abandoned.state == "abandoned" and not abandoned.is_recording(), "early exit closes the trace as abandoned rather than completed")
+	_check(abandoned_result.get("recorder").get_terminal_outcome() == "abandoned", "coordinator abandonment is present in the exported recorder")
