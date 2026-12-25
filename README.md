@@ -377,3 +377,9 @@ Run [#383](https://github.com/airanpaku-commits/main/actions/runs/51799483061) v
 SpatialRoom now presents a visible Y/N recording decision before revealing the topology. On consent it starts the persistent `ExperimentSessionOwner`, receives the owner's single producer, and records live touch/mouse drag resolutions plus qualitative Strike observations through the neutral endpoint adapter. N permits unrecorded play. Backspace marks an active A session abandoned.
 
 Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) verifies exact Runtime/test SHA `488a6c3`: all 8 job steps succeeded; decoded Godot 4.4.1 log 75,409 characters; **592 passed / 0 failed**. Live touch drag, committed resolution, Escape cancellation, observation/display count and semantic-ID exclusion assertions pass. This is A-only recording integration, not a complete A-to-B experience. See [Session 158 Devlog](devlog/2026-12-26-session-158.md).
+
+## Session 159 — A-to-B integration audit
+
+The Session 159 source audit found that the current Main menu can open HeldOutRoom directly, bypassing A and any Commitment. HeldOutRoom still creates a separate recording session/producer; it does not consume the A ExperimentSessionOwner. The current Owner finish path returns an in-memory recorder but does not invoke SessionTraceStore, so durable persistence/export is not yet established. The schema already validates a three-part one-time Commitment and gates the forecast phase; the missing work is the player UI, same-owner B injection and durable separately consented export.
+
+Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact HEAD ce638ae: 8/8 steps, 75,402-character decoded log, **592 passed / 0 failed**. This verifies the existing Session 158 code only. Session 159 made no Runtime changes. See [Session 159 Devlog](devlog/2026-12-26-session-159.md).
