@@ -278,3 +278,7 @@ Schema-v4 participant traces now include a terminal `session_ended` event for `c
 
 
 Session 148 CI found a generic-profile compatibility regression (Run #350: 539 passed / 5 failed). The completion phase restriction is now limited to the A-to-B profile, and producer event-count assertions include the terminal event. Corrected test SHA `ec62f99` has not yet been verified by CI. Details: [Session 148 Devlog](devlog/2026-12-25-session-148.md).
+
+
+
+Session 148's second CI iteration (Run #353, SHA `ec62f99`) reported 532 passed / 3 failed. The remaining issues were test assumptions about terminal-event count and profile-scoped completion. Corrected in `1088ae8`; its CI result is not yet confirmed. See [Session 148 Devlog](devlog/2026-12-25-session-148.md).
