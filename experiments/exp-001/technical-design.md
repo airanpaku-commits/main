@@ -292,3 +292,8 @@ Baseline CI before this change: Run #335, SHA 3bd7f7e, 527 passed / 0 failed. Th
 
 ### Session 144 CI result
 Run #338 verifies the consent-visibility regression tests at SHA e0671e1675a863055d7fe84b2afd5b85b19d3516: 8/8 job steps succeeded, decoded log 69,205 characters, 529 passed / 0 failed. https://github.com/airanpaku-commits/main/actions/runs/51702096444. Run #339 is still in progress for SHA 2c94790; it is not counted as verified. The latest main HEAD has advanced beyond both.
+
+
+## CI follow-up correction (2026-12-25)
+- Run #339 (ID 51702158831) completed successfully for SHA 2c9479012f7e95694183ffedfae9dc759d756500. Job ID 159825917528; all 8 steps succeeded; decoded log 69,204 characters; final summary 529 passed / 0 failed. Both new consent-topology assertions explicitly PASS. URL: https://github.com/airanpaku-commits/main/actions/runs/51702158831.
+- Run #340 (ID 51702219351) is queued for SHA a494317ace294a72c14395542115d27bbb52439a (prototype README update); it is not yet verified. Current main HEAD is a494317. No test result is claimed for that exact HEAD yet.
