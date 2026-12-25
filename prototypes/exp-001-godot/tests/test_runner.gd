@@ -142,7 +142,7 @@ func _run_tests() -> void:
 	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
 	await _test_experiment_session_owner_persists_across_room_nodes()
-	_test_experiment_session_owner_export_consent_and_durable_save()
+	await _test_experiment_session_owner_export_consent_and_durable_save()
 	_test_participant_event_producer_allowlist()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
