@@ -177,9 +177,6 @@ func _on_submit_pre_feedback_forecast() -> void:
 		status_text = "予測を確定できませんでした：%s" % str(result.get("errors", []))
 		queue_redraw()
 
-func is_participant_topology_visible() -> bool:
-	return recording_consent_decided and not forecast_gate_active
-
 func grant_recording_consent() -> Dictionary:
 	if recording_consent_decided:
 		return {"ok": false, "error": "recording consent has already been decided"}
@@ -394,7 +391,7 @@ func _vertex(component_id: String, port_id: String) -> String:
 	return JSON.stringify([component_id, port_id])
 
 func is_participant_topology_visible() -> bool:
-	return recording_consent_decided
+	return recording_consent_decided and not forecast_gate_active
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(920, 520)), Color("#151b24"), true)
