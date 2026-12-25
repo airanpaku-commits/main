@@ -677,3 +677,14 @@ The player-facing path now prevents B feedback before the five forecasts, but it
 ### Final documentation HEAD CI verification
 
 Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.
+
+
+### Session 165 — accepted intervention and live topology identity
+
+New A-to-B sessions use protocol profile `a_to_b_transfer_v3`. The previous v2 attempt-time labels and counter are preserved for replay compatibility. In v3, action attempts are unclassified; the linked action resolution records `rejected_attempt`, `first_accepted_intervention`, or `adaptation`. Only accepted B resolutions increment the accepted-intervention counter. Recorder append validation and JSON replay enforce the same ordering.
+
+SpatialRoom no longer stores a separately authored initial topology hash. At recording consent it maps the actual live graph projection to neutral participant endpoint IDs, carries through the participant-visible positions/labels/edges, builds ParticipantProjection, and fingerprints that exact projection. Tests verify that the session-start hash equals the initial live projection and changes when a participant-visible edge changes.
+
+Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: 8/8 workflow steps, decoded Godot 4.4.1 log 83,363 characters, **676 passed / 0 failed**. Run #438 verifies the immediately preceding Runtime/test SHA with the same count. Earlier failures #428–#437 exposed a stale fingerprint assertion, a GDScript inferred-type parse error, and loss of v2 attempt-counter compatibility; all were corrected and the v2 replay regression test now passes. See [Session 165 Devlog](../../devlog/2026-12-26-session-165.md).
+
+The accepted-intervention classification uses the controller's accepted resolution as the indication that a topology operation was accepted; the recorder does not independently diff full graph snapshots. Terminal forecast comparison and export-consent UI, crash recovery and human pilot remain outstanding. No human causal-transfer, enjoyment or novelty evidence exists.
