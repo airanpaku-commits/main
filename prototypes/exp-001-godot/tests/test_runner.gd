@@ -142,6 +142,7 @@ func _run_tests() -> void:
 	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
 	await _test_experiment_session_owner_persists_across_room_nodes()
+	_test_experiment_session_owner_export_consent_and_durable_save()
 	_test_participant_event_producer_allowlist()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -2080,3 +2081,39 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var abandoned: Dictionary = owner.abandon()
 	_check(abandoned.get("ok", false) and abandoned.get("recorder").get_terminal_outcome() == "abandoned", "leaving the live A room closes its recording as abandoned")
 	owner.reset_session()
+
+
+func _test_experiment_session_owner_export_consent_and_durable_save() -> void:
+	var fs := MemoryTraceFileSystem.new()
+	var store := SessionTraceStore.new(fs)
+	var owner := ExperimentSessionOwner.new(store)
+	root.add_child(owner)
+	var start := owner.begin_recording(true, "owner-export-consent", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "export-fixture"
+	})
+	_check(start.get("ok", false), "export fixture starts after recording consent")
+	_check(not owner.save_completed_trace(true).get("ok", true), "active session cannot be exported before terminal closure")
+	var commitment := owner.record_model_commitment({
+		"causal_claim": "A connection transmits vibration",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection, the receiver remains unchanged"
+	})
+	_check(commitment.get("valid", false), "export fixture commits a valid causal model")
+	_check(owner.reveal_b().get("valid", false), "export fixture enters forecast phase")
+	_check(owner.begin_holdout_transfer().get("valid", false), "export fixture enters transfer phase")
+	var finished := owner.finish()
+	_check(finished.get("ok", false) and owner._completed_recorder != null, "owner retains terminal recorder for a separate export decision")
+	var declined := owner.save_completed_trace(false)
+	_check(not declined.get("ok", true) and fs.files.is_empty(), "declining export consent writes no trace file")
+	var saved := owner.save_completed_trace(true)
+	_check(saved.get("ok", false) and fs.files.size() == 1, "explicit export consent persists the terminal trace")
+	var loaded := owner.load_saved_trace("owner-export-consent")
+	_check(loaded.get("ok", false), "owner loads the explicitly saved trace")
+	if loaded.get("ok", false):
+		var restored: SessionEventRecorder = loaded.get("recorder")
+		_check(restored.get_terminal_outcome() == "completed", "saved trace retains its completed terminal outcome")
+		_check(restored.get_events() == owner._completed_recorder.get_events(), "saved trace read-back exactly matches the completed in-memory event sequence")
+	_check(owner.reset_session().get("ok", false), "owner can reset after trace persistence")
+	owner.queue_free()
+	await process_frame
+
