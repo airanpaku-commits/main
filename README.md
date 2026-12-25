@@ -355,3 +355,8 @@ Run #367 tested exact SHA `481b777` and failed: **550 passed / 3 failed**. The d
 ### Session 155 second CI correction
 
 Run #369 tested `c8b90eb` and reported **552 passed / 1 failed**. The only failure was a stale event-count expectation: the new endpoint attempt plus the terminal event makes the final count 6, not 5. Endpoint-specific validation and room assertions passed. Corrected the assertion in `9dd3df`; matching CI is not yet available, so no result is claimed.
+
+
+### Session 155 final endpoint CI result
+
+Run #371 verifies exact test SHA `9dd3df4`: all 8 job steps succeeded; decoded log 71,360 characters; **553 passed / 0 failed**. It explicitly confirms source/target port preservation, invalid pair rejection, and cancellation without an invented target. Earlier failures were test-fixture-only: #367/#368 (550/3, elapsed-time ordering), #369/#370 (552/1, stale final event count). Later documentation commits are not covered by #371.
