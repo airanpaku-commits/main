@@ -383,3 +383,10 @@ Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) v
 The Session 159 source audit found that the current Main menu can open HeldOutRoom directly, bypassing A and any Commitment. HeldOutRoom still creates a separate recording session/producer; it does not consume the A ExperimentSessionOwner. The current Owner finish path returns an in-memory recorder but does not invoke SessionTraceStore, so durable persistence/export is not yet established. The schema already validates a three-part one-time Commitment and gates the forecast phase; the missing work is the player UI, same-owner B injection and durable separately consented export.
 
 Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact HEAD ce638ae: 8/8 steps, 75,402-character decoded log, **592 passed / 0 failed**. This verifies the existing Session 158 code only. Session 159 made no Runtime changes. See [Session 159 Devlog](devlog/2026-12-26-session-159.md).
+
+
+## Session 160 — owner-level separately consented persistence
+
+ExperimentSessionOwner now retains the terminal recorder after completed, failed or abandoned outcomes and exposes a separate `save_completed_trace(export_consent)` API backed by SessionTraceStore, plus validated `load_saved_trace(session_id)`. Active-session export is rejected; declining export consent writes no trace. The new owner orchestration test uses the existing in-memory filesystem fake and checks exact event-array read-back. This does not add a player-facing export dialog or prove real filesystem integration for this new Owner path.
+
+Run #397 verifies the pre-change baseline SHA `cacbd766`: 8/8 steps, 75,483-character decoded log, **592 passed / 0 failed**. Run #400 targets test SHA `3161f16` and was queued when Session 160 was documented; no result is claimed. See [Session 160 Devlog](devlog/2026-12-26-session-160.md).
