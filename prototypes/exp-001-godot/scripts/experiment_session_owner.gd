@@ -1,9 +1,15 @@
 extends Node
 
 const Coordinator = preload("res://scripts/experiment_session_coordinator.gd")
+const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 
 var coordinator
 var _started_at_usec := 0
+var _completed_recorder: RefCounted
+var _trace_store: RefCounted
+
+func _init(trace_store: RefCounted = null) -> void:
+	_trace_store = trace_store if trace_store != null else SessionTraceStore.new()
 
 func begin_recording(consent: bool, session_id: String, start_payload: Dictionary) -> Dictionary:
 	if coordinator != null:
@@ -53,6 +59,7 @@ func finish() -> Dictionary:
 		return {"ok": false, "error": "no experiment session exists"}
 	var result: Dictionary = coordinator.finish(elapsed_ms())
 	if result.get("ok", false):
+		_completed_recorder = result.get("recorder")
 		_started_at_usec = 0
 	return result
 
@@ -61,6 +68,7 @@ func fail() -> Dictionary:
 		return {"ok": false, "error": "no active experiment session"}
 	var result: Dictionary = coordinator.fail(elapsed_ms())
 	if result.get("ok", false):
+		_completed_recorder = result.get("recorder")
 		_started_at_usec = 0
 	return result
 
@@ -69,12 +77,24 @@ func abandon() -> Dictionary:
 		return {"ok": false, "error": "no active experiment session"}
 	var result: Dictionary = coordinator.abandon(elapsed_ms())
 	if result.get("ok", false):
+		_completed_recorder = result.get("recorder")
 		_started_at_usec = 0
 	return result
+
+func save_completed_trace(export_consent: bool) -> Dictionary:
+	if is_recording():
+		return {"ok": false, "error": "active sessions cannot be exported"}
+	if _completed_recorder == null:
+		return {"ok": false, "error": "no completed or terminal trace is available"}
+	return _trace_store.call("save_trace", _completed_recorder, export_consent)
+
+func load_saved_trace(session_id: String) -> Dictionary:
+	return _trace_store.call("load_trace", session_id)
 
 func reset_session() -> Dictionary:
 	if is_recording():
 		return {"ok": false, "error": "an active experiment session cannot be reset"}
 	coordinator = null
+	_completed_recorder = null
 	_started_at_usec = 0
 	return {"ok": true}
