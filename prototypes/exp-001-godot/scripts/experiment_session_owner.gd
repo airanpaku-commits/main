@@ -77,6 +77,7 @@ func finish() -> Dictionary:
 	var result: Dictionary = coordinator.finish(elapsed_ms())
 	if result.get("ok", false):
 		_completed_recorder = result.get("recorder")
+		_holdout_entry_authorized = false
 		_started_at_usec = 0
 	return result
 
@@ -86,6 +87,7 @@ func fail() -> Dictionary:
 	var result: Dictionary = coordinator.fail(elapsed_ms())
 	if result.get("ok", false):
 		_completed_recorder = result.get("recorder")
+		_holdout_entry_authorized = false
 		_started_at_usec = 0
 	return result
 
@@ -95,6 +97,7 @@ func abandon() -> Dictionary:
 	var result: Dictionary = coordinator.abandon(elapsed_ms())
 	if result.get("ok", false):
 		_completed_recorder = result.get("recorder")
+		_holdout_entry_authorized = false
 		_started_at_usec = 0
 	return result
 
