@@ -120,6 +120,7 @@ func _run_tests() -> void:
 	_test_cable_interaction_controller()
 	_test_port_vibration_adapter_preserves_component_transfer()
 	await _test_spatial_room_uses_one_authoritative_projection()
+	await _test_spatial_room_consent_starts_owner()
 	await _test_held_out_participant_definition_boundary()
 	_test_held_out_topology_equivalence()
 	_test_held_out_topology_behavior_equivalence()
@@ -142,7 +143,7 @@ func _run_tests() -> void:
 	_test_experiment_session_coordinator()
 	await _test_experiment_session_owner_persists_across_room_nodes()
 	_test_participant_event_producer_allowlist()
-	_test_spatial_room_participant_endpoint_mapping()
+	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
 
@@ -642,6 +643,7 @@ func _test_spatial_room_uses_one_authoritative_projection() -> void:
 	var room := SpatialRoom.new()
 	root.add_child(room)
 	await process_frame
+	room.decline_recording_consent()
 	_check(room.graph is PortTopologyGraph and room.graph.attachments.size() == 2, "spatial room starts with one port graph and two physical cable attachments")
 	_check(room.vibration_input.get("valid", false), "spatial room builds vibration input from its graph projection")
 	_check(room.rendered_revision == room.graph.revision and room.adapted_revision == room.graph.revision, "spatial rendering and vibration adapter share the authoritative graph revision")
@@ -1961,6 +1963,8 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 		return
 	var producer := ParticipantEventProducer.new(session)
 	var room := SpatialRoom.new()
+	root.add_child(room)
+	await process_frame
 	room.event_producer = producer
 	var fingerprint_a := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
 	var fingerprint_b := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
@@ -1995,7 +1999,7 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 		{"node_id": JSON.stringify(["cable", "end_a"]), "intensity": "low"},
 		{"node_id": JSON.stringify(["cable", "end_b"]), "intensity": "medium"}
 	]
-	var shown: Dictionary = room.record_participant_observations(observations)
+	var shown: Dictionary = room.record_participant_observations(observations, 3)
 	_check(shown.get("valid", false) and int(shown.get("recorded", 0)) == 2, "A adapter records both displayed cable-end observations")
 	var finished: Dictionary = session.finish("completed", 5)
 	var recorder: SessionEventRecorder = finished.get("recorder")
@@ -2009,3 +2013,27 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 	_check(exposed == ["low", "medium"], "A adapter preserves the qualitative observations in display order")
 	var serialized := recorder.to_json()
 	_check(not serialized.contains("\"cable\"") and not serialized.contains("\"end_a\"") and not serialized.contains("\"end_b\""), "A adapter keeps semantic component and port identifiers out of participant traces")
+	room.queue_free()
+	await process_frame
+
+func _test_spatial_room_consent_starts_owner() -> void:
+	var owner: Variant = root.get_node_or_null("/root/ExperimentSessionOwner")
+	_check(owner != null, "SpatialRoom consent integration has an Autoload owner")
+	if owner == null:
+		return
+	if owner.coordinator != null and not owner.is_recording():
+		owner.reset_session()
+	var room := SpatialRoom.new()
+	root.add_child(room)
+	await process_frame
+	_check(not room.recording_consent_decided and room.event_producer == null, "SpatialRoom hides participant topology until a consent decision")
+	var granted: Dictionary = room.grant_recording_consent()
+	_check(granted.get("ok", false) and owner.is_recording(), "SpatialRoom starts the persistent owner only after explicit consent")
+	_check(room.event_producer == owner.get_event_producer(), "SpatialRoom receives the owner's shared participant producer")
+	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	_check(events.size() == 1 and events[0].get("payload", {}).get("topology_fingerprint", "") == SpatialRoomParticipantAdapter.initial_topology_fingerprint(), "A session start records the canonical participant topology fingerprint")
+	room.queue_free()
+	await process_frame
+	var abandoned: Dictionary = owner.abandon()
+	_check(abandoned.get("ok", false) and abandoned.get("recorder").get_terminal_outcome() == "abandoned", "leaving the live A room closes its recording as abandoned")
+	owner.reset_session()
