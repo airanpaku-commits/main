@@ -431,3 +431,10 @@ The injected A-to-B route now requires five categorical forecasts before B topol
 ### Final documentation HEAD CI verification
 
 Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.
+
+
+### Session 165 — accepted intervention and live topology identity
+
+New A-to-B sessions use protocol profile `a_to_b_transfer_v3`: rejected attempts no longer consume the first accepted intervention, the first accepted B topology operation is tagged at resolution, and later accepted operations are tagged as adaptation. Legacy v2 attempt-time semantics remain replay-compatible. A's topology fingerprint now derives from the actual live participant projection rather than a separately authored contract constant.
+
+Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: 8/8 steps, 83,363-character decoded Godot 4.4.1 log, **676 passed / 0 failed**. See [Session 165 Devlog](devlog/2026-12-26-session-165.md) for the failure history, compatibility decision and remaining limitations.
