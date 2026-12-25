@@ -152,7 +152,9 @@ func _test_held_out_room_recording_integration() -> void:
 	root.add_child(denied_room)
 	await process_frame
 	_check(denied_room.recording_session == null and not denied_room.recording_consent_decided, "Room waits for an explicit recording decision")
+	_check(not denied_room.is_participant_topology_visible(), "Held-out topology stays hidden before the recording decision")
 	denied_room.decline_recording_consent()
+	_check(denied_room.is_participant_topology_visible(), "Standalone topology becomes visible after explicit no-recording decision")
 	_check(denied_room.recording_session == null and denied_room.event_producer == null, "declining consent creates no recording session or producer")
 	denied_room.queue_free()
 	await process_frame
