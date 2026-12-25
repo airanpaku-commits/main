@@ -1152,3 +1152,8 @@ Run #367 failed on `481b777` with **550 passed / 3 failed**. The endpoint test i
 ### Session 155 second CI correction
 
 Run #369 tested `c8b90eb`: **552 passed / 1 failed**. Only the Producer test's final event count was stale (new endpoint attempt plus terminal event = 6). Endpoint pair and HeldOutRoom endpoint assertions passed. Corrected in `9dd3df`; matching CI has not yet been observed.
+
+
+### Session 155 endpoint CI result
+
+Run #371 verifies exact test SHA `9dd3df4`: 8/8 steps succeeded, decoded log 71,360 chars, **553 passed / 0 failed**. Source/target ports, invalid pair rejection, and cancelled source-only endpoint recording are explicitly PASS. Runs #367/#368 failed on test event chronology; #369/#370 failed on the stale final count. Later docs-only commits are not covered.
