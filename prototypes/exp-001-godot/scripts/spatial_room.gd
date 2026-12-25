@@ -78,7 +78,7 @@ func _configure_recording_gate(owner: Variant) -> void:
 		event_producer = owner.get_event_producer()
 
 func build_live_participant_projection() -> Dictionary:
-	if not render_projection.get("valid", false):
+	if not render_projection.has("nodes") or not render_projection.has("edges") or not render_projection.has("revision"):
 		return {"valid": false, "errors": ["live render projection is unavailable"]}
 	var normalized_nodes: Dictionary = {}
 	var normalized_positions: Dictionary = {}
