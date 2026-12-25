@@ -404,3 +404,8 @@ Session 161: Fixed SpatialRoom's fail-open fallback. If the session-owner Autolo
 ### Session 162 — distinguish demos from transfer evidence
 
 Session 162 clarifies that standalone B and the Main vibration panel are independent demos, not a completed A-to-B transfer path. The research vertical slice remains outstanding. See [Session 162 Devlog](devlog/2026-12-26-session-162.md).
+
+
+### Session 162 CI correction
+
+Run [#409](https://github.com/airanpaku-commits/main/actions/runs/51836195060) tested the exact UI-label Runtime commit `fe578ab43dab96d45814dad447fb5b0b4cecc9fd`. All steps except `Run domain tests` succeeded; decoded job log length was 77,725 characters. Result: **616 passed / 1 failed**. The single failure was a stale Main-scene test expecting the old misleading text `転移実験 B`; the runtime label change itself loaded and the remaining 616 assertions passed. The two JSON parser errors were the known malformed-input fixtures. Corrected the assertion to require `B単独デモ` and the explicit A-Commitment non-inheritance wording in test commit `10771425f6a6de7599954b609275dfc74511484f`. At the time of this update, commit-scoped push-run lookup had not yet returned a run for `10771425`; its CI result is unverified. No pass claim is made for the corrected test SHA.
