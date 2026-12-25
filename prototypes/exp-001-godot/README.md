@@ -1075,3 +1075,7 @@ Run #345 verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`: 
 A further source audit found that abandonment is not yet durable: Coordinator state becomes `abandoned`, but `SessionRecordingSession.finish()` only returns the recorder and closes the active flag. No terminal outcome is appended to the exported trace. Do not treat a closed trace as a completed experiment. A versioned `completed` / `abandoned` / `failed` contract must be designed against v4 validation, replay and legacy migration before scene integration.
 
 Research measurement is also sharpened: measure first B prediction/intervention before B-specific feedback as the primary immediate-transfer outcome; keep eventual solution/attempts as secondary outcomes and compare with a matched no-A baseline. This remains a design decision, not a tested participant result.
+
+## Session 148 — Durable terminal outcomes
+
+The recorder and lifecycle persist a one-shot `session_ended` event with outcome `completed`, `abandoned`, or `failed`. A completed outcome is only valid after entering `holdout_transfer`; early participant exit is recorded as abandoned. Replay checks the event-derived outcome, and legacy v1-v3 traces remain readable without invented terminal metadata. Runtime commits: `71e0d84`, `4ff4e1f`, `2018597`; tests: `b4b8e17`. CI has not yet reported a run for the test SHA. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
