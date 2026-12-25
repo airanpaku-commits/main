@@ -1235,3 +1235,12 @@ The A research route now exposes Commitment via C. A separate scene collects cau
 Run [#416](https://github.com/airanpaku-commits/main/actions/runs/51843796954) verifies exact Runtime/test SHA `29822b0`: 8/8 steps, 79,218-character decoded Godot 4.4.1 log, **632 passed / 0 failed**. Two expected malformed-JSON fixture errors; no GDScript script error. See [Session 163 Devlog](../../devlog/2026-12-26-session-163.md).
 
 Important: B is not yet blind. Its topology and feedback appear before any explicit forecast; no `forecast_committed` event or `holdout_transfer` transition is wired into the player-facing path. Do not interpret the current integrated trace as evidence of causal transfer. The next implementation must enforce pre-feedback forecasts and separate first intervention from later adaptation.
+
+
+## Session 164 — pre-feedback B forecast
+
+Injected B now opens a five-target forecast gate before revealing its topology or observations. Each neutral target requires a categorical prediction (none/weak/medium/strong). Only after all five are committed does the owner append `forecast_committed`, transition to `holdout_transfer`, and allow B interaction. Recorder/replay enforce the same order under `a_to_b_transfer_v2`; `a_to_b_transfer_v1` remains compatible with its earlier lifecycle. B action attempts are tagged first intervention attempt vs later adaptation attempts, with accepted/rejected resolution retained separately.
+
+Run [#420](https://github.com/airanpaku-commits/main/actions/runs/51850759257) verifies exact Runtime/test SHA `468e363d4c59a69fa8c7193d11ee7dc761e2c18e`: 8/8 steps, 81,425-character decoded log, **657 passed / 0 failed**. Earlier failures #418 (duplicate method parse error) and #419 (two legacy v1 lifecycle assertions) are documented in [Session 164 Devlog](../../devlog/2026-12-26-session-164.md).
+
+Limitations: current stage labels the first action attempt, not necessarily the first accepted topology change; terminal comparison/export UI, crash recovery, fingerprint parity and human pilot remain outstanding.

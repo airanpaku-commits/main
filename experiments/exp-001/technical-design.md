@@ -661,3 +661,14 @@ The research route now has a separate CommitmentRoom with the existing schema-v4
 Run #416 verifies exact Runtime/test SHA `29822b040659ca52015deb697e1213063cc72f33`; all eight workflow steps succeeded; decoded log 79,218 characters; **632 passed / 0 failed**. New tests cover invalid Commitment keeping B locked, valid Commitment ordering, same session/recorder/producer, one-time token consumption, and rejection of unauthorized direct B injection. See [Session 163 Devlog](../../devlog/2026-12-26-session-163.md).
 
 Protocol limitation: the injected B currently appears immediately after Commitment. The player has not yet committed a forecast before seeing B's topology or feedback; events therefore remain in `forecast_trial`. Do not treat this path as a blind transfer result. Next, add a mandatory pre-feedback forecast gate, exact target coverage, a `forecast_committed` event, and a recorder-enforced transition to `holdout_transfer`. First intervention versus adaptation also remains untagged.
+
+
+## Session 164 — blind pre-feedback forecast gate
+
+The research coordinator now starts new sessions under protocol profile `a_to_b_transfer_v2`. This is intentionally distinct from v1: v1 keeps its prior lifecycle semantics for compatibility, while v2 requires a single categorical `forecast_committed` event covering exactly `object_01`–`object_05` during `forecast_trial`. The recorder rejects B actions and observations during that phase and rejects transition to `holdout_transfer` until the forecast exists. JSON replay reconstructs the same forecast and intervention-order state.
+
+Injected HeldOutRoom presents five categorical selectors before revealing B. All five must be selected; after the forecast append and phase transition succeed, the gate is hidden and topology/observations become available. B action attempts are tagged `first_intervention` once and `adaptation` thereafter. This currently classifies attempts, not the first accepted topology-changing resolution; accepted/rejected status remains in the separate resolution event.
+
+Run [#420](https://github.com/airanpaku-commits/main/actions/runs/51850759257) verifies exact Runtime/test SHA `468e363d4c59a69fa8c7193d11ee7dc761e2c18e`: all 8 workflow steps succeeded, decoded Godot 4.4.1 log 81,425 characters, **657 passed / 0 failed**. Run #418 failed on a duplicate visibility method (no test summary); Run #419 had 655 passed / 2 failed because the first strict implementation changed v1 lifecycle behavior. Both failures were corrected by the method fix and v2 protocol profile. See [Session 164 Devlog](../../devlog/2026-12-26-session-164.md).
+
+The player-facing path now prevents B feedback before the five forecasts, but it does not yet collect a causal/structural forecast or confidence, nor does it provide terminal comparison/export UI. No human transfer or novelty evidence exists.
