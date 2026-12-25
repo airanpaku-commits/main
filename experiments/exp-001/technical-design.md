@@ -369,3 +369,12 @@ The official Godot archive currently lists Godot 4.8-stable dated 2026-12-10 and
 
 ### Next step
 Implement a persistent experiment-session owner and Main entry flow first, then inject the same lifecycle into SpatialRoom. Add an explicit neutral A-room ID mapping and tests for drag/strike event parity. Add commitment UI and B construction only after the commitment append succeeds. Finally inject the same lifecycle into HeldOutRoom and test a full A→commitment→B JSON round-trip. Verify the exact code/test SHA through Actions job steps and decoded logs before claiming success. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
+
+
+## Session 146 — Completion versus abandonment (2026-12-25)
+
+A coordinator correctness issue was fixed: the previous `finish()` accepted any active state and labeled an early exit as `completed`. Successful completion now requires state `transfer`; a separate `abandon()` closes the recording with state `abandoned`. Tests cover premature finish preserving the active trace and explicit early abandonment. This does not yet persist an outcome field in the event schema; the in-memory coordinator state is distinct, and durable abandonment semantics remain unresolved.
+
+Runtime commit: [25b4688](https://github.com/airanpaku-commits/main/commit/25b4688f7ca78008f075d36c55edb8853a877027). Test commit: [6e32e6a](https://github.com/airanpaku-commits/main/commit/6e32e6a771bf723542b6cbd741965cb53acf4741). CI lookup for the exact test SHA returned no run at documentation time; no test count is claimed for these changes. Prior verified baseline remains Run #340, 529/0 on SHA a494317.
+
+The A-to-B screen integration remains absent: Main does not instantiate the coordinator, SpatialRoom has no injected producer, and HeldOutRoom still owns a separate Generic recorder. No end-to-end participant session is claimed.
