@@ -293,6 +293,26 @@ func _test_experiment_session_owner_persists_across_room_nodes() -> void:
 	await process_frame
 
 
+	var completion_owner := ExperimentSessionOwner.new()
+	root.add_child(completion_owner)
+	var completion_start: Dictionary = completion_owner.begin_recording(true, "owner-complete", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"
+	})
+	_check(completion_start.get("ok", false), "session owner starts a second isolated experiment after terminal reset")
+	var committed: Dictionary = completion_owner.record_model_commitment({
+		"causal_claim": "A connection transmits vibration",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection, the receiver remains unchanged"
+	})
+	_check(committed.get("valid", false), "session owner forwards participant commitment to its coordinator")
+	_check(completion_owner.reveal_b().get("valid", false), "session owner exposes B only after commitment")
+	_check(completion_owner.begin_holdout_transfer().get("valid", false), "session owner enters the holdout transfer phase")
+	var completed: Dictionary = completion_owner.finish()
+	_check(completed.get("ok", false) and completed.get("recorder").get_terminal_outcome() == "completed", "session owner persists completed outcome through the full A-to-B lifecycle")
+	completion_owner.queue_free()
+	await process_frame
+
+
 func _test_participant_event_producer_allowlist() -> void:
 	var session := SessionRecordingSession.new()
 	var started: Dictionary = session.start(true, "producer-test", "holdout_transfer", {
