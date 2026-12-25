@@ -2030,6 +2030,49 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var granted: Dictionary = room.grant_recording_consent()
 	_check(granted.get("ok", false) and owner.is_recording(), "SpatialRoom starts the persistent owner only after explicit consent")
 	_check(room.event_producer == owner.get_event_producer(), "SpatialRoom receives the owner's shared participant producer")
+	var touch_start := InputEventScreenTouch.new()
+	touch_start.index = 0
+	touch_start.position = room.port_positions[JSON.stringify(["cable", "end_b"])]
+	touch_start.pressed = true
+	room._unhandled_input(touch_start)
+	var touch_end := InputEventScreenTouch.new()
+	touch_end.index = 0
+	touch_end.position = room.port_positions[JSON.stringify(["panel", "contact"])]
+	touch_end.pressed = false
+	room._unhandled_input(touch_end)
+	var after_drag: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	var live_attempt: Dictionary = {}
+	var live_resolution: Dictionary = {}
+	for event in after_drag:
+		if event.get("event_type") == "action_attempted":
+			live_attempt = event
+		elif event.get("event_type") == "action_resolved":
+			live_resolution = event
+	_check(not live_attempt.is_empty() and live_attempt.get("payload", {}).get("source_endpoint", {}).get("port_id", "") == "port_02" and live_attempt.get("payload", {}).get("target_endpoint", {}).get("object_id", "") == "object_04", "live touch drag records neutral source and target endpoints")
+	_check(not live_resolution.is_empty() and bool(live_resolution.get("payload", {}).get("accepted", false)), "live touch drag records its committed resolution")
+	var cancel_start := InputEventScreenTouch.new()
+	cancel_start.index = 0
+	cancel_start.position = room.port_positions[JSON.stringify(["cable", "end_a"])]
+	cancel_start.pressed = true
+	room._unhandled_input(cancel_start)
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	room._unhandled_input(escape)
+	var after_cancel: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	var cancellation_recorded := false
+	for event in after_cancel:
+		if event.get("event_type") == "action_resolved" and event.get("payload", {}).get("rejection_category", "") == "cancelled":
+			cancellation_recorded = true
+	_check(cancellation_recorded, "live Escape cancellation is preserved as a distinct participant outcome")
+	var strike_result: Dictionary = room.strike()
+	var exposed_count := 0
+	for event in owner.coordinator.recording_session._recorder.get_events():
+		if event.get("event_type") == "observation_exposed":
+			exposed_count += 1
+	_check(strike_result.get("valid", false) and exposed_count == room.last_observations.size() and exposed_count > 0, "live strike records exactly the qualitative observations shown")
+	var participant_json := owner.coordinator.recording_session._recorder.to_json()
+	_check(not participant_json.contains("\\"cable\\"") and not participant_json.contains("\\"end_a\\"") and not participant_json.contains("\\"end_b\\""), "live A trace excludes semantic component and port identifiers")
 	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
 	_check(events.size() == 1 and events[0].get("payload", {}).get("topology_fingerprint", "") == SpatialRoomParticipantAdapter.initial_topology_fingerprint(), "A session start records the canonical participant topology fingerprint")
 	room.queue_free()
