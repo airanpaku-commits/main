@@ -270,3 +270,7 @@ Run #345 verifies current main HEAD `61d046b68252ec6619e4a430366b6c266646fcc4`: 
 Session 147 source audit found that `abandon()` currently records the outcome only in Coordinator memory; `SessionRecordingSession.finish()` closes and returns the recorder without appending a terminal outcome. Durable `completed`, `abandoned`, and `failed` semantics remain a prerequisite for reliable participant datasets.
 
 The research measure is refined toward immediate transfer: first B prediction/intervention before B-specific feedback, with eventual success measured separately and a matched no-A baseline used to control practice and task difficulty. See [Session 147 devlog](devlog/2026-12-25-session-147.md) and [Technical Design](experiments/exp-001/technical-design.md).
+
+## Session 148 — Durable session outcomes
+
+Schema-v4 participant traces now include a terminal `session_ended` event for `completed`, `abandoned`, or `failed`. Completion requires the holdout-transfer phase; terminal traces reject later events; JSON replay verifies the outcome. Legacy v1-v3 traces are not assigned fabricated terminal outcomes. Implementation and tests are committed, but the new test SHA has not yet been verified by CI. See [Session 148 Devlog](devlog/2026-12-25-session-148.md).
