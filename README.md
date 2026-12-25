@@ -438,3 +438,8 @@ Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) v
 New A-to-B sessions use protocol profile `a_to_b_transfer_v3`: rejected attempts no longer consume the first accepted intervention, the first accepted B topology operation is tagged at resolution, and later accepted operations are tagged as adaptation. Legacy v2 attempt-time semantics remain replay-compatible. A's topology fingerprint now derives from the actual live participant projection rather than a separately authored contract constant.
 
 Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: 8/8 steps, 83,363-character decoded Godot 4.4.1 log, **676 passed / 0 failed**. See [Session 165 Devlog](devlog/2026-12-26-session-165.md) for the failure history, compatibility decision and remaining limitations.
+
+
+## Session 166 — terminal evidence design
+
+The terminal review is specified to preserve the original pre-feedback forecast, compare it only with observations actually displayed to the participant, keep missing observations explicit, and separate prediction agreement from rejected attempts, first accepted intervention, adaptation and later belief revision. Export consent remains separate from recording consent; success must be shown only after the existing trace store confirms save/read-back. This session made no runtime/test changes and claims no new CI result. See [Session 166 Devlog](devlog/2026-12-26-session-166.md) and [technical design](experiments/exp-001/technical-design.md).
