@@ -286,3 +286,12 @@ Session 148's second CI iteration (Run #353, SHA `ec62f99`) reported 532 passed 
 
 
 Session 148 final CI: Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) verifies exact code/test SHA `1088ae8`: all 8 steps succeeded, **547 passed / 0 failed**. This includes durable terminal outcome, JSON replay and generic-profile compatibility tests. Later changes are documentation-only.
+
+
+## Session 149 — A-to-B scene integration re-audit (2026-12-25)
+
+Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) verifies exact Runtime/test SHA `1088ae8`: all 8 steps succeeded, decoded log 70,850 characters, **547 passed / 0 failed**. This verifies domain behavior including durable terminal outcomes, not end-to-end scene integration.
+
+A fresh source audit confirms Main still launches SpatialRoom and HeldOutRoom independently; SpatialRoom does not use the Coordinator or ParticipantEventProducer; HeldOutRoom creates a new standalone recording; and project.godot has no persistent experiment-session autoload. The Coordinator is therefore still disconnected from the participant path. A-to-B is not yet playable as one continuous session. No Runtime/test change was made in Session 149; this is an explicit no-code-progress audit. See [Session 149 Devlog](devlog/2026-12-25-session-149.md).
+
+Next: implement a dedicated A-to-B entry/consent route and persistent owner, then inject one Coordinator into SpatialRoom and HeldOutRoom. Define a versioned neutral mapping for A's semantic IDs before recording. Add room-level event/display parity and scene-transition JSON round-trip tests.
