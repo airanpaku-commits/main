@@ -618,3 +618,10 @@ SpatialRoom's missing-Autoload fallback currently silently switches to unrecorde
 Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact main HEAD ce638ae6d186cb8bf4ae34296fce2c523a6a3655: 8/8 job steps succeeded; decoded Godot 4.4.1 log 75,402 characters; **592 passed / 0 failed**. Two JSON parse ERROR lines are intentional malformed-input fixtures; no SCRIPT ERROR. This is the existing Session 158 code, not a test of new Runtime changes. Session 159 made no Runtime changes.
 
 Decision: next implement a vertical slice rather than an isolated form: separate Main's A-to-B research route from standalone B demo; add the three-field Commitment UI; inject the same Owner/Producer into HeldOutRoom without new Recorder creation; capture forecast before B feedback; add separately consented durable export with read-back/recovery tests. No human transfer or novelty evidence exists yet.
+
+
+## Session 160 — terminal recorder retention and export consent
+
+ExperimentSessionOwner now caches the recorder returned by Coordinator.finish/fail/abandon. It exposes `save_completed_trace(export_consent)`, delegating to SessionTraceStore.save_trace, and `load_saved_trace(session_id)`. Saving is rejected while recording and when no terminal recorder exists. The separate consent boolean is intentionally not inferred from recording consent. The new deterministic owner test verifies declined export writes no files, affirmative export persists, and load restores the exact ordered events and terminal outcome.
+
+Limitations: no player-facing export dialog, no real-filesystem test for this new owner orchestration, and no crash recovery for an in-memory session before the export decision. Main→A→Commitment→B and injected-owner HeldOutRoom remain unimplemented. Run #397 verifies baseline `cacbd766` at 592/0; Run #400 for `3161f16` was queued at documentation time. See [Session 160 Devlog](../../devlog/2026-12-26-session-160.md).
