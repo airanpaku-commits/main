@@ -471,3 +471,12 @@ All-state issue and PR searches returned no results; no new comment/review targe
 
 ### Next step
 Add persistent session owner and A-to-B consent entry; inject the same Coordinator into SpatialRoom. Test participant-event capture and displayed-observation parity. Then add commitment UI and same-lifecycle HeldOutRoom integration; test scene replacement and JSON reload. Verify exact Runtime/test SHA via job steps and decoded logs.
+
+
+## Session 150 correction — room integration boundary (2026-12-25)
+
+Do not treat HeldOutRoom recording as unimplemented. At main HEAD `1cf659b`, HeldOutRoom already implements explicit recording consent, creates its local SessionRecordingSession/ParticipantEventProducer only after consent, records accepted/rejected/cancelled drag resolutions with pickup-time timestamps, records participant-safe qualitative observations after presentation mapping, and has a scene-level JSON round-trip/sentinel-exclusion test. This is standalone B-room Generic recording only.
+
+The unresolved architecture boundary is A-to-B continuity: SpatialRoom has no injected shared lifecycle or producer; Main opens rooms independently; Coordinator is not instantiated by scenes; HeldOutRoom creates its own `holdout_transfer` / `generic_v1` recorder rather than accepting the A-to-B recorder. Implement one persistent Session Owner. Add a versioned explicit mapping from A semantic component IDs to participant-neutral `object_01`–`object_05`; never derive it from dictionary iteration order or leak evaluator physics data. HeldOutRoom must distinguish standalone Generic and injected A-to-B modes, with no second recorder in injected mode. Preserve separate export consent.
+
+Evidence: Run #358 tested SHA `8d6ca5c`, 8/8 job steps, decoded log 70,770 chars, 547 passed / 0 failed. It explicitly includes the HeldOutRoom recording integration test. Current docs HEAD is newer and not covered. See [Session 150 Devlog](../../devlog/2026-12-25-session-150.md).
