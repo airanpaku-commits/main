@@ -282,3 +282,7 @@ Session 148 CI found a generic-profile compatibility regression (Run #350: 539 p
 
 
 Session 148's second CI iteration (Run #353, SHA `ec62f99`) reported 532 passed / 3 failed. The remaining issues were test assumptions about terminal-event count and profile-scoped completion. Corrected in `1088ae8`; its CI result is not yet confirmed. See [Session 148 Devlog](devlog/2026-12-25-session-148.md).
+
+
+
+Session 148 final CI: Run [#355](https://github.com/airanpaku-commits/main/actions/runs/51732076543) verifies exact code/test SHA `1088ae8`: all 8 steps succeeded, **547 passed / 0 failed**. This includes durable terminal outcome, JSON replay and generic-profile compatibility tests. Later changes are documentation-only.
