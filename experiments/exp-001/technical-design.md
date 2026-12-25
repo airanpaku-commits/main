@@ -509,3 +509,14 @@ Mapping detail: A has four semantic components (metal, cable, receiver, panel) a
 Decision: do not add an Autoload alone. Implement a single persistent owner and explicit versioned mapping contract together; inject the same Coordinator/Recorder into A and B. Record resolved actions and only the qualitative observation DTO shown to the player. Injected B mode must not create a second recorder. Preserve standalone Generic B and separate export consent. A scene-load failure must persist a failed terminal outcome.
 
 No Runtime/test changes. No local Godot execution. No participant evidence. All-state issue and PR endpoints returned empty lists; repository metadata reports Discussions disabled. See [Session 152 Devlog](../../devlog/2026-12-25-session-152.md).
+
+
+## Session 153 — Participant endpoint identity (2026-12-25)
+
+Run [#361](https://github.com/airanpaku-commits/main/actions/runs/51762576883) verifies exact SHA `62dc9867eb7b29769db75aa387164f0e0da8d042`: job `160020992531`, 8/8 steps succeeded, decoded log 70,776 characters, **547 passed / 0 failed** (Godot 4.4.1). This run verifies the Session 152 documentation HEAD; subsequent Session 153 documentation commits are not covered.
+
+A deeper audit found that mapping component IDs alone is insufficient. SpatialRoom has four components and five port vertices; `cable/end_a` and `cable/end_b` are distinct endpoints on one component. ParticipantProjection's allowed port vocabulary does not include `end_a`/`end_b`, so A requires an explicit port mapping. More importantly, ParticipantEventProducer currently records only object IDs for an action attempt, not source/target port IDs. Two distinct endpoint interventions could therefore collapse to the same recorded object pair.
+
+Decision: before wiring A, introduce a versioned neutral endpoint contract (object ID + port ID, source and target), validated against the participant projection. Do not serialize semantic component IDs or evaluator/physics metadata. Preserve attempt/resolution linkage, resulting revision, displayed-observation parity, standalone Generic B mode, and separate export consent.
+
+No Runtime/test changes in Session 153. No local Godot execution. See [Session 153 Devlog](../../devlog/2026-12-25-session-153.md). Next: endpoint schema + mapping tests and legacy trace compatibility, then persistent session owner and injected A/B lifecycle.
