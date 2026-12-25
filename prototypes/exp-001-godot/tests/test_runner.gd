@@ -15,6 +15,7 @@ const SessionEventRecorder = preload("res://scripts/session_event_recorder.gd")
 const SessionTraceStore = preload("res://scripts/session_trace_store.gd")
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 const ExperimentSessionCoordinator = preload("res://scripts/experiment_session_coordinator.gd")
+const ExperimentSessionOwner = preload("res://scripts/experiment_session_owner.gd")
 const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
 const SpatialRoomParticipantAdapter = preload("res://scripts/spatial_room_participant_adapter.gd")
 const SpatialRoom = preload("res://scripts/spatial_room.gd")
@@ -139,6 +140,7 @@ func _run_tests() -> void:
 	_test_session_recording_profile_lifecycle()
 	_test_terminal_outcome_is_durable()
 	_test_experiment_session_coordinator()
+	await _test_experiment_session_owner_persists_across_room_nodes()
 	_test_participant_event_producer_allowlist()
 	_test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -257,6 +259,38 @@ func _test_participant_projection_fingerprint_is_canonical() -> void:
 	_check(changed.get("fingerprint", "") != first.get("fingerprint", ""), "fingerprint changes when participant revision changes")
 	var invalid: Dictionary = ParticipantProjectionFingerprint.build({"valid": false})
 	_check(not invalid.get("valid", true), "fingerprint rejects an invalid participant projection")
+
+
+func _test_experiment_session_owner_persists_across_room_nodes() -> void:
+	var owner := ExperimentSessionOwner.new()
+	root.add_child(owner)
+	var denied: Dictionary = owner.begin_recording(false, "owner-denied", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"
+	})
+	_check(not denied.get("ok", true) and not owner.is_recording(), "session owner creates no recorder after declined consent")
+	_check(owner.get_event_producer() == null, "declined session owner exposes no participant producer")
+	_check(owner.reset_session().get("ok", false), "session owner can reset a declined decision before a new experiment")
+
+	var started: Dictionary = owner.begin_recording(true, "owner-persistent", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"
+	})
+	_check(started.get("ok", false) and owner.is_recording(), "session owner starts only after explicit consent")
+	var producer_before: RefCounted = owner.get_event_producer()
+	var room_a := Node.new()
+	room_a.name = "SessionOwnerRoomA"
+	owner.add_child(room_a)
+	room_a.queue_free()
+	await process_frame
+	var room_b := Node.new()
+	room_b.name = "SessionOwnerRoomB"
+	owner.add_child(room_b)
+	_check(owner.is_recording() and owner.get_event_producer() == producer_before, "same producer and recorder survive replacement of room nodes")
+	_check(owner.get_parent() == root, "session owner remains outside replaceable room nodes")
+	var abandoned: Dictionary = owner.abandon()
+	_check(abandoned.get("ok", false) and not owner.is_recording(), "session owner persists an abandoned outcome")
+	_check(owner.reset_session().get("ok", false), "session owner resets only after terminal closure")
+	owner.queue_free()
+	await process_frame
 
 
 func _test_participant_event_producer_allowlist() -> void:
