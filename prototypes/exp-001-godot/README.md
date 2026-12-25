@@ -1186,3 +1186,9 @@ SpatialRoom now hides the participant topology until a visible Y/N recording dec
 Run [#395](https://github.com/airanpaku-commits/main/actions/runs/51807915946) verifies exact SHA `488a6c3`: 8/8 steps succeeded, decoded log 75,409 characters, **592 passed / 0 failed**. The new tests cover live touch drag, cancellation, Strike observation recording, consent and semantic-ID exclusion. See [Session 158 Devlog](../../devlog/2026-12-26-session-158.md).
 
 This is not yet a complete A-to-B flow: Commitment UI, B reveal through the owner, same-recorder HeldOutRoom injection, separate export consent and human pilot remain outstanding.
+
+## Session 159 — A-to-B integration audit
+
+Verified on main: the Main menu's direct B button bypasses A/Commitment; HeldOutRoom creates its own SessionRecordingSession/Producer rather than accepting the A Owner; and the Owner finish path does not persist through SessionTraceStore. The current recording is therefore in-memory only, not a verified durable export. The schema already supports a one-time three-field model commitment and gates the forecast phase. Next work is the A research route, Commitment UI, injected-owner B mode, pre-feedback forecast, and separately consented durable export.
+
+Run [#396](https://github.com/airanpaku-commits/main/actions/runs/51808077738) verifies exact HEAD ce638ae: 8/8 steps, 75,402-character decoded log, **592 passed / 0 failed**. No Runtime changes were made in Session 159. See [Session 159 Devlog](../../devlog/2026-12-26-session-159.md).
