@@ -31,13 +31,19 @@ func transition_phase(to_phase: String, elapsed_ms: int) -> Dictionary:
 		return {"valid": false, "errors": ["recording consent is not active"], "event": {}}
 	return _recorder.transition_phase(to_phase, elapsed_ms)
 
-func finish() -> Dictionary:
+func finish(outcome: String = "completed", elapsed_ms: int = -1) -> Dictionary:
 	if not _active or _recorder == null:
 		return {"ok": false, "error": "no active recording session"}
+	var finish_elapsed_ms := elapsed_ms
+	if finish_elapsed_ms < 0:
+		finish_elapsed_ms = _recorder.get_last_elapsed_ms()
+	var terminal: Dictionary = _recorder.append_event("session_ended", finish_elapsed_ms, {"outcome": outcome})
+	if not terminal.get("valid", false):
+		return {"ok": false, "error": "terminal outcome could not be recorded", "details": terminal.get("errors", [])}
 	var completed: RefCounted = _recorder
 	_recorder = null
 	_active = false
-	return {"ok": true, "recorder": completed}
+	return {"ok": true, "recorder": completed, "outcome": outcome}
 
 func is_recording() -> bool:
 	return _active and _recorder != null
