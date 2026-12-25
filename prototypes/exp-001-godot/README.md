@@ -1128,3 +1128,12 @@ A contains four semantic components but five port vertices (the cable has two po
 Run [#361](https://github.com/airanpaku-commits/main/actions/runs/51762576883) tests exact SHA `62dc986`: 8/8 steps, decoded log 70,776 characters, **547 passed / 0 failed**. This is the last verified code SHA; Session 153 changed documentation only.
 
 New integration constraint: SpatialRoom's cable has two distinct ports (`end_a`, `end_b`) on one component. The participant projection uses a different neutral port vocabulary, while ParticipantEventProducer currently stores only object IDs in action attempts. A component-only record cannot distinguish the endpoint changed. The next implementation must version and validate neutral object+port endpoint pairs and preserve source/target identity without exposing semantic/evaluator IDs. See [Session 153 Devlog](../../devlog/2026-12-25-session-153.md).
+
+
+## Session 154 — Endpoint fidelity correction (2026-12-25)
+
+Run [#362](https://github.com/airanpaku-commits/main/actions/runs/51770123765) verifies exact SHA `65ae31a`: 8/8 steps, decoded log 70,770 chars, **547 passed / 0 failed**. The later checkpoint `15f4398` is not covered.
+
+New audit finding: standalone HeldOutRoom recording currently reduces a drag to source/target component IDs. The input handler knows both ports, but `record_drag_resolution` does not accept them; ParticipantEventProducer's attempt payload contains only object_ids. Thus distinct ports on one component are not distinguishable in the existing B trace. The future A route is also uninstrumented. The 547 existing tests do not establish endpoint-level fidelity.
+
+Next: versioned neutral endpoint-pair events, strict object/port validation, legacy replay preservation, and tests for distinct ports, unknown pairs, endpoint order and JSON round-trip. Then shared A/B session owner. See [Session 154 Devlog](../../devlog/2026-12-25-session-154.md).
