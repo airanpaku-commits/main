@@ -1226,3 +1226,12 @@ Run [#409](https://github.com/airanpaku-commits/main/actions/runs/51836195060) t
 ### Session 162 corrected CI result
 
 Run [#411](https://github.com/airanpaku-commits/main/actions/runs/51836259931) verifies exact corrected Runtime/test SHA `10771425f6a6de7599954b609275dfc74511484f`. Job `160256354995`; all eight steps succeeded (Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job). Decoded Godot 4.4.1 log length: 77,557 characters. Final result: **617 passed / 0 failed**. The corrected Main-scene assertion explicitly checks the standalone B wording and states that A's Commitment is not inherited. The only `SCRIPT ERROR:` occurrences are the workflow's grep command text; no actual script-error diagnostic appears. The two JSON parser errors from deliberately malformed-input fixtures remain expected. Checkout Node.js 20 deprecation warning is non-fatal. This verifies the corrected Runtime/test commit `10771425`; later documentation-only commits are not covered. URL: https://github.com/airanpaku-commits/main/actions/runs/51836259931.
+
+
+## Session 163 — Commitment UI and shared B recorder
+
+The A research route now exposes Commitment via C. A separate scene collects causal claim, alternative hypothesis, and counterfactual; only a valid one-time Commitment is appended before B is revealed. HeldOutRoom accepts the same owner only after a one-time authorization, then reuses the same SessionRecordingSession and ParticipantEventProducer. Standalone B remains independent. The new scene-level integration tests verify invalid/valid Commitment, lock/unlock, same session ID and object identity, authorization consumption, unauthorized direct-entry rejection, and B events in the A trace.
+
+Run [#416](https://github.com/airanpaku-commits/main/actions/runs/51843796954) verifies exact Runtime/test SHA `29822b0`: 8/8 steps, 79,218-character decoded Godot 4.4.1 log, **632 passed / 0 failed**. Two expected malformed-JSON fixture errors; no GDScript script error. See [Session 163 Devlog](../../devlog/2026-12-26-session-163.md).
+
+Important: B is not yet blind. Its topology and feedback appear before any explicit forecast; no `forecast_committed` event or `holdout_transfer` transition is wired into the player-facing path. Do not interpret the current integrated trace as evidence of causal transfer. The next implementation must enforce pre-feedback forecasts and separate first intervention from later adaptation.
