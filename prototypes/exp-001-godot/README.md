@@ -1112,3 +1112,12 @@ SpatialRoom still has no injected recorder/producer. Main still launches A and B
 ## Session 151 — Shared-session integration re-audit
 
 Run #359 verifies prior main SHA `2f42d45` with 8/8 steps and **547 passed / 0 failed** (Godot 4.4.1; decoded log 70,771 chars). Current source still has no continuous A-to-B route: Main launches rooms independently, SpatialRoom has no injected lifecycle, Coordinator is not scene-owned, and HeldOutRoom's tested recorder remains standalone Generic mode. No Runtime/test changes were made in Session 151. See [Session 151 Devlog](../../devlog/2026-12-25-session-151.md). Next: a persistent owner, versioned neutral-ID mapping, A event capture, and injected B mode using the same Recorder; preserve standalone B and separate export consent.
+
+
+## Session 152 — Shared identity boundary (2026-12-25)
+
+Run [#360](https://github.com/airanpaku-commits/main/actions/runs/51754830921) verifies exact SHA `dd5387575c71076179698216c2c7666913270325`: 8/8 steps, decoded log 70,849 characters, **547 passed / 0 failed** (Godot 4.4.1).
+
+Current code audit: `main.gd` opens A/B independently; `spatial_room.gd` has no injected recorder/producer; `experiment_session_coordinator.gd` is not instantiated by a scene; `held_out_room.gd` creates its own consented Generic recorder. `project.godot` has no Autoload.
+
+A contains four semantic components but five port vertices (the cable has two ports). The future mapping must separate component IDs from port IDs and must not infer a fifth A object from the vertex count. The next change is a versioned mapping contract plus a persistent owner and injected B mode; preserve standalone Generic recording. No Runtime/test change in Session 152. See [Session 152 Devlog](../../devlog/2026-12-25-session-152.md).
