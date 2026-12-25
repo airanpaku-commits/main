@@ -2025,6 +2025,16 @@ func _test_spatial_room_consent_starts_owner() -> void:
 		return
 	if owner.coordinator != null and not owner.is_recording():
 		owner.reset_session()
+	var unavailable_room := SpatialRoom.new()
+	root.add_child(unavailable_room)
+	await process_frame
+	unavailable_room._configure_recording_gate(null)
+	_check(not unavailable_room.recording_consent_decided and unavailable_room.event_producer == null, "missing owner fails closed behind the explicit consent decision")
+	_check(unavailable_room.status_text.contains("Nで明示的に記録なし"), "missing owner explains the explicit unrecorded demo choice")
+	unavailable_room.decline_recording_consent()
+	_check(unavailable_room.recording_consent_decided and unavailable_room.event_producer == null, "unrecorded demo starts only after explicit decline")
+	unavailable_room.queue_free()
+	await process_frame
 	var room := SpatialRoom.new()
 	root.add_child(room)
 	await process_frame

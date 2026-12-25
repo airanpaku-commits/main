@@ -52,10 +52,14 @@ func _ready() -> void:
 	set_process_unhandled_input(true)
 
 func _initialize_recording_gate() -> void:
-	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
+	_configure_recording_gate(get_node_or_null("/root/ExperimentSessionOwner"))
+
+func _configure_recording_gate(owner: Variant) -> void:
+	event_producer = null
 	if owner == null:
-		recording_consent_decided = true
-		status_text = "記録機能が利用できないため、記録せずにプレイします。"
+		recording_consent_decided = false
+		status_text = "記録機能が利用できません。Nで明示的に記録なしのデモを開始できます。"
+		queue_redraw()
 		return
 	if owner.coordinator != null and not owner.is_recording():
 		owner.reset_session()
