@@ -396,3 +396,6 @@ Session 160 follow-up: added a second Owner integration test using the real Loca
 
 
 Session 161: SpatialRoom's missing-owner fallback was fail-open. It now leaves the consent gate closed when the Autoload is unavailable; Y fails without unlocking the room, and N explicitly selects unrecorded demo mode. Runtime/test commit `d177963`; CI pending, so no new pass count is claimed. See [Session 161 Devlog](devlog/2026-12-26-session-161.md).
+
+
+Session 161: Fixed SpatialRoom's fail-open fallback. If the session-owner Autoload is missing, the consent decision remains pending; only an explicit N selects unrecorded demo mode. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies exact Runtime/test SHA `d177963`: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. See [Session 161 Devlog](devlog/2026-12-26-session-161.md).
