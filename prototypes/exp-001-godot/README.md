@@ -1043,3 +1043,14 @@ Baseline CI before this change: Run #335, SHA 3bd7f7e, 527 passed / 0 failed. Th
 
 ### Session 144 CI result
 Run #338 verifies the consent-visibility regression tests at SHA e0671e1675a863055d7fe84b2afd5b85b19d3516: 8/8 job steps succeeded, decoded log 69,205 characters, 529 passed / 0 failed. https://github.com/airanpaku-commits/main/actions/runs/51702096444. Run #339 is still in progress for SHA 2c94790; it is not counted as verified. The latest main HEAD has advanced beyond both.
+
+
+## Session 145 — Coordinator is not yet wired to scenes
+
+Run #340 verifies exact SHA `a494317ace294a72c14395542115d27bbb52439a`: all 8 job steps succeeded; decoded log length 69,284 characters; final summary `529 passed, 0 failed`. URL: https://github.com/airanpaku-commits/main/actions/runs/51702219351. Current main HEAD `69e4684` is documentation-only after that tested SHA.
+
+Important boundary: the Coordinator tests instantiate the state machine directly. Main still opens SpatialRoom and HeldOutRoom independently. SpatialRoom has no shared lifecycle injection and does not record its drag/strike actions. HeldOutRoom still has its own standalone Generic recording flow. Therefore the current prototype does not yet offer one continuous A-to-B participant session.
+
+Before wiring rooms, define an explicit neutral mapping from A's semantic component IDs (`metal`, `cable`, `receiver`, `panel`) to the participant event vocabulary (`object_01`–`object_05`). Keep semantic/evaluator identifiers out of participant traces. Also distinguish successful transfer completion from abandonment/early exit in the Coordinator lifecycle.
+
+No runtime or test changes were made in Session 145. This is a verified integration audit and no-code-progress record, not an end-to-end completion claim. See [Session 145 devlog](../../devlog/2026-12-25-session-145.md) and [technical design](../../experiments/exp-001/technical-design.md).
