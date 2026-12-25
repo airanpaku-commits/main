@@ -5,6 +5,7 @@ const PortTopologyGraph = preload("res://scripts/port_topology_graph.gd")
 const CableInteractionController = preload("res://scripts/cable_interaction_controller.gd")
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
+const SpatialRoomParticipantAdapter = preload("res://scripts/spatial_room_participant_adapter.gd")
 
 const SOURCE := "metal"
 const CABLE := "cable"
@@ -32,6 +33,9 @@ var drag_preview_target: Dictionary = {}
 var status_text := "ポートをドラッグして接続を組み替えます。Spaceで金属片を叩きます。"
 var observation_text := "観測：まだ叩いていません。"
 var last_observations: Array[Dictionary] = []
+var event_producer: ParticipantEventProducer
+var recording_consent_decided := false
+var drag_started_elapsed_ms := -1
 
 var port_positions := {
 	"[\"metal\",\"contact\"]": Vector2(130, 230),
@@ -44,7 +48,69 @@ var port_positions := {
 func _ready() -> void:
 	_initialize_topology()
 	_refresh_shared_state()
+	_initialize_recording_gate()
 	set_process_unhandled_input(true)
+
+func _initialize_recording_gate() -> void:
+	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	if owner == null:
+		recording_consent_decided = true
+		status_text = "記録機能が利用できないため、記録せずにプレイします。"
+		return
+	if owner.coordinator != null and not owner.is_recording():
+		owner.reset_session()
+	if owner.is_recording():
+		recording_consent_decided = true
+		event_producer = owner.get_event_producer()
+
+func grant_recording_consent() -> Dictionary:
+	if recording_consent_decided:
+		return {"ok": false, "error": "recording consent has already been decided"}
+	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	if owner == null:
+		return {"ok": false, "error": "experiment session owner is unavailable"}
+	var fingerprint := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
+	if fingerprint.is_empty():
+		return {"ok": false, "error": "initial participant topology fingerprint is unavailable"}
+	var started: Dictionary = owner.begin_recording(true, "spatial-a-%d" % Time.get_ticks_usec(), {
+		"build": "exp001-spatial-a-v1",
+		"initial_world_revision": int(render_projection.get("revision", 0)),
+		"topology_fingerprint": fingerprint
+	})
+	if not started.get("ok", false):
+		return started
+	event_producer = owner.get_event_producer()
+	recording_consent_decided = true
+	status_text = "記録に同意しました。操作と表示された観測を記録します。"
+	queue_redraw()
+	return {"ok": true}
+
+func decline_recording_consent() -> void:
+	if recording_consent_decided:
+		return
+	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	if owner != null:
+		owner.begin_recording(false, "", {})
+	event_producer = null
+	recording_consent_decided = true
+	status_text = "記録せずにプレイします。"
+	queue_redraw()
+
+func _recording_elapsed_ms() -> int:
+	var owner := get_node_or_null("/root/ExperimentSessionOwner")
+	if owner == null or not owner.is_recording():
+		return 0
+	return owner.elapsed_ms()
+
+func record_participant_drag(source_component: String, source_port: String, target_component: String, target_port: String, result: Dictionary, attempt_elapsed_ms: int) -> Dictionary:
+	if not recording_consent_decided or event_producer == null:
+		return {"valid": false, "errors": ["participant recording is not enabled"]}
+	return SpatialRoomParticipantAdapter.record_drag(event_producer, source_component, source_port, target_component, target_port, result, attempt_elapsed_ms)
+
+func record_participant_observations(observations: Array) -> Dictionary:
+	if not recording_consent_decided or event_producer == null:
+		return {"valid": false, "errors": ["participant recording is not enabled"], "recorded": 0}
+	return SpatialRoomParticipantAdapter.record_observations(event_producer, observations, _recording_elapsed_ms())
 
 func _initialize_topology() -> void:
 	graph = PortTopologyGraph.new()
@@ -109,6 +175,10 @@ func strike(frequency: float = 1.6) -> Dictionary:
 		var visible_intensity := {"none": "反応なし", "low": "弱い", "medium": "中程度", "strong": "強い"}
 		lines.append("%s：%s" % [label, str(visible_intensity.get(intensity, intensity))])
 	observation_text = "観測： " + " / ".join(lines) if not lines.is_empty() else "観測：反応なし"
+	if event_producer != null and not last_observations.is_empty():
+		var recorded: Dictionary = record_participant_observations(last_observations)
+		if not recorded.get("valid", false):
+			push_warning("Displayed observations were not fully recorded: %s" % recorded.get("errors", []))
 	queue_redraw()
 	return result
 
@@ -137,6 +207,19 @@ func _vertex_id(component_id: String, port_id: String) -> String:
 	return JSON.stringify([component_id, port_id])
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not recording_consent_decided:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode == KEY_Y:
+				var consent_result := grant_recording_consent()
+				if not consent_result.get("ok", false):
+					status_text = "記録を開始できませんでした：%s" % str(consent_result.get("error", "unknown error"))
+				queue_redraw()
+			elif event.keycode == KEY_N:
+				decline_recording_consent()
+			else:
+				return
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_SPACE:
 			var result := strike()
@@ -145,13 +228,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_BACKSPACE:
+			var owner := get_node_or_null("/root/ExperimentSessionOwner")
+			if owner != null and owner.is_recording():
+				owner.abandon()
 			var navigation_result := get_tree().change_scene_to_file("res://scenes/main.tscn")
 			if navigation_result != OK:
 				push_error("Main scene could not be opened: %s" % error_string(navigation_result))
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_ESCAPE and controller != null and controller.held_component_id != "":
-			controller.cancel_hold()
+			var cancelled_component := controller.held_component_id
+			var cancelled_port := controller.held_port_id
+			var cancelled_result: Dictionary = controller.cancel_hold()
+			if event_producer != null:
+				record_participant_drag(cancelled_component, cancelled_port, "", "", cancelled_result, maxi(0, drag_started_elapsed_ms))
+			drag_started_elapsed_ms = -1
 			held_connection_id = ""
 			_clear_drag_preview()
 			status_text = "操作をキャンセルしました。接続は変化していません。"
@@ -174,6 +265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			var touch_begin: Dictionary = controller.begin_hold(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
 			if touch_begin.get("valid", false):
+				drag_started_elapsed_ms = _recording_elapsed_ms()
 				held_connection_id = _connection_for_endpoint(str(touch_pick["component_id"]), str(touch_pick["port_id"]))
 				drag_origin_position = port_positions.get(_vertex_id(str(touch_pick["component_id"]), str(touch_pick["port_id"])), Vector2.ZERO)
 				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
@@ -181,7 +273,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if controller.held_component_id == "":
 				return
+			var touch_source_component := controller.held_component_id
+			var touch_source_port := controller.held_port_id
 			var touch_target := _nearest_port(event.position, 46.0)
+			var touch_target_component := str(touch_target.get("component_id", ""))
+			var touch_target_port := str(touch_target.get("port_id", ""))
 			var touch_result: Dictionary
 			if touch_target.is_empty():
 				touch_result = controller.cancel_hold()
@@ -189,6 +285,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				touch_result = controller.reattach_on(held_connection_id, str(touch_target["component_id"]), str(touch_target["port_id"]))
 			else:
 				touch_result = controller.release_on(str(touch_target["component_id"]), str(touch_target["port_id"]), 0.8)
+			if event_producer != null:
+				record_participant_drag(touch_source_component, touch_source_port, touch_target_component, touch_target_port, touch_result, maxi(0, drag_started_elapsed_ms))
+			drag_started_elapsed_ms = -1
 			held_connection_id = ""
 			_clear_drag_preview()
 			status_text = "接続を更新しました。" if touch_result.get("valid", false) else "接続を維持しました：%s" % str(touch_result.get("errors", []))
@@ -204,6 +303,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			var begun: Dictionary = controller.begin_hold(str(picked["component_id"]), str(picked["port_id"]))
 			if begun.get("valid", false):
+				drag_started_elapsed_ms = _recording_elapsed_ms()
 				held_connection_id = _connection_for_endpoint(str(picked["component_id"]), str(picked["port_id"]))
 				drag_origin_position = port_positions.get(_vertex_id(str(picked["component_id"]), str(picked["port_id"])), Vector2.ZERO)
 				status_text = "接続端を移動中。別のポートで離すか、Escでキャンセル。"
@@ -211,7 +311,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			if controller.held_component_id == "":
 				return
+			var source_component := controller.held_component_id
+			var source_port := controller.held_port_id
 			var target := _nearest_port(event.position, 34.0)
+			var target_component := str(target.get("component_id", ""))
+			var target_port := str(target.get("port_id", ""))
 			var result: Dictionary
 			if target.is_empty():
 				result = controller.cancel_hold()
@@ -219,6 +323,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				result = controller.reattach_on(held_connection_id, str(target["component_id"]), str(target["port_id"]))
 			else:
 				result = controller.release_on(str(target["component_id"]), str(target["port_id"]), 0.8)
+			if event_producer != null:
+				record_participant_drag(source_component, source_port, target_component, target_port, result, maxi(0, drag_started_elapsed_ms))
+			drag_started_elapsed_ms = -1
 			held_connection_id = ""
 			_clear_drag_preview()
 			status_text = "接続を更新しました。" if result.get("valid", false) else "接続を維持しました：%s" % str(result.get("errors", []))
@@ -242,6 +349,12 @@ func _nearest_port(point: Vector2, radius: float) -> Dictionary:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(760, 500)), Color("#151b24"), true)
+	if not recording_consent_decided:
+		draw_rect(Rect2(Vector2(90, 155), Vector2(580, 175)), Color("#273747"), true)
+		draw_string(ThemeDB.fallback_font, Vector2(125, 205), "研究用の操作・観測記録に同意しますか？", HORIZONTAL_ALIGNMENT_LEFT, 520, 19, Color("#ffffff"))
+		draw_string(ThemeDB.fallback_font, Vector2(125, 245), "記録するのは操作結果と画面に表示された定性的観測です。", HORIZONTAL_ALIGNMENT_LEFT, 520, 14, Color("#c4ceda"))
+		draw_string(ThemeDB.fallback_font, Vector2(125, 285), "Y：記録に同意して開始　 /  N：記録せずに開始", HORIZONTAL_ALIGNMENT_LEFT, 520, 15, Color("#c4ceda"))
+		return
 	if controller != null and controller.held_component_id != "":
 		draw_line(drag_origin_position, drag_preview_position, Color("#a7d8f0"), 3.0, true)
 		if not drag_preview_target.is_empty():
