@@ -633,3 +633,7 @@ Session 160 follow-up: a real LocalTraceFileSystem integration test was added at
 ## Session 161 — fail-closed recording gate
 
 SpatialRoom no longer treats a missing ExperimentSessionOwner Autoload as an implicit unrecorded consent decision. The Y/N gate remains visible; Y cannot start without the owner, while N explicitly selects the unrecorded demo. Added tests for owner absence and explicit demo choice. Runtime/test commit `d177963`. CI is pending; no count is claimed yet. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
+
+
+## Session 161 — fail-closed recording gate
+SpatialRoom no longer treats a missing ExperimentSessionOwner Autoload as implicit consent to unrecorded play. The visible gate stays closed; Y cannot proceed without the owner, while N explicitly chooses the unrecorded demo. Runtime/test commit `d177963`. Run [#406](https://github.com/airanpaku-commits/main/actions/runs/51829124897) verifies that exact SHA: 8/8 steps, decoded log 77,637 characters, **617 passed / 0 failed**. Two expected malformed-JSON fixtures emit parser errors; no script error. See [Session 161 Devlog](../../devlog/2026-12-26-session-161.md).
