@@ -327,3 +327,14 @@ Important mapping correction: SpatialRoom has four semantic components but five 
 Run [#361](https://github.com/airanpaku-commits/main/actions/runs/51762576883) verifies exact SHA `62dc986`: 8/8 steps and **547 passed / 0 failed** (decoded log 70,776 characters). Session 153 made documentation-only changes; the new HEAD is not covered by that run.
 
 A-to-B integration needs more than component ID translation. A's cable has two ports on one component, but the current participant action event stores object IDs only. A component-only record cannot distinguish the endpoint changed. Next: versioned, validated neutral endpoint identities (object + port), legacy trace compatibility tests, then a persistent session owner and injected A/B lifecycle. No Runtime progress or participant evidence this session. See [Session 153 Devlog](devlog/2026-12-25-session-153.md).
+
+
+## Session 154 — Endpoint identity applies to existing B recording (2026-12-25)
+
+Run [#362](https://github.com/airanpaku-commits/main/actions/runs/51770123765) tested exact SHA `65ae31a`: all 8 steps succeeded; decoded log 70,770 chars; **547 passed / 0 failed**. Later main checkpoint `15f4398` is not covered; its commit-scoped push lookup returned no run.
+
+Correction to Session 153: endpoint information is lost not only in the future A integration. Existing HeldOutRoom standalone B recording calls `record_drag_resolution(source_component, target_component, ...)` and records object IDs only, although its input handler knows source and target port IDs. Thus two interventions on different ports of one component can collapse into the same participant action identity. SpatialRoom has no participant Producer yet. The current Producer payload has only intent/object_ids and no endpoint fields.
+
+Decision: implement versioned neutral source/target endpoint pairs (object + port), validated against the participant-facing vocabulary. Do not serialize semantic component names or evaluator/physics fields. Preserve old traces without inventing missing port identities. Add endpoint distinction, invalid-pair, source/target ordering and JSON round-trip tests before wiring shared A/B lifecycle. See [Session 154 Devlog](devlog/2026-12-25-session-154.md).
+
+No Runtime/test changes or local Godot execution in Session 154. Official Godot archive checked 2026-12-25: 4.8 stable (2026-12-10), 4.9-dev1 (2026-12-23); official policy lists 4.8 supported and 4.4 EOL. CI remains pinned to 4.4.1.
