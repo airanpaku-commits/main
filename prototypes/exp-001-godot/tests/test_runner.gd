@@ -1960,6 +1960,16 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 	if not started.get("ok", false):
 		return
 	var producer := ParticipantEventProducer.new(session)
+	var room := SpatialRoom.new()
+	room.event_producer = producer
+	var fingerprint_a := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
+	var fingerprint_b := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
+	_check(not fingerprint_a.is_empty() and fingerprint_a == fingerprint_b, "A initial participant topology fingerprint is stable and non-empty")
+	var denied_capture: Dictionary = room.record_participant_drag("cable", "end_a", "receiver", "contact", {
+		"resolution_outcome": "accepted", "rejection_category": "none", "revision": 1
+	}, 1)
+	_check(not denied_capture.get("valid", true) and session._recorder.get_events().size() == 1, "SpatialRoom helper records nothing before its consent gate is opened")
+	room.recording_consent_decided = true
 	var source_a: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("cable", "end_a")
 	var source_b: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("cable", "end_b")
 	var target: Dictionary = SpatialRoomParticipantAdapter.map_endpoint("receiver", "contact")
@@ -1977,15 +1987,15 @@ func _test_spatial_room_participant_endpoint_mapping() -> void:
 		"rejection_category": "none",
 		"revision": 1
 	}
-	var recorded: Dictionary = SpatialRoomParticipantAdapter.record_drag(
-		producer, "cable", "end_a", "receiver", "contact", accepted, 1
+	var recorded: Dictionary = room.record_participant_drag(
+		"cable", "end_a", "receiver", "contact", accepted, 1
 	)
 	_check(recorded.get("valid", false), "A adapter records a drag using neutral endpoint identities")
 	var observations: Array = [
 		{"node_id": JSON.stringify(["cable", "end_a"]), "intensity": "low"},
 		{"node_id": JSON.stringify(["cable", "end_b"]), "intensity": "medium"}
 	]
-	var shown: Dictionary = SpatialRoomParticipantAdapter.record_observations(producer, observations, 3)
+	var shown: Dictionary = room.record_participant_observations(observations)
 	_check(shown.get("valid", false) and int(shown.get("recorded", 0)) == 2, "A adapter records both displayed cable-end observations")
 	var finished: Dictionary = session.finish("completed", 5)
 	var recorder: SessionEventRecorder = finished.get("recorder")
