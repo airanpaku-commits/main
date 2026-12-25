@@ -4,7 +4,7 @@ extends RefCounted
 const SessionRecordingSession = preload("res://scripts/session_recording_session.gd")
 const ParticipantEventProducer = preload("res://scripts/participant_event_producer.gd")
 
-const PROFILE := "a_to_b_transfer_v1"
+const PROFILE := "a_to_b_transfer_v2"
 
 var recording_session: SessionRecordingSession
 var event_producer: ParticipantEventProducer

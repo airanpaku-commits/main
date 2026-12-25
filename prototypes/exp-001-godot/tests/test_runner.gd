@@ -1629,7 +1629,7 @@ func _valid_a_to_b_forecasts() -> Dictionary:
 	return forecasts
 
 func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
-	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v1")
+	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v2")
 	var start := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
 	_check(recorder.append_event("session_started", 0, start).get("valid", false), "A-to-B forecast fixture starts")
 	_check(recorder.append_event("model_committed", 1, {"causal_claim": "A transmits the signal", "alternative_hypothesis": "A and B share a hidden cause", "counterfactual": "Without A the signal is absent"}).get("valid", false), "A-to-B forecast fixture commits a causal model")
@@ -1955,7 +1955,7 @@ func _test_experiment_session_coordinator() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "A-fixture"}
 	var started: Dictionary = coordinator.decide_recording_consent(true, "coordinator-transfer", start_payload)
 	_check(started.get("ok", false) and coordinator.state == "exploring", "coordinator starts A-to-B recording only after explicit consent")
-	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v1", "coordinator owns an A-to-B profile from the first event")
+	_check(coordinator.recording_session._recorder.protocol_profile == "a_to_b_transfer_v2", "coordinator owns an A-to-B profile from the first event")
 	_check(not coordinator.reveal_b(1).get("valid", true), "coordinator keeps B locked before commitment")
 	_check(coordinator.recording_session._recorder.get_events().size() == 1, "rejected early B reveal does not mutate the trace")
 	var premature_finish: Dictionary = coordinator.finish()

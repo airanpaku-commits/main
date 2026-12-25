@@ -5,7 +5,7 @@ const SCHEMA_VERSION := 4
 const LEGACY_SCHEMA_VERSION := 1
 const PREVIOUS_SCHEMA_VERSION := 2
 const THIRD_SCHEMA_VERSION := 3
-const PROTOCOL_PROFILES := ["generic_v1", "a_to_b_transfer_v1"]
+const PROTOCOL_PROFILES := ["generic_v1", "a_to_b_transfer_v1", "a_to_b_transfer_v2"]
 const REQUIRED_A_TO_B_FORECAST_TARGETS := ["object_01", "object_02", "object_03", "object_04", "object_05"]
 const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
@@ -116,7 +116,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("phase transition must advance exactly one phase")
 			if protocol_profile == "a_to_b_transfer_v1" and phase == "unprompted_exploration" and to_phase == "forecast_trial" and _model_committed_sequence < 0:
 				errors.append("A-to-B transfer requires model_committed before forecast_trial")
-			if protocol_profile == "a_to_b_transfer_v1" and phase == "forecast_trial" and to_phase == "holdout_transfer" and _forecast_committed_sequence < 0:
+			if protocol_profile == "a_to_b_transfer_v2" and phase == "forecast_trial" and to_phase == "holdout_transfer" and _forecast_committed_sequence < 0:
 				errors.append("A-to-B transfer requires forecast_committed before holdout_transfer")
 		"session_started":
 			for key in ["build", "initial_world_revision", "topology_fingerprint"]:
@@ -152,7 +152,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 						errors.append(endpoint_key + " object_id and port_id must be non-empty strings")
 			if payload.has("target_endpoint") and not payload.has("source_endpoint"):
 				errors.append("target_endpoint requires source_endpoint")
-			if protocol_profile == "a_to_b_transfer_v1":
+			if protocol_profile == "a_to_b_transfer_v2":
 				if phase == "forecast_trial":
 					errors.append("B actions are blocked until the forecast is committed")
 				elif phase == "holdout_transfer":
@@ -181,7 +181,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			if not bool(payload.get("accepted", false)) and str(payload.get("rejection_category", "")).is_empty():
 				errors.append("rejected action requires rejection_category")
 		"observation_exposed":
-			if protocol_profile == "a_to_b_transfer_v1" and phase == "forecast_trial":
+			if protocol_profile == "a_to_b_transfer_v2" and phase == "forecast_trial":
 				errors.append("B observations are blocked until the forecast is committed")
 			if not payload.has("observation_id") or not payload["observation_id"] is String:
 				errors.append("observation_id must be a string")
@@ -193,7 +193,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			if payload.has("object_ids") and not payload["object_ids"] is Array:
 				errors.append("object_ids must be an array")
 		"model_committed":
-			if protocol_profile != "a_to_b_transfer_v1":
+			if not ["a_to_b_transfer_v1", "a_to_b_transfer_v2"].has(protocol_profile):
 				errors.append("model_committed is only allowed for A-to-B transfer")
 			if phase != "unprompted_exploration":
 				errors.append("model_committed is only allowed during unprompted exploration")
@@ -209,7 +209,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 		"forecast_committed":
 			if phase == "unprompted_exploration":
 				errors.append("forecasts are not allowed during unprompted exploration")
-			if protocol_profile == "a_to_b_transfer_v1":
+			if protocol_profile == "a_to_b_transfer_v2":
 				if phase != "forecast_trial":
 					errors.append("A-to-B forecasts are only allowed during forecast_trial")
 				if _model_committed_sequence < 0:
@@ -219,7 +219,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			if not payload.has("forecasts") or not payload["forecasts"] is Dictionary or payload.get("forecasts", {}).is_empty():
 				errors.append("forecasts must be a non-empty dictionary")
 			else:
-				if protocol_profile == "a_to_b_transfer_v1":
+				if protocol_profile == "a_to_b_transfer_v2":
 					var actual_targets: Array = payload["forecasts"].keys()
 					var required_targets: Array = REQUIRED_A_TO_B_FORECAST_TARGETS.duplicate()
 					actual_targets.sort()
@@ -233,7 +233,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 						continue
 					match str(forecast.get("kind", "")):
 						"probability":
-							if protocol_profile == "a_to_b_transfer_v1":
+							if protocol_profile == "a_to_b_transfer_v2":
 								errors.append("A-to-B forecasts require categorical predictions")
 							if not forecast.has("probability") or (not forecast["probability"] is float and not forecast["probability"] is int):
 								errors.append("probability forecast requires a numeric probability")
@@ -272,7 +272,7 @@ func _commit_event_index(event: Dictionary) -> void:
 		"action_resolved":
 			_resolved_attempts[int(payload["attempt_sequence"])] = true
 		"action_attempted":
-			if protocol_profile == "a_to_b_transfer_v1" and phase == "holdout_transfer":
+			if protocol_profile == "a_to_b_transfer_v2" and phase == "holdout_transfer":
 				_holdout_intervention_count += 1
 		"forecast_committed":
 			_forecast_committed_sequence = sequence
