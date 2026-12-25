@@ -1083,3 +1083,7 @@ The recorder and lifecycle persist a one-shot `session_ended` event with outcome
 
 
 Session 148's first CI run exposed a regression: generic sessions were incorrectly forced to complete only in holdout_transfer. This is corrected so the phase restriction applies only to `a_to_b_transfer_v1`; producer trace-count assertions now include `session_ended`. Run #350 on `b4b8e17` failed with 539 passed / 5 failed. Corrected test SHA `ec62f99` has not yet been verified by CI. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
+
+
+
+Run #353 on `ec62f99` failed with 532 passed / 3 failed due to test expectations: terminal event count, A-to-B transfer phase before completion, and using the A-to-B profile for the premature-completion test. These are corrected in `1088ae8`; no result is yet claimed for that SHA. See [Session 148 Devlog](../../devlog/2026-12-25-session-148.md).
