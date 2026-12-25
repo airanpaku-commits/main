@@ -302,3 +302,70 @@ Run #338 verifies the consent-visibility regression tests at SHA e0671e1675a8630
 ## Latest CI completion (2026-12-25)
 - Run #340 (ID 51702219351) completed successfully for SHA a494317ace294a72c14395542115d27bbb52439a. Job test ID 159826105234; all 8 steps succeeded; decoded log 69,284 characters; final summary 529 passed / 0 failed. This run covers the prototype README update and the same Session 144 code/test changes. URL: https://github.com/airanpaku-commits/main/actions/runs/51702219351.
 - Current main HEAD after documentation-only commit 566d564c3cd7c716d8ce1ca49f97ca3fd12c6650 is not itself the tested SHA. No Runtime/test files changed after a494317; latest code/test content is verified by #340.
+
+
+## Session 145 — Coordinator integration audit (2026-12-25)
+
+### Question and hypothesis
+Does the passing Coordinator state-machine suite mean the participant can now play one continuous A-to-B experiment? Hypothesis: no. The Coordinator exists and is tested in isolation, but scene navigation, A-room capture, commitment UI, and B-room lifecycle injection are separate integration obligations.
+
+### Verified repository state
+- Default branch: `main`; exact HEAD: `69e46848b53d351d41a112d76d738cf074408bc8`.
+- Latest repository-wide Actions listing returned 340 runs; latest completed run was #340 (ID `51702219351`), push event, tested SHA `a494317ace294a72c14395542115d27bbb52439a`.
+- Run #340 job `159826105234` completed all eight summarized steps: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length: 69,284 characters. Final summary: `TEST SUMMARY: 529 passed, 0 failed`. URL: https://github.com/airanpaku-commits/main/actions/runs/51702219351.
+- The tail explicitly passes Coordinator consent denial/no recorder, irreversible consent decision, A-to-B profile initialization, pre-commit B lock, commitment append/duplicate rejection, one-time B reveal, same-session phase ordering and finish. Existing producer tests also pass accepted/rejected/cancelled capture, neutral object vocabulary, evaluator-intent rejection and no append on invalid inputs.
+- Current HEAD `69e4684` is a documentation-only descendant of tested SHA `a494317`; no runtime/test change occurred after that SHA in the observed commit sequence.
+- Repository metadata: `has_discussions=false`; all-state issue list is empty; all-state pull-request list is empty.
+
+### Source audit
+- `scripts/main.gd` navigates directly to `spatial_room.tscn` and `held_out_room.tscn`; it does not instantiate or retain `ExperimentSessionCoordinator`.
+- `scripts/spatial_room.gd` constructs its graph in `_ready`, has no injected coordinator/lifecycle/producer, and its `strike`, drag-start, release and cancellation paths do not emit participant events.
+- `scripts/experiment_session_coordinator.gd` correctly owns one consented A-to-B lifecycle and exposes its producer/session, but only tests call it; no scene references it.
+- `scripts/held_out_room.gd` retains its existing standalone consent/recording path and creates a separate `holdout_transfer` / default generic session. It does not accept the Coordinator's lifecycle.
+- `ParticipantEventProducer` only accepts neutral IDs `object_01` through `object_05`. SpatialRoom uses semantic component IDs `metal`, `cable`, `receiver`, `panel`; no explicit participant-safe mapping was found in the audited A-room code.
+
+### Decision and rationale
+Do not claim A-to-B playability from domain tests. Implement integration as a deliberate vertical slice:
+1. A persistent experiment owner must survive scene changes; avoid relying on Main's scene-local lifetime.
+2. Obtain explicit recording consent before creating the recorder or exposing A's recorded session.
+3. Inject the same Coordinator/Lifecycle into SpatialRoom; record only participant-visible actions and qualitative observations through the producer.
+4. Define and test a stable neutral mapping from A's semantic components to participant IDs. Never put semantic evaluator labels or raw physical parameters into participant events.
+5. Add a participant-facing commitment screen after A exploration. Persist the three-field commitment successfully before constructing or revealing B.
+6. Inject the same lifecycle into HeldOutRoom; retain standalone Generic mode only as a separate compatibility route.
+7. Test scene-transition failures, repeated navigation, cancellation/abandonment, JSON reload between A and B, and one continuous ordered trace.
+
+A further unresolved lifecycle question: Coordinator `finish()` currently closes the recording from any active state and marks it completed. Before UI integration, distinguish a successful completed transfer from participant abandonment/early exit so incomplete experiments are not misclassified as completed outcomes.
+
+### Alternatives considered
+- Reusing Main's local Coordinator instance: rejected because scene replacement frees Main and can destroy the only owner.
+- Starting a new recorder in B: rejected because it splits the A commitment from B transfer and defeats the single-trace experiment.
+- Reusing semantic component IDs directly: rejected because the producer deliberately accepts only neutral participant IDs.
+- Exposing B and relying only on input blocking: rejected; Session 144 already demonstrated that visual disclosure is a separate threat.
+
+### Exact changes and test/CI result
+- Re-fetched repository metadata, main branch ref, repository-wide Actions runs, issue list and PR list.
+- Re-fetched Main, Coordinator, SpatialRoom, HeldOutRoom, ParticipantEventProducer and test-runner source at current main.
+- Re-fetched Run #340 job steps and decoded job log; no code or test file changed in this session.
+- No local Godot executable was available through the connected GitHub workflow interface; no local test is claimed.
+- No commit or new CI run was created in Session 145. The 529/0 result belongs to SHA `a494317`, not current HEAD `69e4684`.
+
+### Feedback scan
+- Issues: all-state REST list returned 0.
+- PRs: all-state REST list returned 0.
+- Therefore no issue conversation comments, PR conversation comments, review submissions or inline review threads had targets; no new stable comment/review IDs, authors, timestamps, target titles or URLs were found since the prior checkpoint.
+- Repository metadata confirms Discussions are disabled (`has_discussions=false`).
+- No replies or reactions were made.
+
+### Current public engine facts
+The official Godot archive currently lists Godot 4.8-stable dated 2026-12-10 and 4.9-dev1 dated 2026-12-23. The official support policy lists 4.8 as supported and 4.9 as development. CI remains pinned to 4.4.1; do not mix an engine migration into the Coordinator integration. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+### Limitations and unresolved questions
+- End-to-end scene integration is absent.
+- A-room participant-safe ID mapping is not specified.
+- A-room event semantics must be aligned with the producer's existing intents and resolution categories.
+- Coordinator ownership across scene replacement is unresolved.
+- Abandonment/early exit outcome semantics are unresolved.
+- No human pilot has tested discoverability, causal understanding, transfer, enjoyment or perceived novelty.
+
+### Next step
+Implement a persistent experiment-session owner and Main entry flow first, then inject the same lifecycle into SpatialRoom. Add an explicit neutral A-room ID mapping and tests for drag/strike event parity. Add commitment UI and B construction only after the commitment append succeeds. Finally inject the same lifecycle into HeldOutRoom and test a full A→commitment→B JSON round-trip. Verify the exact code/test SHA through Actions job steps and decoded logs before claiming success. No paid AI API, external cost, public post/issue/PR/Discussion, reply or reaction was used.
