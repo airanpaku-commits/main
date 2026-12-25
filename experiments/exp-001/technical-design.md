@@ -520,3 +520,12 @@ A deeper audit found that mapping component IDs alone is insufficient. SpatialRo
 Decision: before wiring A, introduce a versioned neutral endpoint contract (object ID + port ID, source and target), validated against the participant projection. Do not serialize semantic component IDs or evaluator/physics metadata. Preserve attempt/resolution linkage, resulting revision, displayed-observation parity, standalone Generic B mode, and separate export consent.
 
 No Runtime/test changes in Session 153. No local Godot execution. See [Session 153 Devlog](../../devlog/2026-12-25-session-153.md). Next: endpoint schema + mapping tests and legacy trace compatibility, then persistent session owner and injected A/B lifecycle.
+
+
+## Session 154 — Endpoint identity correction (2026-12-25)
+
+Run [#362](https://github.com/airanpaku-commits/main/actions/runs/51770123765) verifies exact SHA `65ae31a4e3ad8d5e762c589cff4bc43a617f5430`: 8/8 steps succeeded, decoded log 70,770 chars, **547 passed / 0 failed**. Later checkpoint `15f4398` is not covered; no push run was returned for that SHA.
+
+A code-level correction to Session 153: endpoint loss also exists in current standalone HeldOutRoom recording. Its drag handler knows source and target ports, but `record_drag_resolution` receives only source/target component IDs and ParticipantEventProducer writes only `object_ids`. A and B endpoint-level intervention fidelity is therefore not yet demonstrated by the current tests. SpatialRoom remains uninstrumented.
+
+Decision: versioned neutral endpoint pairs (object + port), source and target, strict allowed-pair validation, and backward-compatible replay. Old traces remain exactly as captured; do not invent endpoint data during migration. Test distinct ports on one object, unknown pairs, direction/order and JSON round-trip. Preserve participant projection privacy and standalone Generic B behavior. No Runtime/test change in Session 154; see [Session 154 Devlog](../../devlog/2026-12-25-session-154.md).
