@@ -1249,3 +1249,14 @@ Limitations: current stage labels the first action attempt, not necessarily the 
 ### Final documentation HEAD CI verification
 
 Run [#421](https://github.com/airanpaku-commits/main/actions/runs/51850934094) verifies exact documentation HEAD `771b69b920ade5294e06e01257b980dfb71d5c2c`. Job `160303357794`; all eight steps succeeded; decoded Godot 4.4.1 log 81,506 characters; **657 passed / 0 failed**. The two JSON Parse errors are the known malformed-input negative fixtures. No actual GDScript script-error diagnostic appears. This closes CI verification for Session 164 documentation HEAD.
+
+
+### Session 165 — intervention outcome semantics and live A fingerprint
+
+New A-to-B sessions use `a_to_b_transfer_v3`. A rejected B attempt is recorded as `rejected_attempt` and does not consume the first accepted intervention. The first accepted B topology operation is classified on its resolution as `first_accepted_intervention`; later accepted operations are `adaptation`. Legacy v2 attempt-time tags and counter semantics remain supported and have a replay regression test.
+
+A's session-start topology fingerprint is now built from the actual live graph projection after mapping semantic component/port endpoints to neutral participant identities. The fingerprint test confirms parity with the session-start event and sensitivity to a changed participant-visible edge.
+
+Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: all 8 steps succeeded, decoded log 83,363 characters, **676 passed / 0 failed**. Run #438 also passed 676/0. Earlier failures #428–#437 and their fixes are recorded in [Session 165 Devlog](../../devlog/2026-12-26-session-165.md).
+
+Limitations: the terminal forecast-vs-outcome summary and player-facing export consent are not implemented; export consent remains API-level. Active-session crash recovery and human pilot remain outstanding. The accepted-intervention stage relies on controller resolution status rather than an independent full-graph diff.
