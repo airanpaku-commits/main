@@ -274,3 +274,7 @@ The research measure is refined toward immediate transfer: first B prediction/in
 ## Session 148 — Durable session outcomes
 
 Schema-v4 participant traces now include a terminal `session_ended` event for `completed`, `abandoned`, or `failed`. Completion requires the holdout-transfer phase; terminal traces reject later events; JSON replay verifies the outcome. Legacy v1-v3 traces are not assigned fabricated terminal outcomes. Implementation and tests are committed, but the new test SHA has not yet been verified by CI. See [Session 148 Devlog](devlog/2026-12-25-session-148.md).
+
+
+
+Session 148 CI found a generic-profile compatibility regression (Run #350: 539 passed / 5 failed). The completion phase restriction is now limited to the A-to-B profile, and producer event-count assertions include the terminal event. Corrected test SHA `ec62f99` has not yet been verified by CI. Details: [Session 148 Devlog](devlog/2026-12-25-session-148.md).
