@@ -393,3 +393,6 @@ Run #397 verifies the pre-change baseline SHA `cacbd766`: 8/8 steps, 75,483-char
 
 
 Session 160 follow-up: added a second Owner integration test using the real LocalTraceFileSystem under user://. It runs the complete terminal lifecycle, saves after affirmative export consent, reloads and compares the exact ordered events and terminal outcome, then deletes its isolated fixture. Run [#403](https://github.com/airanpaku-commits/main/actions/runs/51822481163) verifies exact SHA `97c4f87`: 8/8 steps, 77,355-character decoded log, **614 passed / 0 failed**. Real user:// save, reload, exact event-array comparison, terminal outcome and fixture cleanup all PASS. Two expected malformed-JSON negative fixtures emit parser errors; no script error. See [Session 160 Devlog](devlog/2026-12-26-session-160.md).
+
+
+Session 161: SpatialRoom's missing-owner fallback was fail-open. It now leaves the consent gate closed when the Autoload is unavailable; Y fails without unlocking the room, and N explicitly selects unrecorded demo mode. Runtime/test commit `d177963`; CI pending, so no new pass count is claimed. See [Session 161 Devlog](devlog/2026-12-26-session-161.md).
