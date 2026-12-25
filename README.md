@@ -350,3 +350,8 @@ Added optional neutral `source_endpoint` and `target_endpoint` pairs to schema-v
 ### Session 155 CI correction
 
 Run #367 tested exact SHA `481b777` and failed: **550 passed / 3 failed**. The decoded log showed that the endpoint test inserted an event at elapsed time 4 before existing events at 2 and 3, correctly triggering the recorder's monotonic-time guard. The test was reordered; fix commit `c8b90eb` is covered by Run #369, queued at this update. No success is claimed yet.
+
+
+### Session 155 second CI correction
+
+Run #369 tested `c8b90eb` and reported **552 passed / 1 failed**. The only failure was a stale event-count expectation: the new endpoint attempt plus the terminal event makes the final count 6, not 5. Endpoint-specific validation and room assertions passed. Corrected the assertion in `9dd3df`; matching CI is not yet available, so no result is claimed.
