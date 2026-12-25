@@ -688,3 +688,60 @@ SpatialRoom no longer stores a separately authored initial topology hash. At rec
 Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) verifies exact Runtime/test SHA `a6bec68b53d8b09f1b31f38de16039c1bafc3d4b`: 8/8 workflow steps, decoded Godot 4.4.1 log 83,363 characters, **676 passed / 0 failed**. Run #438 verifies the immediately preceding Runtime/test SHA with the same count. Earlier failures #428–#437 exposed a stale fingerprint assertion, a GDScript inferred-type parse error, and loss of v2 attempt-counter compatibility; all were corrected and the v2 replay regression test now passes. See [Session 165 Devlog](../../devlog/2026-12-26-session-165.md).
 
 The accepted-intervention classification uses the controller's accepted resolution as the indication that a topology operation was accepted; the recorder does not independently diff full graph snapshots. Terminal forecast comparison and export-consent UI, crash recovery and human pilot remain outstanding. No human causal-transfer, enjoyment or novelty evidence exists.
+
+
+## Session 166 — terminal evidence and forecast scoring contract (2026-12-26)
+
+### Research question
+How should the player-facing terminal review communicate whether the player's pre-feedback expectations matched the evidence they actually saw, without turning a limited categorical forecast into an unjustified claim of causal understanding?
+
+### Hypothesis
+A useful review must preserve the original forecast as immutable evidence, compare it only with participant-visible observations actually emitted during B, and separate prediction agreement from intervention performance and post-feedback belief revision. A single success score would conceal important differences between guessing, causal transfer and learning through adaptation.
+
+### Verified facts and current baseline
+- Main HEAD at inspection: `7869be2dd2e0fdac8f950eac399a72165203e115`. Repository-scoped commit search ordered by committer date returned this as the newest commit. Exact push-triggered workflow lookup for this SHA returned no runs.
+- Latest inspected successful workflow remains Run #440 (ID `51857821501`), exact SHA `f84f1098e092327b8a521e31557fce7384234f26`, job `160325537942`. All eight steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded log length 83,363 characters; final line `TEST SUMMARY: 676 passed, 0 failed`. Two JSON parser ERROR lines are expected malformed-input negative fixtures; no actual GDScript script-error diagnostic. Checkout Node.js 20 deprecation warning is non-fatal. Run URL: https://github.com/airanpaku-commits/main/actions/runs/51857821501.
+- Run #440 verifies the prototype README commit, not current root README HEAD `7869be2`. The connected Actions interface exposes commit-scoped run lookup but no repository-wide latest-run enumeration in this run. Therefore #440 is the latest run inspected, not asserted to be globally latest.
+- The actual Owner, TraceStore, HeldOutRoom and test-runner source paths were retrieved from main. Owner already exposes terminal recorder retention, explicit-consent save and saved-trace load. TraceStore performs staged write, read-back validation, atomic replacement/recovery handling and size/entry limits. HeldOutRoom has an injected-owner forecast gate and live participant observation presentation. The missing piece is a player-facing terminal summary/export decision, not the underlying save API.
+- CausalGame (ICML 2026, PMLR 306) evaluates interactive causal discovery with hidden confounders, selection bias and noisy measurements. Its report distinguishes task outcome from causal reasoning; its project page reports that only a small fraction of sessions received causal-reasoning credit even when some trajectories found useful designs. It is an AI-agent benchmark, not a human-game validation. https://proceedings.mlr.press/v306/chen26l.html and https://mbzuai-clear.github.io/projects/causalgame/.
+- Lee, Heo and Lee, “Controlling human causal inference through in silico task design,” Cell Reports 43(2), published 2024-02-27, reports a task-design framework evaluated with 126 human subjects. This supports treating task design and learning efficiency as measurable experimental variables; it does not validate this prototype. https://pubmed.ncbi.nlm.nih.gov/38295800/.
+- The official Godot release policy, checked 2026-12-26, lists 4.8 (December 2026) as supported and 4.4 (March 2025) as EOL. The archive lists 4.8-stable dated 2026-12-10 and 4.9-dev1 dated 2026-12-23. CI remains on 4.4.1 until a separate migration test is performed. https://docs.godotengine.org/en/stable/about/release_policy.html and https://godotengine.org/download/archive/.
+
+### Alternatives considered
+- One overall “transfer score”: rejected; it conflates prediction, intervention, adaptation and comprehension.
+- Rewrite the forecast after feedback: rejected; destroys the pre-feedback evidence.
+- Score against hidden evaluator physics: rejected for participant-facing feedback; it can disclose information never observed and violates the observation boundary.
+- Compare only exact categorical matches: selected as the primary transparent metric. The four categories are ordered, so absolute category distance may be shown as a secondary descriptive statistic, clearly labelled as ordinal distance rather than calibrated probability or causal accuracy.
+- Add confidence now: deferred. The existing forecast contains a single category per target and no confidence distribution; calibration metrics would be invalid without collecting a defensible probability/confidence representation.
+
+### Decisions for the terminal review
+1. Freeze and display the five original forecast values exactly as committed before B reveal.
+2. For each target, show the actual qualitative category only when a participant-visible observation event exists. Missing observation is “not observed”, never silently scored as “none”.
+3. Show exact-match count (observed targets only) as the primary descriptive comparison. If ordinal distance is added, define the category order explicitly and label it secondary; do not call either measure causal understanding.
+4. Present first accepted intervention, rejected attempts and later adaptations as separate counts/timeline items. A successful intervention is not proof that the player's stated model was correct.
+5. Offer a separate post-feedback belief-revision input/event. It must append after observations and must never mutate the original commitment or forecast.
+6. Keep evaluator-only values, semantic component/port IDs and hidden causal parameters out of the participant review and export by default. The summary uses the same participant-facing observation DTO as the live room.
+7. After terminal state, show a separate export-consent decision. Decline writes nothing. Accept invokes the existing Owner save API, then verify load/read-back and show success only after the store confirms it. Save failure must leave the user able to retry or decline; do not claim data was saved on an API error.
+8. Do not add AI interpretation to this stage. First establish that players can understand and use the evidence without an AI mediator.
+
+### Exact changes and test results
+- No runtime or test files changed in this session. This is an explicit design/research session, not a completed UI implementation.
+- Inspected current main metadata, newest commits, exact prior CI job steps and decoded logs; retrieved the current Owner, TraceStore, HeldOutRoom and test-runner sources.
+- No local Godot execution was available through the connected GitHub interface. No new CI run was triggered because no runtime/test change was made.
+- No new test count is claimed for current HEAD `7869be2`; the latest inspected passing run verifies `f84f109` only.
+
+### Negative results and limitations
+- The five forecasts are single categorical values, not probability distributions. No calibration score is justified.
+- The visible observation stream may not contain a result for every forecast target. Missingness must remain explicit.
+- The v3 first accepted intervention classification uses the controller's accepted resolution; the recorder does not independently diff full graph snapshots.
+- The Owner save API and real filesystem persistence exist, but no terminal screen currently orchestrates the user decision and presents read-back confirmation.
+- No human pilot has measured whether the summary is understandable, whether players distinguish prediction from intervention, or whether the experience is enjoyable or novel.
+- No paid AI APIs, external costs or public interactions were used.
+
+### External feedback audit
+- Open issue search: 0; closed issue search: 0; all-state PR search: 0. There were no issue/PR targets, so no conversation comments, review submissions or inline review comments could have new IDs/timestamps/targets. No new external authors or URLs were found.
+- Repository metadata response did not include a Discussions capability field; the prior checkpoint says Discussions are disabled. No Discussions-specific connector action was available, so this category could not be independently rechecked in this run.
+- No replies or reactions were made.
+
+### Next step
+Implement the terminal review as a thin presentation layer over immutable recorder events and the existing Owner/TraceStore API. Add deterministic tests for exact-match calculation, missing-observation handling, immutable forecast preservation, post-feedback revision ordering, stage counts, export decline/no-write, affirmative save/read-back, failed-save retry and evaluator-sentinel exclusion. Then test the full Main → A → Commitment → B forecast → transfer → terminal → export path and verify the exact pushed SHA's Actions steps and decoded log.
