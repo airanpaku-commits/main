@@ -6,6 +6,8 @@ const CableInteractionController = preload("res://scripts/cable_interaction_cont
 const PortVibrationAdapter = preload("res://scripts/port_vibration_adapter.gd")
 const VibrationExperiment = preload("res://scripts/vibration_experiment.gd")
 const SpatialRoomParticipantAdapter = preload("res://scripts/spatial_room_participant_adapter.gd")
+const ParticipantProjection = preload("res://scripts/participant_projection.gd")
+const ParticipantProjectionFingerprint = preload("res://scripts/participant_projection_fingerprint.gd")
 
 const SOURCE := "metal"
 const CABLE := "cable"
@@ -37,6 +39,14 @@ var event_producer: ParticipantEventProducer
 var recording_consent_decided := false
 var drag_started_elapsed_ms := -1
 
+const PARTICIPANT_LABELS := {
+	"object_01": "金属片",
+	"object_02": "ケーブル",
+	"object_03": "受信部",
+	"object_04": "パネル",
+	"object_05": "予備部品"
+}
+
 var port_positions := {
 	"[\"metal\",\"contact\"]": Vector2(130, 230),
 	"[\"cable\",\"end_a\"]": Vector2(300, 230),
@@ -67,19 +77,63 @@ func _configure_recording_gate(owner: Variant) -> void:
 		recording_consent_decided = true
 		event_producer = owner.get_event_producer()
 
+func build_live_participant_projection() -> Dictionary:
+	if not render_projection.get("valid", false):
+		return {"valid": false, "errors": ["live render projection is unavailable"]}
+	var normalized_nodes: Dictionary = {}
+	var normalized_positions: Dictionary = {}
+	for vertex_id in render_projection.get("nodes", {}):
+		var raw_node: Dictionary = render_projection["nodes"][vertex_id]
+		var mapped: Dictionary = SpatialRoomParticipantAdapter.map_endpoint(
+			str(raw_node.get("component_id", "")), str(raw_node.get("port_id", ""))
+		)
+		if not mapped.get("valid", false):
+			return {"valid": false, "errors": mapped.get("errors", [])}
+		var endpoint: Dictionary = mapped["endpoint"]
+		var neutral_key := JSON.stringify([str(endpoint["object_id"]), str(endpoint["port_id"])])
+		normalized_nodes[neutral_key] = {"component_id": str(endpoint["object_id"]), "port_id": str(endpoint["port_id"])}
+		var semantic_key := str(vertex_id)
+		if not port_positions.has(semantic_key):
+			return {"valid": false, "errors": ["participant position is missing for a live endpoint"]}
+		normalized_positions[neutral_key] = port_positions[semantic_key]
+	var normalized_edges: Array[Dictionary] = []
+	for raw_edge in render_projection.get("edges", []):
+		var edge: Dictionary = raw_edge
+		var decoded_a: Variant = JSON.parse_string(str(edge.get("a", "")))
+		var decoded_b: Variant = JSON.parse_string(str(edge.get("b", "")))
+		if typeof(decoded_a) != TYPE_ARRAY or decoded_a.size() != 2 or typeof(decoded_b) != TYPE_ARRAY or decoded_b.size() != 2:
+			return {"valid": false, "errors": ["live topology edge endpoint is malformed"]}
+		var mapped_a: Dictionary = SpatialRoomParticipantAdapter.map_endpoint(str(decoded_a[0]), str(decoded_a[1]))
+		var mapped_b: Dictionary = SpatialRoomParticipantAdapter.map_endpoint(str(decoded_b[0]), str(decoded_b[1]))
+		if not mapped_a.get("valid", false) or not mapped_b.get("valid", false):
+			return {"valid": false, "errors": ["live topology edge cannot be mapped to participant identities"]}
+		var a_endpoint: Dictionary = mapped_a["endpoint"]
+		var b_endpoint: Dictionary = mapped_b["endpoint"]
+		normalized_edges.append({
+			"a": JSON.stringify([str(a_endpoint["object_id"]), str(a_endpoint["port_id"])]),
+			"b": JSON.stringify([str(b_endpoint["object_id"]), str(b_endpoint["port_id"])]),
+			"kind": str(edge.get("kind", ""))
+		})
+	return ParticipantProjection.build({
+		"nodes": normalized_nodes,
+		"edges": normalized_edges,
+		"revision": int(render_projection.get("revision", -1))
+	}, normalized_positions, PARTICIPANT_LABELS)
+
 func grant_recording_consent() -> Dictionary:
 	if recording_consent_decided:
 		return {"ok": false, "error": "recording consent has already been decided"}
 	var owner: Variant = get_node_or_null("/root/ExperimentSessionOwner")
 	if owner == null:
 		return {"ok": false, "error": "experiment session owner is unavailable"}
-	var fingerprint := SpatialRoomParticipantAdapter.initial_topology_fingerprint()
-	if fingerprint.is_empty():
-		return {"ok": false, "error": "initial participant topology fingerprint is unavailable"}
+	var participant_view := build_live_participant_projection()
+	var fingerprint_result: Dictionary = ParticipantProjectionFingerprint.build(participant_view)
+	if not fingerprint_result.get("valid", false):
+		return {"ok": false, "error": "live participant topology fingerprint is invalid: %s" % str(fingerprint_result.get("errors", []))}
 	var started: Dictionary = owner.begin_recording(true, "spatial-a-%d" % Time.get_ticks_usec(), {
-		"build": "exp001-spatial-a-v1",
+		"build": "exp001-spatial-a-v2",
 		"initial_world_revision": int(render_projection.get("revision", 0)),
-		"topology_fingerprint": fingerprint
+		"topology_fingerprint": str(fingerprint_result.get("fingerprint", ""))
 	})
 	if not started.get("ok", false):
 		return started
