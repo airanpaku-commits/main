@@ -11,7 +11,7 @@ const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint", "protocol_profile"],
 	"model_committed": ["causal_claim", "alternative_hypothesis", "counterfactual"],
-	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint"],
+	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint", "interaction_stage"],
 	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision", "interaction_stage"],
 	"observation_exposed": ["observation_id", "content"],
 	"hypothesis_authored": ["text"],
@@ -152,8 +152,17 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 						errors.append(endpoint_key + " object_id and port_id must be non-empty strings")
 			if payload.has("target_endpoint") and not payload.has("source_endpoint"):
 				errors.append("target_endpoint requires source_endpoint")
-			if protocol_profile == "a_to_b_transfer_v2" and phase == "forecast_trial":
+			if protocol_profile in ["a_to_b_transfer_v2", "a_to_b_transfer_v3"] and phase == "forecast_trial":
 				errors.append("B actions are blocked until the forecast is committed")
+			if protocol_profile == "a_to_b_transfer_v2":
+				if phase == "holdout_transfer":
+					var expected_stage := "first_intervention" if _holdout_intervention_count == 0 else "adaptation"
+					if str(payload.get("interaction_stage", "")) != expected_stage:
+						errors.append("legacy v2 interaction_stage must be " + expected_stage)
+				elif payload.has("interaction_stage"):
+					errors.append("legacy v2 interaction_stage is only allowed during holdout_transfer")
+			elif payload.has("interaction_stage"):
+				errors.append("attempt-time interaction_stage is reserved for legacy v2")
 		"action_resolved":
 			for key in ["attempt_sequence", "accepted", "resulting_world_revision"]:
 				if not payload.has(key):
@@ -180,7 +189,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			if not bool(payload.get("accepted", false)) and str(payload.get("rejection_category", "")).is_empty():
 				errors.append("rejected action requires rejection_category")
 		"observation_exposed":
-			if protocol_profile == "a_to_b_transfer_v2" and phase == "forecast_trial":
+			if protocol_profile in ["a_to_b_transfer_v2", "a_to_b_transfer_v3"] and phase == "forecast_trial":
 				errors.append("B observations are blocked until the forecast is committed")
 			if not payload.has("observation_id") or not payload["observation_id"] is String:
 				errors.append("observation_id must be a string")
@@ -192,7 +201,7 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 			if payload.has("object_ids") and not payload["object_ids"] is Array:
 				errors.append("object_ids must be an array")
 		"model_committed":
-			if not ["a_to_b_transfer_v1", "a_to_b_transfer_v2"].has(protocol_profile):
+			if not ["a_to_b_transfer_v1", "a_to_b_transfer_v2", "a_to_b_transfer_v3"].has(protocol_profile):
 				errors.append("model_committed is only allowed for A-to-B transfer")
 			if phase != "unprompted_exploration":
 				errors.append("model_committed is only allowed during unprompted exploration")
