@@ -1137,3 +1137,8 @@ Run [#362](https://github.com/airanpaku-commits/main/actions/runs/51770123765) v
 New audit finding: standalone HeldOutRoom recording currently reduces a drag to source/target component IDs. The input handler knows both ports, but `record_drag_resolution` does not accept them; ParticipantEventProducer's attempt payload contains only object_ids. Thus distinct ports on one component are not distinguishable in the existing B trace. The future A route is also uninstrumented. The 547 existing tests do not establish endpoint-level fidelity.
 
 Next: versioned neutral endpoint-pair events, strict object/port validation, legacy replay preservation, and tests for distinct ports, unknown pairs, endpoint order and JSON round-trip. Then shared A/B session owner. See [Session 154 Devlog](../../devlog/2026-12-25-session-154.md).
+
+
+## Session 155 — Endpoint-level participant traces (2026-12-25)
+
+Schema-v4 action attempts now allow optional neutral `source_endpoint` and `target_endpoint` objects containing exactly `object_id` and `port_id`. The Producer validates object-specific allowed ports. HeldOutRoom passes the exact source/target ports; cancellation stores only the source endpoint. Existing traces without endpoint fields remain unchanged. The matching code/test SHA `481b777` has Run #367 queued; no new test result is claimed. See [Session 155 Devlog](../../devlog/2026-12-25-session-155.md).
