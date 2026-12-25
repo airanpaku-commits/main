@@ -2243,7 +2243,7 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
 	var actual_a_projection: Dictionary = room.build_live_participant_projection()
 	var actual_a_fingerprint: Dictionary = ParticipantProjectionFingerprint.build(actual_a_projection)
-	_check(not events.is_empty() and actual_a_fingerprint.get("valid", false) and events[0].get("event_type") == "session_started" and events[0].get("payload", {}).get("topology_fingerprint", "") == actual_a_fingerprint.get("fingerprint", ""), "A session start records the fingerprint of its actual participant projection")
+	_check(not events.is_empty() and live_a_fingerprint.get("valid", false) and events[0].get("event_type") == "session_started" and events[0].get("payload", {}).get("topology_fingerprint", "") == live_a_fingerprint.get("fingerprint", ""), "A session start records the initial live participant projection fingerprint")
 	room.queue_free()
 	await process_frame
 	var abandoned: Dictionary = owner.abandon()
