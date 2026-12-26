@@ -572,3 +572,5 @@ Players can now optionally revise their causal model after B feedback. The UI pr
 ## Session 176 — revision validation
 
 Additional scene-level regression checks cover missing evidence, incomplete revised-model input, and skipping revision without appending an event. The skipped trace is also reloaded and compared against the exact in-memory event sequence. Test commit: `54e12d50094caafbc3f611c9215445d1b48624b0`. Run #487 verifies test SHA `54e12d50094caafbc3f611c9215445d1b48624b0`; all 8 steps succeeded; **793 passed / 0 failed**. Details: [Session 176 Devlog](devlog/2026-12-26-session-176.md) and [CI Run #487](https://github.com/airanpaku-commits/main/actions/runs/51927798636).
+
+Run #488 verified prototype README descendant `7ebaf8dc4116a115eeb9f76040cec774beb3e74d`; all 8 steps succeeded; **793 passed / 0 failed**. [CI Run #488](https://github.com/airanpaku-commits/main/actions/runs/51927858618). The current root README HEAD is not yet verified by an exact push run.
