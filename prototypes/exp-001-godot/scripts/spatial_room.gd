@@ -286,9 +286,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				status_text = "Commitmentへ進むには、記録に同意したAの探索セッションが必要です。"
 				queue_redraw()
 			else:
+				# Mark the input before changing scenes: change_scene_to_file can detach
+				# this node immediately, making get_viewport() unavailable afterward.
+				get_viewport().set_input_as_handled()
 				var commitment_result := get_tree().change_scene_to_file("res://scenes/commitment_room.tscn")
 				if commitment_result != OK:
 					push_error("Commitment room could not be opened: %s" % error_string(commitment_result))
+				return
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_SPACE:
