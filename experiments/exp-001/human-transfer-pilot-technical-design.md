@@ -133,3 +133,14 @@ Run #521 (ID `51990844767`) verifies exact Prototype README commit `cc2580340cb2
 - No actual GDScript script-error/failed-script-load diagnostic. Each log contains two expected malformed-JSON negative-fixture parser errors and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51990844767.
 - This is headless project import/smoke/domain validation only; it does not test export, browser persistence, native file permissions or participant usability.
+
+
+## Session 185 — staged trace replacement evidence (2026-12-27)
+
+Run #522 (ID `51990959153`) verifies exact main SHA `8dab1a2bf8babf29fa163f124feb25bbfd91570c`. Both Godot 4.4.1 job `160748832500` and Godot 4.8.0 job `160748832184` completed all 8 steps and report **871 passed / 0 failed**. Decoded logs are 101,682 and 101,051 characters respectively.
+
+The logs explicitly show passing assertions that a failed staged trace replacement is reported, the previous valid trace remains preserved, and temporary files are cleaned after successful recovery. This strengthens the local trace-store failure-path evidence. It does **not** prove crash/power-loss atomicity, durable writes under OS failure, Web IndexedDB quota/persistence behavior, private-mode behavior, native export permissions or platform parity.
+
+No runtime, schema, test or workflow changes were made in this session. The deployment-target gate remains: do not create an arbitrary preset until participant access and trace-retention requirements justify one. After selecting a target, test actual export/launch, cancel, overwrite, write failure, save, reload and deletion on that target.
+
+Run URL: https://github.com/airanpaku-commits/main/actions/runs/51990959153.
