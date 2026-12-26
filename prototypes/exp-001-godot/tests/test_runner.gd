@@ -1686,11 +1686,11 @@ func _test_evaluator_sentinel_excluded_from_terminal_and_export() -> void:
 	_check(not rejected_action.get("valid", true) and recorder.get_events().size() == before_rejected_inputs, "recorder rejects evaluator-only sentinel fields on participant actions")
 	var rejected_observation: Dictionary = recorder.append_event("observation_exposed", owner.elapsed_ms(), {
 		"observation_id": "object_01",
-		"content": "weak",
+		"content": "low",
 		"evaluator_sentinel": sentinel
 	})
 	_check(not rejected_observation.get("valid", true) and recorder.get_events().size() == before_rejected_inputs, "recorder rejects evaluator-only sentinel fields on participant observations")
-	_check(producer.record_observation_shown("object_01", "weak", owner.elapsed_ms()).get("valid", false), "sentinel fixture records a valid participant-visible observation")
+	_check(producer.record_observation_shown("object_01", "low", owner.elapsed_ms()).get("valid", false), "sentinel fixture records a valid participant-visible observation")
 	var tainted_events: Array[Dictionary] = recorder.get_events()
 	tainted_events[0]["evaluator_sentinel"] = sentinel
 	var forecast_index := -1
