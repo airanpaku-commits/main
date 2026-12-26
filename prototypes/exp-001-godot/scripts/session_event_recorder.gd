@@ -404,6 +404,8 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
+		if serialized_version < SCHEMA_VERSION and raw_event.get("event_type") == "belief_revised":
+			return {"valid": false, "errors": ["post-feedback belief revisions require schema v5"]}
 		if serialized_version < FOURTH_SCHEMA_VERSION and raw_event.get("event_type") == "session_ended":
 			return {"valid": false, "errors": ["terminal outcomes require schema v4"]}
 		if serialized_version < THIRD_SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
