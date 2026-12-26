@@ -72,6 +72,7 @@ var belief_revision_alternative: TextEdit
 var belief_revision_counterfactual: TextEdit
 var belief_revision_status: Label
 var belief_revision_forecast_label: Label
+var belief_revision_scroll: ScrollContainer
 var belief_revision_skip_button: Button
 var belief_revision_submit_button: Button
 
@@ -492,13 +493,14 @@ func _build_belief_revision_ui() -> void:
 	panel.position = Vector2(35, 12)
 	panel.custom_minimum_size = Vector2(850, 490)
 	belief_revision_layer.add_child(panel)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(840, 480)
-	panel.add_child(scroll)
+	belief_revision_scroll = ScrollContainer.new()
+	belief_revision_scroll.custom_minimum_size = Vector2(840, 480)
+	belief_revision_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	panel.add_child(belief_revision_scroll)
 	var layout := VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 6)
-	scroll.add_child(layout)
+	belief_revision_scroll.add_child(layout)
 	var heading := Label.new()
 	heading.text = "観測後の理解を振り返る（任意）"
 	heading.add_theme_font_size_override("font_size", 21)
@@ -532,6 +534,7 @@ func _build_belief_revision_ui() -> void:
 		var sequence := int(event.get("sequence", -1))
 		var payload: Dictionary = event.get("payload", {})
 		var evidence := CheckBox.new()
+		evidence.focus_mode = Control.FOCUS_ALL
 		evidence.text = "#%d  %s：%s" % [sequence, str(LABELS.get(str(payload.get("observation_id", "")), payload.get("observation_id", ""))), str(payload.get("content", ""))]
 		layout.add_child(evidence)
 		belief_revision_evidence_checks.append({"sequence": sequence, "control": evidence})
