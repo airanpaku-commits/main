@@ -555,3 +555,10 @@ Extended the real Main→A→Commitment→B→terminal→export/read-back scene 
 - Run #471 (ID `51909164383`) verifies exact prototype README SHA `b3cbba27caa79bcb6f8e4bf46e23722d20c26abd`; job `160490200230`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
 - Decoded Godot 4.4.1 log: 90,299 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the only matching `SCRIPT ERROR` text is the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51909164383.
 - Run #471 verifies the prototype README descendant SHA, not the later root README HEAD.
+
+
+### Session 174 — append-only post-feedback belief revision
+
+Added schema v5 `belief_revised` events and an Owner API. Revisions cite the original Commitment and one or more participant-visible B observations after the frozen forecast; they append without changing original Commitment or Forecast. Multiple revisions, strict field allowlists, monotonic indexes, JSON replay and v4 compatibility are covered by tests. This is currently API-level; player-facing revision capture and a full scene test containing a revision remain outstanding.
+
+Run #482 verifies exact test SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all 8 steps succeeded; **775 passed / 0 failed**. Details and earlier CI failures: [Session 174 Devlog](devlog/2026-12-26-session-174.md). CI URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910.
