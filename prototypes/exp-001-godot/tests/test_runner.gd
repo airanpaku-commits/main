@@ -134,6 +134,7 @@ func _run_tests() -> void:
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
 	_test_schema_v4_protocol_commitment()
+	_test_post_feedback_belief_revision()
 	_test_a_to_b_forecast_gate_and_intervention_order()
 	_test_terminal_review_uses_first_visible_observation()
 	_test_evaluator_sentinel_excluded_from_terminal_and_export()
@@ -1565,7 +1566,7 @@ func _test_session_event_recorder_integrity() -> void:
 	var legacy_loaded: Dictionary = legacy_recorder.load_json(legacy_json)
 	var migrated_forecast: Dictionary = legacy_recorder.get_events()[1]["payload"]["forecasts"]["weight"] if legacy_loaded.get("valid", false) else {}
 	_check(legacy_loaded.get("valid", false) and migrated_forecast == {"kind": "probability", "probability": 0.75}, "schema v1 traces migrate to explicit v3 probability forecasts")
-	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 4 and JSON.parse_string(legacy_recorder.to_json()).get("protocol_profile") == "generic_v1", "legacy trace re-exports as schema v4 with generic profile")
+	_check(JSON.parse_string(legacy_recorder.to_json()).get("schema_version") == 5 and JSON.parse_string(legacy_recorder.to_json()).get("protocol_profile") == "generic_v1", "legacy trace re-exports as schema v5 with generic profile")
 
 	var v2_events := [
 		{"schema_version": 2, "session_id": "v2-session", "sequence": 0, "elapsed_ms": 0, "phase": "forecast_trial", "event_type": "session_started", "payload": start_payload},
@@ -1817,6 +1818,83 @@ func _test_schema_v4_protocol_commitment() -> void:
 	var legacy_result: Dictionary = legacy.load_json(JSON.stringify({"schema_version": 3, "session_id": "v3-session", "phase": "unprompted_exploration", "events": legacy_events}))
 	_check(legacy_result.get("valid", false) and legacy.protocol_profile == "generic_v1", "schema v3 imports as generic profile")
 	_check(not legacy.get_events().any(func(event): return event.get("event_type") == "model_committed"), "schema v3 migration never fabricates participant commitment")
+
+func _test_post_feedback_belief_revision() -> void:
+	var owner := ExperimentSessionOwner.new()
+	root.add_child(owner)
+	var started: Dictionary = owner.begin_recording(true, "belief-revision-test", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "belief-revision"
+	})
+	_check(started.get("ok", false), "belief revision fixture starts with explicit recording consent")
+	var producer: ParticipantEventProducer = owner.get_event_producer()
+	var a_observation: Dictionary = producer.record_observation_shown("object_01", "low", owner.elapsed_ms())
+	_check(a_observation.get("valid", false), "belief revision fixture records an A observation")
+	var a_observation_sequence := int(a_observation.get("event", {}).get("sequence", -1))
+	var original_commitment := {
+		"causal_claim": "The connected cable transmits vibration",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection, the receiver remains unchanged"
+	}
+	_check(owner.record_model_commitment(original_commitment).get("valid", false), "belief revision fixture records the original Commitment")
+	_check(owner.reveal_b().get("valid", false), "belief revision fixture enters B forecast phase")
+	var original_forecasts := _valid_a_to_b_forecasts()
+	_check(owner.commit_forecast(original_forecasts).get("valid", false), "belief revision fixture freezes the original five-target Forecast")
+	_check(owner.begin_holdout_transfer().get("valid", false), "belief revision fixture enters holdout transfer")
+	var recorder: SessionEventRecorder = owner.coordinator.recording_session._recorder
+	var original_commitment_event := recorder.get_events()[2]
+	var original_forecast_event := recorder.get_events()[4]
+	var no_observation: Dictionary = owner.record_post_feedback_belief_revision([], {
+		"causal_claim": "The connection position affects signal strength",
+		"alternative_hypothesis": "The receiver has a nonlinear threshold",
+		"counterfactual": "Moving the connection would change the received intensity"
+	})
+	_check(not no_observation.get("valid", true), "belief revision is rejected before any B observation")
+	var a_only: Dictionary = owner.record_post_feedback_belief_revision([a_observation_sequence], {
+		"causal_claim": "The connection position affects signal strength",
+		"alternative_hypothesis": "The receiver has a nonlinear threshold",
+		"counterfactual": "Moving the connection would change the received intensity"
+	})
+	_check(not a_only.get("valid", true), "belief revision cannot cite an A observation as post-feedback B evidence")
+	var first_observation: Dictionary = producer.record_observation_shown("object_02", "medium", owner.elapsed_ms())
+	_check(first_observation.get("valid", false), "belief revision fixture records its first B observation")
+	var first_observation_sequence := int(first_observation.get("event", {}).get("sequence", -1))
+	var sentinel_revision: Dictionary = owner.record_post_feedback_belief_revision([first_observation_sequence], {
+		"causal_claim": "The connection position affects signal strength",
+		"alternative_hypothesis": "The receiver has a nonlinear threshold",
+		"counterfactual": "Moving the connection would change the received intensity",
+		"evaluator_sentinel": "must-be-rejected"
+	})
+	_check(not sentinel_revision.get("valid", true), "belief revision rejects evaluator-only and unknown fields")
+	var first_revision: Dictionary = owner.record_post_feedback_belief_revision([first_observation_sequence], {
+		"causal_claim": "Connection position affects signal strength",
+		"alternative_hypothesis": "The receiver has a nonlinear threshold",
+		"counterfactual": "Moving the connection would change the received intensity"
+	})
+	_check(first_revision.get("valid", false) and first_revision.get("event", {}).get("event_type") == "belief_revised", "first post-feedback belief revision is appended as a new event")
+	_check(first_revision.get("event", {}).get("payload", {}).get("revision_index") == 1, "first belief revision receives revision index one")
+	_check(first_revision.get("event", {}).get("payload", {}).get("commitment_sequence") == original_commitment_event.get("sequence"), "belief revision explicitly references the original Commitment sequence")
+	var second_observation: Dictionary = producer.record_observation_shown("object_03", "strong", owner.elapsed_ms())
+	_check(second_observation.get("valid", false), "belief revision fixture records a second B observation")
+	var second_observation_sequence := int(second_observation.get("event", {}).get("sequence", -1))
+	var second_revision: Dictionary = owner.record_post_feedback_belief_revision([first_observation_sequence, second_observation_sequence], {
+		"causal_claim": "Connection position and receiver threshold jointly affect signal strength",
+		"alternative_hypothesis": "The observed change may depend on both connection and strike force",
+		"counterfactual": "Changing only the connection while holding strike force fixed would isolate its contribution"
+	})
+	_check(second_revision.get("valid", false) and second_revision.get("event", {}).get("payload", {}).get("revision_index") == 2, "subsequent belief revisions append with a monotonic index")
+	var recorder_events := recorder.get_events()
+	_check(recorder.get_belief_revision_count() == 2, "recorder indexes both appended belief revisions")
+	_check(recorder_events[2].get("payload") == original_commitment_event.get("payload"), "post-feedback revisions never mutate the original Commitment")
+	_check(recorder_events[4].get("payload") == original_forecast_event.get("payload"), "post-feedback revisions never mutate the original five-target Forecast")
+	_check(recorder_events[first_revision.get("event", {}).get("sequence", -1)].get("payload", {}).get("observation_sequences") == [first_observation_sequence], "first revision preserves its exact B observation reference")
+	var restored := SessionEventRecorder.new("belief-revision-test")
+	var replayed: Dictionary = restored.load_json(recorder.to_json())
+	_check(replayed.get("valid", false) and restored.get_events() == recorder_events and restored.get_belief_revision_count() == 2, "schema v5 JSON replay preserves append-only belief revisions and indexes")
+	owner.abandon()
+	owner.reset_session()
+	owner.queue_free()
+	await process_frame
+
 
 func _test_session_trace_store_consent_round_trip_and_recovery() -> void:
 	var fs := MemoryTraceFileSystem.new()
