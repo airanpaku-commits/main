@@ -93,3 +93,7 @@ No export preset, runtime adapter or platform workflow was added in this session
 - No Web IndexedDB persistence behavior has been tested in this project.
 - No native desktop export has been built or launched.
 - Run #516 remains the last verified CI result: 871 passed / 0 failed on both Godot 4.4.1 and 4.8.0, for Prototype README SHA `6f969b3a163c5a8540989d5d4fdb18f8394329df`. It does not test export or this documentation update.
+
+
+### Session 184 CI result
+Run #517 (ID `51990458461`) verifies Prototype README commit `51a5e31b1ef8b4140e57824ea129cc2f37c6fb84`: Godot 4.4.1 job `160747239830` (101,683-character decoded log) and Godot 4.8.0 job `160747240199` (101,123-character decoded log) each completed all 8 workflow steps and reported 871 passed / 0 failed. Two malformed-JSON negative-fixture parser errors and the checkout Node.js 20 deprecation warning are expected/non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51990458461. This is headless validation only; no export or browser persistence was tested.
