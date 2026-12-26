@@ -1572,3 +1572,13 @@ Run #521 (ID `51990844767`) verifies exact Prototype README commit `cc2580340cb2
 - No actual GDScript script-error/failed-script-load diagnostic. Each log contains two expected malformed-JSON negative-fixture parser errors and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51990844767.
 - This is headless project import/smoke/domain validation only; it does not test export, browser persistence, native file permissions or participant usability.
+
+
+### CI verification — Run #522 (current main SHA)
+Run #522 (ID `51990959153`) verifies exact main commit `8dab1a2bf8babf29fa163f124feb25bbfd91570c` via exact push-scoped lookup.
+- Godot 4.8.0 job `160748832184`: all 8 steps succeeded; decoded log 101,051 characters; **871 passed / 0 failed**.
+- Godot 4.4.1 job `160748832500`: all 8 steps succeeded; decoded log 101,682 characters; **871 passed / 0 failed**.
+- Both logs explicitly pass the staged trace replacement failure checks: failed replacement is reported, the previous valid trace is preserved, and temporary files are cleaned after successful recovery.
+- Two malformed-JSON negative-fixture parser diagnostics are expected; actions/checkout@v4 emits a non-fatal Node.js 20 deprecation warning. No actual GDScript script-error/failed-script-load diagnostic.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51990959153.
+- Scope: headless import/smoke/domain validation only. This does not establish crash/power-loss durability, browser IndexedDB persistence, native export permissions or participant usability.
