@@ -651,3 +651,7 @@ Run #505 tested Prototype README descendant SHA `6d4ed72799325d8bda6c99c9f45a626
 
 ### Session 180
 Fixed a responsive-layout contradiction in the belief-revision UI: the ScrollContainer no longer overrides the constrained panel with a desktop-sized minimum. The full scene test now resizes the live viewport to 320x240 and verifies the scroll area follows it. Run #507 tested exact SHA a5534cbf3cebb866af6a981ab66d4967dce5cde4 with 853 passed / 0 failed on both Godot 4.4.1 and 4.8.0. This is headless geometry evidence, not proof of visual clipping-free layout or accessibility. Details: devlog/2026-12-26-session-180.md.
+
+
+## Session 181 — keyboard focus dispatch
+The full revision flow now exercises synthetic Tab and Shift+Tab dispatch and checks the actual GUI focus owner, rather than only validating focus NodePaths. Run #509 verifies test SHA e72f71b9ec159c044b3fc2f2a626c16d648676ca: Godot 4.4.1 and 4.8.0 each completed all 8 CI steps and reported 856 passed / 0 failed. This is headless dispatch evidence, not proof of OS-level accessibility or screen-reader support. See [Session 181 Devlog](devlog/2026-12-26-session-181.md) and [CI Run #509](https://github.com/airanpaku-commits/main/actions/runs/51960901384).
