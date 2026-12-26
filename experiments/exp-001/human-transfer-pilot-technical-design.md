@@ -144,3 +144,16 @@ The logs explicitly show passing assertions that a failed staged trace replaceme
 No runtime, schema, test or workflow changes were made in this session. The deployment-target gate remains: do not create an arbitrary preset until participant access and trace-retention requirements justify one. After selecting a target, test actual export/launch, cancel, overwrite, write failure, save, reload and deletion on that target.
 
 Run URL: https://github.com/airanpaku-commits/main/actions/runs/51990959153.
+
+
+### Session 185 — Run #523 trace-store contract detail
+
+Run #523 (ID `51996718268`) verifies exact Prototype README commit `393ffbd06476dabc18a38b50a77f4ec27bc5451f`. Both Godot 4.8.0 job `160767183071` and Godot 4.4.1 job `160767183440` completed all 8 steps and report **871 passed / 0 failed**; decoded logs are 101,051 and 101,681 characters respectively. Exact commit-scoped push lookup confirms this run.
+
+Both logs explicitly pass: staged replacement failure is reported; the previous valid trace is preserved; temporary files are cleaned after recovery; write failure is reported; and write failure leaves the previous valid trace unchanged. Source inspection of test_runner.gd confirms the fault cases use MemoryTraceFileSystem. The same in-memory test covers separate consent for save/export/delete, evaluator-only fixture exclusion from export, deletion of final/tmp/backup files with absence verification, idempotent deletion, and surfaced delete failure.
+
+These tests establish deterministic behavior against the in-memory filesystem test double only. They do not establish OS filesystem atomicity, crash/power-loss durability, Web IndexedDB quota/persistence behavior, browser private-mode behavior, native export permissions, or platform parity. Do not describe these as real-device persistence tests.
+
+No runtime, schema, test or workflow changes were made in Session 185. Deployment target remains gated on participant access and trace-retention requirements.
+
+Run URL: https://github.com/airanpaku-commits/main/actions/runs/51996718268.
