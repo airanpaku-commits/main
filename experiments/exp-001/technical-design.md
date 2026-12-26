@@ -1051,3 +1051,7 @@ Add deterministic assertions for focus traversal and panel behavior at constrain
 
 ### Documentation CI follow-up
 Run #505 tested Prototype README descendant SHA `6d4ed72799325d8bda6c99c9f45a6261c1ffd0b8`: Godot 4.4.1 job `160612120674` (99,788-character decoded log) and Godot 4.8.0 job `160612120450` (99,076-character decoded log) each completed 8/8 steps and reported 851 passed / 0 failed. Two malformed-JSON negative-fixture errors were expected; Node.js 20 deprecation warning was non-fatal. Final Root README HEAD is later and has no exact push-triggered run.
+
+
+### Session 180 — Revision viewport child sizing
+The revision ScrollContainer no longer receives a fixed 840x480 minimum. After it is added to the panel, the viewport-derived layout is applied again so the scroll region follows the panel's constrained dimensions. The full-scene integration test temporarily resizes the live viewport to 320x240, waits for the size-change callback, and checks both panel and scroll minimum sizes before restoring the original viewport. This addresses a concrete contradiction between the prior responsive panel helper and the fixed child minimum. Run #506 tested Runtime SHA c6694607b24ea370d2cd019187c83a0e82c11265 with 851/0 on both Godot 4.4.1 and 4.8.0; Run #507 tested exact integration-test SHA a5534cbf3cebb866af6a981ab66d4967dce5cde4 with 853/0 on both versions. Headless geometry assertions do not prove rendered text is unclipped or usable on real devices.
