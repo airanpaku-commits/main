@@ -808,3 +808,7 @@ Hypothesis: compare each frozen forecast only against the first participant-visi
 
 ### Current public engine fact
 The official Godot release policy currently lists Godot 4.8 (December 2026) as supported and 4.4 (March 2025) as EOL; the archive lists 4.8-stable dated 2026-12-10 and 4.9-dev1 dated 2026-12-23. CI remains pinned to 4.4.1 pending separate compatibility migration. Sources: https://docs.godotengine.org/en/stable/about/release_policy.html and https://godotengine.org/download/archive/.
+
+
+### Session 167 CI verification update
+Run #443 (ID 51870477646) verifies exact test SHA 2cf09e68de28ba1ef28458e956355da149fa7020; job 160366225489; all eight steps succeeded; decoded Godot 4.4.1 log 83,865 characters; **682 passed / 0 failed**. Run #444 (ID 51870509925) verifies UI polish SHA 56001fa64be8f6af78f83fa585b9c86faa565f66 with the same eight successful steps and 682/0. Both logs contain only the two expected malformed-JSON negative-fixture parser errors; no actual GDScript script-error diagnostic. Node.js 20 checkout deprecation warning is non-fatal. URLs: https://github.com/airanpaku-commits/main/actions/runs/51870477646 and https://github.com/airanpaku-commits/main/actions/runs/51870509925. Later documentation commits are not covered.
