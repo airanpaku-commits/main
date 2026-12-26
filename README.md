@@ -473,3 +473,9 @@ Added a callback-level regression test for the case where a trace write succeeds
 
 ### Session 170 verified test result
 [Run #451](https://github.com/airanpaku-commits/main/actions/runs/51890094369) verifies test SHA `1760823a23c6b694cc7275074c0a7f7581da87f8` with all 8 steps successful and **719 passed / 0 failed**. The new callback test covers post-write read-back failure, consent retention, withholding success, retry and successful verification. Subsequent documentation HEAD `c39e1ad...` has no matching push run and is not claimed as CI-covered. See [Session 170 Devlog](devlog/2026-12-26-session-170.md).
+
+
+
+## Session 171 — Evaluator sentinel boundary test (2026-12-26)
+
+Added regression coverage for evaluator-only sentinel exclusion from participant event payloads, terminal review output and consented export. Runtime code is unchanged. Matching CI Run #454 is pending at the time of this documentation update; no new test count is claimed. See [Session 171 devlog](devlog/2026-12-26-session-171.md).
