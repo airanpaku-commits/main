@@ -840,3 +840,9 @@ Added a callback-level test for the post-write read-back failure branch. The tes
 
 ### Session 170 verified CI
 Run #451 (https://github.com/airanpaku-commits/main/actions/runs/51890094369) verifies exact test SHA `1760823a23c6b694cc7275074c0a7f7581da87f8`; job `160429263141`; all 8 steps succeeded; decoded Godot 4.4.1 log 86,985 characters; **719 passed / 0 failed**. Explicit PASS assertions cover read-back failure after a successful write, retained affirmative consent, no false success, retry enabled, decline disabled, successful retry and exactly one final trace. Two malformed-JSON negative fixtures emit expected parser errors; checkout Node.js 20 deprecation warning is non-fatal; no actual GDScript script-error diagnostic. The run verifies the test SHA, not later documentation commits. Root README/current HEAD `c39e1ad...` has no matching push run. See [Session 170 Devlog](../devlog/2026-12-26-session-170.md).
+
+
+
+## Session 171 — Evaluator sentinel boundary test (2026-12-26)
+
+Added a test-only regression proving that unknown evaluator-only sentinel fields are rejected atomically from participant action/observation payloads, omitted by the terminal-review output projection even when present in a copied input event, and absent from the explicitly consented serialized export. The exported canonical event sequence is reloaded and compared exactly. Runtime code is unchanged. Test commit: `54e36375ea94b478215fd61a408857d9e2d616d3`. Run #454 was still in progress when this note was written; no result is claimed. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
