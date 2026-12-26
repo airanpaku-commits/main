@@ -1294,3 +1294,8 @@ The new callback test exercises F-key completion, decline/no-write, rejection of
 
 ### Session 169 verified CI
 Run #448 ID 51883644845 verifies exact test SHA be66434b854b47c8ad4564e70d2be4784c97b9d3; job 160408644752; 8/8 steps succeeded; decoded Godot 4.4.1 log 85,953 characters; 707 passed / 0 failed. Explicit callback assertions passed for F-key terminal activation, decline/no-write, transient write failure/retry, exact read-back success and post-decision callback rejection. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic. Node.js 20 checkout deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51883644845. Later documentation commits are not covered.
+
+
+## Session 170 — Export read-back failure test (2026-12-26)
+
+Added a UI-callback regression test that injects failure on the final trace read after the save has completed. The test checks that affirmative consent is retained, verification success is withheld, retry remains available, decline is disabled, and a later retry succeeds. Runtime unchanged. Test commit: `1760823a23c6b694cc7275074c0a7f7581da87f8`. Exact push-triggered Actions lookup returned no run at the time of this update; the new test is unverified. Previous baseline [Run #448](https://github.com/airanpaku-commits/main/actions/runs/51883644845) verifies SHA `be66434...` with 707 passed / 0 failed, not this commit. See [Session 170 Devlog](../../devlog/2026-12-26-session-170.md).
