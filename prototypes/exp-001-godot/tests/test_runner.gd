@@ -2811,6 +2811,14 @@ func _test_full_main_to_export_scene_flow() -> void:
 		_check(focus_control.get_node_or_null(focus_control.focus_previous) == previous_focus, "revision reverse focus has an explicit previous control at index %d" % focus_index)
 	var expected_revision_rect := HeldOutRoom.calculate_belief_revision_panel_rect(b_room.get_viewport_rect().size)
 	_check(b_room.belief_revision_panel.position == expected_revision_rect.position and b_room.belief_revision_panel.custom_minimum_size == expected_revision_rect.size, "revision panel applies the viewport-constrained geometry helper")
+	var original_viewport_size: Vector2 = b_room.get_viewport().size
+	b_room.get_viewport().size = Vector2(320, 240)
+	await process_frame
+	var constrained_rect := HeldOutRoom.calculate_belief_revision_panel_rect(Vector2(320, 240))
+	_check(b_room.belief_revision_panel.custom_minimum_size == constrained_rect.size, "live revision panel shrinks to a constrained viewport")
+	_check(b_room.belief_revision_scroll.custom_minimum_size == Vector2(maxf(0.0, constrained_rect.size.x - 10.0), maxf(0.0, constrained_rect.size.y - 10.0)), "live revision scroll area follows the constrained panel instead of retaining a desktop minimum")
+	b_room.get_viewport().size = original_viewport_size
+	await process_frame
 	b_room.belief_revision_submit_button.pressed.emit()
 	_check(b_room.belief_revision_active and owner.is_recording(), "revision submission without evidence keeps the capture stage open")
 	_check(owner.coordinator.recording_session._recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "missing evidence does not append a belief revision")
