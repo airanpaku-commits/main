@@ -1299,3 +1299,7 @@ Run #448 ID 51883644845 verifies exact test SHA be66434b854b47c8ad4564e70d2be478
 ## Session 170 — Export read-back failure test (2026-12-26)
 
 Added a UI-callback regression test that injects failure on the final trace read after the save has completed. The test checks that affirmative consent is retained, verification success is withheld, retry remains available, decline is disabled, and a later retry succeeds. Runtime unchanged. Test commit: `1760823a23c6b694cc7275074c0a7f7581da87f8`. Exact push-triggered Actions lookup returned no run at the time of this update; the new test is unverified. Previous baseline [Run #448](https://github.com/airanpaku-commits/main/actions/runs/51883644845) verifies SHA `be66434...` with 707 passed / 0 failed, not this commit. See [Session 170 Devlog](../../devlog/2026-12-26-session-170.md).
+
+
+### Session 170 verified CI
+[Run #451](https://github.com/airanpaku-commits/main/actions/runs/51890094369) verifies exact test commit `1760823a23c6b694cc7275074c0a7f7581da87f8`: all 8 job steps succeeded, decoded Godot 4.4.1 log 86,985 characters, **719 passed / 0 failed**. The read-back-failure UI test confirms affirmative consent remains granted, verification success is withheld, retry remains available and decline remains disabled; retry then verifies the trace. Expected malformed-JSON fixture errors and non-fatal checkout Node.js 20 deprecation warning remain. Later documentation commits are not covered. See [Session 170 Devlog](../../devlog/2026-12-26-session-170.md).
