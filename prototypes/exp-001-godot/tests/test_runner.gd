@@ -2467,7 +2467,9 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	finish_key.pressed = true
 	finish_key.keycode = KEY_F
 	decline_room._unhandled_input(finish_key)
-	_check(decline_room.terminal_review_active, "F-key opens the terminal review through the input handler")
+	_check(decline_room.belief_revision_active and not decline_room.terminal_review_active, "F-key opens the optional post-feedback revision stage before terminal closure")
+	decline_room.belief_revision_skip_button.pressed.emit()
+	_check(decline_room.terminal_review_active and not decline_owner.is_recording(), "skipping belief revision finishes and opens the terminal review")
 	_check(decline_room.export_decline_button != null and decline_room.export_save_button != null, "terminal review exposes both explicit export choices")
 	decline_room.export_decline_button.pressed.emit()
 	_check(decline_room.export_decision_finalized and decline_fs.files.is_empty(), "decline button finalizes no-export decision without writing a file")
@@ -2502,7 +2504,9 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	retry_finish_key.pressed = true
 	retry_finish_key.keycode = KEY_F
 	retry_room._unhandled_input(retry_finish_key)
-	_check(retry_room.terminal_review_active, "retry fixture opens terminal review via F-key")
+	_check(retry_room.belief_revision_active, "retry fixture opens the optional revision stage via F-key")
+	retry_room.belief_revision_skip_button.pressed.emit()
+	_check(retry_room.terminal_review_active, "skipping revision opens terminal review for export retry")
 	retry_fs.fail_write = true
 	retry_room.export_save_button.pressed.emit()
 	_check(retry_room.export_consent_granted and not retry_room.export_decision_finalized, "affirmative export consent is retained after a write failure")
@@ -2544,7 +2548,9 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	readback_finish_key.pressed = true
 	readback_finish_key.keycode = KEY_F
 	readback_room._unhandled_input(readback_finish_key)
-	_check(readback_room.terminal_review_active, "read-back failure fixture opens terminal review via F-key")
+	_check(readback_room.belief_revision_active, "read-back failure fixture opens the optional revision stage")
+	readback_room.belief_revision_skip_button.pressed.emit()
+	_check(readback_room.terminal_review_active, "skipping revision opens terminal review for read-back failure test")
 	readback_fs.fail_read_path = "user://session_traces/terminal-ui-readback.json"
 	readback_room.export_save_button.pressed.emit()
 	_check(readback_room.export_consent_granted and not readback_room.export_decision_finalized, "read-back failure retains affirmative consent without finalizing export")
@@ -2750,12 +2756,35 @@ func _test_full_main_to_export_scene_flow() -> void:
 	strike_key.keycode = KEY_SPACE
 	b_room._unhandled_input(strike_key)
 	_check(owner.coordinator.recording_session._recorder.get_events().any(func(event): return event.get("event_type") == "observation_exposed"), "B Space input records an observation displayed to the participant")
+	var original_events_before_revision: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	var original_commitment_payload: Dictionary = original_events_before_revision.filter(func(event): return event.get("event_type") == "model_committed")[0].get("payload", {}).duplicate(true)
+	var original_forecast_payload: Dictionary = original_events_before_revision.filter(func(event): return event.get("event_type") == "forecast_committed")[0].get("payload", {}).duplicate(true)
 	var finish_key := InputEventKey.new()
 	finish_key.pressed = true
 	finish_key.keycode = KEY_F
 	b_room._unhandled_input(finish_key)
-	_check(b_room.terminal_review_active and not owner.is_recording(), "B F-key completes the same session and opens Terminal Review")
-	_check(b_room.export_save_button != null and not b_room.export_save_button.disabled, "Terminal Review exposes the explicit export action")
+	_check(b_room.belief_revision_active and owner.is_recording(), "B F-key opens post-feedback revision capture before terminal closure")
+	_check(b_room.belief_revision_evidence_checks.size() > 0, "revision UI offers participant-visible B observations as evidence")
+	if not b_room.belief_revision_evidence_checks.is_empty():
+		var first_evidence: CheckBox = b_room.belief_revision_evidence_checks[0].get("control")
+		first_evidence.button_pressed = true
+	b_room.belief_revision_causal_claim.text = "接続位置も受信強度に影響する"
+	b_room.belief_revision_alternative.text = "受信側の閾値が反応を決める可能性がある"
+	b_room.belief_revision_counterfactual.text = "接続位置だけを変えれば強度も変わると予測する"
+	b_room.belief_revision_submit_button.pressed.emit()
+	_check(b_room.terminal_review_active and not owner.is_recording(), "revision submit appends the revised model and then completes the session")
+	var completed_events: Array[Dictionary] = owner._completed_recorder.get_events()
+	var revision_events: Array[Dictionary] = completed_events.filter(func(event): return event.get("event_type") == "belief_revised")
+	_check(revision_events.size() == 1, "full scene flow appends exactly one player-authored belief revision")
+	if not revision_events.is_empty():
+		var revision_payload: Dictionary = revision_events[0].get("payload", {})
+		_check(revision_payload.get("observation_sequences", []).size() == 1, "player revision cites the selected B observation")
+		_check(revision_payload.get("causal_claim") == "接続位置も受信強度に影響する", "player revision preserves the submitted revised causal claim")
+	var restored_commitment_payload: Dictionary = completed_events.filter(func(event): return event.get("event_type") == "model_committed")[0].get("payload", {})
+	var restored_forecast_payload: Dictionary = completed_events.filter(func(event): return event.get("event_type") == "forecast_committed")[0].get("payload", {})
+	_check(restored_commitment_payload == original_commitment_payload, "player-facing revision leaves original Commitment payload unchanged")
+	_check(restored_forecast_payload == original_forecast_payload, "player-facing revision leaves original five-target Forecast unchanged")
+	_check(b_room.export_save_button != null and not b_room.export_save_button.disabled, "Terminal Review exposes the explicit export action after revision")
 	var session_id := str(owner._completed_recorder.session_id) if owner._completed_recorder != null else ""
 	b_room.export_save_button.pressed.emit()
 	_check(b_room.export_decision_finalized and b_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "affirmative UI consent saves and verifies the real user:// trace")
