@@ -273,7 +273,8 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 				errors.append("belief revisions require A-to-B protocol v3")
 			if phase != "holdout_transfer":
 				errors.append("belief revisions are only allowed during holdout_transfer")
-			if _model_committed_sequence < 0 or int(payload.get("commitment_sequence", -1)) != _model_committed_sequence:
+			var referenced_commitment: Variant = payload.get("commitment_sequence", -1)
+			if _model_committed_sequence < 0 or not _is_integral_number(referenced_commitment) or int(referenced_commitment) != _model_committed_sequence:
 				errors.append("belief revision must reference the immutable original Commitment")
 			if _forecast_committed_sequence < 0:
 				errors.append("belief revision requires a committed B forecast")
