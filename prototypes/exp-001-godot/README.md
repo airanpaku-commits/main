@@ -1324,3 +1324,12 @@ Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) te
 ### Session 171 direct test-SHA verification
 
 [Run #457](https://github.com/airanpaku-commits/main/actions/runs/51897246349) verifies the exact corrected test SHA `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`: job `160452173431`, all 8 steps succeeded, decoded Godot 4.4.1 log 88,349 characters, **734 passed / 0 failed**. Explicit PASS lines cover sentinel rejection, terminal-review exclusion, export exclusion, reload and exact event equality. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic; checkout Node.js 20 deprecation warning is non-fatal. Run #458 was in progress on a later documentation SHA when recorded; the current root README HEAD is not claimed covered. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+## Session 172 — Full Main-to-export scene integration test (2026-12-26)
+
+Added a SceneTree test that drives the real Main research-session button, A consent/navigation inputs, Commitment submit button, injected B forecast submit button, B observation/completion inputs and export button. It verifies same-Autoload-Owner continuity, saves to the real `user://` trace store, reloads and compares the exact ordered events, then removes the isolated trace fixture.
+
+Test-only commit: `63dccd56c58778b37bb8688114ea9575e49c3fad`. No Runtime change. Run #460 (ID 51902790130), job `160469917165`, was queued at documentation time; no test count is claimed. Prior Run #459 verifies a different SHA (`83f5586...`) with 734 passed / 0 failed. See [Session 172 Devlog](../../devlog/2026-12-26-session-172.md).
+
+The traversal currently does not perform a physical A topology edit or accepted B intervention within the same test; those remain separate regression tests. Post-feedback belief revision and human pilot remain outstanding.
