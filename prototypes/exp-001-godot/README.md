@@ -1499,3 +1499,12 @@ The full Main-to-export scene test now resizes the active revision UI through 32
 
 ### Verified CI follow-up — Run #512
 Run #512 (ID 51967942248) verifies exact test SHA 9d18774af1691cada9dd638df68b72f036699410. Both jobs completed all 8 steps: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Godot 4.8.0 job 160675965898: decoded log 100,972 characters, 871 passed / 0 failed. Godot 4.4.1 job 160675966150: decoded log 101,681 characters, 871 passed / 0 failed. No actual GDScript script error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; actions/checkout@v4 Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51967942248. This run verifies the test commit, not the later documentation commits.
+
+
+## Session 183 — export readiness audit
+
+The current main tree has no `export_presets.cfg`; `project.godot` declares no deployment target. The current CI workflow is headless-only (import, main-scene smoke test, domain/integration tests) and does not install export templates or execute an export. No speculative platform preset was added.
+
+Run #514 (ID `51968127822`) verifies exact current main SHA `460023fddf0131598f04277b19984999efae03f7`. Godot 4.8.0 job `160676565843` and Godot 4.4.1 job `160676566177` each completed all 8 steps and report 871 passed / 0 failed. Decoded logs: 100,978 and 101,682 characters. The literal script-error patterns appear only in the workflow grep command, not as runtime diagnostics. Two malformed-JSON negative-fixture diagnostics are expected; checkout Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51968127822.
+
+Select one pilot deployment target before adding an export preset. After selection, validate export-template build, launch, trace save/reload/delete, cancellation, overwrite and write failure on that target. Headless CI does not establish export, renderer, OS input, storage permission or device parity.
