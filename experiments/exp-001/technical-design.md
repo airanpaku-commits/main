@@ -883,3 +883,8 @@ Run #460 tested exact scene-test SHA `63dccd56c58778b37bb8688114ea9575e49c3fad`.
 - The two malformed-JSON negative-fixture Parse JSON errors are expected; checkout Node.js 20 deprecation warning is non-fatal.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51902869059.
 - Run #462 verifies the Runtime fix and test already present at that SHA, not subsequent documentation commits.
+
+
+## Session 173 — Physical A and B interactions in one scene traversal (2026-12-26)
+
+Extended the existing Main→A→Commitment→B→terminal→export integration test to send actual touch events through A's input handler (cable end_b to panel contact), record an A observation before Commitment, then send actual mouse press/release events through B's input handler (object_04/port_02 to object_05/contact) after the five-target forecast. The test asserts an accepted A resolution in `unprompted_exploration`, an A observation before Commitment, and an accepted B resolution classified `first_accepted_intervention` in `holdout_transfer`. Existing terminal/export/read-back/exact-event-equality/cleanup assertions remain. Test-only commit: `61c858c4a50387e3ee14281c86527cc35d042d51`. At documentation time Run #465 (ID 51908829049, job `160489125849`) was in progress; no result is claimed. See [Session 173 Devlog](../../devlog/2026-12-26-session-173.md).
