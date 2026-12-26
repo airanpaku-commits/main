@@ -148,6 +148,7 @@ func _run_tests() -> void:
 	await _test_experiment_session_owner_persists_across_room_nodes()
 	await _test_experiment_session_owner_export_consent_and_durable_save()
 	await _test_experiment_session_owner_real_filesystem_round_trip()
+	await _test_held_out_terminal_ui_export_callbacks()
 	_test_participant_event_producer_allowlist()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -2274,6 +2275,84 @@ func _test_spatial_room_consent_starts_owner() -> void:
 	var abandoned: Dictionary = owner.abandon()
 	_check(abandoned.get("ok", false) and abandoned.get("recorder").get_terminal_outcome() == "abandoned", "leaving the live A room closes its recording as abandoned")
 	owner.reset_session()
+
+
+func _test_held_out_terminal_ui_export_callbacks() -> void:
+	var decline_fs := MemoryTraceFileSystem.new()
+	var decline_owner := ExperimentSessionOwner.new(SessionTraceStore.new(decline_fs))
+	root.add_child(decline_owner)
+	var decline_started := decline_owner.begin_recording(true, "terminal-ui-decline", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "terminal-ui"
+	})
+	_check(decline_started.get("ok", false), "terminal UI decline fixture starts")
+	_check(decline_owner.record_model_commitment({
+		"causal_claim": "A connection transmits the signal",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection the receiver remains unchanged"
+	}).get("valid", false), "terminal UI decline fixture commits its model")
+	_check(decline_owner.reveal_b().get("valid", false), "terminal UI decline fixture reveals B")
+	_check(decline_owner.authorize_holdout_entry().get("ok", false), "terminal UI decline fixture authorizes B")
+	var decline_room := HeldOutRoom.new()
+	root.add_child(decline_room)
+	await process_frame
+	_check(decline_room.configure_injected_session(decline_owner).get("ok", false), "terminal UI decline fixture injects the shared owner")
+	_check(decline_room.commit_pre_feedback_forecast(_valid_a_to_b_forecasts()).get("ok", false), "terminal UI decline fixture commits forecasts and enters transfer")
+	var finish_key := InputEventKey.new()
+	finish_key.pressed = true
+	finish_key.keycode = KEY_F
+	decline_room._unhandled_input(finish_key)
+	_check(decline_room.terminal_review_active, "F-key opens the terminal review through the input handler")
+	_check(decline_room.export_decline_button != null and decline_room.export_save_button != null, "terminal review exposes both explicit export choices")
+	decline_room.export_decline_button.pressed.emit()
+	_check(decline_room.export_decision_finalized and decline_fs.files.is_empty(), "decline button finalizes no-export decision without writing a file")
+	decline_room.export_save_button.pressed.emit()
+	_check(decline_fs.files.is_empty(), "affirmative callback after final decline cannot write a trace")
+	_check(decline_room.export_status_label.text.contains("ファイルは作成していません"), "decline status accurately reports no export")
+	decline_room.queue_free()
+	decline_owner.reset_session()
+	decline_owner.queue_free()
+	await process_frame
+
+	var retry_fs := MemoryTraceFileSystem.new()
+	var retry_owner := ExperimentSessionOwner.new(SessionTraceStore.new(retry_fs))
+	root.add_child(retry_owner)
+	var retry_started := retry_owner.begin_recording(true, "terminal-ui-retry", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "terminal-ui"
+	})
+	_check(retry_started.get("ok", false), "terminal UI retry fixture starts")
+	_check(retry_owner.record_model_commitment({
+		"causal_claim": "A connection transmits the signal",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection the receiver remains unchanged"
+	}).get("valid", false), "terminal UI retry fixture commits its model")
+	_check(retry_owner.reveal_b().get("valid", false), "terminal UI retry fixture reveals B")
+	_check(retry_owner.authorize_holdout_entry().get("ok", false), "terminal UI retry fixture authorizes B")
+	var retry_room := HeldOutRoom.new()
+	root.add_child(retry_room)
+	await process_frame
+	_check(retry_room.configure_injected_session(retry_owner).get("ok", false), "terminal UI retry fixture injects the shared owner")
+	_check(retry_room.commit_pre_feedback_forecast(_valid_a_to_b_forecasts()).get("ok", false), "terminal UI retry fixture enters transfer")
+	var retry_finish_key := InputEventKey.new()
+	retry_finish_key.pressed = true
+	retry_finish_key.keycode = KEY_F
+	retry_room._unhandled_input(retry_finish_key)
+	_check(retry_room.terminal_review_active, "retry fixture opens terminal review via F-key")
+	retry_fs.fail_write = true
+	retry_room.export_save_button.pressed.emit()
+	_check(retry_room.export_consent_granted and not retry_room.export_decision_finalized, "affirmative export consent is retained after a write failure")
+	_check(retry_room.export_status_label.text.contains("再試行できます"), "write failure exposes retry messaging")
+	_check(retry_room.export_decline_button.disabled, "decline is disabled after affirmative consent")
+	retry_fs.fail_write = false
+	retry_room.export_save_button.pressed.emit()
+	_check(retry_room.export_decision_finalized and retry_fs.files.size() == 1, "retry saves exactly one trace after transient write failure")
+	_check(retry_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "UI reports success only after exact read-back")
+	_check(retry_room.export_save_button.disabled, "verified export cannot be submitted again")
+	retry_room.export_decline_button.pressed.emit()
+	_check(retry_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "decline after granted consent cannot overwrite the verified status")
+	retry_room.queue_free()
+	retry_owner.reset_session()
+	retry_owner.queue_free()
+	await process_frame
 
 
 func _test_experiment_session_owner_export_consent_and_durable_save() -> void:
