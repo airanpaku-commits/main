@@ -643,3 +643,7 @@ The optional belief-revision screen now has explicit cyclic keyboard focus links
 Automated checks verify next/previous focus NodePaths, representative viewport geometry (320x240 through 1920x1080, plus zero-size), and the live panel's applied geometry. Run #504 tested exact SHA `c842f09e5a4d6e66f80223cd8c5b2a8f95190e72`: both Godot 4.4.1 and 4.8.0 jobs completed all 8 steps and reported 851 passed / 0 failed. https://github.com/airanpaku-commits/main/actions/runs/51947512537
 
 Runs #502 and #503 failed from a stale `panel` identifier left by the refactor; the focused fix passed in #504. Headless tests do not establish real Tab/Shift+Tab behavior, screen-reader semantics, absence of all visual clipping, platform parity or accessibility compliance. Manual usability review and a consented human pilot remain outstanding.
+
+
+### Session 179 CI follow-up
+Run #505 tested Prototype README descendant SHA `6d4ed72799325d8bda6c99c9f45a6261c1ffd0b8`. Both Godot 4.4.1 and 4.8.0 jobs completed all 8 steps and reported 851 passed / 0 failed. Decoded logs were 99,788 and 99,076 characters respectively. Two malformed-JSON negative-fixture parser errors and the Node.js 20 deprecation warning were non-fatal. The final Root README HEAD is later than the tested SHA and is not claimed CI-covered.
