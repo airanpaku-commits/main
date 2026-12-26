@@ -1401,3 +1401,8 @@ Run #482 verifies exact SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all 8 st
 ## Session 175 — Player-facing belief revision
 
 The F-key now opens an optional post-feedback revision stage before terminal closure. The original Commitment is shown as immutable; the player selects one or more B observation events as evidence and enters a revised causal claim, alternative hypothesis and counterfactual. The revision is appended through the existing schema-v5 Owner API before the session is finished. Skipping is allowed. The full scene test covers revision, original Commitment/Forecast immutability, terminal review, explicit export and exact real-filesystem read-back. Run #485 verifies exact test SHA `9229960fc4beb286e964b3a4842b7ffd5929d767`; all 8 steps succeeded; 93,355-character decoded Godot 4.4.1 log; **785 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51921619196. Run #484 exposed stale UI tests that expected immediate terminal review; they were updated to skip the new optional stage. See [Session 175 Devlog](../../devlog/2026-12-26-session-175.md).
+
+
+## Session 176 — revision validation paths
+
+The scene tests now submit the revision form without evidence and with empty revised-model fields; both invalid submissions must keep the revision stage open and append no event. Separate skip fixtures assert that skipping produces no `belief_revised` event and that the exported skipped trace reloads with exact ordered event equality. Test SHA: `54e12d50094caafbc3f611c9215445d1b48624b0`. Run #487 (ID `51927798636`) was queued when documented; test results are pending, not yet claimed. See [Session 176 Devlog](../../devlog/2026-12-26-session-176.md).
