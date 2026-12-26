@@ -1536,3 +1536,12 @@ Select one target from actual participant access, installation tolerance and tra
 
 ### Session 184 CI confirmation — Run #517
 Run #517 (ID `51990458461`) verifies exact Prototype README SHA `51a5e31b1ef8b4140e57824ea129cc2f37c6fb84`. Both Godot matrix jobs completed all 8 steps. Godot 4.4.1 job `160747239830`: decoded log 101,683 characters, 871 passed / 0 failed. Godot 4.8.0 job `160747240199`: decoded log 101,123 characters, 871 passed / 0 failed. No actual GDScript error; two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51990458461. This does not validate an export or platform-specific persistence.
+
+
+### CI verification — Run #518
+Run #518 (ID `51990564394`) verifies exact Prototype README commit `e8d1b3ab58bdb9162d1f3375cc457b66121e9d16`; exact commit-scoped push lookup now returns this run.
+- Godot 4.8.0 job `160747578645`: all 8 steps succeeded; decoded log 101,048 characters; **871 passed / 0 failed**.
+- Godot 4.4.1 job `160747578951`: all 8 steps succeeded; decoded log 101,753 characters; **871 passed / 0 failed**.
+- No actual GDScript script-error/failed-script-load diagnostic. Each log contains two expected malformed-JSON negative-fixture parser errors and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51990564394.
+- This is headless project import/smoke/domain validation only; it does not test export, browser persistence, native file permissions or participant usability.
