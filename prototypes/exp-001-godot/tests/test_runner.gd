@@ -2771,6 +2771,15 @@ func _test_full_main_to_export_scene_flow() -> void:
 	finish_key.keycode = KEY_F
 	b_room._unhandled_input(finish_key)
 	_check(b_room.belief_revision_active and owner.is_recording(), "B F-key opens post-feedback revision capture before terminal closure")
+	_check(b_room.belief_revision_forecast_label != null, "revision stage displays the frozen five-target forecast beside the original Commitment")
+	if b_room.belief_revision_forecast_label != null:
+		var forecast_text := b_room.belief_revision_forecast_label.text
+		_check(forecast_text.contains("確定済みForecast（変更されません）"), "revision forecast is explicitly labeled immutable")
+		var forecast_labels := {"none": "反応なし", "weak": "弱い反応", "medium": "中程度の反応", "strong": "強い反応"}
+		for target in ["object_01", "object_02", "object_03", "object_04", "object_05"]:
+			var category := str(original_forecast_payload.get("forecasts", {}).get(target, {}).get("category", ""))
+			var expected_line := "%s：%s" % [str(b_room.LABELS.get(target, target)), str(forecast_labels.get(category, "予測なし"))]
+			_check(forecast_text.contains(expected_line), "revision UI shows the exact committed forecast for %s" % target)
 	_check(b_room.belief_revision_evidence_checks.size() > 0, "revision UI offers participant-visible B observations as evidence")
 	b_room.belief_revision_submit_button.pressed.emit()
 	_check(b_room.belief_revision_active and owner.is_recording(), "revision submission without evidence keeps the capture stage open")
