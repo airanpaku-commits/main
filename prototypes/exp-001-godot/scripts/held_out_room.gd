@@ -56,6 +56,9 @@ var injected_session_owner: Variant
 var forecast_gate_active := false
 var forecast_gate_layer: CanvasLayer
 var forecast_selectors: Dictionary = {}
+var terminal_review_active := false
+var terminal_layer: CanvasLayer
+var export_status_label: Label
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -291,6 +294,8 @@ func strike() -> Dictionary:
 	return result
 
 func _unhandled_input(event: InputEvent) -> void:
+	if terminal_review_active:
+		return
 	if forecast_gate_active:
 		return
 	if not recording_consent_decided:
@@ -308,6 +313,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			var result := strike()
 			status_text = "観測を更新しました。" if result.get("valid", false) else "観測に失敗しました。"
 			queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
+		if event.keycode == KEY_F and injected_session_owner != null:
+			finish_injected_trial()
 			get_viewport().set_input_as_handled()
 			return
 		if event.keycode == KEY_BACKSPACE:
@@ -392,6 +401,157 @@ func _vertex(component_id: String, port_id: String) -> String:
 
 func is_participant_topology_visible() -> bool:
 	return recording_consent_decided and not forecast_gate_active
+
+static func build_terminal_review(events: Array[Dictionary]) -> Dictionary:
+	var forecasts: Dictionary = {}
+	var forecast_sequence := -1
+	var first_observations: Dictionary = {}
+	for event in events:
+		var event_type := str(event.get("event_type", ""))
+		var sequence := int(event.get("sequence", -1))
+		var payload: Dictionary = event.get("payload", {})
+		if event_type == "forecast_committed":
+			forecasts = payload.get("forecasts", {}).duplicate(true)
+			forecast_sequence = sequence
+		elif event_type == "observation_exposed" and sequence > forecast_sequence and str(event.get("phase", "")) == "holdout_transfer":
+			var target := str(payload.get("observation_id", ""))
+			if not target.is_empty() and not first_observations.has(target):
+				first_observations[target] = str(payload.get("content", ""))
+	if forecast_sequence < 0 or forecasts.is_empty():
+		return {"valid": false, "errors": ["committed forecast is unavailable"]}
+	var rows: Array[Dictionary] = []
+	var observed_count := 0
+	var exact_matches := 0
+	for target in ["object_01", "object_02", "object_03", "object_04", "object_05"]:
+		var forecast: Dictionary = forecasts.get(target, {})
+		var predicted := str(forecast.get("category", ""))
+		var actual := str(first_observations.get(target, ""))
+		# Forecast "weak" and displayed observation "low" share the same player-facing label.
+		var normalized_prediction := "low" if predicted == "weak" else predicted
+		var observed := not actual.is_empty()
+		var matches := observed and normalized_prediction == actual
+		if observed:
+			observed_count += 1
+			if matches:
+				exact_matches += 1
+		rows.append({
+			"target": target,
+			"forecast": predicted,
+			"observation": actual if observed else "not_observed",
+			"observed": observed,
+			"exact_match": matches
+		})
+	return {
+		"valid": true,
+		"rows": rows,
+		"observed_count": observed_count,
+		"exact_matches": exact_matches,
+		"unobserved_count": rows.size() - observed_count
+	}
+
+func finish_injected_trial() -> Dictionary:
+	if terminal_review_active:
+		return {"ok": false, "error": "terminal review is already open"}
+	if injected_session_owner == null or not injected_session_owner.is_recording():
+		return {"ok": false, "error": "an active injected A-to-B session is required"}
+	var finished: Dictionary = injected_session_owner.finish()
+	if not finished.get("ok", false):
+		status_text = "実験を終了できませんでした：%s" % str(finished.get("error", "unknown error"))
+		queue_redraw()
+		return finished
+	terminal_review_active = true
+	_build_terminal_review_ui()
+	return {"ok": true}
+
+func _build_terminal_review_ui() -> void:
+	var recorder = injected_session_owner._completed_recorder
+	var review: Dictionary = build_terminal_review(recorder.get_events())
+	terminal_layer = CanvasLayer.new()
+	terminal_layer.layer = 10
+	add_child(terminal_layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(35, 20)
+	panel.custom_minimum_size = Vector2(850, 480)
+	terminal_layer.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 7)
+	panel.add_child(layout)
+	var heading := Label.new()
+	heading.text = "B終了 — 事前予測と最初の観測"
+	heading.add_theme_font_size_override("font_size", 22)
+	layout.add_child(heading)
+	var summary := Label.new()
+	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if review.get("valid", false):
+		var lines: Array[String] = []
+		for row in review.get("rows", []):
+			var actual := str(row.get("observation", "not_observed"))
+			var actual_text := "未観測" if actual == "not_observed" else actual
+			var match_text := "一致" if row.get("exact_match", false) else ("不一致" if row.get("observed", false) else "比較対象なし")
+			lines.append("%s 予測:%s / 最初の観測:%s / %s" % [str(row.get("target", "")), str(row.get("forecast", "")), actual_text, match_text])
+		summary.text = "\n".join(lines) + "\n\n観測対象 %d件中 %d件が完全一致。未観測 %d件。\nこれは観測との一致数であり、因果理解の証明ではありません。" % [int(review.get("observed_count", 0)), int(review.get("exact_matches", 0)), int(review.get("unobserved_count", 0))]
+	else:
+		summary.text = "比較を作成できませんでした：%s" % str(review.get("errors", []))
+	layout.add_child(summary)
+	var rejected := 0
+	var first_accepted := 0
+	var adaptations := 0
+	for event in recorder.get_events():
+		if str(event.get("event_type", "")) != "action_resolved":
+			continue
+		var payload: Dictionary = event.get("payload", {})
+		match str(payload.get("interaction_stage", "")):
+			"rejected_attempt":
+				rejected += 1
+			"first_accepted_intervention":
+				first_accepted += 1
+			"adaptation":
+				adaptations += 1
+	var intervention_label := Label.new()
+	intervention_label.text = "拒否された試行：%d   最初の成功介入：%d   後続の適応：%d" % [rejected, first_accepted, adaptations]
+	layout.add_child(intervention_label)
+	var privacy_note := Label.new()
+	privacy_note.text = "元の予測は変更されません。保存は別途同意が必要です。"
+	layout.add_child(privacy_note)
+	export_status_label = Label.new()
+	export_status_label.text = "実験記録を保存しますか？ 保存しない場合、ファイルは作成されません。"
+	layout.add_child(export_status_label)
+	var buttons := HBoxContainer.new()
+	layout.add_child(buttons)
+	var export_button := Button.new()
+	export_button.text = "同意して保存・読み戻し確認"
+	export_button.pressed.connect(_on_export_consent_granted)
+	buttons.add_child(export_button)
+	var decline_button := Button.new()
+	decline_button.text = "保存しない"
+	decline_button.pressed.connect(_on_export_consent_declined)
+	buttons.add_child(decline_button)
+	var main_button := Button.new()
+	main_button.text = "Mainへ戻る"
+	main_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+	layout.add_child(main_button)
+
+func _on_export_consent_granted() -> void:
+	if injected_session_owner == null or export_status_label == null:
+		return
+	var saved: Dictionary = injected_session_owner.save_completed_trace(true)
+	if not saved.get("ok", false):
+		export_status_label.text = "保存できませんでした。再試行できます：%s" % str(saved.get("error", "unknown error"))
+		return
+	var recorder = injected_session_owner._completed_recorder
+	var loaded: Dictionary = injected_session_owner.load_saved_trace(recorder.session_id)
+	if not loaded.get("ok", false):
+		export_status_label.text = "保存後の読み戻しに失敗しました。保存確認は未完了です。再試行できます。"
+		return
+	var restored = loaded.get("recorder")
+	if restored == null or restored.get_events() != recorder.get_events():
+		export_status_label.text = "読み戻した記録が元のイベント列と一致しません。保存確認は未完了です。"
+		return
+	export_status_label.text = "保存と読み戻しを確認しました。Session ID: %s" % recorder.session_id
+
+func _on_export_consent_declined() -> void:
+	if export_status_label != null:
+		export_status_label.text = "保存しない選択をしました。エクスポートファイルは作成していません。"
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(920, 520)), Color("#151b24"), true)
