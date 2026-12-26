@@ -1532,3 +1532,7 @@ Select one target from actual participant access, installation tolerance and tra
 - No new tests were run. The new platform comparison is documentation only; it does not validate export, IndexedDB persistence, native file permissions or human usability.
 - Session 184 devlog: https://github.com/airanpaku-commits/main/blob/main/devlog/2026-12-27-session-184.md.
 - Pilot deployment comparison: https://github.com/airanpaku-commits/main/blob/main/experiments/exp-001/human-transfer-pilot-technical-design.md.
+
+
+### Session 184 CI confirmation — Run #517
+Run #517 (ID `51990458461`) verifies exact Prototype README SHA `51a5e31b1ef8b4140e57824ea129cc2f37c6fb84`. Both Godot matrix jobs completed all 8 steps. Godot 4.4.1 job `160747239830`: decoded log 101,683 characters, 871 passed / 0 failed. Godot 4.8.0 job `160747240199`: decoded log 101,123 characters, 871 passed / 0 failed. No actual GDScript error; two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51990458461. This does not validate an export or platform-specific persistence.
