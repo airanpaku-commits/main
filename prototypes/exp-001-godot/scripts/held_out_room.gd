@@ -64,6 +64,16 @@ var export_decline_button: Button
 var export_consent_granted := false
 var export_decision_finalized := false
 
+var belief_revision_active := false
+var belief_revision_layer: CanvasLayer
+var belief_revision_evidence_checks: Array[Dictionary] = []
+var belief_revision_causal_claim: TextEdit
+var belief_revision_alternative: TextEdit
+var belief_revision_counterfactual: TextEdit
+var belief_revision_status: Label
+var belief_revision_skip_button: Button
+var belief_revision_submit_button: Button
+
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
 	if not fixture.get("valid", false):
@@ -454,18 +464,129 @@ static func build_terminal_review(events: Array[Dictionary]) -> Dictionary:
 	}
 
 func finish_injected_trial() -> Dictionary:
-	if terminal_review_active:
-		return {"ok": false, "error": "terminal review is already open"}
+	if terminal_review_active or belief_revision_active:
+		return {"ok": false, "error": "terminal or belief revision stage is already open"}
 	if injected_session_owner == null or not injected_session_owner.is_recording():
 		return {"ok": false, "error": "an active injected A-to-B session is required"}
+	_build_belief_revision_ui()
+	return {"ok": true, "revision_pending": true}
+
+func _add_belief_revision_text_field(layout: VBoxContainer, field_label: String, placeholder: String) -> TextEdit:
+	var label := Label.new()
+	label.text = field_label
+	layout.add_child(label)
+	var field := TextEdit.new()
+	field.placeholder_text = placeholder
+	field.custom_minimum_size = Vector2(0, 54)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_child(field)
+	return field
+
+func _build_belief_revision_ui() -> void:
+	belief_revision_active = true
+	belief_revision_layer = CanvasLayer.new()
+	belief_revision_layer.layer = 10
+	add_child(belief_revision_layer)
+	var panel := PanelContainer.new()
+	panel.position = Vector2(35, 12)
+	panel.custom_minimum_size = Vector2(850, 490)
+	belief_revision_layer.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(840, 480)
+	panel.add_child(scroll)
+	var layout := VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	layout.add_theme_constant_override("separation", 6)
+	scroll.add_child(layout)
+	var heading := Label.new()
+	heading.text = "観測後の理解を振り返る（任意）"
+	heading.add_theme_font_size_override("font_size", 21)
+	layout.add_child(heading)
+	var recorder = injected_session_owner.coordinator.recording_session._recorder
+	var events: Array[Dictionary] = recorder.get_events()
+	var original_model: Dictionary = {}
+	for event in events:
+		if str(event.get("event_type", "")) == "model_committed":
+			original_model = event.get("payload", {})
+			break
+	var original_label := Label.new()
+	original_label.text = "最初のCommitment（変更されません）\n因果主張：%s\n代替仮説：%s\n反実仮想：%s" % [
+		str(original_model.get("causal_claim", "")),
+		str(original_model.get("alternative_hypothesis", "")),
+		str(original_model.get("counterfactual", ""))
+	]
+	original_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(original_label)
+	var evidence_heading := Label.new()
+	evidence_heading.text = "修正の根拠にするBの観測を選択してください（複数選択可）"
+	layout.add_child(evidence_heading)
+	belief_revision_evidence_checks.clear()
+	for event in events:
+		if str(event.get("event_type", "")) != "observation_exposed" or str(event.get("phase", "")) != "holdout_transfer":
+			continue
+		var sequence := int(event.get("sequence", -1))
+		var payload: Dictionary = event.get("payload", {})
+		var evidence := CheckBox.new()
+		evidence.text = "#%d  %s：%s" % [sequence, str(LABELS.get(str(payload.get("observation_id", "")), payload.get("observation_id", ""))), str(payload.get("content", ""))]
+		layout.add_child(evidence)
+		belief_revision_evidence_checks.append({"sequence": sequence, "control": evidence})
+	belief_revision_causal_claim = _add_belief_revision_text_field(layout, "修正後の因果主張", "観測後に考えた因果関係")
+	belief_revision_alternative = _add_belief_revision_text_field(layout, "修正後の代替仮説", "別の説明として考えられること")
+	belief_revision_counterfactual = _add_belief_revision_text_field(layout, "修正後の反実仮想", "条件を変えた場合に予想すること")
+	belief_revision_status = Label.new()
+	belief_revision_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	belief_revision_status.text = "修正を記録せずに終了することもできます。"
+	layout.add_child(belief_revision_status)
+	var buttons := HBoxContainer.new()
+	layout.add_child(buttons)
+	belief_revision_submit_button = Button.new()
+	belief_revision_submit_button.text = "理解の修正を追記して終了"
+	belief_revision_submit_button.pressed.connect(_on_belief_revision_submit)
+	buttons.add_child(belief_revision_submit_button)
+	belief_revision_skip_button = Button.new()
+	belief_revision_skip_button.text = "修正せず終了"
+	belief_revision_skip_button.pressed.connect(_on_belief_revision_skip)
+	buttons.add_child(belief_revision_skip_button)
+
+func _on_belief_revision_skip() -> void:
+	if not belief_revision_active:
+		return
+	_finalize_injected_trial()
+
+func _on_belief_revision_submit() -> void:
+	if not belief_revision_active or injected_session_owner == null:
+		return
+	var observation_sequences: Array[int] = []
+	for item in belief_revision_evidence_checks:
+		var control: CheckBox = item.get("control")
+		if control != null and control.button_pressed:
+			observation_sequences.append(int(item.get("sequence", -1)))
+	if observation_sequences.is_empty():
+		belief_revision_status.text = "根拠にするBの観測を1件以上選択してください。"
+		return
+	var revised_model := {
+		"causal_claim": belief_revision_causal_claim.text,
+		"alternative_hypothesis": belief_revision_alternative.text,
+		"counterfactual": belief_revision_counterfactual.text
+	}
+	var appended: Dictionary = injected_session_owner.record_post_feedback_belief_revision(observation_sequences, revised_model)
+	if not appended.get("valid", false):
+		belief_revision_status.text = "修正を記録できませんでした：%s" % str(appended.get("errors", []))
+		return
+	_finalize_injected_trial()
+
+func _finalize_injected_trial() -> void:
 	var finished: Dictionary = injected_session_owner.finish()
 	if not finished.get("ok", false):
-		status_text = "実験を終了できませんでした：%s" % str(finished.get("error", "unknown error"))
-		queue_redraw()
-		return finished
+		if belief_revision_status != null:
+			belief_revision_status.text = "実験を終了できませんでした：%s" % str(finished.get("error", "unknown error"))
+		return
+	belief_revision_active = false
+	if belief_revision_layer != null:
+		belief_revision_layer.queue_free()
+		belief_revision_layer = null
 	terminal_review_active = true
 	_build_terminal_review_ui()
-	return {"ok": true}
 
 func _build_terminal_review_ui() -> void:
 	var recorder = injected_session_owner._completed_recorder
@@ -498,6 +619,21 @@ func _build_terminal_review_ui() -> void:
 	else:
 		summary.text = "比較を作成できませんでした：%s" % str(review.get("errors", []))
 	layout.add_child(summary)
+	var revision_lines: Array[String] = []
+	for event in recorder.get_events():
+		if str(event.get("event_type", "")) != "belief_revised":
+			continue
+		var revision_payload: Dictionary = event.get("payload", {})
+		revision_lines.append("修正 #%d（根拠観測: %s）\n%s" % [
+			int(revision_payload.get("revision_index", 0)),
+			str(revision_payload.get("observation_sequences", [])),
+			str(revision_payload.get("causal_claim", ""))
+		])
+	if not revision_lines.is_empty():
+		var revision_label := Label.new()
+		revision_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		revision_label.text = "観測後に追記された理解の修正\n" + "\n".join(revision_lines)
+		layout.add_child(revision_label)
 	var rejected := 0
 	var first_accepted := 0
 	var adaptations := 0
