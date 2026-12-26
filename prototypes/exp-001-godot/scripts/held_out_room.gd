@@ -59,6 +59,10 @@ var forecast_selectors: Dictionary = {}
 var terminal_review_active := false
 var terminal_layer: CanvasLayer
 var export_status_label: Label
+var export_save_button: Button
+var export_decline_button: Button
+var export_consent_granted := false
+var export_decision_finalized := false
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -519,25 +523,30 @@ func _build_terminal_review_ui() -> void:
 	layout.add_child(export_status_label)
 	var buttons := HBoxContainer.new()
 	layout.add_child(buttons)
-	var export_button := Button.new()
-	export_button.text = "同意して保存・読み戻し確認"
-	export_button.pressed.connect(_on_export_consent_granted)
-	buttons.add_child(export_button)
-	var decline_button := Button.new()
-	decline_button.text = "保存しない"
-	decline_button.pressed.connect(_on_export_consent_declined)
-	buttons.add_child(decline_button)
+	export_save_button = Button.new()
+	export_save_button.text = "同意して保存・読み戻し確認"
+	export_save_button.pressed.connect(_on_export_consent_granted)
+	buttons.add_child(export_save_button)
+	export_decline_button = Button.new()
+	export_decline_button.text = "保存しない"
+	export_decline_button.pressed.connect(_on_export_consent_declined)
+	buttons.add_child(export_decline_button)
 	var main_button := Button.new()
 	main_button.text = "Mainへ戻る"
 	main_button.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 	layout.add_child(main_button)
 
 func _on_export_consent_granted() -> void:
-	if injected_session_owner == null or export_status_label == null:
+	if injected_session_owner == null or export_status_label == null or export_decision_finalized:
 		return
+	# Once affirmative consent is given, decline must no longer claim that no
+	# export was created. Verification failures remain retryable.
+	export_consent_granted = true
+	if export_decline_button != null:
+		export_decline_button.disabled = true
 	var saved: Dictionary = injected_session_owner.save_completed_trace(true)
 	if not saved.get("ok", false):
-		export_status_label.text = "保存できませんでした。再試行できます：%s" % str(saved.get("error", "unknown error"))
+		export_status_label.text = "保存できませんでした。同意は受領済みです。再試行できます：%s" % str(saved.get("error", "unknown error"))
 		return
 	var recorder = injected_session_owner._completed_recorder
 	var loaded: Dictionary = injected_session_owner.load_saved_trace(recorder.session_id)
@@ -546,13 +555,22 @@ func _on_export_consent_granted() -> void:
 		return
 	var restored = loaded.get("recorder")
 	if restored == null or restored.get_events() != recorder.get_events():
-		export_status_label.text = "読み戻した記録が元のイベント列と一致しません。保存確認は未完了です。"
+		export_status_label.text = "読み戻した記録が元のイベント列と一致しません。保存確認は未完了です。再試行できます。"
 		return
+	export_decision_finalized = true
+	if export_save_button != null:
+		export_save_button.disabled = true
 	export_status_label.text = "保存と読み戻しを確認しました。Session ID: %s" % recorder.session_id
 
 func _on_export_consent_declined() -> void:
-	if export_status_label != null:
-		export_status_label.text = "保存しない選択をしました。エクスポートファイルは作成していません。"
+	if export_status_label == null or export_consent_granted or export_decision_finalized:
+		return
+	export_decision_finalized = true
+	if export_save_button != null:
+		export_save_button.disabled = true
+	if export_decline_button != null:
+		export_decline_button.disabled = true
+	export_status_label.text = "保存しない選択をしました。エクスポートファイルは作成していません。"
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, Vector2(920, 520)), Color("#151b24"), true)
