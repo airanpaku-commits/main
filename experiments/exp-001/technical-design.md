@@ -966,3 +966,12 @@ All-state issue searches returned open=0 and closed=0; all-state PR search retur
 ### Commit ledger
 - `cf78d9c` — add player-facing post-feedback revision capture before terminal closure.
 - `9229960` — test revision capture through the complete scene and export flow.
+
+
+## Session 176 — revision-stage negative paths and skip integrity (2026-12-26)
+
+The revision capture remains optional. Scene-level tests now exercise two invalid submission paths: no selected B evidence, and selected evidence with all revised-model fields empty. Both must leave the revision stage active and append no `belief_revised` event. The valid submission path then continues and retains the existing assertions for one appended revision, selected evidence references, immutable original Commitment/Forecast, terminal review, export and exact read-back.
+
+Separate skip fixtures assert that skipping creates no revision event. The export retry fixture now reloads the skipped trace and compares the exact ordered event sequence. Test commit: `54e12d50094caafbc3f611c9215445d1b48624b0`.
+
+At documentation time, exact push Run #487 (ID `51927798636`) for that SHA was queued. No result is claimed until job steps and decoded logs are inspected. See [Session 176 Devlog](../../devlog/2026-12-26-session-176.md).
