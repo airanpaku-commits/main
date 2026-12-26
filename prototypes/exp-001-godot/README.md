@@ -1291,3 +1291,6 @@ Callback tests: be66434b854b47c8ad4564e70d2be4784c97b9d3.
 Run #448 ID 51883644845 targets that exact test SHA; job 160408644752 was queued at the last check. Test count and conclusion remain pending; no success is claimed.
 
 The new callback test exercises F-key completion, decline/no-write, rejection of a later save after decline, transient write failure, retry, exact read-back success, and rejection of a later decline after affirmative consent. Read-back failure injection and full Main-to-export scene traversal remain outstanding.
+
+### Session 169 verified CI
+Run #448 ID 51883644845 verifies exact test SHA be66434b854b47c8ad4564e70d2be4784c97b9d3; job 160408644752; 8/8 steps succeeded; decoded Godot 4.4.1 log 85,953 characters; 707 passed / 0 failed. Explicit callback assertions passed for F-key terminal activation, decline/no-write, transient write failure/retry, exact read-back success and post-decision callback rejection. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic. Node.js 20 checkout deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51883644845. Later documentation commits are not covered.
