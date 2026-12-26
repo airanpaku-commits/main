@@ -2571,6 +2571,25 @@ func _test_full_main_to_export_scene_flow() -> void:
 	consent_key.keycode = KEY_Y
 	a_room._unhandled_input(consent_key)
 	_check(owner.is_recording() and a_room.event_producer == owner.get_event_producer(), "A Y-key consent starts the Autoload-owned recording")
+	# Exercise a real participant-visible A topology change and observation before Commitment.
+	var a_drag_start := InputEventScreenTouch.new()
+	a_drag_start.index = 0
+	a_drag_start.position = a_room.port_positions[JSON.stringify(["cable", "end_b"])]
+	a_drag_start.pressed = true
+	a_room._unhandled_input(a_drag_start)
+	var a_drag_end := InputEventScreenTouch.new()
+	a_drag_end.index = 0
+	a_drag_end.position = a_room.port_positions[JSON.stringify(["panel", "contact"])]
+	a_drag_end.pressed = false
+	a_room._unhandled_input(a_drag_end)
+	var a_events_before_commitment: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events()
+	_check(a_events_before_commitment.any(func(event): return event.get("event_type") == "action_resolved" and event.get("phase") == "unprompted_exploration" and event.get("payload", {}).get("accepted", false)), "full scene flow records an accepted physical A topology change before Commitment")
+	var a_strike_key := InputEventKey.new()
+	a_strike_key.pressed = true
+	a_strike_key.keycode = KEY_SPACE
+	a_room._unhandled_input(a_strike_key)
+	var a_observations_before_commitment: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events().filter(func(event): return event.get("event_type") == "observation_exposed" and event.get("phase") == "unprompted_exploration")
+	_check(not a_observations_before_commitment.is_empty(), "full scene flow records an actual A observation before Commitment")
 	var commitment_key := InputEventKey.new()
 	commitment_key.pressed = true
 	commitment_key.keycode = KEY_C
@@ -2611,6 +2630,20 @@ func _test_full_main_to_export_scene_flow() -> void:
 	var forecast_submit := forecast_layout.get_child(7) as Button
 	forecast_submit.pressed.emit()
 	_check(not b_room.forecast_gate_active and owner.coordinator.state == "transfer", "actual B forecast button commits five predictions before revealing transfer")
+	# Exercise an accepted physical B drag after the blind forecast has been committed.
+	var b_drag_start := InputEventMouseButton.new()
+	b_drag_start.button_index = MOUSE_BUTTON_LEFT
+	b_drag_start.pressed = true
+	b_drag_start.position = b_room.PORT_POSITIONS[JSON.stringify(["object_04", "port_02"])]
+	b_room._unhandled_input(b_drag_start)
+	var b_drag_end := InputEventMouseButton.new()
+	b_drag_end.button_index = MOUSE_BUTTON_LEFT
+	b_drag_end.pressed = false
+	b_drag_end.position = b_room.PORT_POSITIONS[JSON.stringify(["object_05", "contact"])]
+	b_room._unhandled_input(b_drag_end)
+	var b_action_events: Array[Dictionary] = owner.coordinator.recording_session._recorder.get_events().filter(func(event): return event.get("event_type") == "action_resolved" and event.get("phase") == "holdout_transfer")
+	var b_first_accepted: Dictionary = b_action_events.back() if not b_action_events.is_empty() else {}
+	_check(not b_first_accepted.is_empty() and b_first_accepted.get("payload", {}).get("accepted", false) and b_first_accepted.get("payload", {}).get("interaction_stage") == "first_accepted_intervention", "full scene flow records the first accepted physical B topology intervention after forecast")
 	var strike_key := InputEventKey.new()
 	strike_key.pressed = true
 	strike_key.keycode = KEY_SPACE
