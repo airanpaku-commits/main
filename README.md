@@ -514,3 +514,8 @@ The first Main→A→Commitment→B→terminal→export/read-back traversal reac
 - The two malformed-JSON negative-fixture Parse JSON errors are expected; checkout Node.js 20 deprecation warning is non-fatal.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51902869059.
 - Run #462 verifies the Runtime fix and test already present at that SHA, not subsequent documentation commits.
+
+
+### Session 173 — physical A/B interaction integration test
+
+Extended the real Main→A→Commitment→B→terminal→export/read-back scene traversal to include an accepted A topology drag and observation before Commitment, plus an accepted physical B topology intervention after the frozen five-target forecast. The test asserts the B event is `first_accepted_intervention`. Test-only SHA: `61c858c4a50387e3ee14281c86527cc35d042d51`. Run #465 was in progress when documented; no result is claimed. Details: [Session 173 Devlog](devlog/2026-12-26-session-173.md).
