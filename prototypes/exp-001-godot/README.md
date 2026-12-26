@@ -1280,3 +1280,14 @@ Session 167 commits: runtime 261fa69, tests 2cf09e6, UI label polish 56001fa, te
 
 ### Session 167 CI verification
 Run [#443](https://github.com/airanpaku-commits/main/actions/runs/51870477646) verifies exact test SHA `2cf09e68de28ba1ef28458e956355da149fa7020`: 8/8 steps succeeded, decoded Godot 4.4.1 log 83,865 characters, **682 passed / 0 failed**. Run [#444](https://github.com/airanpaku-commits/main/actions/runs/51870509925) verifies UI polish SHA `56001fa64be8f6af78f83fa585b9c86faa565f66` with the same 8/8 and 682/0. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic. Checkout Node.js 20 deprecation warning is non-fatal. Later documentation commits are not covered. The UI handlers themselves still need direct scene-level tests and a human playthrough.
+
+
+## Session 169 — Export decision consistency
+
+The terminal export UI now treats consent as a monotonic participant decision: decline finalizes no-export and disables both choices; affirmative consent disables decline immediately; persistence/read-back failures keep retry available; successful exact read-back finalizes export and disables save. A later callback cannot contradict the earlier choice.
+
+Runtime: 21835e47dc2de564b71c5129e2bc8e9fe55811b5.
+Callback tests: be66434b854b47c8ad4564e70d2be4784c97b9d3.
+Run #448 ID 51883644845 targets that exact test SHA; job 160408644752 was queued at the last check. Test count and conclusion remain pending; no success is claimed.
+
+The new callback test exercises F-key completion, decline/no-write, rejection of a later save after decline, transient write failure, retry, exact read-back success, and rejection of a later decline after affirmative consent. Read-back failure injection and full Main-to-export scene traversal remain outstanding.
