@@ -1491,3 +1491,8 @@ The full Main-to-export scene test now sends actual synthetic Tab and Shift+Tab 
 
 ### Documentation follow-up — Run #510
 Run #510 (ID 51961021102) verifies Prototype README SHA bbfe22a1aef034f54dbb71fe1fc5b333b26e3d48. Both matrix jobs completed all 8 steps. Godot 4.8.0 job 160654075275 decoded log 99,505 characters; Godot 4.4.1 job 160654075489 decoded log 100,221 characters; both report 856 passed / 0 failed. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51961021102. This run verifies the Prototype README SHA, not later Root README updates.
+
+
+### Session 182 — repeated live viewport resize
+
+The full Main-to-export scene test now resizes the active revision UI through 320x240, 640x480, 1024x768 and 1920x1080, checking panel position/size, scroll minimum size and scroll global-bounds containment after each change, then checking restoration. Run #512 (ID 51967942248) verifies exact test SHA 9d18774af1691cada9dd638df68b72f036699410. Both Godot 4.4.1 and 4.8.0 completed all 8 steps with 871 passed / 0 failed. This does not prove visual readability, screen-reader support or human usability. See [Session 182 Devlog](../../devlog/2026-12-27-session-182.md).
