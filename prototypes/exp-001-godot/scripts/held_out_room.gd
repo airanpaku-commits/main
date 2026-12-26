@@ -71,6 +71,7 @@ var belief_revision_causal_claim: TextEdit
 var belief_revision_alternative: TextEdit
 var belief_revision_counterfactual: TextEdit
 var belief_revision_status: Label
+var belief_revision_forecast_label: Label
 var belief_revision_skip_button: Button
 var belief_revision_submit_button: Button
 
@@ -517,6 +518,10 @@ func _build_belief_revision_ui() -> void:
 	]
 	original_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	layout.add_child(original_label)
+	belief_revision_forecast_label = Label.new()
+	belief_revision_forecast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	belief_revision_forecast_label.text = _format_frozen_forecast(events)
+	layout.add_child(belief_revision_forecast_label)
 	var evidence_heading := Label.new()
 	evidence_heading.text = "修正の根拠にするBの観測を選択してください（複数選択可）"
 	layout.add_child(evidence_heading)
@@ -547,6 +552,22 @@ func _build_belief_revision_ui() -> void:
 	belief_revision_skip_button.text = "修正せず終了"
 	belief_revision_skip_button.pressed.connect(_on_belief_revision_skip)
 	buttons.add_child(belief_revision_skip_button)
+
+func _format_frozen_forecast(events: Array[Dictionary]) -> String:
+	var forecast_payload: Dictionary = {}
+	for event in events:
+		if str(event.get("event_type", "")) == "forecast_committed":
+			forecast_payload = event.get("payload", {})
+			break
+	var forecasts: Dictionary = forecast_payload.get("forecasts", {})
+	var category_labels := {"none": "反応なし", "weak": "弱い反応", "medium": "中程度の反応", "strong": "強い反応"}
+	var lines: Array[String] = ["確定済みForecast（変更されません）"]
+	for target in FORECAST_TARGETS:
+		var forecast: Dictionary = forecasts.get(target, {})
+		var category := str(forecast.get("category", ""))
+		var display := str(category_labels.get(category, "予測なし"))
+		lines.append("%s：%s" % [str(LABELS.get(target, target)), display])
+	return "\n".join(lines)
 
 func _on_belief_revision_skip() -> void:
 	if not belief_revision_active:
