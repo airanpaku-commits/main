@@ -135,6 +135,7 @@ func _run_tests() -> void:
 	_test_session_event_recorder_integrity()
 	_test_schema_v4_protocol_commitment()
 	_test_a_to_b_forecast_gate_and_intervention_order()
+	_test_terminal_review_uses_first_visible_observation()
 	_test_a_to_b_v2_legacy_attempt_stage()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
@@ -1628,6 +1629,30 @@ func _valid_a_to_b_forecasts() -> Dictionary:
 	for target in ["object_01", "object_02", "object_03", "object_04", "object_05"]:
 		forecasts[target] = {"kind": "categorical", "category": "weak"}
 	return forecasts
+
+func _test_terminal_review_uses_first_visible_observation() -> void:
+	var events: Array[Dictionary] = [
+		{"sequence": 0, "phase": "unprompted_exploration", "event_type": "session_started", "payload": {}},
+		{"sequence": 1, "phase": "unprompted_exploration", "event_type": "model_committed", "payload": {}},
+		{"sequence": 2, "phase": "forecast_trial", "event_type": "forecast_committed", "payload": {"forecasts": {
+			"object_01": {"kind": "categorical", "category": "weak"},
+			"object_02": {"kind": "categorical", "category": "strong"},
+			"object_03": {"kind": "categorical", "category": "none"},
+			"object_04": {"kind": "categorical", "category": "medium"},
+			"object_05": {"kind": "categorical", "category": "weak"}
+		}}},
+		{"sequence": 3, "phase": "holdout_transfer", "event_type": "observation_exposed", "payload": {"observation_id": "object_01", "content": "low"}},
+		{"sequence": 4, "phase": "holdout_transfer", "event_type": "observation_exposed", "payload": {"observation_id": "object_01", "content": "strong"}},
+		{"sequence": 5, "phase": "holdout_transfer", "event_type": "observation_exposed", "payload": {"observation_id": "object_02", "content": "low"}}
+	]
+	var review: Dictionary = HeldOutRoom.build_terminal_review(events)
+	_check(review.get("valid", false), "terminal review builds from participant events")
+	_check(int(review.get("observed_count", 0)) == 2, "terminal review counts only targets with a displayed observation")
+	_check(int(review.get("exact_matches", 0)) == 1, "terminal review maps forecast weak to displayed low")
+	_check(int(review.get("unobserved_count", 0)) == 3, "terminal review keeps missing observations separate from none")
+	var rows: Array = review.get("rows", [])
+	_check(rows.size() == 5 and rows[0].get("observation") == "low", "terminal review uses the first displayed observation, not later feedback")
+	_check(not rows[2].get("observed", true), "terminal review does not score an unobserved target as a negative result")
 
 func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
 	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v3")
