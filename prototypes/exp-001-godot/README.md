@@ -1387,3 +1387,12 @@ The full Main-to-export scene test now sends a real touch drag through A's input
 - Run #471 (ID `51909164383`) verifies exact prototype README SHA `b3cbba27caa79bcb6f8e4bf46e23722d20c26abd`; job `160490200230`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
 - Decoded Godot 4.4.1 log: 90,299 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the only matching `SCRIPT ERROR` text is the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51909164383.
 - Run #471 verifies the prototype README descendant SHA, not the later root README HEAD.
+
+
+### Session 174 — post-feedback belief revision
+
+The recorder now supports schema v5 `belief_revised` events. A revision is appended only in v3 `holdout_transfer`, references the original Commitment sequence and one or more earlier B observation sequences after the frozen forecast, and receives a monotonic revision index. The revised causal claim, alternative hypothesis and counterfactual are separate fields; original Commitment and Forecast payloads are not modified. Unknown/evaluator-only fields and A-only or pre-observation references are rejected. Schema v1–v4 traces remain readable; v4 traces preserve their protocol profile and cannot contain the v5-only event.
+
+The Owner API is implemented, with tests for multiple revisions, immutable originals, strict references, unknown-field rejection, JSON replay and v4 compatibility. Player-facing revision capture and full scene integration are not implemented yet.
+
+Run #482 verifies exact SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all 8 steps succeeded; Godot 4.4.1; 92,304-character decoded log; **775 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910. Earlier failures and fixes are recorded in [Session 174 Devlog](../../devlog/2026-12-26-session-174.md).
