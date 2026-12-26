@@ -1487,3 +1487,7 @@ The live revision UI now reapplies viewport-derived sizing after the ScrollConta
 
 ### Session 181 — keyboard dispatch regression
 The full Main-to-export scene test now sends actual synthetic Tab and Shift+Tab key events through Input.parse_input_event while the belief-revision screen is active. It verifies GUI focus moves from the first evidence control to the next control and back. Run #509 tested exact SHA e72f71b9ec159c044b3fc2f2a626c16d648676ca; all 8 steps succeeded on both Godot 4.4.1 and 4.8.0, with 856 passed / 0 failed in each decoded log. This is headless event-dispatch evidence only; manual OS, screen-reader and device testing remain outstanding. See devlog/2026-12-26-session-181.md.
+
+
+### Documentation follow-up — Run #510
+Run #510 (ID 51961021102) verifies Prototype README SHA bbfe22a1aef034f54dbb71fe1fc5b333b26e3d48. Both matrix jobs completed all 8 steps. Godot 4.8.0 job 160654075275 decoded log 99,505 characters; Godot 4.4.1 job 160654075489 decoded log 100,221 characters; both report 856 passed / 0 failed. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51961021102. This run verifies the Prototype README SHA, not later Root README updates.
