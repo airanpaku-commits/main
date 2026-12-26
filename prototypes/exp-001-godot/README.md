@@ -1508,3 +1508,8 @@ The current main tree has no `export_presets.cfg`; `project.godot` declares no d
 Run #514 (ID `51968127822`) verifies exact current main SHA `460023fddf0131598f04277b19984999efae03f7`. Godot 4.8.0 job `160676565843` and Godot 4.4.1 job `160676566177` each completed all 8 steps and report 871 passed / 0 failed. Decoded logs: 100,978 and 101,682 characters. The literal script-error patterns appear only in the workflow grep command, not as runtime diagnostics. Two malformed-JSON negative-fixture diagnostics are expected; checkout Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51968127822.
 
 Select one pilot deployment target before adding an export preset. After selection, validate export-template build, launch, trace save/reload/delete, cancellation, overwrite and write failure on that target. Headless CI does not establish export, renderer, OS input, storage permission or device parity.
+
+
+### Verified CI follow-up — Run #515
+
+Run #515 (ID `51982262780`) verifies exact prototype README audit commit `b072d0e9b03704b44923d61c328fe370ef71c44b`. Both jobs completed all 8 steps. Godot 4.4.1 job `160721216522`: decoded log 101,681 characters, 871 passed / 0 failed. Godot 4.8.0 job `160721216919`: decoded log 101,042 characters, 871 passed / 0 failed. No actual GDScript runtime diagnostic; script-error pattern strings appear only in the workflow grep command. Two malformed-JSON negative-fixture diagnostics are expected; checkout Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51982262780. This verifies the prototype README commit, not subsequent devlog-only HEAD.
