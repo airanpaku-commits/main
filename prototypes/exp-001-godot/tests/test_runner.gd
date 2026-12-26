@@ -153,6 +153,7 @@ func _run_tests() -> void:
 	await _test_held_out_terminal_ui_export_callbacks()
 	await _test_full_main_to_export_scene_flow()
 	_test_participant_event_producer_allowlist()
+	_test_belief_revision_layout_geometry()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
 	quit(0 if failed == 0 else 1)
@@ -236,6 +237,22 @@ func _test_held_out_room_recording_integration() -> void:
 	_check(loaded.get("valid", false) and restored.get_events() == events, "Room-generated trace survives JSON round-trip")
 	room.queue_free()
 	await process_frame
+
+
+func _test_belief_revision_layout_geometry() -> void:
+	var viewports: Array[Vector2] = [
+		Vector2(320, 240),
+		Vector2(640, 480),
+		Vector2(1024, 768),
+		Vector2(1920, 1080),
+		Vector2.ZERO
+	]
+	for viewport_size in viewports:
+		var rect: Rect2 = HeldOutRoom.calculate_belief_revision_panel_rect(viewport_size)
+		_check(rect.position.x >= 0.0 and rect.position.y >= 0.0, "revision panel remains inside viewport origin %s" % str(viewport_size))
+		_check(rect.position.x + rect.size.x <= viewport_size.x and rect.position.y + rect.size.y <= viewport_size.y, "revision panel remains inside constrained viewport %s" % str(viewport_size))
+		_check(rect.size.x <= 850.0 and rect.size.y <= 490.0, "revision panel respects desktop maximum size %s" % str(viewport_size))
+		_check(rect.size.x >= 0.0 and rect.size.y >= 0.0, "revision panel geometry never becomes negative %s" % str(viewport_size))
 
 
 func _test_participant_projection_fingerprint_is_canonical() -> void:
@@ -2785,6 +2802,15 @@ func _test_full_main_to_export_scene_flow() -> void:
 	for evidence_item in b_room.belief_revision_evidence_checks:
 		var evidence_control: CheckBox = evidence_item.get("control")
 		_check(evidence_control != null and evidence_control.focus_mode == Control.FOCUS_ALL, "revision evidence choice is keyboard-focusable")
+	_check(b_room.belief_revision_focus_order.size() == b_room.belief_revision_evidence_checks.size() + 5, "revision focus order includes evidence, three text fields and both actions")
+	for focus_index in range(b_room.belief_revision_focus_order.size()):
+		var focus_control: Control = b_room.belief_revision_focus_order[focus_index]
+		var next_focus: Control = b_room.belief_revision_focus_order[(focus_index + 1) % b_room.belief_revision_focus_order.size()]
+		var previous_focus: Control = b_room.belief_revision_focus_order[(focus_index - 1 + b_room.belief_revision_focus_order.size()) % b_room.belief_revision_focus_order.size()]
+		_check(focus_control.get_node_or_null(focus_control.focus_next) == next_focus, "revision Tab focus has an explicit next control at index %d" % focus_index)
+		_check(focus_control.get_node_or_null(focus_control.focus_previous) == previous_focus, "revision reverse focus has an explicit previous control at index %d" % focus_index)
+	var expected_revision_rect := HeldOutRoom.calculate_belief_revision_panel_rect(b_room.get_viewport_rect().size)
+	_check(b_room.belief_revision_panel.position == expected_revision_rect.position and b_room.belief_revision_panel.custom_minimum_size == expected_revision_rect.size, "revision panel applies the viewport-constrained geometry helper")
 	b_room.belief_revision_submit_button.pressed.emit()
 	_check(b_room.belief_revision_active and owner.is_recording(), "revision submission without evidence keeps the capture stage open")
 	_check(owner.coordinator.recording_session._recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "missing evidence does not append a belief revision")
