@@ -2470,6 +2470,7 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	_check(decline_room.belief_revision_active and not decline_room.terminal_review_active, "F-key opens the optional post-feedback revision stage before terminal closure")
 	decline_room.belief_revision_skip_button.pressed.emit()
 	_check(decline_room.terminal_review_active and not decline_owner.is_recording(), "skipping belief revision finishes and opens the terminal review")
+	_check(decline_owner._completed_recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "skipping revision creates no belief_revised event")
 	_check(decline_room.export_decline_button != null and decline_room.export_save_button != null, "terminal review exposes both explicit export choices")
 	decline_room.export_decline_button.pressed.emit()
 	_check(decline_room.export_decision_finalized and decline_fs.files.is_empty(), "decline button finalizes no-export decision without writing a file")
@@ -2507,6 +2508,7 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	_check(retry_room.belief_revision_active, "retry fixture opens the optional revision stage via F-key")
 	retry_room.belief_revision_skip_button.pressed.emit()
 	_check(retry_room.terminal_review_active, "skipping revision opens terminal review for export retry")
+	_check(retry_owner._completed_recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "retry fixture skip leaves the trace without a revision event")
 	retry_fs.fail_write = true
 	retry_room.export_save_button.pressed.emit()
 	_check(retry_room.export_consent_granted and not retry_room.export_decision_finalized, "affirmative export consent is retained after a write failure")
@@ -2516,6 +2518,11 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	retry_room.export_save_button.pressed.emit()
 	_check(retry_room.export_decision_finalized and retry_fs.files.size() == 1, "retry saves exactly one trace after transient write failure")
 	_check(retry_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "UI reports success only after exact read-back")
+	var retry_loaded := retry_owner.load_saved_trace("terminal-ui-retry")
+	_check(retry_loaded.get("ok", false), "skipped-revision trace can be loaded after export retry")
+	if retry_loaded.get("ok", false):
+		var retry_restored: SessionEventRecorder = retry_loaded.get("recorder")
+		_check(retry_restored.get_events() == retry_owner._completed_recorder.get_events(), "skipped-revision export read-back preserves the exact event sequence")
 	_check(retry_room.export_save_button.disabled, "verified export cannot be submitted again")
 	retry_room.export_decline_button.pressed.emit()
 	_check(retry_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "decline after granted consent cannot overwrite the verified status")
@@ -2765,9 +2772,15 @@ func _test_full_main_to_export_scene_flow() -> void:
 	b_room._unhandled_input(finish_key)
 	_check(b_room.belief_revision_active and owner.is_recording(), "B F-key opens post-feedback revision capture before terminal closure")
 	_check(b_room.belief_revision_evidence_checks.size() > 0, "revision UI offers participant-visible B observations as evidence")
+	b_room.belief_revision_submit_button.pressed.emit()
+	_check(b_room.belief_revision_active and owner.is_recording(), "revision submission without evidence keeps the capture stage open")
+	_check(owner.coordinator.recording_session._recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "missing evidence does not append a belief revision")
 	if not b_room.belief_revision_evidence_checks.is_empty():
 		var first_evidence: CheckBox = b_room.belief_revision_evidence_checks[0].get("control")
 		first_evidence.button_pressed = true
+	b_room.belief_revision_submit_button.pressed.emit()
+	_check(b_room.belief_revision_active and owner.is_recording(), "incomplete revised-model fields keep the capture stage open")
+	_check(owner.coordinator.recording_session._recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "incomplete revised-model fields do not append an event")
 	b_room.belief_revision_causal_claim.text = "接続位置も受信強度に影響する"
 	b_room.belief_revision_alternative.text = "受信側の閾値が反応を決める可能性がある"
 	b_room.belief_revision_counterfactual.text = "接続位置だけを変えれば強度も変わると予測する"
