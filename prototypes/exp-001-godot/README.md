@@ -1435,3 +1435,37 @@ The evidence list is now explicitly placed in a vertical `ScrollContainer` using
 - Run #496 (ID `51934723374`) verifies runtime SHA `9d49a1afa3ca7429720cedfe55ddc60a8d98cc4f`; job `160571570956`; all 8 steps succeeded; decoded Godot 4.4.1 log 94,795 chars; **800 passed / 0 failed**; no actual GDScript error. URL: https://github.com/airanpaku-commits/main/actions/runs/51934723374.
 - Run #497 (ID `51934731382`) verifies exact accessibility test SHA `89e69a6b0ac9efa8e73252b12ce88ce2c833b95f`; job `160571597201`; all 8 steps succeeded; decoded Godot 4.4.1 log 95,466 chars; **807 passed / 0 failed**; no actual GDScript error. URL: https://github.com/airanpaku-commits/main/actions/runs/51934731382.
 - The standard checkout Node.js 20 deprecation warning remains non-fatal. No 4.8 migration test was run; CI baseline remains 4.4.1.
+
+
+## Session 178 — Godot 4.8 compatibility matrix (2026-12-26)
+
+### Research question and hypothesis
+Can the current Experiment 001 project import, launch and pass the same domain/integration suite on the supported Godot 4.8 stable release while retaining the pinned 4.4.1 baseline? Hypothesis: the current GDScript project is compatible with both versions; verify rather than infer from minor-version compatibility policy.
+
+### Verified public facts
+- Godot's official archive lists 4.8-stable released 2026-12-10 and 4.9-dev1 dated 2026-12-23: https://godotengine.org/download/archive/.
+- The official release policy currently marks 4.8 and 4.7 supported, 4.6 partial, and 4.5/4.4 EOL: https://docs.godotengine.org/en/stable/about/release_policy.html.
+- chickensoft-games/setup-godot@v2 parses strict semantic versions requiring major.minor.patch; source: https://github.com/chickensoft-games/setup-godot/blob/v2/src/utils.ts. The stable 4.8 release must be requested as 4.8.0, which the action maps to the 4.8 stable download.
+
+### Alternatives and decision
+- Keep 4.4.1 only: rejected as the sole verification baseline because Godot 4.4 is EOL.
+- Replace 4.4.1 immediately with 4.8: rejected because migration should not remove a known baseline before cross-version evidence.
+- Run a two-version matrix: selected. Both versions run the same import, smoke and domain/integration commands independently, with fail-fast disabled so one result does not hide the other.
+
+### Exact changes
+- Commit 772501d initially added a matrix with versions 4.4.1 and 4.8. Run #499 exposed that setup-godot@v2 rejects the shorthand 4.8 before engine installation.
+- Commit 5798469 corrected the matrix value to 4.8.0; no prototype Runtime or test source changed.
+
+### Actual CI evidence
+- Run #499, ID 51941152959, exact SHA 772501d250b0404bc10f3a8a0aca5a7869aac170: Godot 4.8 job failed at Install Godot with Invalid version: 4.8; all subsequent steps skipped. The separate 4.4.1 job completed all 8 steps and its decoded 95,407-character log reports 807 passed / 0 failed. This was a CI configuration failure, not a project compatibility failure. Run: https://github.com/airanpaku-commits/main/actions/runs/51941152959.
+- Run #500, ID 51941198764, exact SHA 57984691e8bd1578a071f57bc6e5f2b780add8b6: both matrix jobs completed all 8 steps successfully. Godot 4.8.0 job ID 160591945263, decoded log 95,165 chars, 807 passed / 0 failed. Godot 4.4.1 job ID 160591945576, decoded log 95,407 chars, 807 passed / 0 failed. Both jobs passed Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout and Complete job. Neither decoded log contains an actual GDScript script-error or failed-script-load diagnostic. Run: https://github.com/airanpaku-commits/main/actions/runs/51941198764.
+
+### Findings and limitations
+- The current project imports, starts the main scene and passes all 807 automated tests under both Godot 4.4.1 and Godot 4.8.0 in this CI environment.
+- This is automated Linux headless compatibility evidence, not proof of desktop/mobile rendering, input behavior, export templates, plugins, or human-facing UI parity on every platform.
+- Keep 4.4.1 as the explicit legacy baseline for now; 4.8.0 is now the supported stable validation target. A later migration can remove 4.4.1 only after broader platform validation.
+- Keyboard focus order, screen-reader behavior, small-window layout, long evidence-list usability and human pilot remain untested.
+- No paid AI API, external cost, public issue/PR/discussion/comment/reply/reaction, or external publication was used.
+
+### Next step
+Add deterministic assertions for focus traversal and panel behavior at constrained viewport sizes where the scene test can verify actual Control geometry and focus transitions. Then conduct manual accessibility/usability review and plan a consented pilot; automated focus properties must not be presented as accessibility compliance.
