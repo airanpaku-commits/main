@@ -861,3 +861,12 @@ Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) te
 ### Session 171 direct test-SHA verification
 
 [Run #457](https://github.com/airanpaku-commits/main/actions/runs/51897246349) verifies the exact corrected test SHA `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`: job `160452173431`, all 8 steps succeeded, decoded Godot 4.4.1 log 88,349 characters, **734 passed / 0 failed**. Explicit PASS lines cover sentinel rejection, terminal-review exclusion, export exclusion, reload and exact event equality. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic; checkout Node.js 20 deprecation warning is non-fatal. Run #458 was in progress on a later documentation SHA when recorded; the current root README HEAD is not claimed covered. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+## Session 172 — Full scene integration boundary (2026-12-26)
+
+The prior evidence was fragmented across Main initialization, SpatialRoom consent, Commitment submission, injected B forecast, terminal callbacks and Owner-level filesystem persistence. Added a SceneTree integration test that drives the actual Main research-session Button, A Y/C input handlers, Commitment submit Button, B forecast submit Button, B Space/F input handlers and export Button. It then reloads through the same Autoload Owner, compares the exact ordered event arrays and deletes the isolated real `user://` trace.
+
+Test-only commit: `63dccd56c58778b37bb8688114ea9575e49c3fad`. No Runtime or schema change. Run #460 (ID 51902790130), exact test SHA above, job `160469917165`, was queued when documented; no result is claimed. Previous verified Run #459 covers SHA `83f5586bcc8c1b2e3d13e9af58365dea5f85b6b1` only: 8/8 steps, 88,348-character decoded Godot 4.4.1 log, 734 passed / 0 failed. See [Session 172 Devlog](../devlog/2026-12-26-session-172.md).
+
+The integration test does not yet include a physical A drag or accepted physical B intervention in the same traversal; those have separate coverage. Post-feedback belief revision remains unimplemented and must be a separate append-only event, never an overwrite of Commitment/Forecast.
