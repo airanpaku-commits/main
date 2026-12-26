@@ -488,7 +488,8 @@ func _build_terminal_review_ui() -> void:
 			var actual := str(row.get("observation", "not_observed"))
 			var actual_text := "未観測" if actual == "not_observed" else actual
 			var match_text := "一致" if row.get("exact_match", false) else ("不一致" if row.get("observed", false) else "比較対象なし")
-			lines.append("%s 予測:%s / 最初の観測:%s / %s" % [str(row.get("target", "")), str(row.get("forecast", "")), actual_text, match_text])
+			var forecast_labels := {"none": "反応なし", "weak": "弱い反応", "medium": "中程度の反応", "strong": "強い反応"}
+			lines.append("%s 予測:%s / 最初の観測:%s / %s" % [str(LABELS.get(str(row.get("target", "")), row.get("target", ""))), str(forecast_labels.get(str(row.get("forecast", "")), row.get("forecast", ""))), actual_text, match_text])
 		summary.text = "\n".join(lines) + "\n\n観測対象 %d件中 %d件が完全一致。未観測 %d件。\nこれは観測との一致数であり、因果理解の証明ではありません。" % [int(review.get("observed_count", 0)), int(review.get("exact_matches", 0)), int(review.get("unobserved_count", 0))]
 	else:
 		summary.text = "比較を作成できませんでした：%s" % str(review.get("errors", []))
@@ -588,4 +589,4 @@ func _draw() -> void:
 		draw_circle(point, 16.0, Color("#f1f4f8"))
 		draw_circle(point, 8.0, Color("#263747"))
 		draw_string(ThemeDB.fallback_font, point + Vector2(-50, 34), str(node["label"]), HORIZONTAL_ALIGNMENT_LEFT, 150, 13, Color("#e8edf3"))
-	draw_string(ThemeDB.fallback_font, Vector2(28, 492), "Space：振動を観測   /   ドラッグ：接続   /   Esc：キャンセル   /   Backspace：Topology Aへ   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
+	draw_string(ThemeDB.fallback_font, Vector2(28, 492), "Space：振動を観測   /   ドラッグ：接続   /   F：実験終了   /   Esc：キャンセル   /   Backspace：Topology Aへ   /   Revision: %d" % rendered_revision, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9caaba"))
