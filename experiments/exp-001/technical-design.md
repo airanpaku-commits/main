@@ -846,3 +846,8 @@ Run #451 (https://github.com/airanpaku-commits/main/actions/runs/51890094369) ve
 ## Session 171 — Evaluator sentinel boundary test (2026-12-26)
 
 Added a test-only regression proving that unknown evaluator-only sentinel fields are rejected atomically from participant action/observation payloads, omitted by the terminal-review output projection even when present in a copied input event, and absent from the explicitly consented serialized export. The exported canonical event sequence is reloaded and compared exactly. Runtime code is unchanged. Test commit: `54e36375ea94b478215fd61a408857d9e2d616d3`. Run #454 was still in progress when this note was written; no result is claimed. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+### Session 171 CI failure and correction
+
+Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) tested `54e36375ea94b478215fd61a408857d9e2d616d3`: 7/8 steps succeeded; the domain-test step failed with **733 passed / 1 failed**. The sole failure was a test-fixture vocabulary mismatch: observation producer accepts `none/low/medium/strong`, while the new test used forecast label `weak`. Corrected both the invalid-payload case and valid observation to `low` so the test isolates the unknown evaluator-field rejection. Fix commit: `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`. Its matching push workflow lookup had no run at the last poll; no result is claimed yet. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
