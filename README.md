@@ -635,3 +635,11 @@ Can the current Experiment 001 project import, launch and pass the same domain/i
 
 ### Next step
 Add deterministic assertions for focus traversal and panel behavior at constrained viewport sizes where the scene test can verify actual Control geometry and focus transitions. Then conduct manual accessibility/usability review and plan a consented pilot; automated focus properties must not be presented as accessibility compliance.
+
+
+### Session 179 — revision UI navigation and layout
+The optional belief-revision screen now has explicit cyclic keyboard focus links across evidence choices, revision fields, submit and skip. Its panel is centered and constrained to the current viewport (maximum 850x490), with a scroll region sized to the available space and recalculation on viewport resize.
+
+Automated checks verify next/previous focus NodePaths, representative viewport geometry (320x240 through 1920x1080, plus zero-size), and the live panel's applied geometry. Run #504 tested exact SHA `c842f09e5a4d6e66f80223cd8c5b2a8f95190e72`: both Godot 4.4.1 and 4.8.0 jobs completed all 8 steps and reported 851 passed / 0 failed. https://github.com/airanpaku-commits/main/actions/runs/51947512537
+
+Runs #502 and #503 failed from a stale `panel` identifier left by the refactor; the focused fix passed in #504. Headless tests do not establish real Tab/Shift+Tab behavior, screen-reader semantics, absence of all visual clipping, platform parity or accessibility compliance. Manual usability review and a consented human pilot remain outstanding.
