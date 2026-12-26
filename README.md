@@ -574,3 +574,8 @@ Players can now optionally revise their causal model after B feedback. The UI pr
 Additional scene-level regression checks cover missing evidence, incomplete revised-model input, and skipping revision without appending an event. The skipped trace is also reloaded and compared against the exact in-memory event sequence. Test commit: `54e12d50094caafbc3f611c9215445d1b48624b0`. Run #487 verifies test SHA `54e12d50094caafbc3f611c9215445d1b48624b0`; all 8 steps succeeded; **793 passed / 0 failed**. Details: [Session 176 Devlog](devlog/2026-12-26-session-176.md) and [CI Run #487](https://github.com/airanpaku-commits/main/actions/runs/51927798636).
 
 Run #488 verified prototype README descendant `7ebaf8dc4116a115eeb9f76040cec774beb3e74d`; all 8 steps succeeded; **793 passed / 0 failed**. [CI Run #488](https://github.com/airanpaku-commits/main/actions/runs/51927858618). The current root README HEAD is not yet verified by an exact push run.
+
+
+## Session 177 — Frozen Forecast in revision UI
+
+The optional post-feedback revision screen now displays the immutable original Commitment alongside a read-only summary of all five categories from the canonical `forecast_committed` event. The full scene regression checks exact target/category correspondence and continues to verify that original Commitment and Forecast payloads remain unchanged after revision. Test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3`; Run #492: all 8 steps succeeded; Godot 4.4.1; **800 passed / 0 failed**. https://github.com/airanpaku-commits/main/actions/runs/51934448188. See [Session 177 Devlog](devlog/2026-12-26-session-177.md). The runtime-only Run #491 was still in progress when documented.
