@@ -655,3 +655,7 @@ Fixed a responsive-layout contradiction in the belief-revision UI: the ScrollCon
 
 ## Session 181 — keyboard focus dispatch
 The full revision flow now exercises synthetic Tab and Shift+Tab dispatch and checks the actual GUI focus owner, rather than only validating focus NodePaths. Run #509 verifies test SHA e72f71b9ec159c044b3fc2f2a626c16d648676ca: Godot 4.4.1 and 4.8.0 each completed all 8 CI steps and reported 856 passed / 0 failed. This is headless dispatch evidence, not proof of OS-level accessibility or screen-reader support. See [Session 181 Devlog](devlog/2026-12-26-session-181.md) and [CI Run #509](https://github.com/airanpaku-commits/main/actions/runs/51960901384).
+
+
+### Documentation follow-up — Run #510
+Run #510 (ID 51961021102) verifies Prototype README SHA bbfe22a1aef034f54dbb71fe1fc5b333b26e3d48. Both matrix jobs completed all 8 steps. Godot 4.8.0 job 160654075275 decoded log 99,505 characters; Godot 4.4.1 job 160654075489 decoded log 100,221 characters; both report 856 passed / 0 failed. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51961021102. This run verifies the Prototype README SHA, not later Root README updates.
