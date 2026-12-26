@@ -461,3 +461,6 @@ Run [#443](https://github.com/airanpaku-commits/main/actions/runs/51870477646) v
 Fixed a contradictory terminal export decision: decline now finalizes no-export and disables both controls; affirmative consent disables decline, remains in force across persistence failures, and permits retry; exact read-back success finalizes export and disables save. Added callback-level tests for F-key terminal activation, decline/no-write, transient write failure/retry, exact read-back success and post-decision callback rejection.
 
 Runtime commit: 21835e47dc2de564b71c5129e2bc8e9fe55811b5. Test commit: be66434b854b47c8ad4564e70d2be4784c97b9d3. Run #448 targets the exact test SHA; job 160408644752 was queued at last check, so test results are pending.
+
+### Session 169 verified CI
+Run #448 (https://github.com/airanpaku-commits/main/actions/runs/51883644845) verifies exact test commit be66434b854b47c8ad4564e70d2be4784c97b9d3: all 8 job steps succeeded; decoded Godot 4.4.1 log 85,953 characters; 707 passed / 0 failed. The run includes explicit F-key terminal and export-consent callback assertions, decline/no-write, transient write failure/retry and verified-success finalization. Two malformed-JSON negative fixtures produce expected parser errors; no actual GDScript script-error diagnostic. Subsequent documentation commits are not covered by this run.
