@@ -870,3 +870,8 @@ The prior evidence was fragmented across Main initialization, SpatialRoom consen
 Test-only commit: `63dccd56c58778b37bb8688114ea9575e49c3fad`. No Runtime or schema change. Run #460 (ID 51902790130), exact test SHA above, job `160469917165`, was queued when documented; no result is claimed. Previous verified Run #459 covers SHA `83f5586bcc8c1b2e3d13e9af58365dea5f85b6b1` only: 8/8 steps, 88,348-character decoded Godot 4.4.1 log, 734 passed / 0 failed. See [Session 172 Devlog](../devlog/2026-12-26-session-172.md).
 
 The integration test does not yet include a physical A drag or accepted physical B intervention in the same traversal; those have separate coverage. Post-feedback belief revision remains unimplemented and must be a separate append-only event, never an overwrite of Commitment/Forecast.
+
+
+### Session 172 — integration failure and Runtime fix
+
+Run #460 tested exact scene-test SHA `63dccd56c58778b37bb8688114ea9575e49c3fad`. Seven of eight workflow steps succeeded; the domain-test step failed. The test runner printed 750 passed / 0 failed, and all new end-to-end assertions—including actual scene routing, same Owner, B forecast, terminal export, real read-back and cleanup—passed. The workflow nevertheless failed on an actual GDScript error: SpatialRoom's C-key branch called `get_viewport().set_input_as_handled()` after `change_scene_to_file` detached the old scene, leaving no viewport. Runtime fix `1ef18d6e3c27973d230674cbf94ec4be5f061808` marks the input handled before changing scenes. Run #462 (ID 51902869059), exact fix SHA, job `160470176385`, was still in progress when documented; no successful test result is claimed. See [Session 172 Devlog](../devlog/2026-12-26-session-172.md).
