@@ -856,3 +856,8 @@ Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) te
 ### Session 171 verified CI result
 
 [Run #456](https://github.com/airanpaku-commits/main/actions/runs/51897167371) checks SHA `4212b832362a6896d39237ec1206e59c42a6bda9`, three commits ahead of and descending from the corrected test commit `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`. Job `160451922791`; all 8 steps succeeded; decoded Godot 4.4.1 log 88,353 characters; **734 passed / 0 failed**. Explicit PASS lines verify evaluator sentinel rejection, terminal review exclusion, export exclusion, reload and exact event equality. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic; checkout Node.js 20 deprecation warning is non-fatal. The subsequent documentation HEAD is not claimed as covered by this run. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+### Session 171 direct test-SHA verification
+
+[Run #457](https://github.com/airanpaku-commits/main/actions/runs/51897246349) verifies the exact corrected test SHA `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`: job `160452173431`, all 8 steps succeeded, decoded Godot 4.4.1 log 88,349 characters, **734 passed / 0 failed**. Explicit PASS lines cover sentinel rejection, terminal-review exclusion, export exclusion, reload and exact event equality. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic; checkout Node.js 20 deprecation warning is non-fatal. Run #458 was in progress on a later documentation SHA when recorded; the current root README HEAD is not claimed covered. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
