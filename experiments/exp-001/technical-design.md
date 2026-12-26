@@ -1059,3 +1059,7 @@ The revision ScrollContainer no longer receives a fixed 840x480 minimum. After i
 
 ### Session 181 — actual synthetic keyboard dispatch
 The full revision scene integration test now focuses the first evidence CheckBox, dispatches a synthetic Tab through Input.parse_input_event, and asserts that GUI focus moves to the next configured control; it then dispatches Shift+Tab and asserts focus returns. Exact test SHA e72f71b9ec159c044b3fc2f2a626c16d648676ca passed 856/0 on both Godot 4.4.1 and 4.8.0 in Run #509. This proves the headless SceneTree dispatch path, not OS keyboard integration, visible focus feedback, screen-reader semantics, or accessibility compliance. See devlog/2026-12-26-session-181.md.
+
+
+### Documentation follow-up — Run #510
+Run #510 (ID 51961021102) verifies Prototype README SHA bbfe22a1aef034f54dbb71fe1fc5b333b26e3d48. Both matrix jobs completed all 8 steps. Godot 4.8.0 job 160654075275 decoded log 99,505 characters; Godot 4.4.1 job 160654075489 decoded log 100,221 characters; both report 856 passed / 0 failed. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51961021102. This run verifies the Prototype README SHA, not later Root README updates.
