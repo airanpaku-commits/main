@@ -1346,3 +1346,8 @@ Run #460 checked exact scene-test SHA `63dccd56c58778b37bb8688114ea9575e49c3fad`
 - The two malformed-JSON negative-fixture Parse JSON errors are expected; checkout Node.js 20 deprecation warning is non-fatal.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51902869059.
 - Run #462 verifies the Runtime fix and test already present at that SHA, not subsequent documentation commits.
+
+
+### Session 173 — one-traversal physical A/B interaction test
+
+The full Main-to-export scene test now sends a real touch drag through A's input handler and records an A observation before Commitment, then sends a real mouse drag through B's input handler after the blind forecast and verifies the first accepted intervention classification. The existing explicit export, real `user://` read-back, exact event equality and cleanup remain in the same traversal. This is test-only; production Runtime and event schema are unchanged. Exact test SHA: `61c858c4a50387e3ee14281c86527cc35d042d51`. Run #465 was in progress at documentation time; no pass count is claimed. See [Session 173 Devlog](../../devlog/2026-12-26-session-173.md).
