@@ -150,6 +150,7 @@ func _run_tests() -> void:
 	await _test_experiment_session_owner_export_consent_and_durable_save()
 	await _test_experiment_session_owner_real_filesystem_round_trip()
 	await _test_held_out_terminal_ui_export_callbacks()
+	await _test_full_main_to_export_scene_flow()
 	_test_participant_event_producer_allowlist()
 	await _test_spatial_room_participant_endpoint_mapping()
 	print("\nTEST SUMMARY: %d passed, %d failed" % [passed, failed])
@@ -2529,3 +2530,109 @@ func _test_experiment_session_owner_real_filesystem_round_trip() -> void:
 	owner.queue_free()
 	await process_frame
 
+
+
+
+func _test_full_main_to_export_scene_flow() -> void:
+	var owner: Variant = root.get_node_or_null("/root/ExperimentSessionOwner")
+	_check(owner != null, "full scene flow has the project Autoload owner")
+	if owner == null:
+		return
+	if owner.is_recording():
+		owner.abandon()
+	if owner.coordinator != null:
+		owner.reset_session()
+	var main_packed := load("res://scenes/main.tscn") as PackedScene
+	_check(main_packed != null, "full scene flow loads the actual Main scene")
+	if main_packed == null:
+		return
+	var main_instance := main_packed.instantiate()
+	root.add_child(main_instance)
+	current_scene = main_instance
+	await process_frame
+	var start_button: Button = main_instance.get("spatial_room_button")
+	_check(start_button != null and start_button.text.contains("研究セッション開始"), "full scene flow starts through the player-facing Main button")
+	if start_button == null:
+		main_instance.queue_free()
+		await process_frame
+		return
+	start_button.pressed.emit()
+	await process_frame
+	await process_frame
+	var a_room := current_scene as SpatialRoom
+	_check(a_room != null, "Main button navigates to the actual A exploration scene")
+	if a_room == null:
+		if current_scene != null:
+			current_scene.queue_free()
+			await process_frame
+		return
+	var consent_key := InputEventKey.new()
+	consent_key.pressed = true
+	consent_key.keycode = KEY_Y
+	a_room._unhandled_input(consent_key)
+	_check(owner.is_recording() and a_room.event_producer == owner.get_event_producer(), "A Y-key consent starts the Autoload-owned recording")
+	var commitment_key := InputEventKey.new()
+	commitment_key.pressed = true
+	commitment_key.keycode = KEY_C
+	a_room._unhandled_input(commitment_key)
+	await process_frame
+	await process_frame
+	var commitment_room := current_scene as CommitmentRoom
+	_check(commitment_room != null, "A C-key navigation opens the actual Commitment scene")
+	if commitment_room == null:
+		if owner.is_recording():
+			owner.abandon()
+		owner.reset_session()
+		if current_scene != null:
+			current_scene.queue_free()
+			await process_frame
+		return
+	commitment_room.causal_claim_input.text = "接続されたケーブルが振動を伝える"
+	commitment_room.alternative_input.text = "両方の反応は共通の隠れた原因による"
+	commitment_room.counterfactual_input.text = "接続を外せば受信側の反応は消える"
+	commitment_room.submit_button.pressed.emit()
+	await process_frame
+	await process_frame
+	var b_room := current_scene as HeldOutRoom
+	_check(b_room != null, "Commitment submit button navigates to the actual injected B scene")
+	if b_room == null:
+		if owner.is_recording():
+			owner.abandon()
+		owner.reset_session()
+		if current_scene != null:
+			current_scene.queue_free()
+			await process_frame
+		return
+	_check(b_room.injected_session_owner == owner and b_room.forecast_gate_active, "B receives the same Owner and begins behind the blind forecast gate")
+	for selector_value in b_room.forecast_selectors.values():
+		(selector_value as OptionButton).select(2)
+	var forecast_panel := b_room.forecast_gate_layer.get_child(0) as PanelContainer
+	var forecast_layout := forecast_panel.get_child(0) as VBoxContainer
+	var forecast_submit := forecast_layout.get_child(7) as Button
+	forecast_submit.pressed.emit()
+	_check(not b_room.forecast_gate_active and owner.coordinator.state == "transfer", "actual B forecast button commits five predictions before revealing transfer")
+	var strike_key := InputEventKey.new()
+	strike_key.pressed = true
+	strike_key.keycode = KEY_SPACE
+	b_room._unhandled_input(strike_key)
+	_check(owner.coordinator.recording_session._recorder.get_events().any(func(event): return event.get("event_type") == "observation_exposed"), "B Space input records an observation displayed to the participant")
+	var finish_key := InputEventKey.new()
+	finish_key.pressed = true
+	finish_key.keycode = KEY_F
+	b_room._unhandled_input(finish_key)
+	_check(b_room.terminal_review_active and not owner.is_recording(), "B F-key completes the same session and opens Terminal Review")
+	_check(b_room.export_save_button != null and not b_room.export_save_button.disabled, "Terminal Review exposes the explicit export action")
+	var session_id := str(owner._completed_recorder.session_id) if owner._completed_recorder != null else ""
+	b_room.export_save_button.pressed.emit()
+	_check(b_room.export_decision_finalized and b_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "affirmative UI consent saves and verifies the real user:// trace")
+	var loaded: Dictionary = owner.load_saved_trace(session_id)
+	_check(loaded.get("ok", false), "full scene flow reads the saved trace through the Owner API")
+	if loaded.get("ok", false) and owner._completed_recorder != null:
+		var restored: SessionEventRecorder = loaded.get("recorder")
+		_check(restored.get_events() == owner._completed_recorder.get_events(), "full scene export exactly matches the original ordered event sequence")
+	var deletion: Dictionary = owner._trace_store.call("delete_trace", session_id, true) if not session_id.is_empty() else {"ok": false}
+	_check(deletion.get("ok", false), "full scene flow removes its isolated user:// fixture after verification")
+	owner.reset_session()
+	if current_scene != null:
+		current_scene.queue_free()
+		await process_frame
