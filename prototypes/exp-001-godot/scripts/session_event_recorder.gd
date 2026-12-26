@@ -438,6 +438,15 @@ func load_json(json_text: String) -> Dictionary:
 						else:
 							migrated_forecasts[target] = legacy_forecast
 					normalized_payload["forecasts"] = migrated_forecasts
+			"belief_revised":
+				for key in ["commitment_sequence", "revision_index"]:
+					if normalized_payload.has(key):
+						normalized_payload[key] = int(normalized_payload[key])
+				if normalized_payload.get("observation_sequences") is Array:
+					var normalized_observation_sequences: Array = []
+					for observation_sequence in normalized_payload["observation_sequences"]:
+						normalized_observation_sequences.append(int(observation_sequence))
+					normalized_payload["observation_sequences"] = normalized_observation_sequences
 			"outcome_revealed":
 				if normalized_payload.has("forecast_sequence"):
 					normalized_payload["forecast_sequence"] = int(normalized_payload["forecast_sequence"])
