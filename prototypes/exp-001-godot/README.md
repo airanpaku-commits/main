@@ -1396,3 +1396,8 @@ The recorder now supports schema v5 `belief_revised` events. A revision is appen
 The Owner API is implemented, with tests for multiple revisions, immutable originals, strict references, unknown-field rejection, JSON replay and v4 compatibility. Player-facing revision capture and full scene integration are not implemented yet.
 
 Run #482 verifies exact SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all 8 steps succeeded; Godot 4.4.1; 92,304-character decoded log; **775 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910. Earlier failures and fixes are recorded in [Session 174 Devlog](../../devlog/2026-12-26-session-174.md).
+
+
+## Session 175 — Player-facing belief revision
+
+The F-key now opens an optional post-feedback revision stage before terminal closure. The original Commitment is shown as immutable; the player selects one or more B observation events as evidence and enters a revised causal claim, alternative hypothesis and counterfactual. The revision is appended through the existing schema-v5 Owner API before the session is finished. Skipping is allowed. The full scene test covers revision, original Commitment/Forecast immutability, terminal review, explicit export and exact real-filesystem read-back. Run #485 verifies exact test SHA `9229960fc4beb286e964b3a4842b7ffd5929d767`; all 8 steps succeeded; 93,355-character decoded Godot 4.4.1 log; **785 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51921619196. Run #484 exposed stale UI tests that expected immediate terminal review; they were updated to skip the new optional stage. See [Session 175 Devlog](../../devlog/2026-12-26-session-175.md).
