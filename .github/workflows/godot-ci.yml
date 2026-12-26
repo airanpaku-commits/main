@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        godot-version: ["4.4.1", "4.8"]
+        godot-version: ["4.4.1", "4.8.0"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
