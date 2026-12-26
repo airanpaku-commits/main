@@ -454,3 +454,10 @@ Export is a separate decision from recording consent. Decline does not invoke sa
 
 ### Session 167 CI verification
 Run [#443](https://github.com/airanpaku-commits/main/actions/runs/51870477646) verifies exact test SHA `2cf09e68de28ba1ef28458e956355da149fa7020`: 8/8 workflow steps succeeded, decoded Godot 4.4.1 log 83,865 characters, **682 passed / 0 failed**. Run [#444](https://github.com/airanpaku-commits/main/actions/runs/51870509925) verifies UI polish SHA `56001fa64be8f6af78f83fa585b9c86faa565f66`, also 8/8 and 682/0. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic. Later documentation commits are not covered. See [Session 167 Devlog](devlog/2026-12-26-session-167.md).
+
+
+## Session 169 — Terminal export consent
+
+Fixed a contradictory terminal export decision: decline now finalizes no-export and disables both controls; affirmative consent disables decline, remains in force across persistence failures, and permits retry; exact read-back success finalizes export and disables save. Added callback-level tests for F-key terminal activation, decline/no-write, transient write failure/retry, exact read-back success and post-decision callback rejection.
+
+Runtime commit: 21835e47dc2de564b71c5129e2bc8e9fe55811b5. Test commit: be66434b854b47c8ad4564e70d2be4784c97b9d3. Run #448 targets the exact test SHA; job 160408644752 was queued at last check, so test results are pending.
