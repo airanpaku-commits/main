@@ -974,4 +974,4 @@ The revision capture remains optional. Scene-level tests now exercise two invali
 
 Separate skip fixtures assert that skipping creates no revision event. The export retry fixture now reloads the skipped trace and compares the exact ordered event sequence. Test commit: `54e12d50094caafbc3f611c9215445d1b48624b0`.
 
-At documentation time, exact push Run #487 (ID `51927798636`) for that SHA was queued. No result is claimed until job steps and decoded logs are inspected. See [Session 176 Devlog](../../devlog/2026-12-26-session-176.md).
+Run #487 (ID `51927798636`) verifies the exact test SHA; job `160549692963`; all 8 steps succeeded. Decoded Godot 4.4.1 log: 94,173 characters; **793 passed / 0 failed**. No actual GDScript script-error diagnostic; two malformed-JSON negative-fixture parser errors are expected and the checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51927798636. Later documentation commits are not covered by this run. See [Session 176 Devlog](../../devlog/2026-12-26-session-176.md).
