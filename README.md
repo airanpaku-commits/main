@@ -567,3 +567,8 @@ Run #482 verifies exact test SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all
 ## Session 175 — Player-facing belief revision
 
 Players can now optionally revise their causal model after B feedback. The UI preserves the original Commitment, lets players select participant-visible B observations as evidence, and appends a schema-v5 `belief_revised` event before terminal closure. Run #485 verifies the exact scene-test commit: all 8 workflow steps succeeded; **785 passed / 0 failed**. The test covers A/B interaction, evidence selection, revision append, immutable original Commitment/Forecast, export, real `user://` read-back and cleanup. See [Session 175 Devlog](devlog/2026-12-26-session-175.md) and [CI Run #485](https://github.com/airanpaku-commits/main/actions/runs/51921619196).
+
+
+## Session 176 — revision validation
+
+Additional scene-level regression checks cover missing evidence, incomplete revised-model input, and skipping revision without appending an event. The skipped trace is also reloaded and compared against the exact in-memory event sequence. Test commit: `54e12d50094caafbc3f611c9215445d1b48624b0`. Run #487 was queued at documentation time; results remain pending. Details: [Session 176 Devlog](devlog/2026-12-26-session-176.md).
