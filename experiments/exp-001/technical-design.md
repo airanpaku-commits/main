@@ -875,3 +875,11 @@ The integration test does not yet include a physical A drag or accepted physical
 ### Session 172 — integration failure and Runtime fix
 
 Run #460 tested exact scene-test SHA `63dccd56c58778b37bb8688114ea9575e49c3fad`. Seven of eight workflow steps succeeded; the domain-test step failed. The test runner printed 750 passed / 0 failed, and all new end-to-end assertions—including actual scene routing, same Owner, B forecast, terminal export, real read-back and cleanup—passed. The workflow nevertheless failed on an actual GDScript error: SpatialRoom's C-key branch called `get_viewport().set_input_as_handled()` after `change_scene_to_file` detached the old scene, leaving no viewport. Runtime fix `1ef18d6e3c27973d230674cbf94ec4be5f061808` marks the input handled before changing scenes. Run #462 (ID 51902869059), exact fix SHA, job `160470176385`, was still in progress when documented; no successful test result is claimed. See [Session 172 Devlog](../devlog/2026-12-26-session-172.md).
+
+
+## Verified Runtime-fix CI result
+- Run #462 (ID 51902869059) verifies exact Runtime SHA `1ef18d6e3c27973d230674cbf94ec4be5f061808`; job `160470176385`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 job log: 89,956 characters. Final summary: **750 passed / 0 failed**. The actual Main → A → Commitment → injected B → forecast → observation → F-key terminal → explicit export → real `user://` read-back → exact event equality → fixture deletion path passed. No actual GDScript `SCRIPT ERROR:` diagnostic remains.
+- The two malformed-JSON negative-fixture Parse JSON errors are expected; checkout Node.js 20 deprecation warning is non-fatal.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51902869059.
+- Run #462 verifies the Runtime fix and test already present at that SHA, not subsequent documentation commits.
