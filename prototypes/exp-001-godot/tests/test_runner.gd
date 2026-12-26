@@ -2809,6 +2809,27 @@ func _test_full_main_to_export_scene_flow() -> void:
 		var previous_focus: Control = b_room.belief_revision_focus_order[(focus_index - 1 + b_room.belief_revision_focus_order.size()) % b_room.belief_revision_focus_order.size()]
 		_check(focus_control.get_node_or_null(focus_control.focus_next) == next_focus, "revision Tab focus has an explicit next control at index %d" % focus_index)
 		_check(focus_control.get_node_or_null(focus_control.focus_previous) == previous_focus, "revision reverse focus has an explicit previous control at index %d" % focus_index)
+
+	# Exercise actual GUI Tab/Shift+Tab dispatch, not only focus NodePath wiring.
+	if b_room.belief_revision_focus_order.size() >= 2:
+		var first_focus: Control = b_room.belief_revision_focus_order[0]
+		var second_focus: Control = b_room.belief_revision_focus_order[1]
+		first_focus.grab_focus()
+		await process_frame
+		_check(b_room.get_viewport().gui_get_focus_owner() == first_focus, "revision first evidence control receives actual GUI focus")
+		var tab_event := InputEventKey.new()
+		tab_event.pressed = true
+		tab_event.keycode = KEY_TAB
+		Input.parse_input_event(tab_event)
+		await process_frame
+		_check(b_room.get_viewport().gui_get_focus_owner() == second_focus, "actual Tab dispatch advances to the next revision control")
+		var reverse_tab_event := InputEventKey.new()
+		reverse_tab_event.pressed = true
+		reverse_tab_event.keycode = KEY_TAB
+		reverse_tab_event.shift_pressed = true
+		Input.parse_input_event(reverse_tab_event)
+		await process_frame
+		_check(b_room.get_viewport().gui_get_focus_owner() == first_focus, "actual Shift+Tab dispatch returns to the previous revision control")
 	var expected_revision_rect := HeldOutRoom.calculate_belief_revision_panel_rect(b_room.get_viewport_rect().size)
 	_check(b_room.belief_revision_panel.position == expected_revision_rect.position and b_room.belief_revision_panel.custom_minimum_size == expected_revision_rect.size, "revision panel applies the viewport-constrained geometry helper")
 	var original_viewport_size: Vector2 = b_room.get_viewport().size
