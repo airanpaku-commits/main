@@ -851,3 +851,8 @@ Added a test-only regression proving that unknown evaluator-only sentinel fields
 ### Session 171 CI failure and correction
 
 Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) tested `54e36375ea94b478215fd61a408857d9e2d616d3`: 7/8 steps succeeded; the domain-test step failed with **733 passed / 1 failed**. The sole failure was a test-fixture vocabulary mismatch: observation producer accepts `none/low/medium/strong`, while the new test used forecast label `weak`. Corrected both the invalid-payload case and valid observation to `low` so the test isolates the unknown evaluator-field rejection. Fix commit: `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`. Its matching push workflow lookup had no run at the last poll; no result is claimed yet. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+### Session 171 verified CI result
+
+[Run #456](https://github.com/airanpaku-commits/main/actions/runs/51897167371) checks SHA `4212b832362a6896d39237ec1206e59c42a6bda9`, three commits ahead of and descending from the corrected test commit `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`. Job `160451922791`; all 8 steps succeeded; decoded Godot 4.4.1 log 88,353 characters; **734 passed / 0 failed**. Explicit PASS lines verify evaluator sentinel rejection, terminal review exclusion, export exclusion, reload and exact event equality. Two malformed-JSON negative fixtures emit expected parser errors; no actual GDScript script-error diagnostic; checkout Node.js 20 deprecation warning is non-fatal. The subsequent documentation HEAD is not claimed as covered by this run. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
