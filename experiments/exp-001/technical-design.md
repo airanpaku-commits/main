@@ -989,3 +989,9 @@ The optional revision stage now renders the canonical five-target `forecast_comm
 - Decoded Godot 4.4.1 log: 94,173 characters; **793 passed / 0 failed**. The only occurrences of `SCRIPT ERROR:` and `ERROR: Failed to load script` are in the CI grep command itself, not Godot diagnostics. Two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51934437490.
 - Run #491 verifies the runtime-only SHA. Run #492 separately verifies the test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3` with **800 passed / 0 failed**.
+
+
+### Documentation CI confirmation — Runs #493 and #494
+- Run #493 (ID `51934546009`) verifies prototype README SHA `ef8db1834dc38971542cc65da780772bc643178e`; job `160571001919`; all 8 steps succeeded; decoded Godot 4.4.1 log 94,860 chars; **800 passed / 0 failed**. No actual GDScript error. URL: https://github.com/airanpaku-commits/main/actions/runs/51934546009.
+- Run #494 (ID `51934577204`) verifies prototype README descendant SHA `5da9321be2e8fbd6ffd5ef70eab84882b880ecea`; job `160571106990`; all 8 steps succeeded; decoded Godot 4.4.1 log 94,869 chars; **800 passed / 0 failed**. No actual GDScript error; two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51934577204.
+- Run #494 does not verify the later root README commit. Exact push lookup for current root README HEAD should be checked separately.
