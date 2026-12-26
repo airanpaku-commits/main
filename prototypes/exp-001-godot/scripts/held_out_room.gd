@@ -542,7 +542,7 @@ func _build_belief_revision_ui() -> void:
 	belief_revision_scroll = ScrollContainer.new()
 	belief_revision_scroll.custom_minimum_size = Vector2(840, 480)
 	belief_revision_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-	panel.add_child(belief_revision_scroll)
+	belief_revision_panel.add_child(belief_revision_scroll)
 	var layout := VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 6)
