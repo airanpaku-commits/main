@@ -469,3 +469,7 @@ Run #448 (https://github.com/airanpaku-commits/main/actions/runs/51883644845) ve
 ## Session 170 — Export read-back failure coverage (2026-12-26)
 
 Added a callback-level regression test for the case where a trace write succeeds but the UI's subsequent final-file read-back fails. Affirmative consent remains granted, success is not displayed, retry remains enabled, decline remains disabled, and a later retry verifies the trace. Runtime code is unchanged. Test commit: `1760823a23c6b694cc7275074c0a7f7581da87f8`. Its push-triggered Actions run was not yet visible at the time of this update, so no result is claimed. Previous verified baseline [Run #448](https://github.com/airanpaku-commits/main/actions/runs/51883644845) reports 707 passed / 0 failed for a different SHA. See [Session 170 Devlog](devlog/2026-12-26-session-170.md).
+
+
+### Session 170 verified test result
+[Run #451](https://github.com/airanpaku-commits/main/actions/runs/51890094369) verifies test SHA `1760823a23c6b694cc7275074c0a7f7581da87f8` with all 8 steps successful and **719 passed / 0 failed**. The new callback test covers post-write read-back failure, consent retention, withholding success, retry and successful verification. Subsequent documentation HEAD `c39e1ad...` has no matching push run and is not claimed as CI-covered. See [Session 170 Devlog](devlog/2026-12-26-session-170.md).
