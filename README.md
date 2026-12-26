@@ -464,3 +464,8 @@ Runtime commit: 21835e47dc2de564b71c5129e2bc8e9fe55811b5. Test commit: be66434b8
 
 ### Session 169 verified CI
 Run #448 (https://github.com/airanpaku-commits/main/actions/runs/51883644845) verifies exact test commit be66434b854b47c8ad4564e70d2be4784c97b9d3: all 8 job steps succeeded; decoded Godot 4.4.1 log 85,953 characters; 707 passed / 0 failed. The run includes explicit F-key terminal and export-consent callback assertions, decline/no-write, transient write failure/retry and verified-success finalization. Two malformed-JSON negative fixtures produce expected parser errors; no actual GDScript script-error diagnostic. Subsequent documentation commits are not covered by this run.
+
+
+## Session 170 — Export read-back failure coverage (2026-12-26)
+
+Added a callback-level regression test for the case where a trace write succeeds but the UI's subsequent final-file read-back fails. Affirmative consent remains granted, success is not displayed, retry remains enabled, decline remains disabled, and a later retry verifies the trace. Runtime code is unchanged. Test commit: `1760823a23c6b694cc7275074c0a7f7581da87f8`. Its push-triggered Actions run was not yet visible at the time of this update, so no result is claimed. Previous verified baseline [Run #448](https://github.com/airanpaku-commits/main/actions/runs/51883644845) reports 707 passed / 0 failed for a different SHA. See [Session 170 Devlog](devlog/2026-12-26-session-170.md).
