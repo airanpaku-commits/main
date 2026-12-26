@@ -1479,3 +1479,7 @@ Add deterministic assertions for focus traversal and panel behavior at constrain
 - Runs #502 and #503 failed because of a stale `panel` identifier after refactoring; this was corrected in #504. These failures were real GDScript parse errors, not expected negative fixtures.
 - Automated tests do not prove actual keyboard dispatch, screen-reader behavior, no clipping, or accessibility compliance. No human usability test was performed.
 - Next: add reliable Tab/Shift+Tab and live resize tests, inspect small-window overflow, then conduct manual desktop/mobile review.
+
+
+### Session 180 validation
+The live revision UI now reapplies viewport-derived sizing after the ScrollContainer exists. A scene-level test resizes the active Viewport to 320x240 and asserts the ScrollContainer minimum follows the panel's available area, then restores the original size. Exact test SHA a5534cbf3cebb866af6a981ab66d4967dce5cde4 passed 853/0 on Godot 4.4.1 and 4.8.0 in Run #507. Manual rendering, child overflow, touch behavior, screen readers, and human usability remain unverified. See devlog/2026-12-26-session-180.md.
