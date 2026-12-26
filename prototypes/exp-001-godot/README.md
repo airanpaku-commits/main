@@ -1351,3 +1351,10 @@ Run #460 checked exact scene-test SHA `63dccd56c58778b37bb8688114ea9575e49c3fad`
 ### Session 173 — one-traversal physical A/B interaction test
 
 The full Main-to-export scene test now sends a real touch drag through A's input handler and records an A observation before Commitment, then sends a real mouse drag through B's input handler after the blind forecast and verifies the first accepted intervention classification. The existing explicit export, real `user://` read-back, exact event equality and cleanup remain in the same traversal. This is test-only; production Runtime and event schema are unchanged. Exact test SHA: `61c858c4a50387e3ee14281c86527cc35d042d51`. Run #465 was in progress at documentation time; no pass count is claimed. See [Session 173 Devlog](../../devlog/2026-12-26-session-173.md).
+
+
+### Run #465 — exact physical A/B interaction test verification
+- Run #465 (ID `51908829049`) verifies exact test SHA `61c858c4a50387e3ee14281c86527cc35d042d51`; job `160489125849`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 log: 90,299 characters. Final summary: **753 passed / 0 failed**. The added assertions for accepted physical A drag before Commitment, A observation before Commitment, and accepted physical B drag classified `first_accepted_intervention` after forecast passed. No actual GDScript `SCRIPT ERROR:` or `ERROR: Failed to load script` diagnostic; the only matching text is the CI shell's grep command. The two malformed-JSON negative-fixture Parse JSON errors remain expected; checkout Node.js 20 deprecation warning is non-fatal.
+- Run URL: https://github.com/airanpaku-commits/main/actions/runs/51908829049.
+- This run verifies the exact test commit, not later documentation commits.
