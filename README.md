@@ -519,3 +519,10 @@ The first Main→A→Commitment→B→terminal→export/read-back traversal reac
 ### Session 173 — physical A/B interaction integration test
 
 Extended the real Main→A→Commitment→B→terminal→export/read-back scene traversal to include an accepted A topology drag and observation before Commitment, plus an accepted physical B topology intervention after the frozen five-target forecast. The test asserts the B event is `first_accepted_intervention`. Test-only SHA: `61c858c4a50387e3ee14281c86527cc35d042d51`. Run #465 was in progress when documented; no result is claimed. Details: [Session 173 Devlog](devlog/2026-12-26-session-173.md).
+
+
+### Run #465 — exact physical A/B interaction test verification
+- Run #465 (ID `51908829049`) verifies exact test SHA `61c858c4a50387e3ee14281c86527cc35d042d51`; job `160489125849`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 log: 90,299 characters. Final summary: **753 passed / 0 failed**. The added assertions for accepted physical A drag before Commitment, A observation before Commitment, and accepted physical B drag classified `first_accepted_intervention` after forecast passed. No actual GDScript `SCRIPT ERROR:` or `ERROR: Failed to load script` diagnostic; the only matching text is the CI shell's grep command. The two malformed-JSON negative-fixture Parse JSON errors remain expected; checkout Node.js 20 deprecation warning is non-fatal.
+- Run URL: https://github.com/airanpaku-commits/main/actions/runs/51908829049.
+- This run verifies the exact test commit, not later documentation commits.
