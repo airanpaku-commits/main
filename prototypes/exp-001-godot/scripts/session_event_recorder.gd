@@ -103,9 +103,10 @@ func append_belief_revision(elapsed_ms: int, observation_sequences: Array, revis
 		"observation_sequences": observation_sequences.duplicate(),
 		"revision_index": _belief_revision_count + 1
 	}
-	for key in ["causal_claim", "alternative_hypothesis", "counterfactual"]:
-		if revised_model.has(key):
-			payload[key] = revised_model[key]
+	for key in revised_model.keys():
+		if not ["causal_claim", "alternative_hypothesis", "counterfactual"].has(str(key)):
+			return {"valid": false, "errors": ["unknown revised model field: " + str(key)], "event": {}}
+		payload[key] = revised_model[key]
 	return append_event("belief_revised", elapsed_ms, payload)
 
 func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]:
