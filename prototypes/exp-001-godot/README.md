@@ -1513,3 +1513,22 @@ Select one pilot deployment target before adding an export preset. After selecti
 ### Verified CI follow-up — Run #515
 
 Run #515 (ID `51982262780`) verifies exact prototype README audit commit `b072d0e9b03704b44923d61c328fe370ef71c44b`. Both jobs completed all 8 steps. Godot 4.4.1 job `160721216522`: decoded log 101,681 characters, 871 passed / 0 failed. Godot 4.8.0 job `160721216919`: decoded log 101,042 characters, 871 passed / 0 failed. No actual GDScript runtime diagnostic; script-error pattern strings appear only in the workflow grep command. Two malformed-JSON negative-fixture diagnostics are expected; checkout Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51982262780. This verifies the prototype README commit, not subsequent devlog-only HEAD.
+
+
+## Session 184 — pilot deployment decision (2026-12-27)
+
+No deployment target is selected yet. Do not add a speculative export preset.
+
+- **Web:** Godot 4.8 stores `user://` in an IndexedDB-backed virtual filesystem. Persistence depends on browser storage settings; private browsing can prevent it, and embedded iframes may require third-party cookies. `OS.is_userfs_persistent()` can help but may produce false positives. See https://docs.godotengine.org/en/4.8/tutorials/io/data_paths.html and https://docs.godotengine.org/ja/4.x/tutorials/export/exporting_for_web.html.
+- **Native desktop:** `user://` resolves to the OS application-data directory and is writable in exported projects. Installation and OS-specific packaging still need validation. See https://docs.godotengine.org/en/4.8/tutorials/io/data_paths.html.
+- **Mobile native:** app-private storage and device-specific lifecycle/export/delete behavior require a defined mobile cohort before implementation.
+
+Select one target from actual participant access, installation tolerance and trace-retention requirements. Then implement one target-specific preset/adapter and verify export launch, cancel, overwrite, write failure, save, reload and deletion. No browser or desktop export has been built in this session.
+
+### Session 184 verification boundary
+- Starting main HEAD `347aab2681b3c4e7a67e911ebbf14a72825dc705` is a devlog-only commit; exact push-scoped workflow lookup returned no runs.
+- Repository-wide Actions enumeration returned 516 total runs; #516 is latest.
+- Run #516 (ID `51982379421`) verifies Prototype README SHA `6f969b3a163c5a8540989d5d4fdb18f8394329df`. Godot 4.4.1 job `160721591426` (101,682-character decoded log) and Godot 4.8.0 job `160721591631` (100,972-character decoded log) each completed all 8 steps and report 871 passed / 0 failed. Two malformed-JSON parser errors are expected negative fixtures; Node.js 20 deprecation warning is non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51982379421.
+- No new tests were run. The new platform comparison is documentation only; it does not validate export, IndexedDB persistence, native file permissions or human usability.
+- Session 184 devlog: https://github.com/airanpaku-commits/main/blob/main/devlog/2026-12-27-session-184.md.
+- Pilot deployment comparison: https://github.com/airanpaku-commits/main/blob/main/experiments/exp-001/human-transfer-pilot-technical-design.md.
