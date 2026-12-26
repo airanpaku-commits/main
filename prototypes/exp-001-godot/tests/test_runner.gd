@@ -1895,7 +1895,12 @@ func _test_post_feedback_belief_revision() -> void:
 	_check(recorder_events[4].get("payload") == original_forecast_event.get("payload"), "post-feedback revisions never mutate the original five-target Forecast")
 	_check(recorder_events[first_revision.get("event", {}).get("sequence", -1)].get("payload", {}).get("observation_sequences") == [first_observation_sequence], "first revision preserves its exact B observation reference")
 	var restored := SessionEventRecorder.new("belief-revision-test")
-	var replayed: Dictionary = restored.load_json(recorder.to_json())
+	var revision_json := recorder.to_json()
+	var replayed: Dictionary = restored.load_json(revision_json)
+	if not replayed.get("valid", false) or restored.get_events() != recorder_events or restored.get_belief_revision_count() != 2:
+		var expected_types: Array = recorder_events.map(func(event): return event.get("event_type"))
+		var actual_types: Array = restored.get_events().map(func(event): return event.get("event_type"))
+		print("BELIEF REVISION REPLAY DIAGNOSTIC: result=%s expected_count=2 actual_count=%d expected_types=%s actual_types=%s" % [str(replayed), restored.get_belief_revision_count(), str(expected_types), str(actual_types)])
 	_check(replayed.get("valid", false) and restored.get_events() == recorder_events and restored.get_belief_revision_count() == 2, "schema v5 JSON replay preserves append-only belief revisions and indexes")
 	var downgraded_envelope = JSON.parse_string(recorder.to_json())
 	downgraded_envelope["schema_version"] = 4
