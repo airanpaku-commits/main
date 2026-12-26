@@ -1,16 +1,18 @@
 class_name SessionEventRecorder
 extends RefCounted
 
-const SCHEMA_VERSION := 4
+const SCHEMA_VERSION := 5
 const LEGACY_SCHEMA_VERSION := 1
 const PREVIOUS_SCHEMA_VERSION := 2
 const THIRD_SCHEMA_VERSION := 3
+const FOURTH_SCHEMA_VERSION := 4
 const PROTOCOL_PROFILES := ["generic_v1", "a_to_b_transfer_v1", "a_to_b_transfer_v2", "a_to_b_transfer_v3"]
 const REQUIRED_A_TO_B_FORECAST_TARGETS := ["object_01", "object_02", "object_03", "object_04", "object_05"]
 const PHASES := ["unprompted_exploration", "forecast_trial", "holdout_transfer"]
 const EVENT_PAYLOAD_KEYS := {
 	"session_started": ["build", "initial_world_revision", "topology_fingerprint", "protocol_profile"],
 	"model_committed": ["causal_claim", "alternative_hypothesis", "counterfactual"],
+	"belief_revised": ["commitment_sequence", "observation_sequences", "revision_index", "causal_claim", "alternative_hypothesis", "counterfactual"],
 	"action_attempted": ["intent", "object_ids", "source_endpoint", "target_endpoint", "interaction_stage"],
 	"action_resolved": ["attempt_sequence", "accepted", "rejection_category", "resulting_world_revision", "interaction_stage"],
 	"observation_exposed": ["observation_id", "content"],
@@ -27,6 +29,7 @@ var phase: String
 var protocol_profile: String
 var _model_committed_sequence := -1
 var _forecast_committed_sequence := -1
+var _belief_revision_count := 0
 var _holdout_intervention_count := 0
 var _terminal_outcome := ""
 var events: Array[Dictionary] = []
@@ -93,6 +96,17 @@ func append_event(event_type: String, elapsed_ms: int, payload: Dictionary) -> D
 	if event_type == "phase_changed":
 		phase = str(payload["to_phase"])
 	return {"valid": true, "errors": [], "event": _deep_copy(event)}
+
+func append_belief_revision(elapsed_ms: int, observation_sequences: Array, revised_model: Dictionary) -> Dictionary:
+	var payload := {
+		"commitment_sequence": _model_committed_sequence,
+		"observation_sequences": observation_sequences.duplicate(),
+		"revision_index": _belief_revision_count + 1
+	}
+	for key in ["causal_claim", "alternative_hypothesis", "counterfactual"]:
+		if revised_model.has(key):
+			payload[key] = revised_model[key]
+	return append_event("belief_revised", elapsed_ms, payload)
 
 func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]:
 	var errors: Array[String] = []
@@ -254,6 +268,40 @@ func _validate_payload(event_type: String, payload: Dictionary) -> Array[String]
 								errors.append("self-reported confidence must be an integer from 1 to 5")
 						_:
 							errors.append("unknown forecast kind")
+		"belief_revised":
+			if protocol_profile != "a_to_b_transfer_v3":
+				errors.append("belief revisions require A-to-B protocol v3")
+			if phase != "holdout_transfer":
+				errors.append("belief revisions are only allowed during holdout_transfer")
+			if _model_committed_sequence < 0 or int(payload.get("commitment_sequence", -1)) != _model_committed_sequence:
+				errors.append("belief revision must reference the immutable original Commitment")
+			if _forecast_committed_sequence < 0:
+				errors.append("belief revision requires a committed B forecast")
+			var revision_index: Variant = payload.get("revision_index", -1)
+			if not _is_integral_number(revision_index) or int(revision_index) != _belief_revision_count + 1:
+				errors.append("belief revision index must increase monotonically")
+			var observation_sequences: Variant = payload.get("observation_sequences", null)
+			if not observation_sequences is Array or observation_sequences.is_empty():
+				errors.append("belief revision requires at least one referenced B observation")
+			else:
+				var previous_sequence := -1
+				for raw_sequence in observation_sequences:
+					if not _is_integral_number(raw_sequence):
+						errors.append("observation references must be integer event sequences")
+						continue
+					var observation_sequence := int(raw_sequence)
+					if observation_sequence <= previous_sequence:
+						errors.append("observation references must be unique and ascending")
+					previous_sequence = observation_sequence
+					if observation_sequence <= _forecast_committed_sequence or observation_sequence < 0 or observation_sequence >= events.size():
+						errors.append("belief revision must reference an earlier post-forecast observation")
+					elif events[observation_sequence].get("event_type") != "observation_exposed" or events[observation_sequence].get("phase") != "holdout_transfer":
+						errors.append("belief revision references must identify participant-visible B observations")
+			for key in ["causal_claim", "alternative_hypothesis", "counterfactual"]:
+				if not payload.has(key) or not payload[key] is String:
+					errors.append(key + " must be a string")
+				elif str(payload[key]).strip_edges().is_empty() or str(payload[key]).strip_edges().length() > 1000:
+					errors.append(key + " must contain 1 to 1000 trimmed characters")
 		"outcome_revealed":
 			var forecast_sequence := int(payload.get("forecast_sequence", -1))
 			if not payload.has("forecast_sequence") or not _forecasts.has(forecast_sequence):
@@ -290,8 +338,16 @@ func _commit_event_index(event: Dictionary) -> void:
 			_forecasts[sequence] = _deep_copy(payload["forecasts"])
 		"model_committed":
 			_model_committed_sequence = sequence
+		"belief_revised":
+			_belief_revision_count += 1
 		"outcome_revealed":
 			_revealed_forecasts[int(payload["forecast_sequence"])] = true
+
+func get_model_committed_sequence() -> int:
+	return _model_committed_sequence
+
+func get_belief_revision_count() -> int:
+	return _belief_revision_count
 
 func get_terminal_outcome() -> String:
 	return _terminal_outcome
@@ -325,14 +381,14 @@ func load_json(json_text: String) -> Dictionary:
 	if not parsed is Dictionary:
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	var serialized_version := int(parsed.get("schema_version", -1))
-	if not [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, THIRD_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
+	if not [LEGACY_SCHEMA_VERSION, PREVIOUS_SCHEMA_VERSION, THIRD_SCHEMA_VERSION, FOURTH_SCHEMA_VERSION, SCHEMA_VERSION].has(serialized_version):
 		return {"valid": false, "errors": ["invalid serialized session envelope"]}
 	if parsed.get("session_id") != session_id or not parsed.get("events") is Array:
 		return {"valid": false, "errors": ["serialized session identity or events are invalid"]}
 	var serialized_events: Array = parsed["events"]
 	var initial_phase := str(parsed.get("phase", ""))
 	var loaded_profile := "generic_v1"
-	if serialized_version == SCHEMA_VERSION:
+	if serialized_version >= FOURTH_SCHEMA_VERSION:
 		loaded_profile = str(parsed.get("protocol_profile", ""))
 		if not PROTOCOL_PROFILES.has(loaded_profile):
 			return {"valid": false, "errors": ["serialized protocol profile is invalid"]}
@@ -347,7 +403,7 @@ func load_json(json_text: String) -> Dictionary:
 			return {"valid": false, "errors": ["serialized event sequence is invalid"]}
 		if raw_event.get("schema_version") != serialized_version or raw_event.get("session_id") != session_id:
 			return {"valid": false, "errors": ["serialized event envelope is invalid"]}
-		if serialized_version < SCHEMA_VERSION and raw_event.get("event_type") == "session_ended":
+		if serialized_version < FOURTH_SCHEMA_VERSION and raw_event.get("event_type") == "session_ended":
 			return {"valid": false, "errors": ["terminal outcomes require schema v4"]}
 		if serialized_version < THIRD_SCHEMA_VERSION and raw_event.get("event_type") == "phase_changed":
 			return {"valid": false, "errors": ["phase transitions require schema v3"]}
@@ -358,7 +414,7 @@ func load_json(json_text: String) -> Dictionary:
 		var normalized_payload: Dictionary = _deep_copy(raw_event["payload"])
 		match str(raw_event.get("event_type", "")):
 			"session_started":
-				if serialized_version < SCHEMA_VERSION:
+				if serialized_version < FOURTH_SCHEMA_VERSION:
 					normalized_payload["protocol_profile"] = "generic_v1"
 				elif not normalized_payload.has("protocol_profile") or str(normalized_payload["protocol_profile"]) != loaded_profile:
 					return {"valid": false, "errors": ["serialized start profile does not match envelope"]}
@@ -384,7 +440,7 @@ func load_json(json_text: String) -> Dictionary:
 		var result: Dictionary = candidate.append_event(str(raw_event.get("event_type", "")), int(raw_event.get("elapsed_ms", -1)), normalized_payload)
 		if not result.get("valid", false):
 			return {"valid": false, "errors": result.get("errors", [])}
-	if serialized_version == SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
+	if serialized_version >= FOURTH_SCHEMA_VERSION and str(parsed.get("phase", "")) != candidate.phase:
 		return {"valid": false, "errors": ["serialized final phase does not match replayed phase"]}
 	if parsed.has("terminal_outcome") and str(parsed.get("terminal_outcome", "")) != candidate._terminal_outcome:
 		return {"valid": false, "errors": ["serialized terminal outcome does not match replayed events"]}
@@ -395,6 +451,7 @@ func load_json(json_text: String) -> Dictionary:
 	_forecasts = candidate._forecasts
 	_revealed_forecasts = candidate._revealed_forecasts
 	_forecast_committed_sequence = candidate._forecast_committed_sequence
+	_belief_revision_count = candidate._belief_revision_count
 	_holdout_intervention_count = candidate._holdout_intervention_count
 	protocol_profile = candidate.protocol_profile
 	_model_committed_sequence = candidate._model_committed_sequence
