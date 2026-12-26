@@ -1898,9 +1898,13 @@ func _test_post_feedback_belief_revision() -> void:
 	var revision_json := recorder.to_json()
 	var replayed: Dictionary = restored.load_json(revision_json)
 	if not replayed.get("valid", false) or restored.get_events() != recorder_events or restored.get_belief_revision_count() != 2:
+		var restored_events := restored.get_events()
 		var expected_types: Array = recorder_events.map(func(event): return event.get("event_type"))
-		var actual_types: Array = restored.get_events().map(func(event): return event.get("event_type"))
-		print("BELIEF REVISION REPLAY DIAGNOSTIC: result=%s expected_count=2 actual_count=%d expected_types=%s actual_types=%s" % [str(replayed), restored.get_belief_revision_count(), str(expected_types), str(actual_types)])
+		var actual_types: Array = restored_events.map(func(event): return event.get("event_type"))
+		print("BELIEF REVISION REPLAY DIAGNOSTIC: result=%s expected_count=2 actual_count=%d expected_types=%s actual_types=%s json_equal=%s" % [str(replayed), restored.get_belief_revision_count(), str(expected_types), str(actual_types), str(JSON.stringify(recorder_events) == JSON.stringify(restored_events))])
+		for event_index in range(mini(recorder_events.size(), restored_events.size())):
+			if recorder_events[event_index] != restored_events[event_index]:
+				print("BELIEF REVISION EVENT DIFF %d: expected=%s actual=%s" % [event_index, str(recorder_events[event_index]), str(restored_events[event_index])])
 	_check(replayed.get("valid", false) and restored.get_events() == recorder_events and restored.get_belief_revision_count() == 2, "schema v5 JSON replay preserves append-only belief revisions and indexes")
 	var downgraded_envelope = JSON.parse_string(recorder.to_json())
 	downgraded_envelope["schema_version"] = 4
