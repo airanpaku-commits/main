@@ -579,3 +579,10 @@ Run #488 verified prototype README descendant `7ebaf8dc4116a115eeb9f76040cec774b
 ## Session 177 — Frozen Forecast in revision UI
 
 The optional post-feedback revision screen now displays the immutable original Commitment alongside a read-only summary of all five categories from the canonical `forecast_committed` event. The full scene regression checks exact target/category correspondence and continues to verify that original Commitment and Forecast payloads remain unchanged after revision. Test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3`; Run #492: all 8 steps succeeded; Godot 4.4.1; **800 passed / 0 failed**. https://github.com/airanpaku-commits/main/actions/runs/51934448188. See [Session 177 Devlog](devlog/2026-12-26-session-177.md). The runtime-only Run #491 was still in progress when documented.
+
+
+### Runtime commit CI confirmation — Run #491
+- Run #491 (ID `51934437490`) verifies exact runtime commit `ad8fa35615aae9f5f612e98830d700ead1f0e7db`; job `160570646350`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 log: 94,173 characters; **793 passed / 0 failed**. The only occurrences of `SCRIPT ERROR:` and `ERROR: Failed to load script` are in the CI grep command itself, not Godot diagnostics. Two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51934437490.
+- Run #491 verifies the runtime-only SHA. Run #492 separately verifies the test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3` with **800 passed / 0 failed**.
