@@ -136,6 +136,7 @@ func _run_tests() -> void:
 	_test_schema_v4_protocol_commitment()
 	_test_a_to_b_forecast_gate_and_intervention_order()
 	_test_terminal_review_uses_first_visible_observation()
+	_test_evaluator_sentinel_excluded_from_terminal_and_export()
 	_test_a_to_b_v2_legacy_attempt_stage()
 	_test_session_trace_store_consent_round_trip_and_recovery()
 	_test_session_trace_store_discovery_validation_and_ordering()
@@ -1654,6 +1655,69 @@ func _test_terminal_review_uses_first_visible_observation() -> void:
 	var rows: Array = review.get("rows", [])
 	_check(rows.size() == 5 and rows[0].get("observation") == "low", "terminal review uses the first displayed observation, not later feedback")
 	_check(not rows[2].get("observed", true), "terminal review does not score an unobserved target as a negative result")
+
+
+func _test_evaluator_sentinel_excluded_from_terminal_and_export() -> void:
+	const sentinel := "EVALUATOR_ONLY_SENTINEL_7F31"
+	const session_id := "evaluator-sentinel-exclusion"
+	var fs := MemoryTraceFileSystem.new()
+	var owner := ExperimentSessionOwner.new(SessionTraceStore.new(fs))
+	root.add_child(owner)
+	var started: Dictionary = owner.begin_recording(true, session_id, {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "sentinel-fixture"
+	})
+	_check(started.get("ok", false), "sentinel exclusion fixture starts")
+	_check(owner.record_model_commitment({
+		"causal_claim": "A connection transmits vibration",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection, the receiver remains unchanged"
+	}).get("valid", false), "sentinel exclusion fixture commits the participant model")
+	_check(owner.reveal_b().get("valid", false), "sentinel exclusion fixture reveals B")
+	_check(owner.commit_forecast(_valid_a_to_b_forecasts()).get("valid", false), "sentinel exclusion fixture commits the blind forecast")
+	_check(owner.begin_holdout_transfer().get("valid", false), "sentinel exclusion fixture enters holdout transfer")
+	var recorder: SessionEventRecorder = owner.coordinator.recording_session._recorder
+	var producer: ParticipantEventProducer = owner.get_event_producer()
+	var before_rejected_inputs := recorder.get_events().size()
+	var rejected_action: Dictionary = recorder.append_event("action_attempted", owner.elapsed_ms(), {
+		"intent": "reattach_cable",
+		"object_ids": ["object_02"],
+		"evaluator_sentinel": sentinel
+	})
+	_check(not rejected_action.get("valid", true) and recorder.get_events().size() == before_rejected_inputs, "recorder rejects evaluator-only sentinel fields on participant actions")
+	var rejected_observation: Dictionary = recorder.append_event("observation_exposed", owner.elapsed_ms(), {
+		"observation_id": "object_01",
+		"content": "weak",
+		"evaluator_sentinel": sentinel
+	})
+	_check(not rejected_observation.get("valid", true) and recorder.get_events().size() == before_rejected_inputs, "recorder rejects evaluator-only sentinel fields on participant observations")
+	_check(producer.record_observation_shown("object_01", "weak", owner.elapsed_ms()).get("valid", false), "sentinel fixture records a valid participant-visible observation")
+	var tainted_events: Array[Dictionary] = recorder.get_events()
+	tainted_events[0]["evaluator_sentinel"] = sentinel
+	var forecast_index := -1
+	for index in range(tainted_events.size()):
+		if str(tainted_events[index].get("event_type", "")) == "forecast_committed":
+			forecast_index = index
+			break
+	if forecast_index >= 0:
+		tainted_events[forecast_index]["payload"]["evaluator_sentinel"] = sentinel
+	var review: Dictionary = HeldOutRoom.build_terminal_review(tainted_events)
+	_check(review.get("valid", false) and not JSON.stringify(review).contains(sentinel), "terminal review output excludes evaluator-only sentinel fields")
+	var finished: Dictionary = owner.finish()
+	_check(finished.get("ok", false), "sentinel exclusion fixture finishes")
+	var saved: Dictionary = owner.save_completed_trace(true)
+	_check(saved.get("ok", false), "sentinel exclusion fixture saves with explicit export consent")
+	var exported_text := ""
+	for file_content in fs.files.values():
+		exported_text += str(file_content)
+	_check(not exported_text.contains(sentinel), "exported participant trace excludes evaluator-only sentinel fields")
+	var loaded: Dictionary = owner.load_saved_trace(session_id)
+	_check(loaded.get("ok", false), "sentinel exclusion fixture reloads exported trace")
+	if loaded.get("ok", false):
+		var restored: SessionEventRecorder = loaded.get("recorder")
+		_check(restored.get_events() == recorder.get_events(), "sentinel-free export preserves the exact participant event sequence")
+	_check(owner.reset_session().get("ok", false), "sentinel exclusion fixture resets after export")
+	owner.queue_free()
+	await process_frame
 
 func _test_a_to_b_forecast_gate_and_intervention_order() -> void:
 	var recorder := SessionEventRecorder.new("a-to-b-forecast-gate", "unprompted_exploration", "a_to_b_transfer_v3")
