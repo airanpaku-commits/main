@@ -647,3 +647,7 @@ Runs #502 and #503 failed from a stale `panel` identifier left by the refactor; 
 
 ### Session 179 CI follow-up
 Run #505 tested Prototype README descendant SHA `6d4ed72799325d8bda6c99c9f45a6261c1ffd0b8`. Both Godot 4.4.1 and 4.8.0 jobs completed all 8 steps and reported 851 passed / 0 failed. Decoded logs were 99,788 and 99,076 characters respectively. Two malformed-JSON negative-fixture parser errors and the Node.js 20 deprecation warning were non-fatal. The final Root README HEAD is later than the tested SHA and is not claimed CI-covered.
+
+
+### Session 180
+Fixed a responsive-layout contradiction in the belief-revision UI: the ScrollContainer no longer overrides the constrained panel with a desktop-sized minimum. The full scene test now resizes the live viewport to 320x240 and verifies the scroll area follows it. Run #507 tested exact SHA a5534cbf3cebb866af6a981ab66d4967dce5cde4 with 853 passed / 0 failed on both Godot 4.4.1 and 4.8.0. This is headless geometry evidence, not proof of visual clipping-free layout or accessibility. Details: devlog/2026-12-26-session-180.md.
