@@ -2355,6 +2355,45 @@ func _test_held_out_terminal_ui_export_callbacks() -> void:
 	await process_frame
 
 
+	var readback_fs := MemoryTraceFileSystem.new()
+	var readback_owner := ExperimentSessionOwner.new(SessionTraceStore.new(readback_fs))
+	root.add_child(readback_owner)
+	var readback_started := readback_owner.begin_recording(true, "terminal-ui-readback", {
+		"build": "test", "initial_world_revision": 0, "topology_fingerprint": "terminal-ui"
+	})
+	_check(readback_started.get("ok", false), "terminal UI read-back fixture starts")
+	_check(readback_owner.record_model_commitment({
+		"causal_claim": "A connection transmits the signal",
+		"alternative_hypothesis": "Both responses share a hidden cause",
+		"counterfactual": "Without the connection the receiver remains unchanged"
+	}).get("valid", false), "terminal UI read-back fixture commits its model")
+	_check(readback_owner.reveal_b().get("valid", false), "terminal UI read-back fixture reveals B")
+	_check(readback_owner.authorize_holdout_entry().get("ok", false), "terminal UI read-back fixture authorizes B")
+	var readback_room := HeldOutRoom.new()
+	root.add_child(readback_room)
+	await process_frame
+	_check(readback_room.configure_injected_session(readback_owner).get("ok", false), "terminal UI read-back fixture injects the shared owner")
+	_check(readback_room.commit_pre_feedback_forecast(_valid_a_to_b_forecasts()).get("ok", false), "terminal UI read-back fixture enters transfer")
+	var readback_finish_key := InputEventKey.new()
+	readback_finish_key.pressed = true
+	readback_finish_key.keycode = KEY_F
+	readback_room._unhandled_input(readback_finish_key)
+	_check(readback_room.terminal_review_active, "read-back failure fixture opens terminal review via F-key")
+	readback_fs.fail_read_path = "user://session_traces/terminal-ui-readback.json"
+	readback_room.export_save_button.pressed.emit()
+	_check(readback_room.export_consent_granted and not readback_room.export_decision_finalized, "read-back failure retains affirmative consent without finalizing export")
+	_check(readback_room.export_status_label.text.contains("読み戻しに失敗"), "read-back failure is shown without a success message")
+	_check(readback_room.export_save_button.disabled == false and readback_room.export_decline_button.disabled, "read-back failure permits retry but not consent reversal")
+	readback_fs.fail_read_path = ""
+	readback_room.export_save_button.pressed.emit()
+	_check(readback_room.export_decision_finalized and readback_room.export_status_label.text.contains("保存と読み戻しを確認しました"), "read-back retry succeeds and only then confirms export")
+	_check(readback_fs.files.size() == 1, "read-back retry leaves exactly one final trace")
+	readback_room.queue_free()
+	readback_owner.reset_session()
+	readback_owner.queue_free()
+	await process_frame
+
+
 func _test_experiment_session_owner_export_consent_and_durable_save() -> void:
 	var fs := MemoryTraceFileSystem.new()
 	var store := SessionTraceStore.new(fs)
