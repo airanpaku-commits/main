@@ -443,3 +443,10 @@ Run [#439](https://github.com/airanpaku-commits/main/actions/runs/51857652214) v
 ## Session 166 — terminal evidence design
 
 The terminal review is specified to preserve the original pre-feedback forecast, compare it only with observations actually displayed to the participant, keep missing observations explicit, and separate prediction agreement from rejected attempts, first accepted intervention, adaptation and later belief revision. Export consent remains separate from recording consent; success must be shown only after the existing trace store confirms save/read-back. This session made no runtime/test changes and claims no new CI result. See [Session 166 Devlog](devlog/2026-12-26-session-166.md) and [technical design](experiments/exp-001/technical-design.md).
+
+
+## Session 167 — terminal review and export consent
+
+Injected B now exposes an F-key completion path. The terminal review compares each frozen pre-feedback forecast with the first participant-visible observation for that target after B enters holdout_transfer. Later observations do not replace the first comparison; missing observations remain unobserved and are excluded from the exact-match denominator. Rejected attempts, first accepted intervention and later adaptations are shown separately. The review maps forecast weak to observation low only for the matching display label “弱い”; stored event values remain unchanged.
+
+Export is a separate decision from recording consent. Decline does not invoke save. Accept saves, reloads and compares the complete ordered event list before showing confirmation. The new deterministic review-builder test is committed, but no CI result is yet available for its exact SHA. Run #440's 676/0 result applies only to older SHA f84f109, not Session 167. See [Session 167 Devlog](devlog/2026-12-26-session-167.md) and [Technical Design](experiments/exp-001/technical-design.md).
