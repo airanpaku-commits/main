@@ -75,6 +75,8 @@ var belief_revision_forecast_label: Label
 var belief_revision_scroll: ScrollContainer
 var belief_revision_skip_button: Button
 var belief_revision_submit_button: Button
+var belief_revision_panel: PanelContainer
+var belief_revision_focus_order: Array[Control] = []
 
 func _ready() -> void:
 	var fixture: Dictionary = HeldOutTransferFixture.build_participant_definition()
@@ -484,15 +486,59 @@ func _add_belief_revision_text_field(layout: VBoxContainer, field_label: String,
 	layout.add_child(field)
 	return field
 
+static func calculate_belief_revision_panel_rect(viewport_size: Vector2) -> Rect2:
+	var safe_viewport := Vector2(maxf(0.0, viewport_size.x), maxf(0.0, viewport_size.y))
+	var panel_size := Vector2(
+		maxf(0.0, minf(850.0, safe_viewport.x - 24.0)),
+		maxf(0.0, minf(490.0, safe_viewport.y - 24.0))
+	)
+	return Rect2((safe_viewport - panel_size) * 0.5, panel_size)
+
+
+func _layout_belief_revision_panel() -> void:
+	if belief_revision_panel == null or not is_instance_valid(belief_revision_panel):
+		return
+	var rect := calculate_belief_revision_panel_rect(get_viewport_rect().size)
+	belief_revision_panel.position = rect.position
+	belief_revision_panel.custom_minimum_size = rect.size
+	if belief_revision_scroll != null:
+		belief_revision_scroll.custom_minimum_size = Vector2(maxf(0.0, rect.size.x - 10.0), maxf(0.0, rect.size.y - 10.0))
+
+
+func _configure_belief_revision_focus_order() -> void:
+	belief_revision_focus_order.clear()
+	for item in belief_revision_evidence_checks:
+		var evidence_control: CheckBox = item.get("control")
+		if evidence_control != null:
+			evidence_control.focus_mode = Control.FOCUS_ALL
+			belief_revision_focus_order.append(evidence_control)
+	for field in [belief_revision_causal_claim, belief_revision_alternative, belief_revision_counterfactual]:
+		if field != null:
+			field.focus_mode = Control.FOCUS_ALL
+			belief_revision_focus_order.append(field)
+	for button in [belief_revision_submit_button, belief_revision_skip_button]:
+		if button != null:
+			button.focus_mode = Control.FOCUS_ALL
+			belief_revision_focus_order.append(button)
+	if belief_revision_focus_order.is_empty():
+		return
+	for index in range(belief_revision_focus_order.size()):
+		var current: Control = belief_revision_focus_order[index]
+		var next: Control = belief_revision_focus_order[(index + 1) % belief_revision_focus_order.size()]
+		var previous: Control = belief_revision_focus_order[(index - 1 + belief_revision_focus_order.size()) % belief_revision_focus_order.size()]
+		current.focus_next = current.get_path_to(next)
+		current.focus_previous = current.get_path_to(previous)
+
+
 func _build_belief_revision_ui() -> void:
 	belief_revision_active = true
 	belief_revision_layer = CanvasLayer.new()
 	belief_revision_layer.layer = 10
 	add_child(belief_revision_layer)
-	var panel := PanelContainer.new()
-	panel.position = Vector2(35, 12)
-	panel.custom_minimum_size = Vector2(850, 490)
-	belief_revision_layer.add_child(panel)
+	belief_revision_panel = PanelContainer.new()
+	belief_revision_layer.add_child(belief_revision_panel)
+	_layout_belief_revision_panel()
+	get_viewport().size_changed.connect(_layout_belief_revision_panel)
 	belief_revision_scroll = ScrollContainer.new()
 	belief_revision_scroll.custom_minimum_size = Vector2(840, 480)
 	belief_revision_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
@@ -555,6 +601,7 @@ func _build_belief_revision_ui() -> void:
 	belief_revision_skip_button.text = "修正せず終了"
 	belief_revision_skip_button.pressed.connect(_on_belief_revision_skip)
 	buttons.add_child(belief_revision_skip_button)
+	_configure_belief_revision_focus_order()
 
 func _format_frozen_forecast(events: Array[Dictionary]) -> String:
 	var forecast_payload: Dictionary = {}
