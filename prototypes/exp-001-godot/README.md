@@ -1483,3 +1483,7 @@ Add deterministic assertions for focus traversal and panel behavior at constrain
 
 ### Session 180 validation
 The live revision UI now reapplies viewport-derived sizing after the ScrollContainer exists. A scene-level test resizes the active Viewport to 320x240 and asserts the ScrollContainer minimum follows the panel's available area, then restores the original size. Exact test SHA a5534cbf3cebb866af6a981ab66d4967dce5cde4 passed 853/0 on Godot 4.4.1 and 4.8.0 in Run #507. Manual rendering, child overflow, touch behavior, screen readers, and human usability remain unverified. See devlog/2026-12-26-session-180.md.
+
+
+### Session 181 — keyboard dispatch regression
+The full Main-to-export scene test now sends actual synthetic Tab and Shift+Tab key events through Input.parse_input_event while the belief-revision screen is active. It verifies GUI focus moves from the first evidence control to the next control and back. Run #509 tested exact SHA e72f71b9ec159c044b3fc2f2a626c16d648676ca; all 8 steps succeeded on both Godot 4.4.1 and 4.8.0, with 856 passed / 0 failed in each decoded log. This is headless event-dispatch evidence only; manual OS, screen-reader and device testing remain outstanding. See devlog/2026-12-26-session-181.md.
