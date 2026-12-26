@@ -51,3 +51,18 @@ The project currently has no declared deployment target in `project.godot`. Do n
 - DiG-bench paper: https://arxiv.org/abs/2608.12593 (2026-08-12).
 - DiG-bench benchmark and protocol: https://digbench.ai/.
 - Existing repository contracts: `b-trial-coordinator-contract.md`, `discovery-benchmark-v1.md`, `causal-discovery-protocol.md`, and `trace-vault-ui-contract.md`.
+
+
+## Session 183 — deployment-target gate (2026-12-27)
+
+The current main tree has no `export_presets.cfg`, and `project.godot` does not declare a deployment target. The headless CI workflow tests import, main-scene startup and domain tests only; it does not install export templates or execute an export.
+
+**Decision:** do not add a speculative Windows, Web or mobile preset and do not create a universal destination picker. Select one pilot target from the participant-access and trace-storage requirements first. Then implement one target-specific adapter and test export launch, cancel, overwrite, write failure, save, reload and deletion on that actual target.
+
+The exact current main SHA `460023fddf0131598f04277b19984999efae03f7` is covered by Run #514 (ID `51968127822`): Godot 4.8.0 job `160676565843` and Godot 4.4.1 job `160676566177` each completed all 8 steps and report 871 passed / 0 failed. This is headless evidence only, not export or platform evidence. https://github.com/airanpaku-commits/main/actions/runs/51968127822.
+
+The earlier audit's description of `49d66cd` as a sibling of current main was incorrect: raw commit parents and GitHub compare show it is an ancestor of `460023f`. No branch repair is required.
+
+Current public engine facts (checked 2026-12-27): Godot 4.8-stable was released 2026-12-10; 4.9-dev1 dated 2026-12-23 is development-only. Official archive: https://godotengine.org/download/archive/. Support policy: https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+No participant build or human result exists. Forecast agreement, first accepted intervention, adaptation, belief revision, comprehension and enjoyment remain separate planned measures; no novelty or transfer claim is supported.
