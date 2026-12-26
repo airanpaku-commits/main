@@ -982,3 +982,10 @@ Run #488 additionally verifies prototype README descendant SHA `7ebaf8dc4116a115
 ## Session 177 — Frozen forecast in post-feedback revision
 
 The optional revision stage now renders the canonical five-target `forecast_committed` payload beside the original immutable Commitment. The display is read-only and derives from the recorder event, not mutable selectors or a recomputed local value. The full scene regression checks the immutable label and exact category for each of the five targets; existing post-revision checks continue to assert that original Commitment and Forecast payloads are unchanged. Test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3`; Run #492 verifies it with Godot 4.4.1, all 8 steps successful, **800 passed / 0 failed**. Decoded log: 94,790 chars; no actual GDScript error; two malformed-JSON negative-fixture errors and Node.js 20 deprecation warning are non-fatal. https://github.com/airanpaku-commits/main/actions/runs/51934448188. Run #491 for runtime-only SHA `ad8fa35615aae9f5f612e98830d700ead1f0e7db` was still in progress when this note was written; verify before claiming its result. See [Session 177 Devlog](../../devlog/2026-12-26-session-177.md).
+
+
+### Runtime commit CI confirmation — Run #491
+- Run #491 (ID `51934437490`) verifies exact runtime commit `ad8fa35615aae9f5f612e98830d700ead1f0e7db`; job `160570646350`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 log: 94,173 characters; **793 passed / 0 failed**. The only occurrences of `SCRIPT ERROR:` and `ERROR: Failed to load script` are in the CI grep command itself, not Godot diagnostics. Two malformed-JSON negative-fixture parser errors are expected; Node.js 20 deprecation warning is non-fatal.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51934437490.
+- Run #491 verifies the runtime-only SHA. Run #492 separately verifies the test SHA `4a5df866c7dc811e1e5f4a57e261fe020a84f1e3` with **800 passed / 0 failed**.
