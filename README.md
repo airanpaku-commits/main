@@ -506,3 +506,11 @@ The integrated test does not yet combine a physical A topology edit and accepted
 ### Session 172 integration test correction
 
 The first Main→A→Commitment→B→terminal→export/read-back traversal reached all assertions (750 passed / 0 failed), but Run #460 correctly failed the job because the C-key scene transition exposed a real `SpatialRoom._unhandled_input` viewport access after node detachment. Runtime fix `1ef18d6e3c27973d230674cbf94ec4be5f061808` now marks input handled before changing scenes. Run #462 for the exact fix SHA was still in progress when documented; no success is claimed. See [Session 172 Devlog](devlog/2026-12-26-session-172.md).
+
+
+## Verified Runtime-fix CI result
+- Run #462 (ID 51902869059) verifies exact Runtime SHA `1ef18d6e3c27973d230674cbf94ec4be5f061808`; job `160470176385`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 job log: 89,956 characters. Final summary: **750 passed / 0 failed**. The actual Main → A → Commitment → injected B → forecast → observation → F-key terminal → explicit export → real `user://` read-back → exact event equality → fixture deletion path passed. No actual GDScript `SCRIPT ERROR:` diagnostic remains.
+- The two malformed-JSON negative-fixture Parse JSON errors are expected; checkout Node.js 20 deprecation warning is non-fatal.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/51902869059.
+- Run #462 verifies the Runtime fix and test already present at that SHA, not subsequent documentation commits.
