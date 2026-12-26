@@ -924,3 +924,16 @@ Extended the existing Main→A→Commitment→B→terminal→export integration 
 - Run #471 (ID `51909164383`) verifies exact prototype README SHA `b3cbba27caa79bcb6f8e4bf46e23722d20c26abd`; job `160490200230`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
 - Decoded Godot 4.4.1 log: 90,299 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the only matching `SCRIPT ERROR` text is the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51909164383.
 - Run #471 verifies the prototype README descendant SHA, not the later root README HEAD.
+
+
+## Session 174 — append-only post-feedback belief revision (2026-12-26)
+
+Schema v5 adds `belief_revised` for `a_to_b_transfer_v3` only, and only during `holdout_transfer`. The event references the immutable original Commitment sequence, one or more unique ascending B observation event sequences after the committed forecast, and a monotonic revision index. It stores the revised causal claim, alternative hypothesis and counterfactual as separate 1–1000-character fields. Unknown/evaluator-only fields, A-only observations, missing observations, invalid references, pre-forecast or non-transfer revisions and non-monotonic indexes are rejected.
+
+The Owner exposes `record_post_feedback_belief_revision`; Recorder owns the allowlist, ordering and replay invariants. Original `model_committed` and `forecast_committed` events are append-only and unchanged. Schema v1–v4 traces remain readable; v4 protocol profiles are preserved, while v4 envelopes cannot contain the v5-only event. Replay explicitly normalizes JSON-parsed numeric references back to integers so exact event equality is retained.
+
+Tests cover pre-observation and A-observation rejection, unknown evaluator sentinel rejection, two sequential revisions, exact evidence references, immutable original Commitment/Forecast, v5 replay and v4 compatibility/rejection. This is currently an Owner/Recorder API, not player-facing UI. A full scene traversal containing a revision remains outstanding.
+
+Run #478 initially failed 770/5 because the helper silently dropped unknown revised-model fields; corrected to reject. Runs #479–#481 each failed 774/1 because JSON replay converted integer references to floating-point Variants; diagnostics isolated the exact mismatch and the loader now normalizes these fields. Run #482 verifies exact SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`, job `160510488422`; 8/8 steps succeeded; decoded log 92,304 chars; **775 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910. No actual GDScript script-error diagnostic. See [Session 174 Devlog](../../devlog/2026-12-26-session-174.md).
+
+Limitations: there is no UI for entering revised beliefs, no structured reason/confidence delta, no full scene test with a revision, and no human pilot. Do not claim improved causal understanding or transfer.
