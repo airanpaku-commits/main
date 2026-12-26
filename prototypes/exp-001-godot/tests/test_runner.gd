@@ -133,7 +133,7 @@ func _run_tests() -> void:
 	_test_participant_observation_presentation_is_safe()
 	_test_rejects_non_finite_physics_values()
 	_test_session_event_recorder_integrity()
-	_test_schema_v4_protocol_commitment()
+	_test_schema_v5_protocol_commitment_and_v4_compatibility()
 	_test_post_feedback_belief_revision()
 	_test_a_to_b_forecast_gate_and_intervention_order()
 	_test_terminal_review_uses_first_visible_observation()
@@ -1776,11 +1776,11 @@ func _test_a_to_b_v2_legacy_attempt_stage() -> void:
 	var replayed := restored.load_json(recorder.to_json())
 	_check(replayed.get("valid", false) and restored.get_holdout_intervention_count() == 2, "legacy v2 traces replay with their original interaction semantics")
 
-func _test_schema_v4_protocol_commitment() -> void:
+func _test_schema_v5_protocol_commitment_and_v4_compatibility() -> void:
 	var start_payload := {"build": "test", "initial_world_revision": 0, "topology_fingerprint": "fixture"}
 	var generic = SessionEventRecorder.new("v4-generic")
 	var generic_start: Dictionary = generic.append_event("session_started", 0, start_payload)
-	_check(generic_start.get("valid", false) and generic_start["event"]["payload"]["protocol_profile"] == "generic_v1", "schema v4 defaults generic sessions to explicit generic profile")
+	_check(generic_start.get("valid", false) and generic_start["event"]["payload"]["protocol_profile"] == "generic_v1", "schema v5 retains explicit generic protocol profiles")
 	_check(generic.transition_phase("forecast_trial", 1).get("valid", false), "generic profile preserves existing phase transition behavior")
 	_check(not generic.append_event("model_committed", 2, {"causal_claim": "x", "alternative_hypothesis": "y", "counterfactual": "z"}).get("valid", true), "generic profile rejects causal model commitment")
 	var skipped = SessionEventRecorder.new("v4-skipped", "forecast_trial", "a_to_b_transfer_v1")
@@ -1797,9 +1797,16 @@ func _test_schema_v4_protocol_commitment() -> void:
 		_check(commitment["event"]["payload"]["causal_claim"] == "A causes B", "commitment text is trimmed before persistence")
 	_check(not transfer.append_event("model_committed", 2, {"causal_claim": "again", "alternative_hypothesis": "alt", "counterfactual": "if"}).get("valid", true), "A-to-B rejects duplicate commitment")
 	_check(transfer.transition_phase("forecast_trial", 2).get("valid", false), "A-to-B permits forecast trial after commitment")
+	var legacy_v4_envelope = JSON.parse_string(transfer.to_json())
+	legacy_v4_envelope["schema_version"] = 4
+	for legacy_event in legacy_v4_envelope["events"]:
+		legacy_event["schema_version"] = 4
+	var v4_restored := SessionEventRecorder.new("v4-transfer")
+	var v4_result: Dictionary = v4_restored.load_json(JSON.stringify(legacy_v4_envelope))
+	_check(v4_result.get("valid", false) and v4_restored.protocol_profile == "a_to_b_transfer_v1" and v4_restored.get_events()[0].get("schema_version") == 5, "schema v4 traces migrate without losing their protocol profile")
 	var restored = SessionEventRecorder.new("v4-transfer")
 	var restored_result: Dictionary = restored.load_json(transfer.to_json())
-	_check(restored_result.get("valid", false) and restored.protocol_profile == "a_to_b_transfer_v1" and restored.get_events() == transfer.get_events(), "v4 replay preserves profile and commitment")
+	_check(restored_result.get("valid", false) and restored.protocol_profile == "a_to_b_transfer_v1" and restored.get_events() == transfer.get_events(), "schema v5 replay preserves profile and commitment")
 	var tampered = JSON.parse_string(transfer.to_json())
 	tampered["events"] = tampered["events"].filter(func(event): return event.get("event_type") != "model_committed")
 	var atomic = SessionEventRecorder.new("v4-transfer")
@@ -1808,11 +1815,11 @@ func _test_schema_v4_protocol_commitment() -> void:
 	var mismatched_envelope = JSON.parse_string(transfer.to_json())
 	mismatched_envelope["protocol_profile"] = "generic_v1"
 	var mismatch_target = SessionEventRecorder.new("v4-transfer")
-	_check(not mismatch_target.load_json(JSON.stringify(mismatched_envelope)).get("valid", true) and mismatch_target.get_events().is_empty(), "v4 replay rejects a profile mismatch between envelope and start event")
+	_check(not mismatch_target.load_json(JSON.stringify(mismatched_envelope)).get("valid", true) and mismatch_target.get_events().is_empty(), "schema v5 replay rejects a profile mismatch between envelope and start event")
 	var missing_start_profile = JSON.parse_string(transfer.to_json())
 	missing_start_profile["events"][0]["payload"].erase("protocol_profile")
 	var missing_profile_target = SessionEventRecorder.new("v4-transfer")
-	_check(not missing_profile_target.load_json(JSON.stringify(missing_start_profile)).get("valid", true) and missing_profile_target.get_events().is_empty(), "v4 replay rejects a missing start-event profile")
+	_check(not missing_profile_target.load_json(JSON.stringify(missing_start_profile)).get("valid", true) and missing_profile_target.get_events().is_empty(), "schema v5 replay rejects a missing start-event profile")
 	var legacy_events := [{"schema_version": 3, "session_id": "v3-session", "sequence": 0, "elapsed_ms": 0, "phase": "unprompted_exploration", "event_type": "session_started", "payload": start_payload}]
 	var legacy = SessionEventRecorder.new("v3-session")
 	var legacy_result: Dictionary = legacy.load_json(JSON.stringify({"schema_version": 3, "session_id": "v3-session", "phase": "unprompted_exploration", "events": legacy_events}))
@@ -1890,6 +1897,13 @@ func _test_post_feedback_belief_revision() -> void:
 	var restored := SessionEventRecorder.new("belief-revision-test")
 	var replayed: Dictionary = restored.load_json(recorder.to_json())
 	_check(replayed.get("valid", false) and restored.get_events() == recorder_events and restored.get_belief_revision_count() == 2, "schema v5 JSON replay preserves append-only belief revisions and indexes")
+	var downgraded_envelope = JSON.parse_string(recorder.to_json())
+	downgraded_envelope["schema_version"] = 4
+	for downgraded_event in downgraded_envelope["events"]:
+		downgraded_event["schema_version"] = 4
+	var downgraded_target := SessionEventRecorder.new("belief-revision-test")
+	var downgraded_result: Dictionary = downgraded_target.load_json(JSON.stringify(downgraded_envelope))
+	_check(not downgraded_result.get("valid", true) and downgraded_target.get_events().is_empty(), "schema v4 replay rejects a v5 belief revision event atomically")
 	owner.abandon()
 	owner.reset_session()
 	owner.queue_free()
