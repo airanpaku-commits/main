@@ -66,3 +66,30 @@ The earlier audit's description of `49d66cd` as a sibling of current main was in
 Current public engine facts (checked 2026-12-27): Godot 4.8-stable was released 2026-12-10; 4.9-dev1 dated 2026-12-23 is development-only. Official archive: https://godotengine.org/download/archive/. Support policy: https://docs.godotengine.org/en/stable/about/release_policy.html.
 
 No participant build or human result exists. Forecast agreement, first accepted intervention, adaptation, belief revision, comprehension and enjoyment remain separate planned measures; no novelty or transfer claim is supported.
+
+
+## Session 184 — deployment platform evidence (2026-12-27)
+
+### Browser vs native desktop
+The target remains unselected because participant device access, recruitment channel, installation tolerance and trace-retention expectations are not specified. The following verified Godot 4.8 platform facts affect that decision:
+
+- Web `user://` is a virtual filesystem backed by IndexedDB: https://docs.godotengine.org/en/4.8/tutorials/io/data_paths.html.
+- Web persistence depends on browser storage settings. Private browsing may prevent persistence; an embedded iframe may require third-party cookies. `OS.is_userfs_persistent()` is useful as a check but can return false positives: https://docs.godotengine.org/ja/4.x/tutorials/export/exporting_for_web.html.
+- Browser tabs may pause processing when inactive: https://docs.godotengine.org/en/latest/tutorials/export/exporting_for_web.html.
+- Native desktop `user://` uses the OS application-data directory and is writable in exported projects: https://docs.godotengine.org/en/4.8/tutorials/io/data_paths.html.
+
+| Candidate | Advantage | Material risk | Gate |
+|---|---|---|---|
+| Web | URL access; low installation friction | IndexedDB persistence is conditional; explicit trace download/export and persistence checks needed | Choose only if browser access dominates and storage caveats are acceptable |
+| Native desktop | Conventional writable OS user-data directory | Installation friction and OS-specific packaging/export validation | Choose if local trace reliability and controlled sessions dominate |
+| Mobile native | Direct device access | App-private storage, lifecycle and platform-specific export/delete testing | Defer until a mobile cohort is defined |
+
+**Decision:** no target selected. Selecting Web solely for convenience would assume participant access and browser-storage tolerance that the protocol does not establish. Selecting desktop would likewise assume participants can install an application. Keep the target-selection gate until those requirements are stated.
+
+No export preset, runtime adapter or platform workflow was added in this session. The current headless CI remains unchanged. Once a target is selected, implement only that target and test export launch, cancellation, overwrite, write failure, save, reload and deletion.
+
+### Evidence status
+- Research is design-only; no participant-facing export or human result exists.
+- No Web IndexedDB persistence behavior has been tested in this project.
+- No native desktop export has been built or launched.
+- Run #516 remains the last verified CI result: 871 passed / 0 failed on both Godot 4.4.1 and 4.8.0, for Prototype README SHA `6f969b3a163c5a8540989d5d4fdb18f8394329df`. It does not test export or this documentation update.
