@@ -501,3 +501,8 @@ Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) te
 Added a SceneTree test for the actual Main → A consent → Commitment → injected B forecast → transfer → terminal review → export → real `user://` read-back and fixture deletion path. It uses actual scene transitions, input handlers and UI button signals, then compares the exact ordered event arrays through the same Autoload Owner. Test-only commit: `63dccd56c58778b37bb8688114ea9575e49c3fad`; no Runtime change. Run #460 (ID 51902790130) was queued at the time of this note; no test result is claimed. Previous Run #459 verifies SHA `83f5586...` only (734 passed / 0 failed). See [Session 172 Devlog](devlog/2026-12-26-session-172.md).
 
 The integrated test does not yet combine a physical A topology edit and accepted B intervention in one traversal. Post-feedback belief revision remains unimplemented; human causal-transfer and enjoyment evidence is absent.
+
+
+### Session 172 integration test correction
+
+The first Main→A→Commitment→B→terminal→export/read-back traversal reached all assertions (750 passed / 0 failed), but Run #460 correctly failed the job because the C-key scene transition exposed a real `SpatialRoom._unhandled_input` viewport access after node detachment. Runtime fix `1ef18d6e3c27973d230674cbf94ec4be5f061808` now marks input handled before changing scenes. Run #462 for the exact fix SHA was still in progress when documented; no success is claimed. See [Session 172 Devlog](devlog/2026-12-26-session-172.md).
