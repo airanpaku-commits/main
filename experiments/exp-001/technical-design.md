@@ -1047,3 +1047,7 @@ Add deterministic assertions for focus traversal and panel behavior at constrain
 - Run #502 and #503 exposed a stale `panel.add_child` reference after the panel variable was renamed. Run #504 verifies the focused fix SHA `c842f09e5a4d6e66f80223cd8c5b2a8f95190e72`: Godot 4.4.1 job 160611699249 and Godot 4.8.0 job 160611699485 both passed all 8 steps and reported 851/0. Logs: 99,788 and 98,998 characters. https://github.com/airanpaku-commits/main/actions/runs/51947512537
 - Scope limitation: explicit focus-neighbor wiring is not proof of real Tab/Shift+Tab dispatch, screen-reader semantics or accessibility compliance. Geometry helper tests are not full visual tests; child minimum sizes, running-window resize, clipping and platform parity still need manual/integration review.
 - Next: test actual focus dispatch and running viewport resize where deterministic, inspect overflow, then manual desktop/mobile usability review. Keep the 4.4.1/4.8.0 CI matrix.
+
+
+### Documentation CI follow-up
+Run #505 tested Prototype README descendant SHA `6d4ed72799325d8bda6c99c9f45a6261c1ffd0b8`: Godot 4.4.1 job `160612120674` (99,788-character decoded log) and Godot 4.8.0 job `160612120450` (99,076-character decoded log) each completed 8/8 steps and reported 851 passed / 0 failed. Two malformed-JSON negative-fixture errors were expected; Node.js 20 deprecation warning was non-fatal. Final Root README HEAD is later and has no exact push-triggered run.
