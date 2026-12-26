@@ -659,3 +659,8 @@ The full revision flow now exercises synthetic Tab and Shift+Tab dispatch and ch
 
 ### Documentation follow-up — Run #510
 Run #510 (ID 51961021102) verifies Prototype README SHA bbfe22a1aef034f54dbb71fe1fc5b333b26e3d48. Both matrix jobs completed all 8 steps. Godot 4.8.0 job 160654075275 decoded log 99,505 characters; Godot 4.4.1 job 160654075489 decoded log 100,221 characters; both report 856 passed / 0 failed. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture parser errors are expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51961021102. This run verifies the Prototype README SHA, not later Root README updates.
+
+
+## Session 182 — repeated live viewport validation
+
+The optional belief-revision screen is now tested through sequential live viewport changes at 320x240, 640x480, 1024x768 and 1920x1080, including panel/scroll geometry containment and restoration. Run #512 verifies test SHA 9d18774af1691cada9dd638df68b72f036699410 on Godot 4.4.1 and 4.8.0: both jobs completed all 8 steps and report 871 passed / 0 failed. Headless bounds checks do not establish visual readability, platform parity, accessibility compliance, or human usability. See [Session 182 Devlog](devlog/2026-12-27-session-182.md).
