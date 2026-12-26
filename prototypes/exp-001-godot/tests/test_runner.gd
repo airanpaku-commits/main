@@ -2781,6 +2781,10 @@ func _test_full_main_to_export_scene_flow() -> void:
 			var expected_line := "%s：%s" % [str(b_room.LABELS.get(target, target)), str(forecast_labels.get(category, "予測なし"))]
 			_check(forecast_text.contains(expected_line), "revision UI shows the exact committed forecast for %s" % target)
 	_check(b_room.belief_revision_evidence_checks.size() > 0, "revision UI offers participant-visible B observations as evidence")
+	_check(b_room.belief_revision_scroll != null and b_room.belief_revision_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO, "revision evidence list is contained in a vertically scrollable region")
+	for evidence_item in b_room.belief_revision_evidence_checks:
+		var evidence_control: CheckBox = evidence_item.get("control")
+		_check(evidence_control != null and evidence_control.focus_mode == Control.FOCUS_ALL, "revision evidence choice is keyboard-focusable")
 	b_room.belief_revision_submit_button.pressed.emit()
 	_check(b_room.belief_revision_active and owner.is_recording(), "revision submission without evidence keeps the capture stage open")
 	_check(owner.coordinator.recording_session._recorder.get_events().all(func(event): return event.get("event_type") != "belief_revised"), "missing evidence does not append a belief revision")
