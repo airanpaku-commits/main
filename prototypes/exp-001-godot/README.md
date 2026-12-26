@@ -1309,3 +1309,8 @@ Added a UI-callback regression test that injects failure on the final trace read
 ## Session 171 — Evaluator sentinel boundary test (2026-12-26)
 
 The test runner now attempts evaluator-only sentinel injection into action and observation event payloads, checks atomic rejection, passes a sentinel-tainted copy to the terminal review builder and verifies the review DTO omits it, then exports/reloads the canonical trace and checks the serialized file excludes the sentinel. This is test-only; runtime is unchanged. Test commit: `54e36375ea94b478215fd61a408857d9e2d616d3`. Run #454 was still in progress when documented. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
+
+
+### Session 171 CI failure and correction
+
+Run #454 (https://github.com/airanpaku-commits/main/actions/runs/51897051213) tested `54e36375ea94b478215fd61a408857d9e2d616d3`: 7/8 steps succeeded; the domain-test step failed with **733 passed / 1 failed**. The sole failure was a test-fixture vocabulary mismatch: observation producer accepts `none/low/medium/strong`, while the new test used forecast label `weak`. Corrected both the invalid-payload case and valid observation to `low` so the test isolates the unknown evaluator-field rejection. Fix commit: `55d36f1f1fc9fe5e85820f8e4d4c021b5e758aed`. Its matching push workflow lookup had no run at the last poll; no result is claimed yet. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
