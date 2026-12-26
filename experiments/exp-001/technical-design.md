@@ -812,3 +812,19 @@ The official Godot release policy currently lists Godot 4.8 (December 2026) as s
 
 ### Session 167 CI verification update
 Run #443 (ID 51870477646) verifies exact test SHA 2cf09e68de28ba1ef28458e956355da149fa7020; job 160366225489; all eight steps succeeded; decoded Godot 4.4.1 log 83,865 characters; **682 passed / 0 failed**. Run #444 (ID 51870509925) verifies UI polish SHA 56001fa64be8f6af78f83fa585b9c86faa565f66 with the same eight successful steps and 682/0. Both logs contain only the two expected malformed-JSON negative-fixture parser errors; no actual GDScript script-error diagnostic. Node.js 20 checkout deprecation warning is non-fatal. URLs: https://github.com/airanpaku-commits/main/actions/runs/51870477646 and https://github.com/airanpaku-commits/main/actions/runs/51870509925. Later documentation commits are not covered.
+
+
+## Session 169 — Terminal export consent is a monotonic decision
+
+The terminal export UI now models participant choice separately from persistence outcome. Before a choice, both controls are available. Explicit decline finalizes no-export and disables both controls. Explicit affirmative action records consent immediately and disables decline. Write/read-back failure leaves the affirmative choice in force and keeps retry available. Successful exact event-array read-back finalizes export and disables save. A later decline cannot replace a verified-success message or falsely claim no file exists.
+
+This fixes a source-confirmed inconsistency in the prior UI, where decline only changed the status label and the affirmative/decline controls remained callable after either choice.
+
+Runtime commit: 21835e47dc2de564b71c5129e2bc8e9fe55811b5.
+Test commit: be66434b854b47c8ad4564e70d2be4784c97b9d3.
+
+The new callback test sends F through HeldOutRoom's unhandled-input path, emits the actual decline/save Button signals, verifies decline causes no write, verifies affirmative action after final decline cannot write, simulates transient write failure, retries, checks exact read-back success, and verifies the decline callback cannot overwrite success.
+
+Run #448 (ID 51883644845) was discovered for exact test SHA be66434b854b47c8ad4564e70d2be4784c97b9d3; job 160408644752 was queued at the latest check. No steps, decoded log or test count were available yet. Do not claim CI success until the job completes and its decoded log is inspected.
+
+Remaining coverage: direct read-back-failure injection and full Main-to-terminal-to-export scene traversal. The current callback test uses the existing in-memory filesystem double; prior separate tests cover the real user:// round trip at Owner level. No human pilot or novelty/transfer claim.
