@@ -540,9 +540,11 @@ func _build_belief_revision_ui() -> void:
 	_layout_belief_revision_panel()
 	get_viewport().size_changed.connect(_layout_belief_revision_panel)
 	belief_revision_scroll = ScrollContainer.new()
-	belief_revision_scroll.custom_minimum_size = Vector2(840, 480)
 	belief_revision_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	belief_revision_panel.add_child(belief_revision_scroll)
+	# Re-apply the viewport-derived minimum after the scroll container exists;
+	# never let a fixed desktop size override the constrained panel geometry.
+	_layout_belief_revision_panel()
 	var layout := VBoxContainer.new()
 	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 6)
