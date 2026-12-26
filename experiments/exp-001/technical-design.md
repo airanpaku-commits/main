@@ -1038,3 +1038,12 @@ Can the current Experiment 001 project import, launch and pass the same domain/i
 
 ### Next step
 Add deterministic assertions for focus traversal and panel behavior at constrained viewport sizes where the scene test can verify actual Control geometry and focus transitions. Then conduct manual accessibility/usability review and plan a consented pilot; automated focus properties must not be presented as accessibility compliance.
+
+
+### Session 179 — revision focus and viewport behavior
+- The post-feedback revision UI now builds a cyclic explicit focus graph over dynamic B-observation checkboxes, the three revision TextEdits, submit and skip. Both next and previous NodePaths are tested for every control.
+- The revision panel uses a centered viewport-derived rectangle, capped at 850x490 logical pixels with a 12-pixel inset when space permits. It recalculates on viewport size changes. The ScrollContainer minimum size follows the available panel size.
+- Deterministic geometry checks cover 320x240, 640x480, 1024x768, 1920x1080 and zero-size inputs. The integration test checks that the live panel applies the helper's geometry.
+- Run #502 and #503 exposed a stale `panel.add_child` reference after the panel variable was renamed. Run #504 verifies the focused fix SHA `c842f09e5a4d6e66f80223cd8c5b2a8f95190e72`: Godot 4.4.1 job 160611699249 and Godot 4.8.0 job 160611699485 both passed all 8 steps and reported 851/0. Logs: 99,788 and 98,998 characters. https://github.com/airanpaku-commits/main/actions/runs/51947512537
+- Scope limitation: explicit focus-neighbor wiring is not proof of real Tab/Shift+Tab dispatch, screen-reader semantics or accessibility compliance. Geometry helper tests are not full visual tests; child minimum sizes, running-window resize, clipping and platform parity still need manual/integration review.
+- Next: test actual focus dispatch and running viewport resize where deterministic, inspect overflow, then manual desktop/mobile usability review. Keep the 4.4.1/4.8.0 CI matrix.
