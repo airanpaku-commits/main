@@ -745,3 +745,66 @@ A useful review must preserve the original forecast as immutable evidence, compa
 
 ### Next step
 Implement the terminal review as a thin presentation layer over immutable recorder events and the existing Owner/TraceStore API. Add deterministic tests for exact-match calculation, missing-observation handling, immutable forecast preservation, post-feedback revision ordering, stage counts, export decline/no-write, affirmative save/read-back, failed-save retry and evaluator-sentinel exclusion. Then test the full Main → A → Commitment → B forecast → transfer → terminal → export path and verify the exact pushed SHA's Actions steps and decoded log.
+
+
+## Session 167 — terminal review and separate export consent (2026-12-26)
+
+### Research question and hypothesis
+Can the end-of-trial screen show what the player predicted before B, what they first actually observed, and how they intervened, without allowing later feedback to rewrite the original evidence?
+
+Hypothesis: compare each frozen forecast only against the first participant-visible observation for that target after holdout_transfer; show targets with no such observation as unobserved. Later feedback may be affected by interventions and must not silently replace the first comparison point.
+
+### Verified facts and source inspection
+- Main HEAD at start: e6cdcc75a7613a65b15cb3ef241c1e64c5b71bba. Newest-commit search returned this as latest.
+- Exact push-triggered run lookup for that SHA returned no workflow runs.
+- Run #440 (ID 51857821501) remains the latest successful run inspected: exact SHA f84f1098e092327b8a521e31557fce7384234f26, job 160325537942, 8/8 steps succeeded, decoded log 83,363 characters, final 676 passed / 0 failed. Steps: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. It does not cover Session 166 root README HEAD or Session 167 changes. URL: https://github.com/airanpaku-commits/main/actions/runs/51857821501.
+- Source inspection found a category vocabulary mismatch: forecast uses weak, while the participant-visible observation DTO emits low (labelled “弱い”). The terminal comparison normalizes forecast weak to displayed low; this is a presentation mapping, not a change to stored events.
+- Existing Owner finish, explicit save, saved-trace load and TraceStore APIs are reused. No second recorder is created.
+
+### Decision
+- Freeze original forecast events.
+- Compare against the first observation_exposed event per target in holdout_transfer after the forecast event. Later observations do not overwrite that first comparison.
+- Missing observation remains “未観測” and is excluded from the exact-match denominator.
+- Display exact matches as descriptive observation agreement only, not causal understanding or calibrated accuracy.
+- Keep rejected attempts, first accepted intervention and adaptation as separate counts.
+- Add a separate terminal export decision. Decline does not call the save API. Accept saves, reloads, and compares the exact ordered event list before displaying confirmation.
+- Post-feedback belief revision is not implemented in this session; it remains a separate future event.
+
+### Exact changes
+- held_out_room.gd: added F-key terminal completion for injected A-to-B sessions; terminal review derived from immutable recorder events; first-visible-observation comparison; Japanese category labels; separate save/decline controls; save/read-back verification; failure leaves a retry path.
+- tests/test_runner.gd: added deterministic coverage for first-observation selection, weak-to-low display mapping, missing-observation handling and ignoring later observations for the primary comparison.
+- Runtime commit: 261fa6922a3d684abdd6bf078e73e910c535defd.
+- Test commit: 2cf09e68de28ba1ef28458e956355da149fa7020.
+- UI-label polish commit: 56001fa64be8f6af78f83fa585b9c86faa565f66.
+
+### Tests and CI
+- No local Godot executable was available through the GitHub connector.
+- Push-triggered workflow lookup for test SHA 2cf09e68de28ba1ef28458e956355da149fa7020 returned no runs at the time checked.
+- No test result is claimed for Session 167. The previous 676/0 result belongs only to Run #440 SHA f84f109.
+- A deterministic review-builder test is present but remains unverified until Actions runs for the exact test SHA are available.
+- Existing API-level export and real-filesystem round-trip tests remain in the suite, but the new UI handlers and full F-key → finish → consent → read-back path are not yet directly tested.
+
+### Negative findings and limitations
+- First visible observation is a defensible baseline, but targets may have no displayed observation; these remain missing rather than negative.
+- The weak/low mismatch is normalized only in review presentation; stored vocabularies remain unchanged for compatibility.
+- Terminal flow is triggered by F; it is not an automatic completion condition.
+- The review uses the first displayed observation per target, not a full causal model comparison.
+- Save confirmation requires both save and read-back event-list equality. If save succeeds but read-back fails, the UI does not claim verification and offers retry.
+- UI handlers have not yet been verified by CI or a human playthrough.
+- No human pilot, causal-transfer, novelty, comprehension or enjoyment result is claimed.
+
+### External feedback audit
+- Open issues: 0; closed issues: 0; all-state PR search: 0. No issue/PR targets existed, so no new issue comments, PR conversation comments, review submissions or inline review threads were available to inspect. No new author, stable comment ID, timestamp, target or URL was observed.
+- Repository metadata does not expose Discussions capability in the current connector response. Prior checkpoint says Discussions are disabled; no Discussions-specific action is available for independent verification this run.
+- No replies or reactions were made.
+
+### Next step
+1. Obtain Actions run for exact test SHA 2cf09e68de28ba1ef28458e956355da149fa7020 and inspect all job steps plus decoded log.
+2. Fix any compile/test failures before claiming the feature verified.
+3. Add direct tests for terminal UI activation, export decline/no-write, successful UI save/read-back, and save/read-back failure retry.
+4. Add post-feedback belief revision as a new event after observations, never mutating the original Commitment or forecast.
+5. Run a full scene-level Main → A → Commitment → B forecast → transfer → terminal → export/read-back test.
+6. Only after the full path is stable, conduct a small human pilot measuring forecast agreement, accepted intervention, adaptation, comprehension and enjoyment separately.
+
+### Current public engine fact
+The official Godot release policy currently lists Godot 4.8 (December 2026) as supported and 4.4 (March 2025) as EOL; the archive lists 4.8-stable dated 2026-12-10 and 4.9-dev1 dated 2026-12-23. CI remains pinned to 4.4.1 pending separate compatibility migration. Sources: https://docs.godotengine.org/en/stable/about/release_policy.html and https://godotengine.org/download/archive/.
