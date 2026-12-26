@@ -562,3 +562,8 @@ Extended the real Main→A→Commitment→B→terminal→export/read-back scene 
 Added schema v5 `belief_revised` events and an Owner API. Revisions cite the original Commitment and one or more participant-visible B observations after the frozen forecast; they append without changing original Commitment or Forecast. Multiple revisions, strict field allowlists, monotonic indexes, JSON replay and v4 compatibility are covered by tests. This is currently API-level; player-facing revision capture and a full scene test containing a revision remain outstanding.
 
 Run #482 verifies exact test SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`; all 8 steps succeeded; **775 passed / 0 failed**. Details and earlier CI failures: [Session 174 Devlog](devlog/2026-12-26-session-174.md). CI URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910.
+
+
+## Session 175 — Player-facing belief revision
+
+Players can now optionally revise their causal model after B feedback. The UI preserves the original Commitment, lets players select participant-visible B observations as evidence, and appends a schema-v5 `belief_revised` event before terminal closure. Run #485 verifies the exact scene-test commit: all 8 workflow steps succeeded; **785 passed / 0 failed**. The test covers A/B interaction, evidence selection, revision append, immutable original Commitment/Forecast, export, real `user://` read-back and cleanup. See [Session 175 Devlog](devlog/2026-12-26-session-175.md) and [CI Run #485](https://github.com/airanpaku-commits/main/actions/runs/51921619196).
