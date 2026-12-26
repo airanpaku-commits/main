@@ -1364,3 +1364,9 @@ The full Main-to-export scene test now sends a real touch drag through A's input
 - Run #466 (ID `51908898434`) verifies prototype README commit `c1e768cc4ab42d72d8c232c9529ea3bcb1ccd2bc`, a documentation descendant of the exact test commit `61c858c4a50387e3ee14281c86527cc35d042d51`; job `160489349172`; all 8 steps succeeded.
 - Decoded Godot 4.4.1 log: 90,218 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the matching `SCRIPT ERROR` string appears only in the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51908898434.
 - Run #466 verifies the descendant prototype README SHA, not the then-current root README or later documentation commits.
+
+
+### Run #467 and current documentation workflow status
+- Run #467 (ID `51908938519`) verifies prototype README descendant SHA `6575cd92e5876c07db3906b9d676c3be8fc6c5ed`; job `160489474829`; all 8 steps succeeded. Decoded Godot 4.4.1 log: 90,220 characters; **753 passed / 0 failed**. The actual A touch drag, A observation, B mouse drag and `first_accepted_intervention` assertions passed. No actual GDScript script-error diagnostic; matching text only appears in the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51908938519.
+- Run #468 (ID `51908982513`) verifies prototype README descendant SHA `575d7f136a86f208eb134da2c4b3e5bf4ab190b8`; job `160489612801`. At the last poll Set up job, Checkout and Install Godot succeeded; Verify project import remained in progress and later steps were pending. No result or test count is claimed. URL: https://github.com/airanpaku-commits/main/actions/runs/51908982513.
+- Current documentation HEAD at the time of this update is after Run #468's tested SHA; it is not claimed CI-covered. Repository-wide Actions REST enumeration is available and showed #468 as the newest run at the last poll.
