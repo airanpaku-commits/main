@@ -1303,3 +1303,9 @@ Added a UI-callback regression test that injects failure on the final trace read
 
 ### Session 170 verified CI
 [Run #451](https://github.com/airanpaku-commits/main/actions/runs/51890094369) verifies exact test commit `1760823a23c6b694cc7275074c0a7f7581da87f8`: all 8 job steps succeeded, decoded Godot 4.4.1 log 86,985 characters, **719 passed / 0 failed**. The read-back-failure UI test confirms affirmative consent remains granted, verification success is withheld, retry remains available and decline remains disabled; retry then verifies the trace. Expected malformed-JSON fixture errors and non-fatal checkout Node.js 20 deprecation warning remain. Later documentation commits are not covered. See [Session 170 Devlog](../../devlog/2026-12-26-session-170.md).
+
+
+
+## Session 171 — Evaluator sentinel boundary test (2026-12-26)
+
+The test runner now attempts evaluator-only sentinel injection into action and observation event payloads, checks atomic rejection, passes a sentinel-tainted copy to the terminal review builder and verifies the review DTO omits it, then exports/reloads the canonical trace and checks the serialized file excludes the sentinel. This is test-only; runtime is unchanged. Test commit: `54e36375ea94b478215fd61a408857d9e2d616d3`. Run #454 was still in progress when documented. See [Session 171 devlog](../../devlog/2026-12-26-session-171.md).
