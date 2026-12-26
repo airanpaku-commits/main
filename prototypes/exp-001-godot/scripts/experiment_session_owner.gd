@@ -76,6 +76,14 @@ func begin_holdout_transfer() -> Dictionary:
 		return {"valid": false, "errors": ["no experiment session exists"], "event": {}}
 	return coordinator.begin_holdout_transfer(elapsed_ms())
 
+func record_post_feedback_belief_revision(observation_sequences: Array, revised_model: Dictionary) -> Dictionary:
+	if not is_recording() or coordinator.recording_session == null:
+		return {"valid": false, "errors": ["belief revision requires an active experiment recording"], "event": {}}
+	var recorder = coordinator.recording_session._recorder
+	if recorder == null:
+		return {"valid": false, "errors": ["belief revision recorder is unavailable"], "event": {}}
+	return recorder.append_belief_revision(elapsed_ms(), observation_sequences, revised_model)
+
 func finish() -> Dictionary:
 	if coordinator == null:
 		return {"ok": false, "error": "no experiment session exists"}
