@@ -937,3 +937,32 @@ Tests cover pre-observation and A-observation rejection, unknown evaluator senti
 Run #478 initially failed 770/5 because the helper silently dropped unknown revised-model fields; corrected to reject. Runs #479–#481 each failed 774/1 because JSON replay converted integer references to floating-point Variants; diagnostics isolated the exact mismatch and the loader now normalizes these fields. Run #482 verifies exact SHA `3d3797e1061bcc0d701d366b1fa97faea1d054ce`, job `160510488422`; 8/8 steps succeeded; decoded log 92,304 chars; **775 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51915544910. No actual GDScript script-error diagnostic. See [Session 174 Devlog](../../devlog/2026-12-26-session-174.md).
 
 Limitations: there is no UI for entering revised beliefs, no structured reason/confidence delta, no full scene test with a revision, and no human pilot. Do not claim improved causal understanding or transfer.
+
+
+## Session 175 — Player-facing post-feedback belief revision (2026-12-26)
+
+The B completion key now opens an optional revision-capture stage before the Owner closes the active recording. The panel displays the original three-part Commitment as immutable, lists only participant-visible `observation_exposed` events from `holdout_transfer` as selectable evidence, and provides separate fields for the revised causal claim, alternative hypothesis and counterfactual. The player may append a revision or skip directly to terminal review. On submission, the existing Owner API appends schema-v5 `belief_revised` while the recorder is still active; only then does the session finish. Terminal Review separately lists appended revisions and their evidence sequence references. No revision reason or confidence delta is inferred or stored.
+
+The full Main → A physical topology change/observation → Commitment → B blind forecast → accepted B physical intervention → B observation → player-facing revision → terminal review → explicit export → real `user://` save/read-back → exact ordered event equality → cleanup test now covers this path. It asserts the revision references the selected B observation and that the original Commitment and Forecast payloads remain exactly unchanged.
+
+### CI evidence
+- Run #484 (ID `51921591750`) verifies Runtime/UI commit `cf78d9cd300058ac96179258f6cb9a2440ab5f0e`; job `160529852700`; all 8 steps completed, but Run domain tests failed. Decoded Godot 4.4.1 log: 90,564 characters; **736 passed / 6 failed**. The existing tests still expected F to open Terminal Review directly, while the new UI correctly opened the revision stage first. Two test callbacks then accessed null export buttons, and the unfinished test sessions contaminated later fixtures. These were test-flow updates required by the new stage, not evidence of a Runtime parsing failure. The log contained actual Nil-property script errors caused by those stale tests. URL: https://github.com/airanpaku-commits/main/actions/runs/51921591750.
+- Test commit `9229960fc4beb286e964b3a4842b7ffd5929d767` updates the export callback fixtures to explicitly skip revision and extends the full scene traversal to select a B observation, submit revised model fields, assert one appended revision, verify the selected evidence reference, and compare original Commitment/Forecast payloads byte-for-byte at the Variant level.
+- Run #485 (ID `51921619196`) verifies that exact test SHA; job `160529940441`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job. Decoded Godot 4.4.1 log: 93,355 characters; **785 passed / 0 failed**. Explicit PASS lines confirm the F-key revision stage, evidence selection, append, original Commitment/Forecast immutability, export and exact read-back. No actual GDScript script-error or failed-script-load diagnostic. Two malformed-JSON negative-fixture Parse JSON errors remain expected; checkout Node.js 20 deprecation warning is non-fatal. URL: https://github.com/airanpaku-commits/main/actions/runs/51921619196.
+
+### Limitations and next steps
+- The UI currently asks for the revised causal claim, alternative hypothesis and counterfactual; it does not capture a structured reason for change or confidence delta.
+- The evidence list includes participant-visible B observations, but the interface does not yet explain the causal relevance of each selected observation or support a richer annotation.
+- The current revision form is optional; skipping leaves no `belief_revised` event and proceeds to terminal review.
+- Human playthrough and pilot remain absent. Causal understanding, transfer, discoverability, enjoyment and novelty are not established.
+- Next: evaluate usability with a small pilot, improve evidence selection/annotation only if participants need it, and separately validate Godot 4.8 compatibility. Do not claim novelty or transfer before participant evidence.
+
+### Current public Godot facts (checked 2026-12-26)
+Godot 4.8 is the current stable release (10 December 2026); 4.9-dev1 is a development preview (23 December 2026). The official support policy lists 4.8 and 4.7 as supported, 4.6 partial, and 4.5/4.4 EOL. CI remains pinned to 4.4.1 pending a separate compatibility migration. Sources: https://godotengine.org/download/archive/ and https://docs.godotengine.org/en/stable/about/release_policy.html.
+
+### External feedback audit
+All-state issue searches returned open=0 and closed=0; all-state PR search returned 0. No issue or PR targets existed, so there were no conversation comments, PR reviews or inline review threads/IDs/authors/timestamps/URLs to inspect. Repository metadata confirms `has_discussions=false`. No replies or reactions were made.
+
+### Commit ledger
+- `cf78d9c` — add player-facing post-feedback revision capture before terminal closure.
+- `9229960` — test revision capture through the complete scene and export flow.
