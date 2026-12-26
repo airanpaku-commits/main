@@ -895,3 +895,9 @@ Extended the existing Main→A→Commitment→B→terminal→export integration 
 - Decoded Godot 4.4.1 log: 90,299 characters. Final summary: **753 passed / 0 failed**. The added assertions for accepted physical A drag before Commitment, A observation before Commitment, and accepted physical B drag classified `first_accepted_intervention` after forecast passed. No actual GDScript `SCRIPT ERROR:` or `ERROR: Failed to load script` diagnostic; the only matching text is the CI shell's grep command. The two malformed-JSON negative-fixture Parse JSON errors remain expected; checkout Node.js 20 deprecation warning is non-fatal.
 - Run URL: https://github.com/airanpaku-commits/main/actions/runs/51908829049.
 - This run verifies the exact test commit, not later documentation commits.
+
+
+### Run #466 — prototype documentation descendant CI
+- Run #466 (ID `51908898434`) verifies prototype README commit `c1e768cc4ab42d72d8c232c9529ea3bcb1ccd2bc`, a documentation descendant of the exact test commit `61c858c4a50387e3ee14281c86527cc35d042d51`; job `160489349172`; all 8 steps succeeded.
+- Decoded Godot 4.4.1 log: 90,218 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the matching `SCRIPT ERROR` string appears only in the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51908898434.
+- Run #466 verifies the descendant prototype README SHA, not the then-current root README or later documentation commits.
