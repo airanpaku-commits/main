@@ -1406,3 +1406,5 @@ The F-key now opens an optional post-feedback revision stage before terminal clo
 ## Session 176 — revision validation paths
 
 The scene tests now submit the revision form without evidence and with empty revised-model fields; both invalid submissions must keep the revision stage open and append no event. Separate skip fixtures assert that skipping produces no `belief_revised` event and that the exported skipped trace reloads with exact ordered event equality. Test SHA: `54e12d50094caafbc3f611c9215445d1b48624b0`. Run #487 (ID `51927798636`) verifies the exact test SHA; all 8 steps succeeded; decoded Godot 4.4.1 log 94,173 characters; **793 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51927798636. Later documentation commits are not covered. See [Session 176 Devlog](../../devlog/2026-12-26-session-176.md).
+
+Run #488 verifies this prototype README descendant SHA `7ebaf8dc4116a115eeb9f76040cec774beb3e74d`; 8/8 steps succeeded; **793 passed / 0 failed**. URL: https://github.com/airanpaku-commits/main/actions/runs/51927858618. It does not cover later documentation commits.
