@@ -1265,3 +1265,14 @@ Limitations: the terminal forecast-vs-outcome summary and player-facing export c
 ### Session 166 — terminal review design
 
 The next UI should compare the immutable five-target forecast with only the participant-visible B observations that were actually recorded. Missing observations must be shown as “not observed”, not scored as “none”. Exact categorical matches are the primary descriptive measure; ordinal distance may be secondary but is not a probability calibration or proof of causal understanding. Rejected attempts, first accepted intervention and later adaptations remain separate. Any post-feedback belief revision is a new event and cannot overwrite the original forecast. Export consent remains a separate terminal decision and must be followed by confirmed save/read-back before success is shown. No runtime changes or new tests were made in Session 166. See the Session 166 Devlog and technical design for research sources, alternatives, limitations and next steps.
+
+
+## Session 167 — terminal review and export decision
+
+Injected B now has an F-key completion path that finishes the shared A-to-B owner and opens a terminal review. The review freezes the five original categorical forecasts and compares each only with the first participant-visible observation recorded for that target after the forecast and during holdout_transfer. Later observations do not replace the first comparison. Targets without an observation are shown as unobserved and excluded from the exact-match denominator. The screen separately counts rejected attempts, the first accepted intervention and later adaptations.
+
+The forecast vocabulary uses weak while the participant observation DTO uses low for the same displayed label “弱い”; the review maps weak to low for comparison only. Stored trace values are unchanged. Exact matches are descriptive observation agreement, not proof of causal understanding.
+
+Export is a separate decision from recording consent. Declining does not call save. Accepting saves through the existing owner API, reloads the trace and compares the complete ordered event list before showing confirmation. A failed save or read-back does not display success and leaves a retry path.
+
+Session 167 commits: runtime 261fa69, tests 2cf09e6, UI label polish 56001fa, technical design e3a5d50. A deterministic review-builder test was added. No CI result is yet available for the new test SHA; Run #440's 676/0 result verifies only the older SHA f84f109. Do not claim Session 167 is tested until an Actions run for 2cf09e68de28ba1ef28458e956355da149fa7020 (or a descendant containing it) is inspected. See the Session 167 Devlog for the exact verification state and limitations.
