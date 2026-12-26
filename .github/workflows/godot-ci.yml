@@ -13,14 +13,19 @@ on:
 
 jobs:
   test:
+    name: test (Godot ${{ matrix.godot-version }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        godot-version: ["4.4.1", "4.8"]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install Godot
         uses: chickensoft-games/setup-godot@v2
         with:
-          version: 4.4.1
+          version: ${{ matrix.godot-version }}
           use-dotnet: false
       - name: Verify project import
         run: godot --headless --editor --path prototypes/exp-001-godot --quit
