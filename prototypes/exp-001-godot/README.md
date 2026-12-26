@@ -1381,3 +1381,9 @@ The full Main-to-export scene test now sends a real touch drag through A's input
 - Run #470 (ID `51909088667`) verifies exact prototype README SHA `aeb5f13369de14c39eaffe0febdde308902a2664`; job `160489952421`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
 - Decoded Godot 4.4.1 log: 90,299 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the only matching `SCRIPT ERROR` text is the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51909088667.
 - Run #470 verifies the prototype README descendant SHA, not the later root README HEAD. Current root HEAD is not claimed CI-covered.
+
+
+### Run #471 — verified latest prototype README descendant
+- Run #471 (ID `51909164383`) verifies exact prototype README SHA `b3cbba27caa79bcb6f8e4bf46e23722d20c26abd`; job `160490200230`; all 8 steps succeeded: Set up job, Checkout, Install Godot, Verify project import, Smoke test main scene, Run domain tests, Post Checkout, Complete job.
+- Decoded Godot 4.4.1 log: 90,299 characters; **753 passed / 0 failed**. No actual GDScript script-error diagnostic; the only matching `SCRIPT ERROR` text is the CI grep command. URL: https://github.com/airanpaku-commits/main/actions/runs/51909164383.
+- Run #471 verifies the prototype README descendant SHA, not the later root README HEAD.
