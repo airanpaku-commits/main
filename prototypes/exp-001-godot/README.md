@@ -1593,3 +1593,17 @@ Run #523 (ID `51996718268`) verifies exact Prototype README commit `393ffbd06476
 - Two malformed-JSON negative-fixture parser diagnostics are expected; actions/checkout@v4 Node.js 20 deprecation warning is non-fatal. No actual GDScript script-error/failed-script-load diagnostic.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/51996718268.
 - This is headless validation only; it does not establish real platform persistence, crash durability, export permissions or participant usability.
+
+## Session 189 — Godot 4.8 Web export deployment note (2026-12-27)
+
+Godot 4.8's official Web export documentation says single-threaded export is preferred and the default since Godot 4.3. It avoids the cross-origin-isolation headers required by threaded Web export, but gives up engine threading and can have lower performance. Thread support and GDExtension support require cross-origin isolation; threaded hosting requires COOP/COEP headers. Source: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_web.html.
+
+This reduces one hosting obstacle for a possible browser pilot, but does **not** resolve the deployment decision:
+- Web user:// persistence still depends on IndexedDB/browser storage. Private mode may prevent persistence; iframe use may require third-party cookies; OS.is_userfs_persistent() can produce false positives.
+- Inactive browser tabs pause game processing. PWA cached assets may be evicted and are not a durable trace store.
+- Default Web audio uses Sample playback and does not support audio effects; verify this only if audio becomes part of the pilot.
+- Native desktop still offers conventional OS application-data storage but requires installation and packaging validation.
+
+**Decision:** no target selected. If participant requirements later justify Web, start with single-threaded export and test actual performance, browser storage, trace download/export/delete, private mode, iframe and inactive-tab behavior. Do not enable threads or treat PWA cache as durable participant data without evidence.
+
+At the pre-documentation main SHA be3b09adc37c15d15a48ebb9c216c3dd600f658c, Run #524 (https://github.com/airanpaku-commits/main/actions/runs/51996844252) was verified: Godot 4.4.1 and 4.8.0 each completed 8/8 steps and reported 871 passed / 0 failed. This is headless import/smoke/domain evidence only; it does not validate Web export or browser persistence. No runtime, schema, test, preset, or CI workflow changed in Session 189.
