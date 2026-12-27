@@ -1637,3 +1637,12 @@ Safari/WebKit should not be blanket-excluded because the official exported-proje
 - Actual participant device/browser distribution, recruitment channel, install tolerance and trace-retention requirements remain unknown; deployment target stays unselected.
 - If Web is selected, test Chromium/Firefox first and Safari/WebKit separately; record exact browser and OS versions, device RAM, load/start success, input/resize behavior, IndexedDB save/reload/delete, private mode, iframe, inactive-tab resume and performance.
 - Do not claim the stated minimum resource figures guarantee this prototype's performance. Test representative low-end hardware before finalizing eligibility.
+
+
+### Run #526 — browser eligibility documentation CI result
+The exact README commit `1f21228d59ff96c17eec4e6b42563852f47440ae` triggered Run #526 (ID `52063030111`); repository-wide Actions enumeration reached 526 total runs and exact commit-scoped push lookup returned #526 after completion.
+- Godot 4.8.0 job `160980259352`: all 8 steps succeeded; decoded log 100,972 characters; **871 passed / 0 failed**.
+- Godot 4.4.1 job `160980259640`: all 8 steps succeeded; decoded log 101,683 characters; **871 passed / 0 failed**.
+- Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning. No actual GDScript runtime error; matching SCRIPT ERROR strings occur only in the workflow grep guard.
+- Run URL: https://github.com/airanpaku-commits/main/actions/runs/52063030111.
+- This validates the README documentation commit through headless import, main-scene smoke and domain tests only. It does not validate Web export, browser/WebGL compatibility, Safari behavior, IndexedDB persistence, performance or participant usability. No runtime, schema, test, export preset or workflow code changed.
