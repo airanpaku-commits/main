@@ -276,3 +276,8 @@ The official archive still lists 4.8-stable (2026-12-10) as latest stable and 4.
 
 ### Next step
 If/when a stable 4.9 migration is considered, benchmark default and separate-thread modes on representative hardware, capture frame-time percentiles and input latency, and perform interactive freeze/regression checks. Keep the current setting until evidence supports a change.
+
+
+### Run #528 — rendering-thread watch documentation CI
+The README watch-item commit `5c7532363548452f9f01c63bbe0281ce1716be62` triggered Run #528 (ID `52068546423`), and exact commit-scoped push lookup returned the run. Godot 4.8.0 job `160997776539` and Godot 4.4.1 job `160997776972` each completed all 8 steps. Decoded logs were 101,051 and 101,753 characters; both explicitly report **871 passed / 0 failed**. No actual GDScript runtime error was found; the `SCRIPT ERROR` match is only in the workflow grep guard. Both logs include a non-fatal `actions/checkout@v4` Node.js 20 deprecation warning. URL: https://github.com/airanpaku-commits/main/actions/runs/52068546423.
+This run validates headless import, main-scene smoke and domain tests for the README documentation commit. It does not validate rendering-thread behavior, Web export, browser compatibility, IndexedDB, performance or participant usability. The subsequent technical-design and devlog commits are outside the workflow push path filter; no separate CI run is claimed for final HEAD.
