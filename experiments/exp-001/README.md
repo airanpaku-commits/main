@@ -1,3 +1,8 @@
+# Experiment 001 — Current research priority (2026-12-27)
+
+**Feedback incorporated:** distinguish changing topology under fixed laws, runtime effective relation composition, and actual human experiential value. The Listening Span currently represents the fixed-primitive emergent baseline candidate, not evidence of dynamic laws or AI necessity. Follow [comparative research protocol v1](comparative-research-protocol-v1.md) for F/E/R/R0 controls, frozen cases, falsification criteria, researcher-only playability and priority order. Keep the original A-to-B topology pilot, platform readiness, consent and trace protections. No human or comparative results yet.
+
+Historical notes follow.
 
 
 ## Session 134 — Recorder phase mapping correction (2026-12-24)
