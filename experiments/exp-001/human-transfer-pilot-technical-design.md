@@ -207,3 +207,34 @@ The README documentation commit efac05a650ebed806025fe9c0c62b3ad9ac85ecf trigger
 - Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning. No actual GDScript runtime error; matching SCRIPT ERROR strings appear in the workflow grep guard.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/52051064348.
 - This validates the documentation commit through headless import/smoke/domain tests only. It does not validate Web export, single-threaded performance, COOP/COEP configuration, IndexedDB persistence, PWA cache behavior, audio or participant usability.
+
+
+## Session 190 — browser compatibility and exported-project resource baseline (2026-12-27)
+
+### Research question and hypothesis
+Can the Godot 4.8 system requirements define a defensible preliminary browser/device eligibility baseline for a Web pilot? Hypothesis: Safari/WebKit should remain eligible in principle because the exported-project requirements list recent Safari/WebKit browsers, but should be treated as a higher-risk browser because the Web export guide separately documents Safari WebGL 2.0 issues. Published RAM/storage figures are screening baselines for simple projects, not guarantees for this prototype.
+
+### Verified facts
+- Godot 4.8 system requirements list recent Firefox/ESR, Chrome/Chromium and Safari/WebKit browsers for exported Web projects. For a simple exported project, the stated minimum is 4 GB RAM on desktop/laptop and 2 GB RAM on mobile, with 150 MB storage. Recommended figures are 8 GB desktop/laptop and 4 GB mobile, with 150 MB storage. The page explicitly warns that actual needs vary with project scope, renderer, viewport resolution, graphics settings and competing applications; it recommends testing on low-end hardware: https://docs.godotengine.org/en/4.8/about/system_requirements.html.
+- The Godot 4.8 Web export guide says Godot 4 targets WebGL 2.0 with the Compatibility renderer; Forward+/Mobile are unsupported. It notes Safari has several WebGL 2.0 issues not shared by other browsers and recommends Chromium-based browsers or Firefox if possible: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_web.html.
+- These statements describe different levels of evidence, not a reason to assert Safari is unsupported: the system requirements include Safari/WebKit in the broad baseline, while the export guide identifies a browser-specific compatibility risk. Record exact browser and OS versions and validate Safari separately.
+- Do not confuse exported-project RAM requirements with the Godot Web editor's higher requirements. The 2 GB mobile / 4 GB desktop figures apply to the simple exported-project baseline.
+
+### Alternatives and rationale
+- Exclude Safari/WebKit: reduces the first browser matrix but may unnecessarily exclude participants and overstates the meaning of the export guide's caution.
+- Treat all listed browsers as equivalent: ignores the documented Safari WebGL caveat.
+- Chosen: keep Safari/WebKit as a candidate with an explicit risk label; if Web is selected, smoke-test Chromium/Firefox first and Safari separately on representative devices. Use RAM/storage values as provisional screening criteria, not guaranteed performance thresholds.
+
+### Exact changes and evidence
+- Added this research note to the pilot technical design. A corresponding entry was added to the prototype README and dated devlog.
+- No runtime, schema, tests, export preset, or workflow code changed.
+- No Web export, browser compatibility test, IndexedDB test, performance measurement, or participant study was run.
+- README documentation commit: `1f21228d59ff96c17eec4e6b42563852f47440ae`. Run #526 (ID `52063030111`) was queued at the time of this note; its Godot 4.8.0 job is `160980259352` and Godot 4.4.1 job is `160980259640`. No test result is claimed until completed logs are inspected. Run URL: https://github.com/airanpaku-commits/main/actions/runs/52063030111.
+
+### Limitations and unresolved questions
+- Participant device/browser distribution, recruitment channel, install tolerance and trace-retention expectations remain unknown; deployment target stays unselected.
+- Official minimum requirements are a baseline for simple exported projects, not a guarantee for this prototype or any specific device.
+- Browser version and device memory have not been measured in this project.
+
+### Next step
+If Web is selected, test recent Chromium/Firefox and Safari/WebKit separately. Record browser/OS versions and device RAM; test load/start, input, resize, low-end performance, IndexedDB save/reload/delete, private mode, iframe, inactive-tab resume and trace export. Do not claim compatibility from the requirements table alone.
