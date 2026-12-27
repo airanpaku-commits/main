@@ -198,3 +198,12 @@ No deployment target is selected. The new fact reduces one Web hosting obstacle 
 2. If Web is selected, prototype the default single-threaded export first; only add threads after a measured need.
 3. Test browser storage and explicit trace export/delete on actual target browsers; do not infer durability from OS.is_userfs_persistent() alone.
 4. Conduct a small consented pilot and measure forecast agreement, first accepted intervention, adaptation, belief revision, comprehension, and enjoyment separately.
+
+
+### Run #525 — documentation commit verification
+The README documentation commit efac05a650ebed806025fe9c0c62b3ad9ac85ecf triggered Run #525 (ID 52051064348). Exact commit-scoped push lookup returned this run after completion.
+- Godot 4.8.0 job 160941974747: all 8 steps succeeded; decoded log 101,051 characters; **871 passed / 0 failed**.
+- Godot 4.4.1 job 160941975288: all 8 steps succeeded; decoded log 101,683 characters; **871 passed / 0 failed**.
+- Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning. No actual GDScript runtime error; matching SCRIPT ERROR strings appear in the workflow grep guard.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/52051064348.
+- This validates the documentation commit through headless import/smoke/domain tests only. It does not validate Web export, single-threaded performance, COOP/COEP configuration, IndexedDB persistence, PWA cache behavior, audio or participant usability.
