@@ -157,3 +157,44 @@ These tests establish deterministic behavior against the in-memory filesystem te
 No runtime, schema, test or workflow changes were made in Session 185. Deployment target remains gated on participant access and trace-retention requirements.
 
 Run URL: https://github.com/airanpaku-commits/main/actions/runs/51996718268.
+
+## Session 189 — Web export hosting and lifecycle constraints (2026-12-27)
+
+### Research question
+Does Godot 4.8's Web export impose cross-origin isolation requirements on a simple browser pilot, and does the default export mode materially change the Web-versus-desktop comparison?
+
+### Hypothesis
+A single-threaded Web export can reduce hosting friction because it avoids the SharedArrayBuffer/cross-origin-isolation headers required by threaded exports. This makes Web a more plausible low-installation-friction candidate, but does not resolve browser persistence, tab lifecycle, performance, or participant-access requirements.
+
+### Verified facts and sources
+- Godot 4.8 documents single-threaded Web export as the preferred and default mode since Godot 4.3. It avoids the cross-origin-isolation requirement of threaded Web export, at the cost of no engine threading and lower performance: https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_web.html.
+- Enabling Web thread support requires cross-origin isolation and COOP/COEP response headers; GDExtension support also requires cross-origin isolation: same source.
+- Web user:// persistence still depends on IndexedDB/browser storage. Private browsing may prevent persistence; embedded iframe use may require third-party cookies; OS.is_userfs_persistent() can produce false positives. Browser tabs pause processing while inactive: same source.
+- PWA offline caching is not durable storage: browsers may evict cached assets under storage pressure or after inactivity. It must not be treated as a substitute for trace persistence or participant export: same source, PWA section.
+- Default Web audio uses the browser Sample path; audio effects and some advanced audio features are unavailable in that mode. If the pilot later depends on these features, test the chosen playback mode explicitly: same source, Audio playback section.
+- Before this documentation update, exact main SHA was be3b09adc37c15d15a48ebb9c216c3dd600f658c. Run #524 (ID 51996844252) has two successful headless jobs: Godot 4.4.1 job 160767577052 and Godot 4.8.0 job 160767577296; both completed all 8 steps and report 871 passed / 0 failed. Decoded logs are 101,682 and 101,047 characters. https://github.com/airanpaku-commits/main/actions/runs/51996844252.
+
+### Alternatives and rationale
+- Single-threaded Web: preferred starting point if browser access is later selected; simpler hosting and no COOP/COEP requirement, with performance/audio trade-offs to test.
+- Threaded Web: only justify if measured workload needs threads or extensions; it adds cross-origin isolation and hosting constraints.
+- Native desktop: still offers conventional OS application-data storage but requires installation and OS-specific packaging. It does not become preferable merely because Web storage is conditional.
+
+### Decision
+No deployment target is selected. The new fact reduces one Web hosting obstacle but does not provide evidence about participant devices, recruitment, installation tolerance, trace retention, or real IndexedDB behavior. Keep the existing target-selection gate. If Web is selected, begin with single-threaded export and explicitly test performance, audio needs, trace download/export, IndexedDB persistence, private mode, iframe embedding, inactive-tab behavior, and deletion. Do not enable PWA caching as a proxy for durable trace storage.
+
+### Exact changes and test evidence
+- Documentation-only addition to this technical design.
+- No runtime, schema, tests, export preset, or CI workflow changes.
+- Existing Run #524 is headless import/smoke/domain evidence only; it does not validate Web export, COOP/COEP hosting, browser storage, audio, PWA cache eviction, or participant usability.
+
+### Failures and limitations
+- No CI failure identified in Run #524.
+- No Web export was built or launched.
+- No browser storage, PWA cache, performance, audio, or inactive-tab behavior was tested in this project.
+- No participant-facing build or human result exists.
+
+### Unresolved questions and next step
+1. Keep target selection gated on actual participant access and trace-retention requirements.
+2. If Web is selected, prototype the default single-threaded export first; only add threads after a measured need.
+3. Test browser storage and explicit trace export/delete on actual target browsers; do not infer durability from OS.is_userfs_persistent() alone.
+4. Conduct a small consented pilot and measure forecast agreement, first accepted intervention, adaptation, belief revision, comprehension, and enjoyment separately.
