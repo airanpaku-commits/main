@@ -247,3 +247,32 @@ The README evidence update commit `a6c2caf98d20230b98ac67fa39d4050ed840503e` tri
 - Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning. No actual GDScript runtime error; matching SCRIPT ERROR strings occur only in the workflow grep guard.
 - URL: https://github.com/airanpaku-commits/main/actions/runs/52063107969.
 - This is headless import/smoke/domain validation of the README commit only. It does not test Web export, WebGL/browser compatibility, IndexedDB, performance or participant usability. The later technical-design and devlog evidence commits do not match the workflow path filter.
+
+
+## Godot 4.9-dev1 rendering-thread migration watch (2026-12-27)
+
+### Research question and hypothesis
+Would Godot's separate rendering thread improve responsiveness of the participant-facing spatial interaction? The potential benefit is most relevant if representative sessions are CPU-bound; this is currently unmeasured, so no benefit is assumed.
+
+### Verified facts and source
+Godot's official 4.9-dev1 snapshot, published 2026-12-23, enables the separate rendering thread by default for newly created projects. Existing projects are not changed automatically; developers may opt in manually. The announcement describes overlapping rendering work with other frame work as a potential CPU-bound performance improvement, while identifying known issues tracked as GH-126031 and warning of possible instability/freezes: https://godotengine.org/article/dev-snapshot-godot-4-9-dev-1/.
+The official archive still lists 4.8-stable (2026-12-10) as latest stable and 4.9-dev1 (2026-12-23) as development-only: https://godotengine.org/download/archive/.
+
+### Alternatives and rationale
+- Enable the setting now: rejected because the project is not migrating to a development snapshot and has no representative frame-time baseline.
+- Keep it disabled indefinitely: premature; a later stable release and measured CPU-bound workload may justify testing it.
+- Chosen: defer the decision until a stable-version migration is justified; benchmark both modes on representative low-end and typical devices before opting in.
+
+### Exact changes and evidence
+- Added a migration watch item to the prototype README and this technical design.
+- No runtime, project setting, schema, test, export preset or workflow changes.
+- No Godot 4.9 build or rendering-thread benchmark was run.
+- Current CI remains headless import, main-scene smoke and domain tests on 4.4.1/4.8.0. These checks cannot establish rendering-thread stability, visual smoothness or input latency.
+
+### Limitations and unresolved questions
+- No participant device distribution or low-end hardware baseline is available.
+- No measured frame-time distribution, stalls, input latency or freeze rate exists for either mode.
+- 4.9-dev1 is pre-release and must not replace the stable CI leg.
+
+### Next step
+If/when a stable 4.9 migration is considered, benchmark default and separate-thread modes on representative hardware, capture frame-time percentiles and input latency, and perform interactive freeze/regression checks. Keep the current setting until evidence supports a change.
