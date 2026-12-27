@@ -238,3 +238,12 @@ Can the Godot 4.8 system requirements define a defensible preliminary browser/de
 
 ### Next step
 If Web is selected, test recent Chromium/Firefox and Safari/WebKit separately. Record browser/OS versions and device RAM; test load/start, input, resize, low-end performance, IndexedDB save/reload/delete, private mode, iframe, inactive-tab resume and trace export. Do not claim compatibility from the requirements table alone.
+
+
+### Run #527 — README documentation CI verification
+The README evidence update commit `a6c2caf98d20230b98ac67fa39d4050ed840503e` triggered Run #527 (ID `52063107969`); exact commit-scoped push lookup returned #527 after completion. Both jobs completed all 8 steps:
+- Godot 4.8.0 job `160980486561`: decoded log 100,971 characters; **871 passed / 0 failed**.
+- Godot 4.4.1 job `160980486870`: decoded log 101,762 characters; **871 passed / 0 failed**.
+- Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning. No actual GDScript runtime error; matching SCRIPT ERROR strings occur only in the workflow grep guard.
+- URL: https://github.com/airanpaku-commits/main/actions/runs/52063107969.
+- This is headless import/smoke/domain validation of the README commit only. It does not test Web export, WebGL/browser compatibility, IndexedDB, performance or participant usability. The later technical-design and devlog evidence commits do not match the workflow path filter.
