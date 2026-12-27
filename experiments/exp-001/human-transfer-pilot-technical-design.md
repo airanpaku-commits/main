@@ -229,7 +229,7 @@ Can the Godot 4.8 system requirements define a defensible preliminary browser/de
 - Added this research note to the pilot technical design. A corresponding entry was added to the prototype README and dated devlog.
 - No runtime, schema, tests, export preset, or workflow code changed.
 - No Web export, browser compatibility test, IndexedDB test, performance measurement, or participant study was run.
-- README documentation commit: `1f21228d59ff96c17eec4e6b42563852f47440ae`. Run #526 (ID `52063030111`) was queued at the time of this note; its Godot 4.8.0 job is `160980259352` and Godot 4.4.1 job is `160980259640`. No test result is claimed until completed logs are inspected. Run URL: https://github.com/airanpaku-commits/main/actions/runs/52063030111.
+- README documentation commit: `1f21228d59ff96c17eec4e6b42563852f47440ae`. Run #526 (ID `52063030111`) completed successfully. Godot 4.8.0 job `160980259352` completed all 8 steps; decoded log 100,972 characters; **871 passed / 0 failed**. Godot 4.4.1 job `160980259640` completed all 8 steps; decoded log 101,683 characters; **871 passed / 0 failed**. Both logs contain two expected malformed-JSON negative-fixture parser diagnostics and a non-fatal actions/checkout@v4 Node.js 20 deprecation warning; no actual GDScript runtime error. Exact commit-scoped push lookup returned #526 after completion. Run URL: https://github.com/airanpaku-commits/main/actions/runs/52063030111.
 
 ### Limitations and unresolved questions
 - Participant device/browser distribution, recruitment channel, install tolerance and trace-retention expectations remain unknown; deployment target stays unselected.
